@@ -1602,9 +1602,14 @@ function drawEnemy(e) {
     ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(e.x, WORLD.enemyY + 2, 16, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
   }
-  /* foes advance right→left, but the sprite art faces right (the template flips
-     every enemy at spawn) — mirror horizontally so they march facing the hero */
-  ctx.translate(e.x, 0); ctx.scale(-1, 1); ctx.translate(-e.x, 0);
+  /* foes advance right→left, but the skeleton/orc art faces right (the template flips
+     those at spawn) — mirror horizontally so they march facing the hero. The boss art
+     already faces left, so mirroring him would send him in backwards. The mirror pivots
+     on the sprite's own centre (not e.x) so the lunge offset above keeps pointing at the hero */
+  if (e.type !== 'boss') {
+    const cx = x + w / 2;
+    ctx.translate(cx, 0); ctx.scale(-1, 1); ctx.translate(-cx, 0);
+  }
   ctx.drawImage(img, x, y, w, h);
   ctx.filter = 'none';
   // telegraph flash
