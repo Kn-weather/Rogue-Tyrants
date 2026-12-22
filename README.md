@@ -1,5 +1,5 @@
 # Critical Elements: Rogue Tyrants
-
+[Critical Elements: Rogue Tyrants](https://kn-weather.github.io/Rogue-Tyrants).
 A **D&D roguelite clicker** — roll the d20, delve the Tyrants' depths, draft eldritch boons, and grow your Guild Tavern between runs.
 
 Standalone sibling of *Critical Elements: Tavern & Tyrants*. Where the first game was an endless idle climb, this one is **run-based**: every delve can be your last, and everything you bank at the tavern makes the next hero stronger.
@@ -54,7 +54,7 @@ Pixel-art knight vs skeletons, bats, mushrooms, orcs and floor Tyrants — with 
 
 - **Pixel art, audio and upgrade-curve DNA**: [*Idle Clicker Template*](https://vegetato.itch.io/) by **Vegetato** (purchased license — assets embedded with credit, not for re-use outside this game).
 - Original game design, systems, code and balance: [Kn-weather](https://github.com/Kn-weather).
-- A sibling project of [Critical Elements: Tavern & Tyrants](https://github.com/Kn-weather/Tavern-Tyrants).
+- A sibling project of [Critical Elements: Tavern & Tyrants](https://github.com/Kn-weather/Tavern-Tyrants)
 
 ---
 
