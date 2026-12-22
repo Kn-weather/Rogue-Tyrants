@@ -1,6 +1,6 @@
 # Critical Elements: Rogue Tyrants
-[Critical Elements: Rogue Tyrants](https://kn-weather.github.io/Rogue-Tyrants).
 
+[Critical Elements: Rogue Tyrants](https://kn-weather.github.io/Rogue-Tyrants).
 
 A **D&D roguelite clicker** — roll the d20, delve the Tyrants' depths, draft eldritch boons, and grow your Guild Tavern between runs.
 
@@ -16,6 +16,7 @@ Standalone sibling of *Critical Elements: Tavern & Tyrants*. Where the first gam
   - **Natural 20** → critical hit (×5 damage)
   - **Natural 1** → fumble: brief stun, combo lost
 - **10 phases per floor.** Phase 10 is the floor's **Tyrant** — kill it to clear the floor.
+- **The depths change face every 20 floors** — six biomes, **each with its own hand-built level art** drawn in the template's `Level.png` style: *The Sunless Gate* (original torchlit stone, 1–20), *The Fungal Hollows* (mushroom pillars and big glowing fungi, 21–40), *The Frozen Hollows* (ice columns and icicles, 41–60), *The Ember Halls* (forge kilns and lava cracks, 61–80), *The Void Sanctum* (obsidian pillars and floating runes, 81–100) and *The Abyssal Court* (a bone-pillared throne room with crimson carpet, 101+). Each band keeps its own torchlight color, weather particles and vignette; a gold banner heralds each new depth. The five new backgrounds also ship as standalone PNGs in `levels/`.
 - After each Tyrant: take an **Eldritch Boon** (1 of 3), then shop the **Dungeon Merchant**.
 - Allies fight beside you: the **Archer** shoots, the **Cleric** heals, the **First Tyrant** slams everything near him.
 - The **Dungeon Master** intervenes now and then — pass his checks for loot, buffs and heals.
@@ -48,7 +49,8 @@ Pixel-art knight vs skeletons, bats, mushrooms, orcs and floor Tyrants — with 
 
 ## 📦 Tech
 
-- **One self-contained HTML file** (~3.4 MB): game code + all pixel art and audio embedded as base64. No build, no dependencies, works from `file://` or any static host.
+- **One self-contained HTML file** (~3.5 MB): game code + all pixel art and audio embedded as base64. No build, no dependencies, works from `file://` or any static host.
+- UI styled after *Tavern & Tyrants*: antique-gold trim on warm bronze panels, engraved floor plaques, gold corner rivets, Cinzel display type, JetBrains Mono numbers.
 - **Save format `critical_elements_rogue_v1`** (localStorage) — fully independent from the original game's save.
 - Mobile & desktop friendly (16:9 responsive canvas + UI).
 
@@ -56,7 +58,7 @@ Pixel-art knight vs skeletons, bats, mushrooms, orcs and floor Tyrants — with 
 
 - **Pixel art, audio and upgrade-curve DNA**: [*Idle Clicker Template*](https://vegetato.itch.io/) by **Vegetato** (purchased license — assets embedded with credit, not for re-use outside this game).
 - Original game design, systems, code and balance: [Kn-weather](https://github.com/Kn-weather).
-- A sibling project of [Critical Elements: Tavern & Tyrants](https://github.com/Kn-weather/Tavern-Tyrants)
+- A sibling project of [Critical Elements: Tavern & Tyrants](https://github.com/Kn-weather/Tavern-Tyrants).
 
 ---
 
