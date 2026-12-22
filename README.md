@@ -1,5 +1,7 @@
 # Critical Elements: Rogue Tyrants
 [Critical Elements: Rogue Tyrants](https://kn-weather.github.io/Rogue-Tyrants).
+
+
 A **D&D roguelite clicker** — roll the d20, delve the Tyrants' depths, draft eldritch boons, and grow your Guild Tavern between runs.
 
 Standalone sibling of *Critical Elements: Tavern & Tyrants*. Where the first game was an endless idle climb, this one is **run-based**: every delve can be your last, and everything you bank at the tavern makes the next hero stronger.
