@@ -54,6 +54,12 @@ Pixel-art knight vs skeletons, bats, mushrooms, orcs and floor Tyrants — with 
 - **Save format `critical_elements_rogue_v1`** (localStorage) — fully independent from the original game's save.
 - Mobile & desktop friendly (16:9 responsive canvas + UI).
 
+## 🧾 Versioning
+
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). Current version: **`v26.12.23-PT1`**.
+- The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
+- Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
+
 ## 🙏 Credits
 
 - **Pixel art, audio and upgrade-curve DNA**: [*Idle Clicker Template*](https://vegetato.itch.io/) by **Vegetato** (purchased license — assets embedded with credit, not for re-use outside this game).
