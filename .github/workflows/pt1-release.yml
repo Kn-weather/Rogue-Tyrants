@@ -1,0 +1,111 @@
+name: "v26.12.23-PT1 patch & release"
+
+# Applies the v26.12.23-PT1 patch to this repo:
+#   1. unifies the version strings inside index.html (R2/R3 -> PT1) — guarded by a blob-SHA check
+#   2. ships the five standalone level-art PNGs in levels/ (extracted from index.html, byte-exact)
+#   3. tags v26.12.23-PT1 and creates the GitHub release with the level art attached
+# Idempotent: safe to re-run; every step no-ops when already applied.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/pt1-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pt1-release
+  cancel-in-progress: false
+
+jobs:
+  patch-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Unify version strings in index.html (R2/R3 -> PT1)
+        run: |
+          sed -i 's/v26\.12\.23-R3/v26.12.23-PT1/g; s/v26\.12\.22-R2/v26.12.23-PT1/g' index.html
+          SHA="$(git hash-object index.html)"
+          echo "index.html blob after patch: $SHA"
+          if [ "$SHA" != "9ce59e0b5c21199bdd172683bc521391ba456203" ]; then
+            echo "::error::index.html does not match the verified v26.12.23-PT1 build (expected blob 9ce59e0b...). Nothing was written; aborting."
+            exit 1
+          fi
+
+      - name: Extract the five band level-art PNGs from index.html
+        run: |
+          python3 - <<'PY'
+          import re, base64, pathlib
+          html = pathlib.Path('index.html').read_text(encoding='utf-8')
+          pairs = dict(re.findall(r'"(level_band[1-5])":"(data:image/png;base64,[A-Za-z0-9+/=]+)"', html))
+          names = {
+              'level_band1': 'level_1_fungal',
+              'level_band2': 'level_2_frozen',
+              'level_band3': 'level_3_ember',
+              'level_band4': 'level_4_void',
+              'level_band5': 'level_5_abyss',
+          }
+          assert set(pairs) == set(names), 'band level-art keys not found in index.html: %s' % sorted(pairs)
+          out = pathlib.Path('levels')
+          out.mkdir(exist_ok=True)
+          for key, name in names.items():
+              raw = base64.b64decode(pairs[key].split(',', 1)[1])
+              (out / (name + '.png')).write_bytes(raw)
+              print('levels/%s.png  %d bytes' % (name, len(raw)))
+          PY
+
+      - name: Commit the patch (index.html + levels/)
+        run: |
+          git config user.name  "Kn-weather"
+          git config user.email "302265529+Kn-weather@users.noreply.github.com"
+          git add index.html levels/
+          if git diff --cached --quiet; then
+            echo "Nothing to commit - patch already applied."
+          else
+            git commit -m "v26.12.23-PT1 - unify version strings in index.html (R2/R3 -> PT1); ship the five level-art PNGs in levels/"
+            git push
+          fi
+
+      - name: Tag v26.12.23-PT1
+        run: |
+          if git ls-remote --exit-code --tags origin refs/tags/v26.12.23-PT1 >/dev/null 2>&1; then
+            echo "Tag v26.12.23-PT1 already exists."
+          else
+            git tag -a v26.12.23-PT1 -m "Critical Elements: Rogue Tyrants v26.12.23-PT1"
+            git push origin v26.12.23-PT1
+          fi
+
+      - name: Write release notes
+        run: |
+          cat > release-notes.md <<'EOF'
+          First release under the new **vYY.MM.DD-PTn** calendar patch scheme, and the first tagged release of *Critical Elements: Rogue Tyrants*.
+
+          ### Fixed
+          - **Version strings unified** - the build previously reported `R3` in the HTML header, `R2` in-game (`GAME.version`) and `R4` in commits. Every surface now reports **v26.12.23-PT1**: header comment, source banner, town screen footer, Records snapshot and version badge.
+          - **`version.txt`** corrected to `v26.12.23-PT1` (was missing the patch suffix).
+
+          ### Added
+          - **`CHANGELOG.md`** - the project changelog starts here.
+          - **`levels/`** - the five standalone level-art PNGs (*Fungal Hollows, Frozen Hollows, Ember Halls, Void Sanctum, Abyssal Court*), extracted byte-exact from the game file; also attached to this release.
+
+          Release hygiene only - no gameplay, balance or art changes. Saves are unaffected.
+
+          **Play:** https://kn-weather.github.io/Rogue-Tyrants
+          EOF
+
+      - name: Create GitHub release with level-art assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v26.12.23-PT1 >/dev/null 2>&1; then
+            echo "Release v26.12.23-PT1 already exists."
+          else
+            gh release create v26.12.23-PT1 \
+              --title "Critical Elements: Rogue Tyrants v26.12.23-PT1" \
+              --notes-file release-notes.md \
+              levels/*.png
+          fi
