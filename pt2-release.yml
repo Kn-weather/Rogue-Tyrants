@@ -1,0 +1,107 @@
+name: "v26.12.23-PT2 patch & release"
+
+# Applies the v26.12.23-PT2 patch (new raid-member roster + Basic hero) to this repo:
+#   1. runs pt2_patch.py, which rebuilds index.html deterministically from the art in
+#      tools/Character/2D (Basic hero animations, Elven_Archer, Human_Bard_01,
+#      Human_Archmage, Human_Knight_01, Dwarf_Engineer_01, bolt/bomb projectiles),
+#      synthesizes the new 'mage'/'engi' SFX, swaps the embedded ASSETS blob and applies
+#      the gameplay JS edits (shop roster of five hires, ally combat/AI/render, rail HUD,
+#      snapshot fields) — every step asserted, sprite pixels verified against committed
+#      hashes, and the final blob-SHA checked below.
+#   2. tags v26.12.23-PT2 and creates the GitHub release.
+# Idempotent: safe to re-run; every step no-ops when already applied.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/pt2-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pt2-release
+  cancel-in-progress: false
+
+jobs:
+  patch-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Pillow (pinned for byte-identical PNG encoding)
+        run: pip install Pillow==11.3.0
+
+      - name: Build the v26.12.23-PT2 game file
+        run: |
+          python3 pt2_patch.py
+
+      - name: Verify the build (blob-SHA guard)
+        run: |
+          SHA="$(git hash-object index.html)"
+          echo "index.html blob after patch: $SHA"
+          if [ "$SHA" != "eaf93924ae19cee34bb16a67792fa35b8f002849" ]; then
+            echo "::error::index.html does not match the verified v26.12.23-PT2 build (expected blob eaf93924...). Nothing was written; aborting."
+            exit 1
+          fi
+
+      - name: Commit the patch
+        run: |
+          git config user.name  "Kn-weather"
+          git config user.email "302265529+Kn-weather@users.noreply.github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "Nothing to commit - patch already applied."
+          else
+            git commit -m "v26.12.23-PT2 - new raid-member roster: Basic hero as the main hero; Elven Archer, Wandering Bard (ex-Cleric), Oathbound Knight (ex-Tyrant) redrawn from tools/Character/2D; new hires Court Archmage + Dwarf Engineer with bolt/bomb combat, SFX and HUD"
+            git push
+          fi
+
+      - name: Tag v26.12.23-PT2
+        run: |
+          if git ls-remote --exit-code --tags origin refs/tags/v26.12.23-PT2 >/dev/null 2>&1; then
+            echo "Tag v26.12.23-PT2 already exists."
+          else
+            git tag -a v26.12.23-PT2 -m "Critical Elements: Rogue Tyrants v26.12.23-PT2"
+            git push origin v26.12.23-PT2
+          fi
+
+      - name: Write release notes
+        run: |
+          cat > release-notes.md <<'EOF'
+          The party gets a full art overhaul with the new character set from `tools/Character/2D`, and the hireable roster grows from three to five.
+
+          ### Changed
+          - **Main hero replaced with the Basic Hero** — the click-controlled hero is now the armored knight, with real baked animations: 15-frame breathing idle, 13-frame greatsword slash, 8-frame walk cycle.
+          - **Elven Archer** — redrawn from the new `Elven_Archer` art (arrow every 1.4s).
+          - **Wandering Bard** (was Tidecaller Cleric) — `Human_Bard_01`, own idle/strum frames, no more recolored-archer trick. Heals every 5s; Heart Surge still boosts him.
+          - **Oathbound Knight** (was The First Tyrant) — `Human_Knight_01` front-line slam with a baked lunge animation.
+          - Save keys unchanged (`archer` / `cleric` / `king`) — existing saves, shop levels and mid-run snapshots keep working.
+
+          ### Added
+          - **Court Archmage** — new hire: arcane bolt every 2.2s, splashing 50% damage to nearby foes.
+          - **Dwarf Engineer** — new hire: lobbed bomb every 3.5s, area blast with shockwave and screen shake.
+          - New embedded art (`bolt`, `bomb` projectiles; `bard_*`, `mage_*`, `engi_*` frame sets) and synthesized SFX (`mage` zap, `engi` boom).
+          - Mage and Engineer wired through merchant shop, ally rail HUD (now six cards with the pet), run snapshot save/resume, and the pierce/economy augments.
+
+          **Play:** https://kn-weather.github.io/Rogue-Tyrants
+          EOF
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v26.12.23-PT2 >/dev/null 2>&1; then
+            echo "Release v26.12.23-PT2 already exists."
+          else
+            gh release create v26.12.23-PT2 \
+              --title "Critical Elements: Rogue Tyrants v26.12.23-PT2" \
+              --notes-file release-notes.md
+          fi
