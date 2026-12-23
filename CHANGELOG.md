@@ -6,6 +6,33 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.23-PT4] — 2026-12-23
+
+The raid-party update: the delve becomes a 7-slot formation fight, boons stack, every 20th floor ends in a Zone Boss, and the new depths stop wearing the old zone's candles.
+
+### Added
+- **Raid party formation (7 slots).** The hero and all allies now hold formation slots 1–7 — slot 1 is the front line, "the tank position"; slot 7 is the backline. Default order (front → back): Pet, Oathbound Knight, Hero, Silverstorm Sentinel, Oathbreaker Seraph, Gothic Grenadier, Crimson Cleric. Unhired members leave their slot empty.
+  - **Raid rail HUD** (replaces the old ally cards): every fielded member shows **▲/▼ reposition arrows**, an **HP bar with numbers**, a **mana bar with numbers**, **level**, and a **live DPS readout** (HPS for the Cleric). Cards are click-through except the arrows, so the battlefield behind them stays clickable; a small-height media query keeps the rail tidy on short windows.
+  - **The top-left health bar is now the whole party's combined HP.**
+  - **Mana** for every member: regenerates continuously, each attack spends its class cost (tuned so attack cadence ≈ PT3 — haste buffs can now out-pace mana, a real resource decision).
+  - **Members take damage and can fall.** Enemies engage the front-most living member, fight them down, then step over fallen/empty slots to the next (re-ordering the raid mid-fight instantly re-aims every foe). Fallen members show a FALLEN card and **revive at half health on the next floor**; hiring or leveling a fallen ally at the merchant also stands them back up.
+  - **Slot-order aggro**, exactly: foe → slot 1 → slot 2 → … → slot 7, skipping empty and fallen slots (bosses included).
+  - Ally HP scales with their level and depth; the Cleric now heals the **most wounded living member** (hero included) instead of only the hero.
+  - Formation and wounded-ally state persist in the mid-run snapshot (save-compatible with PT3 saves — old snapshots load with the default formation).
+- **Augment stacking.** Eldritch Boons can now be **re-drafted** — duplicates stack and their effects compound (multiplicative for damage/gold/speed/merchant boons, additive for the stat/crit/HP ones; Necromancy stays one-per-run). The pill row collapses stacks into a single chip with a **×N** count, and draft cards show an "OWNED ×N — STACKS" hint.
+- **Zone Boss + Zone Cleared.** Every 20th floor's Tyrant is the **Zone Boss** (×1.75 HP, harder hits, larger frame, gold banner, boss-bar and floor-tag callouts). Slaying it fires the **"— ZONE CLEARED —"** fanfare and a bonus gold burst (×2.5) before the Boon draft and the descent into the next depth's map.
+
+### Fixed
+- **Old-zone decorations no longer haunt the new depths.** Torches and candles are fixtures of the original Sunless Gate art; from floor 21 on (Fungal Hollows and beyond) they are no longer rendered on the hand-built band art (this was the "candles in the new level" bug). Torch/candle glow follows the same gate.
+
+### Notes
+- Hero death still ends the run; allies falling is survivable — that's the tank game.
+- Save key unchanged (`critical_elements_rogue_v1`); existing PT3 saves and shop levels keep working.
+- `pt4_patch.py` — the deterministic PT4 builder: applies all 56 edits to the committed PT3 `index.html` with one-match assertions (chain: PT3 build → `pt4_patch.py`).
+- File size 4.56 MB (was 4.55 MB). Hero feet fix from PT3 is untouched and verified present.
+
+---
+
 ## [v26.12.23-PT3] — 2026-12-23
 
 The first stage of the full 3D-style reskin: the whole cast now uses the rotation-rendered character packs from `tools/Character/3D`, and everyone actually *moves*.
@@ -137,6 +164,7 @@ The "new depths" build: hand-built level art every 20 floors, plus the visual QA
 
 ---
 
-[Unreleased]: https://github.com/Kn-weather/Rogue-Tyrants/compare/v26.12.23-PT2...HEAD
+[Unreleased]: https://github.com/Kn-weather/Rogue-Tyrants/compare/v26.12.23-PT3...HEAD
+[v26.12.23-PT3]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT3
 [v26.12.23-PT2]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT2
 [v26.12.23-PT1]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT1

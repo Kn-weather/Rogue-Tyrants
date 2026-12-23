@@ -7,7 +7,7 @@
 <meta name="description" content="Critical Elements: Rogue Tyrants — a D&amp;D roguelite clicker. Roll the d20, delve the Tyrants' depths, draft eldritch boons, and grow your Guild Tavern between runs." />
 <meta name="theme-color" content="#09090b" />
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.23-PT3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo. -->
+<!-- v26.12.23-PT4 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo. -->
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,6 +85,32 @@
     border:1px solid #c9a13b26;font-size:10px;}
   .ally-card.locked{opacity:.38;filter:grayscale(.9);}
   .ally-cd{height:4px;background:#1c1409;border-radius:2px;overflow:hidden;margin-top:3px;}
+  /* PT4 — raid rail cards (compact: 7 cards must fit beside the battlefield) */
+  .raid-card{width:152px;padding:3px 6px 4px;border-radius:.5rem;background:linear-gradient(180deg,#1e1710c9,#130e08c9);
+    border:1px solid #c9a13b26;font-size:9.5px;line-height:1.15;}
+  .raid-card.locked{opacity:.38;filter:grayscale(.9);}
+  .raid-card.dead{border-color:#7f1d1d66;}
+  .raid-head{display:flex;align-items:center;gap:3px;}
+  .raid-mv{width:14px;height:14px;line-height:12px;text-align:center;border-radius:4px;cursor:pointer;user-select:none;
+    pointer-events:auto;background:#2b2114;border:1px solid #c9a13b44;color:#f0d68a;font-size:9px;}
+  .raid-mv:hover{background:#3a2f1c;filter:brightness(1.25);}
+  .raid-mv.off{opacity:.22;cursor:default;}
+  .raid-hp{height:6px;border-radius:2px;background:#160d08;border:1px solid #8a722055;overflow:hidden;margin-top:2px;}
+  .raid-hp>div{height:100%;background:linear-gradient(180deg,#f8a197,#a02521);transform-origin:left;}
+  .raid-mp{height:4px;border-radius:2px;background:#0d1420;border:1px solid #38bdf844;overflow:hidden;margin-top:1px;}
+  .raid-mp>div{height:100%;background:linear-gradient(90deg,#2563eb,#7dd3fc);transform-origin:left;}
+  .raid-nums{font-family:'JetBrains Mono',monospace;font-size:8.5px;display:flex;justify-content:space-between;color:#d6cfae;}
+  .raid-stat{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#a3e635;display:block;}
+  .raid-stat.heal{color:#7ef0c0;}
+  .raid-slot{font-family:'JetBrains Mono',monospace;font-size:8px;color:#c9a13b;}
+  .raid-dead-tag{color:#f87171;font-weight:700;font-size:9px;margin-top:2px;}
+  .aug-chip .aug-x{font-family:'JetBrains Mono',monospace;color:#f0d68a;font-weight:700;}
+  @media (max-height:560px){   /* short landscape windows: compress the rail */
+    .raid-card{padding:2px 5px 3px;font-size:8.5px;}
+    .raid-mv{width:11px;height:11px;line-height:10px;font-size:8px;}
+    .raid-hp{height:5px;margin-top:1px;} .raid-mp{height:3px;}
+    .raid-nums,.raid-stat{font-size:7.5px;}
+  }
   .ally-cd>div{height:100%;background:#38bdf8;transform-origin:left;}
   .log-line{font-size:10px;line-height:1.35;opacity:.92;text-shadow:0 1px 2px #000;}
   .aug-chip{font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid;background:#1c150ecc;
@@ -221,6 +247,13 @@
     text-shadow:0 0 26px #8a7220cc, 0 2px 4px #000;white-space:nowrap;}
   .banner-biome .bb-sub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#c9a13b;
     margin-top:4px;text-shadow:0 1px 3px #000;white-space:nowrap;}
+  .banner-zone{position:absolute;top:21%;left:50%;transform:translateX(-50%);z-index:17;text-align:center;pointer-events:none;
+    font-family:'Cinzel',serif;font-weight:900;letter-spacing:.26em;color:#f0d68a;font-size:26px;
+    text-shadow:0 0 30px #d4a942, 0 2px 6px #000;animation:zonein 3.4s ease-out forwards;white-space:nowrap;}
+  .banner-zone .bz-sub{display:block;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#c9a13b;margin-top:6px;
+    font-family:'Inter',sans-serif;font-weight:600;text-shadow:0 1px 3px #000;}
+  @keyframes zonein{0%{opacity:0;transform:translateX(-50%) scale(1.5);}14%{opacity:1;transform:translateX(-50%) scale(1);}
+    78%{opacity:1;}100%{opacity:0;}}
   .wb-gold{font-family:'JetBrains Mono',monospace;color:#f0d68a;font-size:26px;font-weight:700;}
   input[type=range]{-webkit-appearance:none;height:5px;background:#1c1409;border-radius:999px;outline:none;}
   input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:999px;
@@ -258,6 +291,7 @@
     #log-box{max-width:46vw;}
     #log-lines{width:auto !important;min-width:0;}
     .ally-card{width:104px;}
+    .raid-card{width:128px;}
     .banner-boss{font-size:16px;}
     .banner-biome .bb-name{font-size:15px;}
   }
@@ -295,11 +329,11 @@
       <div class="px-3 py-2 flex flex-col gap-0.5" id="log-lines" style="min-height:64px;width:280px;"></div>
     </div>
 
-    <div style="position:absolute;right:1.6%;bottom:2.4%;" class="flex flex-col gap-1.5" id="ally-rail"></div>
+    <div style="position:absolute;right:1.6%;bottom:2.4%;pointer-events:none;" class="flex flex-col gap-1" id="ally-rail"></div>
 
     <div style="position:absolute;left:50%;bottom:9%;transform:translateX(-50%);" class="flex gap-1.5 flex-wrap justify-center max-w-[70%]" id="aug-row"></div>
 
-    <div class="hud-bar" style="position:absolute;right:1.6%;top:24%;padding:5px;display:flex;flex-direction:column;gap:4px;align-items:stretch;">
+    <div class="hud-bar" style="position:absolute;left:1.6%;bottom:calc(2.2% + 92px);padding:5px;display:flex;flex-direction:column;gap:4px;align-items:stretch;">
       <button class="btn btn-ghost btn-sm" id="btn-retreat" style="width:100%;">🏳️ Retreat</button>
       <button class="btn btn-ghost btn-xs" id="btn-sound" style="width:100%;">🔊</button>
     </div>
@@ -342,7 +376,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.23-PT3
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.23-PT4
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -352,7 +386,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.23-PT3',
+  version: 'v26.12.23-PT4',
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
   templateCredit: 'Idle Clicker Template by Vegetato (vegetato.itch.io)',
@@ -463,7 +497,10 @@ function draftTierWeights(floor) { // ramps toward gold/prismatic with depth
 }
 function rollDraft(exclude) {
   const w = draftTierWeights(Run.floor);
-  const pool = AUGMENTS.filter(a => !(exclude || []).includes(a.id));
+  /* PT4 — boons stack: owned picks can be drafted again (effects compound),
+     except Necromancy (one pet is plenty). */
+  const hard = (exclude || []).concat(Run.augments.includes('necro') ? ['necro'] : []);
+  const pool = AUGMENTS.filter(a => !hard.includes(a.id));
   const safe = pool.length >= 3 ? pool : AUGMENTS.filter(a => a.id === 'resolve' || true);
   const chosen = [];
   const tiers = ['iron','gold','pris'];
@@ -705,6 +742,81 @@ function hardReset() {
    Values match the template's own spawn Ys (enemies 138, boss 123, chest 132). */
 const WORLD = { groundY: 216, enemyY: 202, bossY: 195, chestY: 188, heroX: 128, spawnX: 660 };
 
+/* ── RAID PARTY (PT4) ──────────────────────────────────────────────
+   7 formation slots. Slot 1 is the front line — "the tank position".
+   Foes engage the front-most living member, fight them down, then step
+   over fallen / empty slots to the next member. Slot 7 is the backline.
+   Default order: 1 pet · 2 knight · 3 hero · 4 archer · 5 mage · 6 engineer · 7 healer. */
+const SLOT_X = { 7:16, 6:46, 5:78, 4:106, 3:132, 2:176, 1:228 };     // canvas x per slot (back → front)
+const RAID_DEFAULT = { necro:1, king:2, hero:3, archer:4, mage:5, engineer:6, cleric:7 };
+const RAID_MEMBERS = {
+  hero:     { name:'Hero',      icon:'⚔️', anim:'player', yOff:8, role:'dps'  },
+  necro:    { name:'Pet',       icon:'👻', anim:'pet',    yOff:0, role:'dps'  },
+  king:     { name:'Knight',    icon:'🛡️', anim:'king',   yOff:0, role:'tank' },
+  archer:   { name:'Sentinel',  icon:'❄️', anim:'archer', yOff:0, role:'dps'  },
+  mage:     { name:'Seraph',    icon:'🪄', anim:'mage',   yOff:0, role:'dps'  },
+  engineer: { name:'Grenadier', icon:'💣', anim:'engi',   yOff:0, role:'dps'  },
+  cleric:   { name:'Cleric',    icon:'✨', anim:'bard',   yOff:0, role:'heal' },
+};
+const RAID_MANA = {   // regen per second / attack cost — tuned so cadence ≈ PT3
+  hero:     { regen:22, cost:5  },
+  necro:    { regen:11, cost:18 },
+  king:     { regen:13, cost:30 },
+  archer:   { regen:11, cost:15 },
+  mage:     { regen:10, cost:22 },
+  engineer: { regen:9,  cost:30 },
+  cleric:   { regen:8,  cost:40 },
+};
+function raidActive(k) { return k === 'hero' ? true : (Run && Run.allies[k] ? Run.allies[k].lvl > 0 : false); }
+function raidM(k) { return k === 'hero' ? Run.hero : Run.allies[k]; }
+function raidMemberAtSlot(s) { for (const k in Run.raid.slots) if (Run.raid.slots[k] === s) return k; return null; }
+function raidAlive(k) { return raidActive(k) && !raidM(k).dead; }
+function raidOrder() { const out = []; for (let s = 1; s <= 7; s++) { const k = raidMemberAtSlot(s); if (k && raidAlive(k)) out.push(k); } return out; }
+function raidFront() { return raidOrder()[0] || null; }
+function raidSlotX(k) { return SLOT_X[Run.raid.slots[k]] || 128; }
+function raidTotalHp() { let hp = 0, max = 0; for (const k in RAID_MEMBERS) { if (!raidActive(k)) continue; const m = raidM(k); hp += Math.max(0, m.hp); max += m.max; } return { hp, max: max || 1 }; }
+function allyMaxHp(k, lvl, floor) {
+  if (k === 'king') return Math.round(70 + 30 * (lvl - 1) + 12 * (floor - 1));   // the tank
+  if (k === 'necro') return Math.round(26 + 10 * (floor - 1));                   // the pet
+  return Math.round(40 + 20 * (lvl - 1) + 8 * (floor - 1));                      // the rest
+}
+function raidTally(k, v) { const m = raidM(k); if (!m.log) m.log = []; m.log.push({ t: now(), v }); if (m.log.length > 40) m.log.splice(0, 20); }
+function raidDps(k) { const m = raidM(k); if (!m.log || !m.log.length) return 0; const cut = now() - 5000; let s = 0; for (const e of m.log) if (e.t >= cut) s += e.v; return s / 5; }
+function moveRaidMember(k, dir) {   // dir -1 = toward the tank slot, +1 = fall back
+  const r = Run; if (!r || r.endedBy || !r.raid) return;
+  const s = r.raid.slots[k], ns = s + dir;
+  if (ns < 1 || ns > 7) return;
+  const occ = raidMemberAtSlot(ns);
+  if (occ && occ !== k) r.raid.slots[occ] = s;    // swap with whoever holds the slot
+  r.raid.slots[k] = ns;
+  applyRaidLayout();
+  AudioSys.play('upgrade', 1.6);
+  logLine(`🛗 <b>${RAID_MEMBERS[k].name}</b> ${dir < 0 ? 'steps up' : 'falls back'} to slot ${ns}${ns === 1 ? ' — the tank position!' : ''}.`, 'text-stone-300');
+  UI.hud();
+}
+function applyRaidLayout() { WORLD.heroX = raidSlotX('hero'); }
+function initRaidMembers(revive) {
+  /* (re)compute ally HP pools — on run start, hires, level-ups and floor
+     advances. revive=true stands fallen members back up (fresh hires full,
+     survivors half). revive=false (snapshot restore) keeps the honest state. */
+  const r = Run;
+  for (const k of ['necro', 'king', 'archer', 'mage', 'engineer', 'cleric']) {
+    const m = r.allies[k];
+    const wasMax = m.max || 0;
+    m.max = m.lvl > 0 ? allyMaxHp(k, m.lvl, r.floor) : 0;
+    if (m.lvl <= 0) { m.hp = 0; m.dead = true; }
+    else if (revive) {
+      if (wasMax === 0) { m.dead = false; m.hp = m.max; }
+      else if (m.dead || m.hp <= 0) { m.dead = false; m.hp = Math.round(m.max * 0.5); }
+      else m.hp = Math.min(m.max, m.hp + Math.max(0, m.max - wasMax));
+    } else { m.hp = clamp(m.hp || 0, 0, m.max); m.dead = m.hp <= 0; }
+    if (m.mana === undefined || m.mana === null) m.mana = 30;
+    if (!m.log) m.log = [];
+  }
+  if (r.hero.mana === undefined || r.hero.mana === null) r.hero.mana = 40;
+  if (!r.hero.log) r.hero.log = [];
+}
+
 function newRun(opts) {
   const r = {
     floor: 1, phase: 1,
@@ -712,8 +824,9 @@ function newRun(opts) {
     combo: 0, comboT: 0, clickCount: 0, clickThrottle: 0,
     shop: {}, augments: [],
     stats: { STR:10, DEX:10, CON:10, CHA:10 },
-    hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0 },
-    allies: { archer:{lvl:0,cd:0}, king:{lvl:0,cd:0}, cleric:{lvl:0,cd:0}, mage:{lvl:0,cd:0}, engineer:{lvl:0,cd:0}, necro:{lvl:0,cd:0} },
+    hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:40, dead:false, log:[] },
+    allies: { archer:{lvl:0,cd:0,animT:0,hp:0,max:0,mana:0,dead:true,hurtT:0,log:[]}, king:{lvl:0,cd:0,animT:0,hp:0,max:0,mana:0,dead:true,hurtT:0,log:[]}, cleric:{lvl:0,cd:0,animT:0,hp:0,max:0,mana:0,dead:true,hurtT:0,log:[]}, mage:{lvl:0,cd:0,animT:0,hp:0,max:0,mana:0,dead:true,hurtT:0,log:[]}, engineer:{lvl:0,cd:0,animT:0,hp:0,max:0,mana:0,dead:true,hurtT:0,log:[]}, necro:{lvl:0,cd:0,animT:0,hp:0,max:0,mana:0,dead:true,hurtT:0,log:[]} },
+    raid: { slots: Object.assign({}, RAID_DEFAULT) },   // PT4: 7-slot formation (1 = front/tank)
     enemies: [], queue: [], coins: [], arrows: [], bombs: [], parts: [], floats: [],
     chest: null, gd20: null, gd20Next: now() + 25000,
     buffs: [], dmTimer: 42, dmCooldownUntil: 0,
@@ -725,7 +838,9 @@ function newRun(opts) {
   else {
     if (Meta.perks.owner) { r.shop.blade = 1; r.gold += 60; }
     recalcRun(); r.hero.hp = r.hero.max;
+    initRaidMembers(true);
   }
+  applyRaidLayout();
   recalcRun(); r.hero.hp = Math.min(r.hero.hp || r.hero.max, r.hero.max);
   Bg.enter(r.floor, true);   // biome init (silent — banners fire on band changes)
   beginPhase();
@@ -735,23 +850,24 @@ function newRun(opts) {
 /* derived multipliers from perks + augments + buffs */
 function recalcRun() {
   const r = Run, P = Meta.perks, has = id => r.augments.includes(id);
+  const st = id => r.augments.filter(x => x === id).length;   // PT4: stacked boon count
   const buffMult = (key) => r.buffs.reduce((m, b) => m * (b[key] || 1), 1);
   const c = r.calc = {};
   c.clickBase  = 2 + (r.shop.blade || 0) + statMod(r.stats.STR);
-  c.dmgMult    = (P.hardened ? 1.15 : 1) * (has('dual') ? 1.25 : 1) * buffMult('dmgMult');
-  c.critT      = clamp(20 - statMod(r.stats.DEX) - (P.overclock ? 1 : 0) - (has('loaded') ? 1 : 0)
+  c.dmgMult    = (P.hardened ? 1.15 : 1) * Math.pow(1.25, st('dual')) * buffMult('dmgMult');
+  c.critT      = clamp(20 - statMod(r.stats.DEX) - (P.overclock ? 1 : 0) - st('loaded')
                        - r.buffs.reduce((s, b) => s + (b.critPlus || 0), 0), 15, 20);
-  c.critMult   = 5 + (P.ascendant ? 1 : 0) + (has('archfiend') ? 3 : 0);
-  c.critDmgMult= c.critMult * (has('savage') ? 1.2 : 1);
-  c.fumbleIgnore = (P.lucky ? 0.5 : 0) + (has('luck') ? 0.5 : 0);
+  c.critMult   = 5 + (P.ascendant ? 1 : 0) + 3 * st('archfiend');
+  c.critDmgMult= c.critMult * (1 + 0.2 * st('savage'));
+  c.fumbleIgnore = (P.lucky ? 0.5 : 0) + 0.5 * st('luck');
   if (c.fumbleIgnore > 0.7) c.fumbleIgnore = 0.75;
-  c.comboWindow = has('steady') ? 3 : 1.5;
-  c.goldMult    = (has('tongue') ? 1.2 : 1) * buffMult('goldMult');
-  c.allyDmg     = (P.commander ? 1.25 : 1) * (has('pierce') ? 1.25 : 1) * buffMult('allyMult');
-  c.allySpeed   = (1 + 0.25 * (P.quickdraw || 0)) * (has('economy') ? 1.5 : 1) * buffMult('allySpeed');
-  c.merchantMult= (has('chrono') ? 0.75 : 1);
-  c.maxHp       = 50 + (r.shop.guard || 0) * 15 + statMod(r.stats.CON) * 5 + (has('resolve') ? 60 : 0);
-  c.clericMult  = has('heartsurg') ? 2 : 1;
+  c.comboWindow = st('steady') ? 3 : 1.5;
+  c.goldMult    = Math.pow(1.2, st('tongue')) * buffMult('goldMult');
+  c.allyDmg     = (P.commander ? 1.25 : 1) * Math.pow(1.25, st('pierce')) * buffMult('allyMult');
+  c.allySpeed   = (1 + 0.25 * (P.quickdraw || 0)) * Math.pow(1.5, st('economy')) * buffMult('allySpeed');
+  c.merchantMult= Math.max(0.25, Math.pow(0.75, st('chrono')));
+  c.maxHp       = 50 + (r.shop.guard || 0) * 15 + statMod(r.stats.CON) * 5 + 60 * st('resolve');
+  c.clericMult  = 1 + st('heartsurg');
   c.foeDmg      = buffMult('foeDmg');
   const prevMax = r.hero.max || c.maxHp;
   if (c.maxHp !== prevMax) { r.hero.hp += (c.maxHp - prevMax); }
@@ -769,6 +885,14 @@ function applySnapshot(s) {
   for (const a of ['archer','king','cleric','mage','engineer']) r.allies[a].lvl = (s.allies && s.allies[a]) || 0;
   r.allies.necro.lvl = r.augments.includes('necro') ? 1 : 0;
   r.hero.hp = s.hp; recalcRun();
+  if (s.raid && s.raid.slots) {   // PT4: formation + wounded allies persist in snapshots
+    const sl = s.raid.slots, vals = Object.values(sl);
+    if (vals.length === 7 && vals.every(v => v >= 1 && v <= 7) && new Set(vals).size === 7)
+      r.raid.slots = Object.assign({}, sl);
+    if (s.raid.allyHp) for (const k in s.raid.allyHp) if (r.allies[k]) r.allies[k].hp = s.raid.allyHp[k] || 0;
+  }
+  initRaidMembers(false);
+  applyRaidLayout();
 }
 function serializeRun() {
   const r = Run;
@@ -777,6 +901,8 @@ function serializeRun() {
     kills:r.kills, crits:r.crits, fumbles:r.fumbles, bossKills:r.bossKills, bestCombo:r.bestCombo,
     allies:{ archer:r.allies.archer.lvl, king:r.allies.king.lvl, cleric:r.allies.cleric.lvl, mage:r.allies.mage.lvl, engineer:r.allies.engineer.lvl },
     hp:Math.max(1, r.hero.hp), startedAt:r.startedAt, nextBuffQueue:r.nextBuffQueue,
+    raid:{ slots:(r.raid ? Object.assign({}, r.raid.slots) : Object.assign({}, RAID_DEFAULT)),
+           allyHp:{ archer:r.allies.archer.hp||0, king:r.allies.king.hp||0, cleric:r.allies.cleric.hp||0, mage:r.allies.mage.hp||0, engineer:r.allies.engineer.hp||0, necro:r.allies.necro.hp||0 } },
   };
 }
 
@@ -788,8 +914,9 @@ function beginPhase() {
   let comp = [];
   if (isBoss) {
     comp = [{ type:'boss' }];
-    UI.bossBanner(r.floor);
-    AudioSys.play('boss_roar', 0.9);
+    const zone = r.floor % 20 === 0;   // PT4: every 20th floor ends in the Zone Boss
+    UI.bossBanner(r.floor, zone);
+    AudioSys.play('boss_roar', zone ? 1 : 0.9);
   } else {
     const n = 1 + Math.min(2, Math.floor((r.phase + r.floor) / 7));
     let pool = ['skeleton', 'bat'];
@@ -804,7 +931,9 @@ function beginPhase() {
   }
   r.phaseTarget = comp.filter(c => c.type !== 'chest').length || 1;
   r.queue = comp.map((c, i) => ({ ...c, delay: i * 0.9 + 0.35 }));
-  logLine(isBoss ? `☠️ <b>Floor ${r.floor} Tyrant approaches…</b>` : `Wave of foes shuffles in…`, 'text-red-300');
+  logLine(isBoss ? (r.floor % 20 === 0
+      ? `☠️ <b>The ZONE BOSS of ${Bg.cur().name} awakens!</b>`
+      : `☠️ <b>Floor ${r.floor} Tyrant approaches…</b>`) : `Wave of foes shuffles in…`, 'text-red-300');
 }
 
 function spawnEnemy(type) {
@@ -819,11 +948,12 @@ function spawnEnemy(type) {
 
 function spawnBoss() {
   const r = Run;
-  const hp = Math.round((130 + 55 * (r.floor - 1)) * (1 + 0.12 * (r.floor - 1)));
+  const zone = r.floor % 20 === 0;   // PT4: the 20th-floor Tyrant is the Zone Boss
+  const hp = Math.round((130 + 55 * (r.floor - 1)) * (1 + 0.12 * (r.floor - 1)) * (zone ? 1.75 : 1));
   r.enemies.push({
     type:'boss', x: WORLD.spawnX, y: WORLD.bossY, hp, max: hp,
     state:'walk', animT:0, hurtT:0, tele:0, dead:false, deathT:0, fly:false,
-    summonT: 8, enraged: false, scale: 1.0,   /* PT3: boss art embedded at final size */
+    summonT: 8, enraged: false, scale: zone ? 1.12 : 1.0, zone,   /* PT3: boss art embedded at final size */
   });
 }
 
@@ -834,7 +964,7 @@ function spawnChest() {
 /* ── click attack (the clicker core) ───────────────────────────── */
 function heroAttack(target) {
   const r = Run, t = now();
-  if (r.hero.stunUntil > t || r.clickThrottle > 0 || !target || target.dead) return;
+  if (r.hero.stunUntil > t || r.clickThrottle > 0 || !target || target.dead || r.hero.dead) return;
   r.clickThrottle = 0.25;
   r.clickCount++;
   r.hero.anim = 'attack'; r.hero.animT = 0;
@@ -859,13 +989,19 @@ function heroAttack(target) {
     r.calc.clickBase * r.calc.dmgMult * (0.9 + (roll - 1) * 0.033) * (isCrit ? r.calc.critDmgMult : 1)
   ));
   dealDamage(target, dmg, isCrit, roll);
+  raidTally('hero', dmg);
+  r.hero.mana = Math.max(0, (r.hero.mana || 0) - RAID_MANA.hero.cost);
   if (isCrit) {
     r.crits++; Run.shake = 6;
     if (r.augments.includes('fireball')) {
-      for (const e of r.enemies) if (e !== target && !e.dead)
-        dealDamage(e, Math.max(1, Math.round(dmg * 0.5)), false, null, true);
+      const splash = Math.min(1, 0.5 * r.augments.filter(x => x === 'fireball').length);   // PT4: stacks
+      for (const e of r.enemies) if (e !== target && !e.dead) {
+        const sd = Math.max(1, Math.round(dmg * splash));
+        dealDamage(e, sd, false, null, true);
+        raidTally('hero', sd);
+      }
     }
-    if (r.augments.includes('vamp')) healHero(Math.round(r.hero.max * 0.05));
+    if (r.augments.includes('vamp')) healHero(Math.round(r.hero.max * 0.05 * r.augments.filter(x => x === 'vamp').length));
   }
   // combo
   r.combo++; r.comboT = r.calc.comboWindow;
@@ -891,9 +1027,15 @@ function killEnemy(e) {
   if (e.type === 'boss') {
     r.bossKills++;
     AudioSys.play('boss_die');
-    const total = Math.round((15 + 12 * r.floor) * r.calc.goldMult);
+    const zone = !!e.zone;
+    const total = Math.round((15 + 12 * r.floor) * (zone ? 2.5 : 1) * r.calc.goldMult);
     spawnCoinsBurst(total, e.x, e.y - 20, true);
-    logLine(`👑 <b>The Floor ${r.floor} Tyrant falls!</b> +${fmt(total)} gold scattered.`, 'text-amber-300');
+    if (zone) {
+      UI.zoneCleared(Bg.cur());   // PT4: the zone is cleared before the new depth opens
+      logLine(`👑 <b>THE ZONE BOSS FALLS — ${Bg.cur().name.toUpperCase()} IS CLEARED!</b> +${fmt(total)} gold scattered.`, 'text-amber-300');
+    } else {
+      logLine(`👑 <b>The Floor ${r.floor} Tyrant falls!</b> +${fmt(total)} gold scattered.`, 'text-amber-300');
+    }
     floorCleared();
     return;
   }
@@ -958,6 +1100,56 @@ function healHero(amount) {
   UI.hud();
 }
 
+/* ── raid members: damage & healing (PT4) ─────────────────────── */
+function damageMember(k, d) {
+  const r = Run; if (!r || r.endedBy) return;
+  if (k === 'hero') { damageHero(d); return; }
+  const m = r.allies[k];
+  if (!m || m.lvl <= 0 || m.dead) return;
+  const dmg = Math.max(1, Math.round(d * r.calc.foeDmg));
+  m.hp -= dmg; m.hurtT = 0.25;
+  addFloat(raidSlotX(k) + R(-4, 8), WORLD.groundY - 76, `-${dmg}`, '#f87171', false, 0.8, 11);
+  r.shake = Math.min(6, 2 + dmg / 6);
+  AudioSys.play('swing', 0.45);
+  UI.hurtFlash();
+  if (m.hp <= 0) {
+    m.hp = 0; m.dead = true;
+    logLine(`☠️ <b>${RAID_MEMBERS[k].name} falls!</b> The line buckles…`, 'text-red-400');
+    AudioSys.play('die_skeleton', 0.8);
+  }
+  UI.hud();
+}
+function healMember(k, amount) {
+  const r = Run; if (!r) return 0;
+  if (k === 'hero') { const before = r.hero.hp; healHero(amount); return Math.max(0, r.hero.hp - before); }
+  const m = r.allies[k];
+  if (!m || m.lvl <= 0 || m.dead || m.hp >= m.max) return 0;
+  const amt = Math.min(m.max - m.hp, Math.round(amount));
+  m.hp += amt;
+  addFloat(raidSlotX(k), WORLD.groundY - 82, `+${amt}`, '#4ade80', false, 0.8, 10);
+  UI.hud();
+  return amt;
+}
+function lowestHpMember() {
+  let best = null, bp = 0.999;   // nobody at full health wants the heal
+  for (const k in RAID_MEMBERS) {
+    if (!raidAlive(k)) continue;
+    const m = raidM(k);
+    const p = m.hp / (m.max || 1);
+    if (p < bp) { bp = p; best = k; }
+  }
+  return best;
+}
+function fullPartyHeal() {
+  for (const k in RAID_MEMBERS) {
+    if (!raidActive(k)) continue;
+    if (k === 'hero') { healHero(9999); continue; }
+    const m = raidM(k);
+    if (m.lvl > 0 && !m.dead) m.hp = m.max;
+  }
+  UI.hud();
+}
+
 /* ── coins (template physics: bounce, settle, magnet) ─────────── */
 function spawnCoinsBurst(total, x, y, big) {
   const r = Run;
@@ -1000,70 +1192,88 @@ function updateCoins(dt) {
 function updateAllies(dt) {
   const r = Run, a = r.allies, c = r.calc;
   const front = r.enemies.filter(e => !e.dead).sort((x, y) => x.x - y.x)[0];
-  // every ally's animation clock ticks with the fight (PT3)
-  for (const k of ['archer', 'king', 'cleric', 'mage', 'engineer', 'necro']) a[k].animT += dt;
+  /* PT4 — every fielded member's clock ticks: mana regen, attack anims, hurt
+     flash (the hero's own animT/hurtT are ticked in updateRun). */
+  for (const k in RAID_MEMBERS) {
+    const m = raidM(k);
+    if (!raidActive(k)) continue;
+    if (k !== 'hero') { m.animT += dt; if (m.hurtT > 0) m.hurtT -= dt; }
+    m.mana = clamp((m.mana || 0) + RAID_MANA[k].regen * dt, 0, 100);
+  }
+  const cast = (k) => {   // alive + enough mana; spends the cost on success
+    if (!raidAlive(k)) return false;
+    const m = raidM(k), mn = RAID_MANA[k];
+    if ((m.mana || 0) < mn.cost) return false;
+    m.mana -= mn.cost;
+    return true;
+  };
   // Sentinel — ice shard every 1.4s
   if (a.archer.lvl > 0 && front) {
     a.archer.cd -= dt * c.allySpeed;
-    if (a.archer.cd <= 0) {
+    if (a.archer.cd <= 0 && cast('archer')) {
       a.archer.cd = 1.4; a.archer.animT = 0;
       const dmg = Math.max(1, Math.round((6 + 3 * (a.archer.lvl - 1)) * c.allyDmg));
-      r.arrows.push({ x: 78, y: WORLD.groundY - 44, tx: front, dmg, speed: 330, spr: 'shard' });
+      r.arrows.push({ x: raidSlotX('archer'), y: WORLD.groundY - 44, tx: front, dmg, speed: 330, spr: 'shard', by: 'archer' });
       AudioSys.play('archer');
     }
   }
-  // Knight — slam when a foe is in range
+  // Knight — slam when a foe is in range of his slot
   if (a.king.lvl > 0) {
-    const near = r.enemies.filter(e => !e.dead && Math.abs(e.x - 200) < 95);
+    const kx = raidSlotX('king') + 44;
+    const near = r.enemies.filter(e => !e.dead && Math.abs(e.x - kx) < 95);
     a.king.cd -= dt * c.allySpeed;
-    if (near.length && a.king.cd <= 0) {
+    if (near.length && a.king.cd <= 0 && cast('king')) {
       a.king.cd = 2.6; a.king.animT = 0;
       const dmg = Math.max(2, Math.round((14 + 8 * (a.king.lvl - 1)) * c.allyDmg));
       r.shake = Math.max(r.shake, 4);
-      shockwave(200, WORLD.groundY - 8);
+      shockwave(raidSlotX('king'), WORLD.groundY - 8);
       AudioSys.play('king');
-      for (const e of near) dealDamage(e, dmg, false, null);
+      for (const e of near) { dealDamage(e, dmg, false, null); raidTally('king', dmg); }
       logLine(`🛡️ The Oathbound Knight slams — ${near.length} foe${near.length > 1 ? 's' : ''} stagger!`, 'text-stone-300');
     }
   }
-  // Bard — heal every 5s
+  // Cleric — heals the most wounded living member every 5s
   if (a.cleric.lvl > 0) {
     a.cleric.cd -= dt;
     if (a.cleric.cd <= 0) {
-      a.cleric.cd = 5; a.cleric.animT = 0;
-      if (r.hero.hp < r.hero.max) {
-        healHero(Math.round((8 + 2 * (a.cleric.lvl - 1)) * c.clericMult + r.floor));
-        healOrb(16, WORLD.groundY - 40);
-      }
+      const tgt = lowestHpMember();
+      if (tgt && cast('cleric')) {
+        a.cleric.cd = 5; a.cleric.animT = 0;
+        const amt = Math.round((8 + 2 * (a.cleric.lvl - 1)) * c.clericMult + r.floor);
+        const done = healMember(tgt, amt);
+        if (done > 0) { raidTally('cleric', done); healOrb(raidSlotX(tgt), WORLD.groundY - 40); }
+      } else if (!tgt) a.cleric.cd = 1;   // nobody hurt — look again in a second, keep the mana
     }
   }
-  // Archmage — arcane bolt every 2.2s (splashes nearby foes)
+  // Seraph — arcane bolt every 2.2s (splashes nearby foes)
   if (a.mage.lvl > 0 && front) {
     a.mage.cd -= dt * c.allySpeed;
-    if (a.mage.cd <= 0) {
+    if (a.mage.cd <= 0 && cast('mage')) {
       a.mage.cd = 2.2; a.mage.animT = 0;
       const dmg = Math.max(2, Math.round((10 + 5 * (a.mage.lvl - 1)) * c.allyDmg));
-      r.arrows.push({ x: 106, y: WORLD.groundY - 52, tx: front, dmg, speed: 400, spr: 'bolt' });
+      r.arrows.push({ x: raidSlotX('mage'), y: WORLD.groundY - 52, tx: front, dmg, speed: 400, spr: 'bolt', by: 'mage' });
       AudioSys.play('mage', R(0.95, 1.08));
     }
   }
-  // Dwarf Engineer — lobbed bomb every 3.5s (area blast)
+  // Grenadier — lobbed bomb every 3.5s (area blast)
   if (a.engineer.lvl > 0 && front) {
     a.engineer.cd -= dt * c.allySpeed;
-    if (a.engineer.cd <= 0) {
+    if (a.engineer.cd <= 0 && cast('engineer')) {
       a.engineer.cd = 3.5; a.engineer.animT = 0;
       const dmg = Math.max(3, Math.round((12 + 6 * (a.engineer.lvl - 1)) * c.allyDmg));
-      r.bombs.push({ x: 46, y: WORLD.groundY - 54, tx: front, dmg, t: 0, dur: 0.9, fromX: 46, fromY: WORLD.groundY - 54, lastX: 560 });
+      const bx = raidSlotX('engineer');
+      r.bombs.push({ x: bx, y: WORLD.groundY - 54, tx: front, dmg, t: 0, dur: 0.9, fromX: bx, fromY: WORLD.groundY - 54, lastX: 560, by: 'engineer' });
       AudioSys.play('engi', 0.92);
     }
   }
-  // Necromancy pet — swings at front
-  if (a.necro.lvl > 0 && front && front.x < 470) {
+  // Necromancy pet — swings at the front rank
+  if (a.necro.lvl > 0 && front && front.x < raidSlotX('necro') + 240) {
     a.necro.cd -= dt * c.allySpeed;
-    if (a.necro.cd <= 0) {
+    if (a.necro.cd <= 0 && cast('necro')) {
       a.necro.cd = 1.8; a.necro.animT = 0;
       const dmg = Math.max(1, Math.round(6 * c.allyDmg));
       dealDamage(front, dmg, false, null);
+      raidTally('necro', dmg);
       spark(front.x, front.y - 26, '#a3e635', 4);
     }
   }
@@ -1077,12 +1287,17 @@ function updateAllies(dt) {
     const step = ar.speed * dt;
     if (dist < step + 8) {
       ar.done = true; dealDamage(tgt, ar.dmg, false, null);
+      if (ar.by) raidTally(ar.by, ar.dmg);
       addFloat(tgt.x, tgt.y - 70, String(ar.dmg), '#93c5fd', false, 0.6, 9);
       if (ar.spr === 'bolt') {   // sanguine splash
         spark(tgt.x, tgt.y - 30, '#fb7185', 8);
         for (const e of r.enemies) {
           if (e === tgt || e.dead) continue;
-          if (Math.abs(e.x - tgt.x) < 52) dealDamage(e, Math.max(1, Math.round(ar.dmg * 0.5)), false, null);
+          if (Math.abs(e.x - tgt.x) < 52) {
+            const sd = Math.max(1, Math.round(ar.dmg * 0.5));
+            dealDamage(e, sd, false, null);
+            if (ar.by) raidTally(ar.by, sd);
+          }
         }
       }
     } else { ar.x += dx / dist * step; ar.y += dy / dist * step; ar.ang = Math.atan2(dy, dx); }
@@ -1106,7 +1321,7 @@ function updateAllies(dt) {
       spark(ix, iy - 20, '#fbbf24', 10);
       AudioSys.play('engi', R(0.85, 0.95));
       const hit = r.enemies.filter(e => !e.dead && Math.abs(e.x - ix) < 64);
-      for (const e of hit) dealDamage(e, bm.dmg, false, null);
+      for (const e of hit) { dealDamage(e, bm.dmg, false, null); if (bm.by) raidTally(bm.by, bm.dmg); }
       logLine(`💣 The Gothic Grenadier's bomb blasts ${hit.length} foe${hit.length === 1 ? '' : 's'}!`, 'text-stone-300');
     }
   }
@@ -1116,12 +1331,17 @@ function updateAllies(dt) {
 /* ── enemy AI ──────────────────────────────────────────────────── */
 function updateEnemies(dt) {
   const r = Run;
-  const stopX = r.allies.king.lvl > 0 ? 244 : 180;
   for (const e of r.enemies) {
     e.animT += dt;
     if (e.hurtT > 0) e.hurtT -= dt;
     if (e.dead) { e.deathT += dt; continue; }
     if (e.fly) e.wob += dt * 3;
+    /* PT4 raid aggro — foes engage the front-most LIVING party member (slot 1
+       first), fight that member down, then step over the fallen / empty slots.
+       Re-ordering the raid instantly re-aims every foe — that's the tank game. */
+    const tgt = raidFront();
+    const stopX = tgt ? raidSlotX(tgt) + 42 : 180;
+    if (e.state === 'attack' && e.x > stopX + 6) { e.state = 'walk'; e.tele = 0; }   // target fell — advance
     if (e.state === 'walk') {
       const spd = FOES[e.type] ? FOES[e.type].spd : 26;
       e.x -= (e.type === 'boss' ? 20 : spd) * dt;
@@ -1144,8 +1364,9 @@ function updateEnemies(dt) {
       }
       if (e.tele >= rate) {
         e.tele = 0; e.lungeT = 0.18;
-        const dmg = e.type === 'boss' ? 14 + 3 * r.floor : (f ? f.dmg(r.floor) : 4);
-        damageHero(dmg);
+        const dmg = e.type === 'boss' ? (e.zone ? 20 + 5 * r.floor : 14 + 3 * r.floor) : (f ? f.dmg(r.floor) : 4);
+        if (tgt) damageMember(tgt, dmg);
+        else damageHero(dmg);
       }
     }
     if (e.lungeT > 0) { e.lungeT -= dt; }
@@ -1188,7 +1409,7 @@ function clickGD20() {
   const r = Run;
   const b = weighted(GD20_BUFFS);
   r.gd20 = null;
-  if (b.heal) { healHero(9999); }
+  if (b.heal) { healHero(9999); fullPartyHeal(); }
   else {
     r.buffs.push({ id:b.id, name:b.name, icon:b.icon, desc:b.desc, ...b, until: now() + b.dur * 1000 });
     recalcRun();
@@ -1213,7 +1434,7 @@ function dmResolve(enc, which) {
   const ch = which === 'a' ? enc.a : enc.b;
   const statLabel = ch.stat === 'INTISH' ? 'Lore' : ch.stat;
   const statVal = ch.stat === 'INTISH' ? statMod(Run.stats.CHA) : statMod(Run.stats[ch.stat]);
-  const keen = Run.augments.includes('keen') ? 2 : 0;
+  const keen = 2 * Run.augments.filter(x => x === 'keen').length;
   const roll = d20();
   const total = roll + statVal + keen;
   const win = total >= ch.dc || roll === 20;
@@ -1569,10 +1790,14 @@ function render(dt) {
   if (Bg.canvas) ctx.drawImage(Bg.canvas, 0, 0);
   else if (SPR.level) ctx.drawImage(SPR.level, -110, 0);
 
-  /* — torches & candles (flames re-lit per biome) — */
+  /* — torches & candles: fixtures of the original Sunless Gate art only.
+     PT4 fix: the hand-built band art carries its own lighting, so the old
+     zone's candles no longer render in later biomes. — */
   const b = Bg.cur();
-  for (const t of TORCHES) { const f = frameOf('flame', bgT); if (f) ctx.drawImage(f, t.x, t.y); }
-  for (const c of CANDLES) { const f = frameOf('candle', bgT); if (f) ctx.drawImage(f, c.x, c.y); }
+  if (Bg.idx === 0) {
+    for (const t of TORCHES) { const f = frameOf('flame', bgT); if (f) ctx.drawImage(f, t.x, t.y); }
+    for (const c of CANDLES) { const f = frameOf('candle', bgT); if (f) ctx.drawImage(f, c.x, c.y); }
+  }
 
   /* — chest — */
   if (r && r.chest) {
@@ -1587,9 +1812,8 @@ function render(dt) {
     /* — enemies (rightmost drawn first, left in front) — */
     const foes = [...r.enemies].sort((a, b) => b.x - a.x);
     for (const e of foes) drawEnemy(e);
-    /* — allies & hero — */
-    drawAllies();
-    drawHero();
+    /* — the raid party (PT4: slot formation, backline painted first) — */
+    drawParty();
     for (const c of r.coins) if (!c.settled) drawCoin(c);
     /* — arrows & bolts (sprite tip points right: rotate to the travel angle) — */
     for (const ar of r.arrows) {
@@ -1642,8 +1866,10 @@ function render(dt) {
 
   /* — light glows (additive, biome-tinted) — */
   ctx.globalCompositeOperation = 'lighter';
-  for (const t of TORCHES) glow(t.x + 20, t.y + 40, 80 + Math.sin(bgT * 7 + t.x) * 8, (b && b.torch) || 'rgba(255,150,50,0.16)');
-  for (const c of CANDLES) glow(c.x + 3, c.y + 8, 44 + Math.sin(bgT * 5 + c.x) * 5, (b && b.candle) || 'rgba(255,190,90,0.13)');
+  if (Bg.idx === 0) {
+    for (const t of TORCHES) glow(t.x + 20, t.y + 40, 80 + Math.sin(bgT * 7 + t.x) * 8, (b && b.torch) || 'rgba(255,150,50,0.16)');
+    for (const c of CANDLES) glow(c.x + 3, c.y + 8, 44 + Math.sin(bgT * 5 + c.x) * 5, (b && b.candle) || 'rgba(255,190,90,0.13)');
+  }
   if (r && r.gd20) glow(r.gd20.x, r.gd20.y, 46, 'rgba(255,215,80,0.35)');
   ctx.globalCompositeOperation = 'source-over';
 
@@ -1717,68 +1943,52 @@ function drawEnemy(e) {
     }
   }
 }
-function drawHero() {
+/* PT4 — the raid party: all seven members draw at their slot positions.
+   Back slots paint first so overlaps read as depth; the hero keeps its PT3
+   heel-pad offset; fallen members fade out under a grayscale shroud. */
+const ALLY_ATK = { archer: 0.4, cleric: 0.4, mage: 0.35, engineer: 0.5, king: 0.5, necro: 0.5 };
+function drawParty() {
   const r = Run; if (!r) return;
-  const stunned = r.hero.stunUntil > now();
-  const anim = r.hero.anim === 'attack' ? 'player_attack' : 'player_idle';
-  const img = frameOf(anim, r.hero.animT) || SPR.player_idle_1;
-  if (!img) return;
-  const x = WORLD.heroX - img.width / 2, y = WORLD.groundY - img.height - 8;   /* PT3: 12px heel pad in the hero art */
-  ctx.save();
-  if (r.hero.hurtT > 0) ctx.filter = 'brightness(2.2) saturate(0.5)';
-  if (stunned) ctx.filter = 'saturate(0.2) brightness(0.8)';
-  ctx.drawImage(img, x, y);
-  ctx.filter = 'none';
-  ctx.restore();
-  if (stunned) hintPulse(WORLD.heroX, y - 16, '💫');
-  // attack slash arc
-  if (r.hero.anim === 'attack' && r.hero.animT < 0.3) {
-    const p = r.hero.animT / 0.3;
-    ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1 - p; ctx.lineWidth = 3;
-    ctx.beginPath();
-    const cx = WORLD.heroX + 12, cy = WORLD.groundY - 34;
-    ctx.arc(cx, cy, 26, -1.2 + p * 2.4, 0.4 + p * 2.4);
-    ctx.stroke(); ctx.restore();
+  for (let s = 7; s >= 1; s--) {
+    const k = raidMemberAtSlot(s);
+    if (!k || !raidActive(k)) continue;
+    const m = raidM(k);
+    const x = SLOT_X[s];
+    const down = !!m.dead;
+    ctx.save();
+    if (down) { ctx.globalAlpha = 0.34; ctx.filter = 'grayscale(1) brightness(0.75)'; }
+    if (k === 'hero') {
+      const stunned = r.hero.stunUntil > now();
+      const anim = r.hero.anim === 'attack' ? 'player_attack' : 'player_idle';
+      const img = frameOf(anim, r.hero.animT) || SPR.player_idle_1;
+      if (!down) {
+        if (r.hero.hurtT > 0) ctx.filter = 'brightness(2.2) saturate(0.5)';
+        if (stunned) ctx.filter = 'saturate(0.2) brightness(0.8)';
+      }
+      if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height - 8);   /* PT3: heel pad in the hero art */
+      ctx.filter = 'none';
+      if (stunned && !down) hintPulse(x, WORLD.groundY - 102, '💫');
+      if (r.hero.anim === 'attack' && r.hero.animT < 0.3) {
+        const p = r.hero.animT / 0.3;
+        ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = (down ? 0.34 : 1) * (1 - p); ctx.lineWidth = 3;
+        ctx.beginPath();
+        const cx = x + 12, cy = WORLD.groundY - 34;
+        ctx.arc(cx, cy, 26, -1.2 + p * 2.4, 0.4 + p * 2.4);
+        ctx.stroke();
+      }
+    } else {
+      const attacking = (m.animT || 0) < (ALLY_ATK[k] || 0.45);
+      const base = RAID_MEMBERS[k].anim + (attacking ? '_attack' : '_idle');
+      const img = frameOf(base, attacking ? m.animT : bgT) || SPR[RAID_MEMBERS[k].anim + '_idle_1'];
+      if (!down && m.hurtT > 0) ctx.filter = 'brightness(2.2) saturate(0.5)';
+      if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height);
+      ctx.filter = 'none';
+    }
+    if (down) hintPulse(x, WORLD.groundY - 96, '💀');
+    ctx.restore();
   }
 }
-function drawAllies() {
-  const r = Run; if (!r) return;
-  const a = r.allies;
-  /* PT3 formation — backline painted first so wide wings/spear sweeps that touch a
-     neighbour read as depth, never as a cut-out. Everyone's feet sit on the floor
-     junction line (20px heel pad in every embedded canvas). */
-  // Oathbreaker Seraph behind the hero
-  if (a.mage.lvl > 0) {
-    const img = frameOf(a.mage.animT < 0.35 ? 'mage_attack' : 'mage_idle', a.mage.animT < 0.35 ? a.mage.animT : bgT) || SPR.mage_idle_1;
-    if (img) ctx.drawImage(img, 106 - img.width / 2, WORLD.groundY - img.height);
-  }
-  // Crimson Cleric far behind
-  if (a.cleric.lvl > 0) {
-    const img = frameOf(a.cleric.animT < 0.4 ? 'bard_attack' : 'bard_idle', a.cleric.animT < 0.4 ? a.cleric.animT : bgT) || SPR.bard_idle_1;
-    if (img) ctx.drawImage(img, 16 - img.width / 2, WORLD.groundY - img.height);
-  }
-  // Gothic Grenadier on the backline
-  if (a.engineer.lvl > 0) {
-    const img = frameOf(a.engineer.animT < 0.5 ? 'engi_attack' : 'engi_idle', a.engineer.animT < 0.5 ? a.engineer.animT : bgT) || SPR.engi_idle_1;
-    if (img) ctx.drawImage(img, 46 - img.width / 2, WORLD.groundY - img.height);
-  }
-  // Silverstorm Sentinel behind the hero
-  if (a.archer.lvl > 0) {
-    const img = frameOf(a.archer.animT < 0.4 ? 'archer_attack' : 'archer_idle', a.archer.animT < 0.4 ? a.archer.animT : bgT) || SPR.archer_idle_1;
-    if (img) ctx.drawImage(img, 78 - img.width / 2, WORLD.groundY - img.height);
-  }
-  // Oathbound Knight holds the front line
-  if (a.king.lvl > 0) {
-    const anim = a.king.animT < 0.5 ? 'king_attack' : 'king_idle';
-    const img = frameOf(anim, a.king.animT < 0.5 ? a.king.animT : bgT) || SPR.king_idle_1;
-    if (img) ctx.drawImage(img, 200 - img.width / 2, WORLD.groundY - img.height);
-  }
-  // Necromancy pet — a shadow phantom
-  if (a.necro.lvl > 0) {
-    const img = frameOf(a.necro.animT < 0.5 ? 'pet_attack' : 'pet_idle', a.necro.animT < 0.5 ? a.necro.animT : bgT) || SPR.pet_idle_1;
-    if (img) ctx.drawImage(img, 256 - img.width / 2, WORLD.groundY - img.height);
-  }
-}
+
 function drawGD20(g) {
   ctx.save();
   ctx.translate(g.x, g.y);
@@ -1807,7 +2017,7 @@ function drawBossBar(b) {
   if (pctv > 0) ctx.drawImage(SPR.hp_bar || dummyBar(), 0, 0, 100, 7, x + 1, y + 1, (w - 2) * pctv, h - 2);
   ctx.font = "700 9px 'JetBrains Mono', monospace"; ctx.textAlign = 'center';
   ctx.fillStyle = '#fecaca';
-  ctx.fillText(`TYRANT OF FLOOR ${Run.floor}  ·  ${fmt(Math.max(0, b.hp))} / ${fmt(b.max)}`, x + w / 2, y + h + 9);
+  ctx.fillText(`${b.zone ? 'ZONE BOSS · ' + Bg.cur().name.toUpperCase() : 'TYRANT OF FLOOR ' + Run.floor}  ·  ${fmt(Math.max(0, b.hp))} / ${fmt(b.max)}`, x + w / 2, y + h + 9);
 }
 let _dummyBar = null;
 function dummyBar() {
@@ -1848,15 +2058,17 @@ const UI = {
   /* ---------- HUD ---------- */
   hud() {
     const r = Run; if (!r) return;
-    const hpPct = clamp(r.hero.hp / r.hero.max, 0, 1);
+    /* PT4 — the top bar is the whole raid party's combined HP */
+    const tot = raidTotalHp();
+    const hpPct = clamp(tot.hp / tot.max, 0, 1);
     document.getElementById('hp-fill').style.transform = `scaleX(${hpPct})`;
     document.getElementById('hp-ghost').style.transform = `scaleX(${hpPct})`;
-    document.getElementById('hp-text').textContent = `${Math.ceil(r.hero.hp)}/${r.hero.max}`;
+    document.getElementById('hp-text').textContent = `${Math.ceil(tot.hp)}/${tot.max}`;
     const sc = document.getElementById('shield-chip');
     sc.style.display = r.hero.shield > 0 ? 'block' : 'none';
     sc.textContent = '🛡 ' + r.hero.shield;
     document.getElementById('gold-num').textContent = fmt(r.gold);
-    document.getElementById('floor-tag').textContent = `FLOOR ${r.floor} · PHASE ${Math.min(r.phase, 10)}/10`;
+    document.getElementById('floor-tag').textContent = `FLOOR ${r.floor} · PHASE ${Math.min(r.phase, 10)}/10${(r.phase >= 10 && r.floor % 20 === 0) ? ' · ZONE BOSS' : ''}`;
     const bName = (typeof Bg !== 'undefined' && Bg.idx >= 0) ? Bg.cur().name.toUpperCase() : '';
     document.getElementById('depth-tag').textContent = `${bName} · BEST · FLOOR ${Meta.stats.bestFloor || 1}`;
     // phase pips
@@ -1873,32 +2085,51 @@ const UI = {
       const bad = CURSES[b.id];
       return `<span class="buff-chip ${bad ? 'bad' : ''}" title="${b.desc || ''}">${b.icon || '✨'} ${b.name}${left ? ' ' + left + 's' : ''}</span>`;
     }).join('');
-    // aug chips
+    // aug chips — PT4: stacked copies collapse into one pill with a ×N count
     const ar = document.getElementById('aug-row');
-    ar.innerHTML = r.augments.map(id => {
-      const a = augById(id);
-      return `<span class="aug-chip aug-${a.tier === 'pris' ? 'pris' : a.tier}" title="${a.desc}">${a.name}</span>`;
+    const counts = {};
+    for (const id of r.augments) counts[id] = (counts[id] || 0) + 1;
+    ar.innerHTML = Object.keys(counts).map(id => {
+      const a = augById(id), n = counts[id];
+      return `<span class="aug-chip aug-${a.tier === 'pris' ? 'pris' : a.tier}" title="${a.desc}${n > 1 ? ` — stacked ×${n}` : ''}">${a.name}${n > 1 ? ` <span class="aug-x">×${n}</span>` : ''}</span>`;
     }).join('');
     // allies
     this.allies();
   },
   allies() {
-    const r = Run; if (!r) return;
-    const defs = [
-      { k:'archer',    icon:'❄️', name:'Sentinel',  lvl:r.allies.archer.lvl,    cd:r.allies.archer.cd,    max:1.4 },
-      { k:'cleric',    icon:'✨', name:'Cleric',    lvl:r.allies.cleric.lvl,    cd:r.allies.cleric.cd,    max:5 },
-      { k:'mage',      icon:'🪄', name:'Seraph',    lvl:r.allies.mage.lvl,      cd:r.allies.mage.cd,      max:2.2 },
-      { k:'engineer',  icon:'💣', name:'Grenadier', lvl:r.allies.engineer.lvl,  cd:r.allies.engineer.cd,  max:3.5 },
-      { k:'king',      icon:'🛡️', name:'Knight',    lvl:r.allies.king.lvl,      cd:r.allies.king.cd,      max:2.6 },
-      { k:'necro',     icon:'👻', name:'Pet',       lvl:r.allies.necro.lvl,     cd:r.allies.necro.cd,     max:1.8 },
-    ];
-    document.getElementById('ally-rail').innerHTML = defs.map(d => {
-      if (!d.lvl) return `<div class="ally-card locked">${d.icon} ${d.name}<div style="color:#71717a">— not hired —</div></div>`;
-      const cdp = clamp(1 - d.cd / (d.max || 2), 0, 1);
-      return `<div class="ally-card">${d.icon} <b>${d.name}</b> <span class="font-mono2 text-sky-300">Lv${d.lvl}</span>
-        <div class="ally-cd"><div style="transform:scaleX(${cdp})"></div></div></div>`;
-    }).join('');
+    const r = Run; if (!r || !r.raid) return;
+    /* PT4 raid rail — slot 1 (front line) at the top. ▲ steps toward the tank
+       position, ▼ falls back. HP + MP bars with numbers, level, live DPS/HPS. */
+    let html = '';
+    for (let s = 1; s <= 7; s++) {
+      const k = raidMemberAtSlot(s);
+      if (!k) continue;
+      const D = RAID_MEMBERS[k];
+      if (!raidActive(k)) {
+        html += `<div class="raid-card locked">${D.icon} ${D.name}<div style="color:#71717a">— not hired —</div></div>`;
+        continue;
+      }
+      const m = raidM(k);
+      const hpP = clamp(m.hp / (m.max || 1), 0, 1);
+      const mpP = clamp((m.mana || 0) / 100, 0, 1);
+      const lvl = k === 'hero' ? (1 + (r.shop.blade || 0)) : (k === 'necro' ? 1 : r.allies[k].lvl);
+      const out = raidDps(k);
+      const statTxt = D.role === 'heal'
+        ? `<span class="raid-stat heal">✚ ${fmt(out)} HPS</span>`
+        : `<span class="raid-stat">⚔ ${fmt(out)} DPS</span>`;
+      const mv = (dir, ch, off) => `<span class="raid-mv ${off ? 'off' : ''}" data-mv="${k}:${dir}" title="${dir < 0 ? 'step toward the tank position' : 'fall back'}">${ch}</span>`;
+      html += `<div class="raid-card ${m.dead ? 'dead' : ''}">
+        <div class="raid-head">${mv(-1, '▲', s === 1)}${mv(1, '▼', s === 7)}<span class="raid-slot">#${s}</span>${D.icon} <b>${D.name}</b> <span class="font-mono2 text-sky-300" style="font-size:8.5px;">Lv${lvl}</span></div>
+        ${m.dead ? `<div class="raid-dead-tag">☠ FALLEN — revives next floor</div>` : `
+        <div class="raid-hp"><div style="transform:scaleX(${hpP})"></div></div>
+        <div class="raid-mp"><div style="transform:scaleX(${mpP})"></div></div>
+        <div class="raid-nums"><span>HP ${Math.ceil(Math.max(0, m.hp))}/${m.max || 1}</span><span>MP ${Math.round(m.mana || 0)}/100</span></div>
+        ${statTxt}`}
+      </div>`;
+    }
+    document.getElementById('ally-rail').innerHTML = html;
   },
+
   tickHud() {  // cheap, per-frame
     const r = Run; if (!r) return;
     const cf = document.getElementById('combo-fill'), cn = document.getElementById('combo-num');
@@ -1916,12 +2147,25 @@ const UI = {
     v.style.opacity = 0.9;
     requestAnimationFrame(() => requestAnimationFrame(() => { v.style.opacity = 0; }));
   },
-  bossBanner(floor) {
+  bossBanner(floor, zone) {
     const b = document.createElement('div');
     b.className = 'banner-boss';
-    b.textContent = `— THE TYRANT OF FLOOR ${floor} —`;
+    if (zone) {
+      b.style.color = '#f0d68a';
+      b.style.textShadow = '0 0 24px #d4a942, 0 2px 4px #000';
+      b.textContent = `— ZONE BOSS · ${((typeof Bg !== 'undefined' && Bg.cur().name) || '').toUpperCase()} —`;
+    } else {
+      b.textContent = `— THE TYRANT OF FLOOR ${floor} —`;
+    }
     document.getElementById('frame').appendChild(b);
     setTimeout(() => b.remove(), 2700);
+  },
+  zoneCleared(biome) {
+    const b = document.createElement('div');
+    b.className = 'banner-zone';
+    b.innerHTML = `— ZONE CLEARED —<span class="bz-sub">${((biome && biome.name) || '').toUpperCase()} conquered · the next depth awaits</span>`;
+    document.getElementById('frame').appendChild(b);
+    setTimeout(() => b.remove(), 3400);
   },
   biomeBanner(biome) {
     const b = document.createElement('div');
@@ -1961,7 +2205,7 @@ const UI = {
   /* ---------- DRAFT modal ---------- */
   draft(rerolled) {
     const r = Run;
-    const offered = rerolled || rollDraft(r.augments);
+    const offered = rerolled || rollDraft(r.augments.includes('necro') ? ['necro'] : []);
     this._draftOffer = offered;
     const rerollCost = 12 * r.floor;
     const html = `
@@ -1975,6 +2219,7 @@ const UI = {
               <div class="text-[22px]">${a.tier === 'iron' ? '🗡️' : a.tier === 'gold' ? '💎' : '🔮'}</div>
               <div class="font-display mt-1" style="font-size:13px;color:var(--gold-soft);">${a.name}</div>
               <div class="text-[11px] text-stone-300 mt-2 leading-snug">${a.desc}</div>
+              ${r.augments.filter(x => x === a.id).length ? `<div class="text-[10px] text-amber-300 mt-1 font-mono2">OWNED ×${r.augments.filter(x => x === a.id).length} — STACKS</div>` : ''}
             </div>`).join('')}
         </div>
         <div class="flex justify-center gap-3 mt-5">
@@ -1986,7 +2231,7 @@ const UI = {
       const a = this._draftOffer[+el.dataset.draft];
       r.augments.push(a.id);
       if (a.id === 'resolve') { recalcRun(); r.hero.hp = r.hero.max; }
-      if (a.id === 'necro') r.allies.necro.lvl = 1;
+      if (a.id === 'necro') { r.allies.necro.lvl = 1; initRaidMembers(true); }
       if (a.id === 'multiclass') { r.stats.STR += 2; r.stats.DEX += 2; r.stats.CON += 2; r.stats.CHA += 2; }
       if (a.id === 'titan') r.stats.STR += 4;
       recalcRun();
@@ -2051,6 +2296,7 @@ const UI = {
       if (s.ally) {
         r.allies[s.ally].lvl++;
         r.shop[id] = (r.shop[id] || 0) + 1;
+        initRaidMembers();   // PT4: new blood joins the formation at full health (revives at half)
         logLine(`${s.icon} <b>${s.name}</b> ${r.allies[s.ally].lvl === 1 ? 'joins your party!' : 'levels up!'}`, 'text-sky-300');
       } else {
         r.shop[id] = (r.shop[id] || 0) + 1;
@@ -2063,16 +2309,18 @@ const UI = {
     });
     document.getElementById('mkt-retreat').onclick = () => runEnd('retreat');
     document.getElementById('mkt-descend').onclick = () => {
+      const zoneDone = r.floor % 20 === 0;
       r.floor++; r.phase = 1; r.phaseKills = 0; r.enemies = []; r.queue = [];
       Bg.enter(r.floor);   // biome band change → banner + re-lit depths
+      initRaidMembers(true);   // PT4: fallen members stand back up at half health; max HP scales with depth
       // coins keep flying & magnet to the hero on the next floor
-      if (r.augments.includes('heartsurg')) r.hero.shield += 10;
-      if (r.augments.includes('deck')) { r.gold += 45 * r.floor; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${45 * r.floor} gold`, 'var(--gold-soft)', false, 1, 10); }
+      if (r.augments.includes('heartsurg')) r.hero.shield += 10 * r.augments.filter(x => x === 'heartsurg').length;
+      if (r.augments.includes('deck')) { const bag = 45 * r.floor * r.augments.filter(x => x === 'deck').length; r.gold += bag; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${bag} gold`, 'var(--gold-soft)', false, 1, 10); }
       r.snapshotOk = true;
       saveGame(true);
       this.closeModal(); this.hud();
       beginPhase();
-      logLine(`⬇️ <b>You descend to Floor ${r.floor}.</b>`, 'text-sky-300');
+      logLine(zoneDone ? `⬇️ <b>You leave the cleared zone behind — Floor ${r.floor}, a new depth.</b>` : `⬇️ <b>You descend to Floor ${r.floor}.</b>`, 'text-sky-300');
     };
     Coach.advance(2);
   },
@@ -2580,9 +2828,11 @@ const UI = {
           <li><b>Click monsters</b> to attack. Every click rolls a d20 — the roll flavors your damage.</li>
           <li><b>Natural 20</b> = critical hit (×5 damage!). <b>Natural 1</b> = fumble: brief stun, combo lost.</li>
           <li><b>10 phases per floor.</b> Phase 10 is the floor's <b>Tyrant</b> — kill it to clear the floor.</li>
-          <li>After each Tyrant: take an <b>Eldritch Boon</b> (1 of 3), then shop the <b>Dungeon Merchant</b>.</li>
+          <li>After each Tyrant: take an <b>Eldritch Boon</b> (1 of 3) — re-drafted boons <b>stack</b> — then shop the <b>Dungeon Merchant</b>.</li>
           <li>Slaying foes scatters <b>gold coins</b> — they bounce, then fly to you. Spend at the merchant.</li>
           <li>Hire allies: the <b>Sentinel</b> spears, the <b>Cleric</b> heals, the <b>Seraph</b> blasts, the <b>Grenadier</b> bombs, and the <b>Knight</b> slams everything near him.</li>
+          <li><b>Raid formation:</b> the party holds 7 slots — slot 1 is the <b>tank position</b> up front. Foes fight the front-most living member, then step over the fallen. Use the <b>▲ ▼ arrows</b> on each card to reposition mid-fight; every card shows mana, HP, level and live DPS. Fallen members revive at half health each floor.</li>
+          <li>Every 20th floor ends in a <b>ZONE BOSS</b> — slay it to clear the zone and open the next depth.</li>
           <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
           <li>A <b>golden d20</b> sometimes drifts by. Click it. Trust me.</li>
           <li><b>Death ends the run</b> — but Renown and part of your gold persist in the Guild Tavern forever.</li>
@@ -2770,6 +3020,14 @@ document.getElementById('btn-sound').onclick = () => {
   else { s.master = s._lastMaster || 1; document.getElementById('btn-sound').textContent = '🔊'; }
   AudioSys.applyVolumes();
 };
+/* PT4 — raid rail: ▲/▼ move a member between slots (all foe aggro re-aims) */
+document.getElementById('ally-rail').addEventListener('pointerdown', e => {
+  const el = e.target.closest('[data-mv]');
+  if (!el || el.classList.contains('off')) return;
+  if (!Run || Run.endedBy || UI.modalOpen) return;
+  const parts = el.dataset.mv.split(':');
+  moveRaidMember(parts[0], +parts[1]);
+});
 
 /* ── town rail & body delegation ────────────────────────────────── */
 document.querySelector('.tn-rail').addEventListener('click', e => {
