@@ -1,0 +1,22 @@
+{
+  "Idle": {
+    "east": 10,
+    "north": 19,
+    "north-east": 13,
+    "north-west": 16,
+    "south": 10,
+    "south-east": 18,
+    "south-west": 15,
+    "west": 8
+  },
+  "Walk": {
+    "east": 8,
+    "north": 8,
+    "north-east": 9,
+    "north-west": 12,
+    "south": 8,
+    "south-east": 8,
+    "south-west": 9,
+    "west": 9
+  }
+}

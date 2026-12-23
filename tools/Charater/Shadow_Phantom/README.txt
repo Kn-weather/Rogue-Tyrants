@@ -1,0 +1,4 @@
+Shadow Phantom — FREE
+Idle: 130 original PNGs, all 8 directions. No VFX or artwork in this sample.
+Character frames: 256 x 256 RGBA. Configure timing, anchors and layers in your engine. No engine project, audio or gameplay code.
+Commercial and personal use in video games is permitted, including free and paid games. Credit must be given to elie automata. Modifying the assets for use within games is permitted. Distribution within finished games is allowed. Reselling, sharing or redistributing original or modified asset files as standalone assets or asset packs is prohibited. Using the artwork to create NFTs or blockchain tokens is prohibited.
