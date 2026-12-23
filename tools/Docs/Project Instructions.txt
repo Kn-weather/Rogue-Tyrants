@@ -1,0 +1,46 @@
+# Project Instructions: Rogue Tyrants
+
+## 1. Overview & Live References
+- **Project:** *Rogue Tyrants* — a D&D roguelite clicker. Roll the d20, delve the Tyrants' depths, draft eldritch boons, and grow your Guild Tavern between runs.
+- **Lineage:** Standalone sibling of *Critical Elements: Tavern & Tyrants*. Unlike the endless idle climb of the first game, *Rogue Tyrants* is run-based: every delve can be your last, and everything banked at the tavern makes the next hero stronger.
+- **Live Site:** https://kn-weather.github.io/Rogue-Tyrants
+- **GitHub Repo:** https://github.com/Kn-weather/Rogue-Tyrants (**Pull/read for information only — do NOT push.**)
+- **Local Workflow:** All updates are made locally on PC and pushed to GitHub via GitHub Desktop.
+- **Platform Target:** HTML web app — must remain downloadable/playable on both mobile devices and desktop.
+- **Icons:** Replace any emoji icons with icons from https://game-icons.net/.
+
+## 2. Before Starting Any Update (Sync Check)
+Because changes are made outside this environment, previous conversations may be out of date. **Always verify the following first** to pick up from the latest state:
+1. Check `version.txt` in the repo root for the current live version.
+2. Check `CHANGELOG.md` and the latest patch notes.
+3. Review update plans at `/tools/Docs/Update Planning.odt`.
+
+## 3. Versioning Scheme (`vYY.MM.DD-PTn`)
+- Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`
+  - `YY.MM.DD` = date the patch ships (a new day starts a new date).
+  - `PTn` = patch number that day (`PT1`, `PT2`, …).
+  - Earlier builds used internal `R#` revision labels (keep those entries in `CHANGELOG.md` for history).
+- The current version must always match in:
+  - `version.txt` (repo root)
+  - In-game UI (town screen footer, Records snapshot, version badge)
+- Known-good previous live builds are archived in `/versions/{version #}`.
+
+## 4. Required Deliverables for Every Update
+- [ ] Update `version.txt` whenever the version changes.
+- [ ] Update `CHANGELOG.md` for all updates.
+- [ ] Update `README.md` whenever new features are added.
+- [ ] Create patch notes for each patch version.
+- [ ] Always provide the updated `index.html`.
+
+## 5. Project & Asset Directory Structure (`/tools`)
+- `/tools/Art` — level art and abilities/skills
+- `/tools/Backups` — last `index.html` before an update push
+- `/tools/Charater` — hero, party allies, NPCs, monster & boss models and animations
+- `/tools/Docs` — references, plans, and notes (including `Update Planning.odt`)
+- `/tools/Fonts` — game fonts
+- `/tools/Items` — in-game items (e.g., arrows, coins)
+- `/tools/Levels` — game biome / level backgrounds
+- `/tools/Map` — game maps
+- `/tools/Patches` — game patch storage
+- `/tools/Sounds` — game sounds and music
+- `/tools/Ui` — game frames, bars, icons, VFX, buttons, sliders, tiles, etc.
