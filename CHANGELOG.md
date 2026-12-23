@@ -6,6 +6,42 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.23-PT3] — 2026-12-23
+
+The first stage of the full 3D-style reskin: the whole cast now uses the rotation-rendered character packs from `tools/Character/3D`, and everyone actually *moves*.
+
+### Fixed
+- **Hero's feet sank 8px below the floor.** The Basic Hero frames carry 12px of transparent heel padding, so the hero's baseline landed at y=204 while the wall/floor junction sits at y≈197 (enemies and allies stand at 196). `drawHero` now compensates — the hero stands on the floor line like everyone else. The Necromancy pet had the same bug (feet at y=210) and is fixed with its new sprite's 20px heel pad.
+- **Allies froze mid-attack forever.** The ally animation clocks (`animT`) were set to 0 on each attack but never incremented, so after the first shot every ally was stuck on attack frame 1 permanently. All six clocks now tick every frame.
+- **No more runtime sprite mirroring.** Old foes faced right and were mirror-flipped at draw time (which also mirrored any asymmetric detail). Every enemy now ships in its native **west** rotation, so the flip code is gone entirely.
+
+### Changed
+- **Allies now have real frame-sequenced animations** (they were single sprites with a 1px fake bob before) and are reskinned from the 3D-style packs, each in the native **east** rotation:
+  - **Oathbound Knight** — `Holy_Templar`: 12-frame idle, walk-cycle charge slam (12 frames, up-to-12px lunge).
+  - **Silverstorm Sentinel** (was Elven Archer) — `Silverstorm_Frost_Defender`: 8-frame idle plus the pack's real **Icespear Lunge** attack; fires a new ice-shard projectile.
+  - **Crimson Cleric** (was Wandering Bard) — `Crimson_Cleric`: 6-frame idle, cast-rise heal animation.
+  - **Oathbreaker Seraph** (was Court Archmage) — `Crimson_Oathbreaker_Seraph`: 6-frame idle with wing motion; her arcane bolt is now crimson (glow + splash recolored).
+  - **Gothic Grenadier** (was Dwarf Engineer) — `Gothic_Beastmaster`: 6-frame idle, windup-and-throw bomb animation.
+  - **Pet** — `Shadow_Phantom`: a spectral minion (the old sepia-skeleton hack is gone); 6-frame idle and pulse attack.
+  - Save keys (`archer`/`cleric`/`king`/`mage`/`engineer`/`necro`) are unchanged — saves, shop levels and snapshots keep working.
+  - Formation re-spaced and re-layered (backline painted first, wider art accounted for): no more edge clipping or wings cutting through neighbours.
+- **Enemies reskinned with west-facing 3D rotations** — real walk cycles play while they advance:
+  - **Abyssal Creep** (was Dire Bat) — `Abyssal_Creature`, floating with a bobbing/tilting idle.
+  - **Shadow Phantom** (was Rattling Skeleton) — `Shadow_Phantom`, glides toward the party.
+  - **Gothic Warbeast** (was Gravecap Brute) — `Gothic_Warbeast`.
+  - **Mutated Warbrute** (was Pit Orc) — `Mutated_Warbrute`.
+  - Hurt/death frames are baked per foe (red-tint hurt ramp, sink-and-fade death).
+- **Boss is now the Minotaur Chieftain** — sliced from the pack's 8-direction sprite sheets (row 2, west), 93px tall at 1:1 scale (no more 1.45× nearest-neighbor upscale), with idle/walk cycles and 6-frame death. The boss summon log now matches ("abyssal creeps pour from the dark").
+
+### Added
+- `pt3_patch.py` — the deterministic PT3 builder: generates all 3D-pack sprites (with LANCZOS downscale and per-canvas heel pads), applies every code edit with one-match assertions, and verifies all 175 sprites against committed pixel hashes (`pt3_hashes.json`). Chain: clean checkout → `pt2_patch.py` → `pt3_patch.py`.
+- The built `index.html` is committed this time (PT2 shipped only the builder), so GitHub Pages serves the same build you play locally.
+
+### Notes
+- Enemy types, stats, drop tables and SFX (`die_*` keys) are unchanged — this is a pure art/animation/presentation patch. Saves are compatible.
+- File size 4.55 MB (was 3.98 MB): 175 new frames in, 166 old keys out.
+
+
 ## [v26.12.23-PT2] — 2026-12-23
 
 The party gets a full art overhaul with the new character set from `tools/Character/2D`, and the roster grows from three hires to five.
