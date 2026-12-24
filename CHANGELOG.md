@@ -6,6 +6,24 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.24-PT3.3] — 2026-12-24
+
+Dev update: **index.html now opens with a verified Table of Contents.** Right under the `<!DOCTYPE html>` line sits a fixed-width 55-line HTML comment that maps the entire file — every section's exact line range (`L0002-L0056` style), its unique `[SEC-XX]` tag, its name, and a short summary of what lives there — and every section in the file opens with a matching one-line `[SEC-XX]` banner comment written in the syntax of its own block (`/* … */` inside the stylesheet, `<!-- … -->` in markup, `// …` inside the scripts).
+
+### Added
+- **[SEC-XX] section map across CSS, markup and JS.** The file is grouped into 43 sections (the ToC itself plus 42 code sections), feature-numbered: Theme (02.x), HUD & Layout (03.x), Shared UI & Modals (04.x), Town & Guild (05.x), Minigames & Dice (06.x), Market & Economy (07.x), Upgrades & Boons (08.x), **Monsters & Combat (09.x — data, run engine, spawning, combat core, run-end)**, Audio (10), Save/Load (11), Renderer & Biomes (12), Embedded Assets (13), Game Core (14), Run Services (15), Game Loop/Input/Boot (16). Decimal sub-tags tie the language parts of one feature together — e.g. Monsters & Combat lives at [SEC-09.1] data, [SEC-09.2] run engine, [SEC-09.3] spawning, [SEC-09.4] combat core, [SEC-09.5] run-end modal — so every place a feature lives is visible at a glance.
+- **Line-exact by construction.** The ToC block's height is fixed (55 lines) *before* any line number is computed, so the ranges cannot drift as the comments are inserted; the builder then re-reads the finished file, finds every real `[SEC-XX]` banner line, and asserts each table range matches line-for-line (with an auto-patch loop if anything ever shifted — it didn't: 42/42 banners matched on the first pass). The section banners cover the file completely — from L57 ([SEC-01], the `<html>` line) to L4662 (`</html>`), with no gaps and no overlaps.
+
+### Verified
+- All 43 table entries parse back out of the shipped file and match the real banner lines exactly; the columns are strictly fixed-width (every summary starts at byte 68 of its line); no stray double-hyphen hides inside the ToC comment (valid HTML comment syntax).
+- The game is untouched: headless Chromium boots the build, the town opens with the `v26.12.24-PT3.3` badge, a run starts, the DM-event dice mount, and the zone-layout regression (desktop 1280×720, Android landscape 915×412 and 800×360, portrait 412×915) still passes every check with zero console errors. The ToC parses in the live DOM as a proper 55-line comment node right after the DOCTYPE.
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`); PT3/PT3.1/PT3.2 snapshots load as-is.
+- Builder: `tools/Patches/v26.12.24-PT3.3_patch.py` — 4 version edits + the ToC generator + 42 banner insertions on the PT3.2 build, with the built-in line-for-line verifier.
+
+---
+
 ## [v26.12.24-PT3.2] — 2026-12-24
 
 The raid info frame rides **above the roof line** — the PT3.1 move is undone: both HUD cards leave the wall band and dock to the top edge, living entirely inside the **black roof band** of the level art (stage y 0–48, measured near-black in all six biomes), their bottoms **above the top of their PT3.1 spot** (stage y ≈ 65), exactly as the plan asked ("move it above its current location so the bottom of the raid info frames are above the top of its current location, in the black area").
