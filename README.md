@@ -56,11 +56,11 @@ d20 attack rolls, crits and fumbles, ability scores (STR/DEX/CON/CHA), combo win
 - All UI icons are embedded **game-icons.net** SVGs (CC BY 3.0).
 - **Save format `critical_elements_rogue_v1`** (localStorage) — fully independent from the original game's save.
 - Mobile & desktop friendly (16:9 responsive canvas + UI, drag-and-drop party works on touch).
-- **Zone-measured layout** (per the update plan): the raid info frame (party HP, boons pill, floor/zone plaques, boss banners) sits below the roof line and crosses into the Raid Arena; the Raid Arena spans ceiling→floor line (y≈192 on the 640×360 stage); the party formation tray and the combat log fill the Raid HUD band under the floor line; the menu bar lives in the left background screen — verified against Android landscape viewports, where the mobile view mirrors the desktop zones (one row of seven cards).
+- **Zone-measured layout** (per the update plan): the raid info frame (party HP, boons pill, floor/zone plaques) rides **above the roof line** — both cards dock to the top edge inside the black roof band of the level art, clear of the cornice and wall; boss banners ride the wall over the Raid Arena, which spans ceiling→floor line (y≈192 on the 640×360 stage); the party formation tray and the combat log fill the Raid HUD band under the floor line; the menu bar lives in the left background screen — verified against Android landscape viewports, where the mobile view mirrors the desktop zones (one row of seven cards).
 
 ## Versioning
 
-- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). Current version: **`v26.12.24-PT3.1`**.
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). Current version: **`v26.12.24-PT3.2`**.
 - The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
 - Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
 

@@ -6,6 +6,26 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.24-PT3.2] — 2026-12-24
+
+The raid info frame rides **above the roof line** — the PT3.1 move is undone: both HUD cards leave the wall band and dock to the top edge, living entirely inside the **black roof band** of the level art (stage y 0–48, measured near-black in all six biomes), their bottoms **above the top of their PT3.1 spot** (stage y ≈ 65), exactly as the plan asked ("move it above its current location so the bottom of the raid info frames are above the top of its current location, in the black area").
+
+### Changed
+- **Both raid info cards dock to the top edge** (`top:0.6%`): the pooled party HP + gold + combo card (with the buff chips and the **Eldritch Boons pill** now sharing one row) on the left, the FLOOR · PHASE pips + depth plaque on the right. The left card re-flows into a wrap-friendly column — HP / gold+combo / buffs+boons — and slims so it stays a low strip inside the band on every viewport (≈88px at 720p against the 96px band; bottoms land at stage y ≈ 47.6 desktop, 34.5/36.2 on the phone tiers). Nothing hangs onto the cornice or the brick wall anymore — the whole Raid Arena (cornice, wall art, stained-glass window, banners, walking actors, the wandering golden d20) is unobstructed.
+- **Phone tiers flatten the cards into the band.** The ≤480px-tall tier (915×412-class) turns the card into a wrapping flow row — HP + gold + combo inline, then buffs + boons — ≈37px against the 55px band; the ≤400px-tall tier (800×360-class) slims one more step (≈34px against the 48px band, the depth plaque at 8px).
+- **Toasts drop from `top:9%` to `top:24%`** — they used to float where the docked right card now lives; they now ride the arena wall beside the banner column.
+- **Portrait phones stack the two cards** (PT3.1 left both at the same `top:18%` and they overlapped each other on 412px-wide screens). The left card takes the flat phone layout, the floor card docks under it at a fixed offset; both stay in the black letterbox above the letterboxed arena art (bottoms at stage y ≈ 27.7 / 47.1 against the old spot at 165 page-px).
+- **A short-window tier (`≤640px`-tall landscape)** covers laptop half-screen and split-view windows with one more slim step, so the cards never leave the band as it shrinks below 86px.
+
+### Verified (headless Chromium, zero console errors)
+- Desktop 1280×720, Android landscape 915×412 and 800×360, portrait 412×915 — every card bottom sits **above the top of the PT3.1 spot** and (except the portrait stack's lower card, by design of the taller letterbox) **inside the black roof band**; no card/card, card/party-tray or card/frame overlaps; no content clipping (strict sub-pixel `scrollWidth` check); the MAJOR BOSS banner renders over the wall clear of both cards; the DM intervention modal still rolls the golden icosahedron (emerald on this won check) with its math and result lines intact.
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`); PT3/PT3.1 snapshots load as-is.
+- Builder: `tools/Patches/v26.12.24-PT3.2_patch.py` — 13 one-match asserted edits on the PT3.1 build.
+
+---
+
 ## [v26.12.24-PT3.1] — 2026-12-24
 
 The fix pass after PT3 ("not fully finished, needs fixes"): the Dungeon Master and tavern-duel dice finally wear the TRUE golden icosahedron, the raid info frame drops below the roof line into the raid arena zone, the party frame grows into a full-width formation tray that fills the black under-floor band, and the Android landscape view mirrors the desktop zones — plus two genuine PT3 bugs fixed (a menu bar that never showed in-run on phones, and a winning DM roll that crashed its own callback).
