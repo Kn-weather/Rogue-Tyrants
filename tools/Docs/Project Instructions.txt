@@ -23,7 +23,7 @@ Because changes are made outside this environment, previous conversations may be
 - The current version must always match in:
   - `version.txt` (repo root)
   - In-game UI (town screen footer, Records snapshot, version badge)
-- Known-good previous live builds are archived in `/versions/{version #}`.
+- Known-good previous live builds are archived in `/version/{version #}`.
 
 ## 4. Required Deliverables for Every Update
 - [ ] Update `version.txt` whenever the version changes.
