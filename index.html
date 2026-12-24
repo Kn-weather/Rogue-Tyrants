@@ -11,8 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.24-PT3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
-     This build ships the PT3 zone-layout update: measured zone boundaries (Raid HUD / Raid
+<!-- v26.12.24-PT3.1 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     PT3.1 fix pass: the Dungeon Master &amp; tavern-duel dice wear the TRUE golden
+     icosahedron (T&amp;T v26.12.22-W-7 reference art, emerald/red outcome tints), the
+     raid info frame (party HP card, boss banners, floor/zone card) drops BELOW
+     the roof line into the raid arena zone, the party frame grows into a
+     full-width formation tray that fills the black under-floor band (one row on
+     Android landscape — the mobile view now mirrors the desktop zones), and all
+     zones are re-verified for desktop + Android. Before it, the PT3 zone-layout
+     update: measured zone boundaries (Raid HUD / Raid
      Arena / Raid info frame / left Menu Bar), the always-visible menu bar, the boons pill
      in the info frame, golden vector dice everywhere, the 90s charged-attack economy,
      bust portraits, save copy/import/export — and the Android landscape fixes.
@@ -61,16 +68,9 @@
     #menu-bar .mb-btn{width:32px;height:28px;}
     #menu-bar .mb-btn .gi{width:14px;height:14px;}
     #menu-bar .mb-sep{margin:1px 0;}
-    #party-hud{max-height:36%;}
-    .ph-card{width:82px;}
-    #log-lines{min-height:40px;width:230px !important;}
-    .log-line{font-size:9px;}
   }
   @media (max-height:400px) and (orientation:landscape) {
-    .ph-card{width:74px;padding:3px 4px;}
-    .ph-face{width:24px;height:24px;}
-    .ph-ab{height:18px;font-size:9.5px;}
-    #party-hud{max-height:34%;}
+    #menu-bar .mb-btn{width:30px;height:26px;}
   }
   @media (min-aspect-ratio: 16/9){ #frame{height:100vh;width:calc(100vh*16/9);} }
   #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
@@ -151,7 +151,7 @@
 
   /* PT4: zone boss / zone cleared banners */
   .banner-boss.zone{color:#f0d68a;font-size:26px;text-shadow:0 0 34px #d4a942cc, 0 0 60px #dc262666, 0 2px 4px #000;}
-  .banner-zone{position:absolute;top:14%;left:50%;transform:translateX(-50%);z-index:17;text-align:center;
+  .banner-zone{position:absolute;top:20%;left:50%;transform:translateX(-50%);z-index:17;text-align:center;
     pointer-events:none;animation:bossin 3.4s ease-out forwards;}
   .banner-zone .bz-name{font-family:'Cinzel',serif;font-weight:900;letter-spacing:.26em;color:#f0d68a;font-size:24px;
     text-shadow:0 0 30px #d4a942, 0 0 64px #d4a94288, 0 2px 4px #000;white-space:nowrap;}
@@ -260,25 +260,31 @@
   @keyframes winflash{50%{filter:brightness(1.8);}}
   .payline{font-size:10px;color:#a89a7e;}
 
-  /* dice — PT2: reskinned to the Tavern & Tyrants d20 (gold icosahedron face) */
-  /* PT3: the modal dice wear the same golden icosahedron as the arena d20 —
-     six shaded faces around a bright front face (hexagon silhouette, engraved
-     edges + shade, the number centered on the front-face centroid). */
-  .d20big{width:74px;height:74px;font-family:'Cinzel',serif;font-size:22px;font-weight:900;color:#fff;
-    background:
-      linear-gradient(160deg, rgba(60,20,0,0) 39%, rgba(60,20,0,0.34) 40% 62%, rgba(60,20,0,0) 63%),
-      linear-gradient(20deg, rgba(60,20,0,0) 39%, rgba(60,20,0,0.30) 40% 60%, rgba(60,20,0,0) 61%),
-      radial-gradient(circle at 50% 46%, #fef3c7 0%, #fbbf24 38%, #d97706 72%, #b45309 100%);
-    border:2px solid #92400e;border-radius:0;
-    clip-path:polygon(50% 0%, 90% 25%, 90% 75%, 50% 100%, 10% 75%, 10% 25%);
-    display:flex;align-items:center;justify-content:center;
-    filter:drop-shadow(0 0 10px rgba(253,230,138,0.4));
-    text-shadow:0 2px 3px #5c2a0a, 0 0 10px #fde68a88;}
-  .d20big>span{display:block;transform:translateY(14%);}   /* the number rides the front-face centroid */
-  .d20big.rolling{animation:diceroll .09s linear infinite;color:#fff7e0;}
+  /* dice — PT3.1: the modal dice (Dungeon Master interventions, tavern duel)
+     now wear the TRUE golden icosahedron — the same six-face vector art as the
+     arena's wandering golden d20, traced from the T&T v26.12.22-W-7 reference:
+     engraved facet lines, shaded faces, bright front face, grain + glint, all
+     served from the shared SVG defs at the end of <body>. The tray is the W-7
+     d20-tray (round, inset-shadowed); outcome tints swap the faces — emerald
+     for a winning crit, red for a failure — exactly like T&T's DM rolls. */
+  .d20big{position:relative;width:88px;height:88px;font-family:'Cinzel',serif;
+    border-radius:50%;display:grid;place-items:center;
+    background:radial-gradient(ellipse at 50% 62%, rgba(0,0,0,0.72), rgba(0,0,0,0.18) 58%, transparent 72%);
+    box-shadow:inset 0 4px 10px rgba(0,0,0,0.55), inset 0 -1px 0 rgba(255,255,255,0.05), 0 1px 0 rgba(255,255,255,0.04);}
+  .d20big .die-art{position:absolute;inset:11px;opacity:0;transition:opacity .25s;pointer-events:none;}
+  .d20big .die-art svg{display:block;width:100%;height:100%;overflow:visible;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,0.5)) drop-shadow(0 0 9px rgba(251,191,36,0.35));}
+  .d20big .die-gold{opacity:1;}
+  .d20big.crit .die-gold,.d20big.fail .die-gold{opacity:0;}
+  .d20big.crit .die-emerald{opacity:1;}
+  .d20big.fail .die-red{opacity:1;}
+  .d20big.crit .die-emerald svg{filter:drop-shadow(0 0 9px rgba(52,211,153,0.65));animation:winflash .4s 4;}
+  .d20big.fail .die-red svg{filter:drop-shadow(0 0 9px rgba(239,68,68,0.6));}
+  .d20big>span:first-child{position:relative;z-index:2;font-weight:900;font-size:26px;line-height:1;color:#fff;
+    text-shadow:0 1px 2px rgba(0,0,0,0.55);font-variant-numeric:tabular-nums;}
+  .d20big.rolling>span:first-child{color:#fff7e0;}
+  .d20big.rolling .die-art svg{animation:diceroll .09s linear infinite;}
   @keyframes diceroll{0%{transform:rotate(-9deg) scale(1.06);}50%{transform:rotate(9deg) scale(.96);}100%{transform:rotate(-9deg) scale(1.06);}}
-  .d20big.crit{filter:brightness(1.35) saturate(1.3);animation:winflash .4s 4;}
-  .d20big.fail{filter:grayscale(.55) brightness(.8);}
 
 
   /* market */
@@ -300,12 +306,12 @@
     box-shadow:0 12px 40px #000c;animation:popin .25s cubic-bezier(.2,1.4,.4,1);}
   .vignette-hurt{position:absolute;inset:0;pointer-events:none;z-index:15;opacity:0;
     background:radial-gradient(ellipse at center, transparent 55%, #dc262666 100%);transition:opacity .12s;}
-  .banner-boss{position:absolute;top:16%;left:50%;transform:translateX(-50%);z-index:16;
+  .banner-boss{position:absolute;top:20%;left:50%;transform:translateX(-50%);z-index:16;
     font-family:'Cinzel',serif;font-weight:900;letter-spacing:.2em;color:#fecaca;font-size:22px;
     text-shadow:0 0 24px #dc2626, 0 2px 4px #000;animation:bossin 2.6s ease-out forwards;pointer-events:none;white-space:nowrap;}
   @keyframes bossin{0%{opacity:0;transform:translateX(-50%) scale(1.4);}12%{opacity:1;transform:translateX(-50%) scale(1);}
     80%{opacity:1;}100%{opacity:0;}}
-  .banner-biome{position:absolute;top:14%;left:50%;transform:translateX(-50%);z-index:16;text-align:center;
+  .banner-biome{position:absolute;top:20%;left:50%;transform:translateX(-50%);z-index:16;text-align:center;
     pointer-events:none;animation:bossin 3.2s ease-out forwards;}
   .banner-biome .bb-name{font-family:'Cinzel',serif;font-weight:900;letter-spacing:.22em;color:#f0d68a;font-size:20px;
     text-shadow:0 0 26px #8a7220cc, 0 2px 4px #000;white-space:nowrap;}
@@ -348,20 +354,36 @@
   #aug-col .aug-chip{font-size:8.5px;padding:1.5px 6px;}
 
   /* ---------- PT5: horizontal party HUD (right of the event log) ---------- */
-  /* PT3: the party frame fills the Raid HUD zone — the stage band under the
-     floor line (y≥192 in stage units). Cards anchor to the stage bottom edge
-     and grow with the frame; nothing rides up over the wall art. */
-  #party-hud{position:absolute;left:max(23%, calc(1.6% + 312px));right:1.6%;bottom:1.2%;display:flex;gap:5px;
-    align-items:flex-end;align-content:flex-end;flex-wrap:wrap;z-index:6;
-    max-height:40%;}   /* 40% of the 360-unit stage ≈ the under-floor band (y 216–360) */
-  .ph-card{width:78px;padding:4px 5px 4px;border-radius:.5rem;position:relative;
+  /* PT3.1 — the raid info frame goes BELOW the roof line: both HUD cards now
+     sit on the wall band of the level art (top:18% ≈ stage y 65, under every
+     band's ceiling cornice) and cross into the Raid Arena zone, per the
+     v26.12.24-PT3.1 plan. */
+  .hud-tl{left:1.6%;top:18%;padding:7px 12px;min-width:196px;}
+  .hud-tr{right:1.6%;top:18%;padding:7px 14px;text-align:right;}
+  /* PT3.1 — the party frame fills the under-floor band (the blank black area
+     below the floor line): anchored from just under the walking ground
+     (top:62% ≈ stage y 223) to the stage bottom; the seven slots flex equally
+     into a formation tray that stretches edge-to-edge on every viewport —
+     desktop AND Android landscape keep ONE row (mobile mirrors desktop). */
+  #party-hud{position:absolute;left:calc(1.6% + 312px);right:1.6%;top:62%;bottom:1.2%;display:flex;gap:5px;
+    align-items:stretch;flex-wrap:nowrap;z-index:6;}
+  /* PT3.1 — the log tray fills the under-floor band alongside the party tray
+     (top anchor shared with #party-hud; portrait keeps its old bottom-docked
+     log via its own override). */
+  #log-box{top:62%;display:flex;flex-direction:column;}
+  #log-lines{justify-content:flex-end;}   /* PT3.1: chat-style — the newest line sits at the tray bottom */
+  .ph-card{flex:1 1 0;min-width:0;min-height:0;padding:5px 6px 6px;border-radius:.5rem;position:relative;
+    display:flex;flex-direction:column;gap:3px;
     background:linear-gradient(180deg,#1e1710f0,#130e08f0);border:1px solid #c9a13b26;font-size:10px;
     transition:border-color .12s;}
-  .ph-card.empty{width:12px;min-height:20px;border:1px dashed #c9a13b22;background:#120c0666;}
+  .ph-card.empty{min-height:0;border:1px dashed #c9a13b22;background:#120c0666;align-items:center;justify-content:center;}
+  .ph-card.empty::after{content:"S" attr(data-s);font-family:'JetBrains Mono',monospace;font-size:8px;color:#8a722066;letter-spacing:.08em;}
+  .ph-top{margin-top:auto;}   /* PT3.1: the card's spare air splits evenly above the
+    content block and above the ability button — content centers, button pins */
   .ph-card.fallen{opacity:.42;filter:grayscale(.85);}
   .ph-card.hurt{border-color:#ef4444aa;box-shadow:0 0 10px #dc262655;}
   .ph-top{display:flex;align-items:flex-start;gap:2px;}
-  .ph-face{width:22px;height:22px;image-rendering:pixelated;border-radius:4px;border:1px solid #8a722066;
+  .ph-face{width:36px;height:36px;flex-shrink:0;image-rendering:pixelated;border-radius:4px;border:1px solid #8a722066;
     background:#0f0b06;object-fit:cover;object-position:50% 12%;}   /* PT3: head-anchored — heads never clip */
   .ph-arrows{display:flex;flex-direction:column;gap:1px;margin-left:auto;flex-shrink:0;}
   .pa-btn{width:14px;height:10px;line-height:8px;text-align:center;font-size:7px;color:#c9a13b;background:#1c150ecc;
@@ -373,10 +395,10 @@
   .ph-lvl{font-family:'JetBrains Mono',monospace;color:#7dd3fc;font-size:7px;}
   .ph-slot{font-family:'JetBrains Mono',monospace;color:#8a7220;font-size:6.5px;margin-left:auto;letter-spacing:.06em;}
   .ph-bars{margin-top:2px;display:flex;flex-direction:column;gap:1.5px;}
-  .ph-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:7px;
+  .ph-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:8px;
     color:#a8a29e;margin-top:1px;gap:2px;white-space:nowrap;}
-  .ph-ab{margin-top:2.5px;height:16px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-    font-size:9px;cursor:pointer;color:#f0d68a;background:linear-gradient(180deg,#8a7220,#5c4712);
+  .ph-ab{margin-top:auto;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;cursor:pointer;color:#f0d68a;background:linear-gradient(180deg,#8a7220,#5c4712);
     border:1px solid #e8c86e55;font-family:'JetBrains Mono',monospace;font-weight:700;
     box-shadow:inset 0 1px 0 #f6e2a033;user-select:none;transition:filter .12s;}
   .ph-ab:hover{filter:brightness(1.2);}
@@ -419,14 +441,14 @@
   .payline .gi{width:11px;height:11px;}
 
   /* ---------- PT2: party HUD — mirrored standing order, drag-to-reorder, bigger frames ---------- */
-  .ph-card{width:92px;cursor:grab;touch-action:none;}
-  .ph-card.empty{width:34px;min-height:38px;}
+  .ph-card{cursor:grab;touch-action:none;}
+  .ph-card.empty{min-height:0;}
   .ph-card.dragging{opacity:.8;outline:2px solid #e8c86e;box-shadow:0 8px 24px #000c;transform:scale(1.06);z-index:9;position:relative;}
   .ph-card.droptarget{border-color:#fde68a;box-shadow:0 0 14px #d4a94299;}
   .ph-arrows{flex-direction:row;gap:2px;}
-  .ph-face{width:30px;height:30px;}
-  .ph-ab{height:21px;font-size:11px;}
-  .ph-name b{font-size:9px;}
+  .ph-face{width:36px;height:36px;}
+  .ph-ab{height:26px;font-size:11px;}
+  .ph-name b{font-size:10px;}
   .ph-swap{width:15px;height:13px;}
   .ph-swap .gi{width:10px;height:10px;vertical-align:-1px;}
 
@@ -477,6 +499,41 @@
   .pet-u-req{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#a8a29e;line-height:1.35;}
 
   /* ---------- portrait / tall screens: escape the 16:9 letterbox ---------- */
+    /* ═══ PT3.1: Android landscape tiers — placed AFTER the base + PT2 rules so
+     they actually win the cascade (the old ≤480/≤400 blocks sat before the
+     base rules and never applied — that is why phone cards wrapped into two
+     rows). Same zones as desktop, phone-sized parts: the log slims so all
+     seven formation slots keep ONE row in the under-floor band; the tray
+     fills the band edge to edge — the mobile view mirrors the desktop. ═══ */
+  @media (max-height:480px) and (orientation:landscape) {
+    #log-lines{width:150px !important;}
+    .log-line{font-size:8px;}
+    #party-hud{left:calc(1.6% + 178px);gap:4px;}
+    .ph-card{padding:3px 4px 4px;gap:2px;}
+    .ph-face{width:24px;height:24px;}
+    .ph-name{gap:2px;}
+    .ph-name b{font-size:7.5px;}
+    .ph-lvl{font-size:6.5px;}
+    .ph-slot{display:none;}
+    .ph-meta{font-size:6.5px;}
+    .ph-ab{height:18px;font-size:9.5px;}
+    .pa-btn{width:12px;height:9px;font-size:6px;}
+    .ph-swap{width:13px;height:11px;}
+    .ph-card.empty::after{font-size:6px;}
+    .hud-tl{min-width:150px;padding:5px 8px;}
+    .hud-tr{padding:5px 10px;}
+  }
+  @media (max-height:400px) and (orientation:landscape) {
+    /* PT3.1: the small-phone tier (≤360px-tall viewports) — still ONE row. */
+    .ph-card{padding:2px 3px 3px;gap:1.5px;}
+    .ph-face{width:20px;height:20px;}
+    .ph-name b{font-size:7px;}
+    .ph-meta{font-size:6px;}
+    .ph-ab{height:16px;font-size:9px;}
+    #log-lines{width:132px !important;}
+    .log-line{font-size:7.5px;}
+    #party-hud{left:calc(1.6% + 158px);gap:3px;}
+  }
   @media (max-aspect-ratio: 4/5) {
     #frame{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;}
     #cv{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;
@@ -504,11 +561,17 @@
     #hud-side .btn{width:34px;height:30px;}
     #aug-col{max-width:34vw;}
     #aug-col .aug-chip{font-size:7.5px;padding:1px 4px;}
-    #party-hud{left:2%;right:2%;bottom:1.2%;max-height:30vh;gap:3px;}
-    .ph-card{width:84px;}
-    .ph-card.empty{width:28px;}
-    .ph-face{width:27px;height:27px;}
-    .ph-ab{height:21px;font-size:10.5px;}
+    #party-hud{left:2%;right:2%;top:auto;bottom:1.2%;gap:3px;flex-wrap:wrap;}
+    #log-box{top:auto;}
+    .ph-card{flex:1 1 80px;padding:3px 4px 4px;gap:1.5px;}
+    .ph-card.empty{min-height:0;flex:1 1 80px;}
+    .ph-slot{display:none;}
+    .ph-face{width:22px;height:22px;}
+    .pa-btn{width:11px;height:8px;font-size:5.5px;}
+    .ph-name b{font-size:8px;}
+    .ph-meta{font-size:6.5px;}
+    .ph-ab{height:16px;font-size:9px;}
+    .ph-card.empty::after{font-size:6px;}
     .banner-boss{font-size:16px;}
     .banner-boss.zone{font-size:18px;}
     .banner-zone .bz-name{font-size:16px;}
@@ -527,7 +590,7 @@
 
   <!-- ═══════════ RUN HUD ═══════════ -->
   <div class="layer" id="hud" style="display:none;">
-    <div class="hud-bar rivets" style="left:1.6%;top:2.2%;padding:7px 12px;min-width:196px;">
+    <div class="hud-bar rivets hud-tl">
       <div class="flex items-center gap-2">
         <div class="hp-shell flex-1"><div class="hp-ghost" id="hp-ghost"></div><div class="hp-fill" id="hp-fill"></div>
           <span class="shield-chip" id="shield-chip">0</span></div>
@@ -542,14 +605,14 @@
       <div class="mt-1.5" id="boon-row"><!-- PT3: the Eldritch Boons pill mounts here --></div>
     </div>
 
-    <div class="hud-bar rivets" style="right:1.6%;top:2.2%;padding:7px 14px;text-align:right;">
+    <div class="hud-bar rivets hud-tr">
       <div class="floor-plaque" id="floor-tag">FLOOR 1 · PHASE 1/10</div>
       <div class="phase-pips" id="phase-pips" style="justify-content:flex-end;"></div>
       <div class="font-mono2 text-[9.5px] mt-1" style="color:#c9a13b;letter-spacing:.08em;" id="depth-tag">THE SUNLESS GATE · BEST · FLOOR 1</div>
     </div>
 
     <div style="position:absolute;left:1.6%;bottom:2.2%;" class="hud-bar rivets" id="log-box" >
-      <div class="px-3 py-2 flex flex-col gap-0.5" id="log-lines" style="min-height:64px;width:280px;"></div>
+      <div class="px-3 py-2 flex flex-col gap-0.5" id="log-lines" style="min-height:64px;flex:1 1 auto;width:280px;overflow:hidden;"></div>
     </div>
 
     <!-- PT5: horizontal WoW-style party HUD, right of the event log -->
@@ -599,7 +662,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 </script>
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.24-PT3
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.24-PT3.1
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -609,7 +672,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.24-PT3',
+  version: 'v26.12.24-PT3.1',
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
   templateCredit: 'Idle Clicker Template by Vegetato (vegetato.itch.io)',
@@ -774,6 +837,15 @@ function rollDraft(exclude) {
 }
 
 /* ── DM ENCOUNTERS (in-run d20 events) ─────────────────────────────── */
+/* ═══ PT3.1: the golden icosahedron die art — T&T v26.12.22-W-7 reference ═══
+   The shared SVG <defs> (face gradients, hex clip, grain filter, glint) are
+   mounted at the end of <body>. D20_ART drops the three outcome variants
+   (gold / emerald / red) into every modal .d20big AFTER the number span —
+   die.firstChild.textContent keeps working, and .crit/.fail swap the faces. */
+const D20_ART = '<span class="die-art die-gold">' + '<svg viewBox="-4 -4 108 108" aria-hidden="true" focusable="false"><polygon points="50,0 6.7,25 6.7,75" fill="url(#cd-g-l)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#cd-g-r)"/><polygon points="6.7,25 6.7,75 50,100" fill="url(#cd-g-lo)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#cd-g-lo)"/><polygon points="6.7,75 93.3,75 50,100" fill="url(#cd-g-b)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#cd-g-f)"/><path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#7c2d12" stroke-opacity=".62" stroke-width="1.1" stroke-linejoin="round"/><polygon points="50,11 83,68 17,68" fill="rgba(40,10,0,.3)" stroke="rgba(255,240,200,.28)" stroke-width=".8" stroke-linejoin="round"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="#fff" filter="url(#cd-grain)" clip-path="url(#cd-hex)" opacity=".2"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/><path d="M50 0 L93.3 25 L93.3 75 M50 0 L6.7 25" fill="none" stroke="#fff7e0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/><polygon class="ce-glint" points="50,5 64,32 36,32" fill="url(#cd-gl)"/></svg>' + '</span>' +
+  '<span class="die-art die-emerald">' + '<svg viewBox="-4 -4 108 108" aria-hidden="true" focusable="false"><polygon points="50,0 6.7,25 6.7,75" fill="url(#cd-e-l)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#cd-e-r)"/><polygon points="6.7,25 6.7,75 50,100" fill="url(#cd-e-lo)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#cd-e-lo)"/><polygon points="6.7,75 93.3,75 50,100" fill="url(#cd-e-b)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#cd-e-f)"/><path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#022c22" stroke-opacity=".62" stroke-width="1.1" stroke-linejoin="round"/><polygon points="50,11 83,68 17,68" fill="rgba(40,10,0,.3)" stroke="rgba(255,240,200,.28)" stroke-width=".8" stroke-linejoin="round"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="#fff" filter="url(#cd-grain)" clip-path="url(#cd-hex)" opacity=".2"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#064e3b" stroke-width="2" stroke-linejoin="round"/><path d="M50 0 L93.3 25 L93.3 75 M50 0 L6.7 25" fill="none" stroke="#fff7e0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/><polygon class="ce-glint" points="50,5 64,32 36,32" fill="url(#cd-gl)"/></svg>' + '</span>' +
+  '<span class="die-art die-red">' + '<svg viewBox="-4 -4 108 108" aria-hidden="true" focusable="false"><polygon points="50,0 6.7,25 6.7,75" fill="url(#cd-r-l)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#cd-r-r)"/><polygon points="6.7,25 6.7,75 50,100" fill="url(#cd-r-lo)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#cd-r-lo)"/><polygon points="6.7,75 93.3,75 50,100" fill="url(#cd-r-b)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#cd-r-f)"/><path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#2a0606" stroke-opacity=".62" stroke-width="1.1" stroke-linejoin="round"/><polygon points="50,11 83,68 17,68" fill="rgba(40,10,0,.3)" stroke="rgba(255,240,200,.28)" stroke-width=".8" stroke-linejoin="round"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="#fff" filter="url(#cd-grain)" clip-path="url(#cd-hex)" opacity=".2"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#3b0707" stroke-width="2" stroke-linejoin="round"/><path d="M50 0 L93.3 25 L93.3 75 M50 0 L6.7 25" fill="none" stroke="#fff7e0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/><polygon class="ce-glint" points="50,5 64,32 36,32" fill="url(#cd-gl)"/></svg>' + '</span>';
+
 const ENCOUNTERS = [
   { title:'The Sleeping Beholder\'s Vault', text:'A beholder slumbers atop a heap of coins. Its central eye twitches…',
     a:{ label:'Sneak past its lashes', stat:'DEX', dc:13, win:{gold:12}, lose:{curse:'wary'} },
@@ -1016,9 +1088,11 @@ function hardReset() {
    · bottom of ceiling          y = 64 (Sunless Gate) / 48 (bands 1–5)
    · roof (top of ceiling)      y = 0 — the Raid info frame zone (0–48)
    · Raid Arena zone            y = 64/48 – 192 (walls, windows, combat)
-   Zones (page CSS): Raid info frame = above the roof; Raid Arena = ceiling→floor;
-   Raid HUD = below the floor line, inside the stage; Menu Bar = the left
-   background screen (outside the 16:9 stage). */
+   Zones (page CSS, PT3.1): Raid info frame = BELOW the roof line — the cards
+   sit on the wall band and cross into the Raid Arena (top:18% ≈ stage y 65);
+   Raid Arena = ceiling→floor; Raid HUD = the full under-floor band (top:62%
+   ≈ stage y 223 → the stage bottom) — the party formation tray fills it;
+   Menu Bar = the left background screen (outside the 16:9 stage). */
 const ZONES = { floorLine: 192, groundTop: 202, groundY: 216, ceiling: [64, 48, 48, 48, 48, 48], roof: 0 };
 const WORLD = { groundY: 216, enemyY: 202, bossY: 202, chestY: 188, heroX: 128, spawnX: 660 };   /* PT5: boss feet join the foes on the lit floor edge (bossY was 195 — he floated) */
 
@@ -3009,7 +3083,7 @@ const UI = {
   raidCard(r, s) {
     const id = r.raid.order[s];
     const slotNum = s + 1;
-    if (!id) return `<div class="ph-card empty" data-slot="${s}" title="Slot ${slotNum} — empty (drag a member here)"></div>`;
+    if (!id) return `<div class="ph-card empty" data-slot="${s}" data-s="${slotNum}" title="Slot ${slotNum} — empty (drag a member here)"></div>`;
     const m = (id === 'hero') ? r.hero : r.allies[id];
     const role = RAID_ROLES[id];
     const lvl = (id === 'hero') ? heroLevel(r) : m.lvl;
@@ -3460,7 +3534,7 @@ const UI = {
         <div class="flex gap-3 mt-4" id="dm-choices">${choiceBtn('a')}${choiceBtn('b')}</div>
         <div id="dm-roll" class="mt-4" style="display:none;">
           <div class="flex items-center justify-center gap-4">
-            <div class="d20big" id="dm-die"><span>?</span></div>
+            <div class="d20big" id="dm-die"><span>?</span>${D20_ART}</div>
             <div class="font-mono2 text-[12px]" id="dm-math"></div>
           </div>
           <div class="text-center text-[12px] mt-3" id="dm-result"></div>
@@ -3480,7 +3554,7 @@ const UI = {
         clearInterval(iv); die.classList.remove('rolling');
         const out = dmResolve(enc, b.dataset.choice);
         die.firstChild.textContent = out.roll;
-        die.classList.add(out.roll === 20 ? 'crit' : (out.win ? '' : 'fail'));
+        die.classList.add(out.win ? 'crit' : 'fail');   /* PT3.1: never an empty token — the old '' threw and froze a winning roll */
         document.getElementById('dm-math').innerHTML =
           `d20(<b>${out.roll}</b>) ${out.statLabel}(${out.statVal >= 0 ? '+' : ''}${out.statVal})${out.keen ? ` keen(+${out.keen})` : ''} = <b>${out.total}</b> vs DC ${out.dc}`;
         const rw = out.win ? `${gi('check')} <b>SUCCESS</b> — the favor of the dice.` : `${gi('xmark')} <b>FAILURE</b> — the DM smiles thinly.`;
@@ -3654,8 +3728,8 @@ const UI = {
             <button class="btn btn-xs" data-mode="stakes">High Stakes · nat20 10×, 40+ 3×</button>
           </div>
           <div class="flex justify-center gap-6 mt-4">
-            <div class="text-center"><div class="d20big" id="duel-me"><span>?</span></div><div class="text-[10px] text-stone-500 mt-1">YOU</div></div>
-            <div class="text-center"><div class="d20big" id="duel-keeper"><span>?</span></div><div class="text-[10px] text-stone-500 mt-1">KEEPER</div></div>
+            <div class="text-center"><div class="d20big" id="duel-me"><span>?</span>${D20_ART}</div><div class="text-[10px] text-stone-500 mt-1">YOU</div></div>
+            <div class="text-center"><div class="d20big" id="duel-keeper"><span>?</span>${D20_ART}</div><div class="text-[10px] text-stone-500 mt-1">KEEPER</div></div>
           </div>
           <div class="text-center mt-3"><button class="btn btn-gold" id="duel-roll">ROLL THE BONES</button>
           <div class="text-[11px] mt-2 text-stone-400" id="duel-msg">The Keeper grins, rattling his cup.</div></div>
@@ -4130,7 +4204,7 @@ function logLine(html, cls) {
   d.className = 'log-line ' + (cls || 'text-stone-300');
   d.innerHTML = html;
   box.appendChild(d);
-  while (box.children.length > 6) box.firstChild.remove();
+  while (box.children.length > 12) box.firstChild.remove();   /* PT3.1: the log tray is tall now — keep a longer fading history */
   [...box.children].forEach((c, i) => c.style.opacity = 0.45 + 0.55 * (i / Math.max(1, box.children.length - 1)));
 }
 
@@ -4167,7 +4241,6 @@ const Coach = {
 function startRun(snapshot) {
   UI.closeModal();
   document.getElementById('town').classList.remove('open', 'peek');
-  syncMenuBar(); layoutMenuBar();   /* PT3: Delve flips to Retreat for the run */
   document.getElementById('hud').style.display = '';
   document.getElementById('log-lines').innerHTML = '';
   newRun(snapshot ? { snapshot } : {});
@@ -4181,6 +4254,9 @@ function startRun(snapshot) {
   }
   AudioSys.music('music_ingame');
   UI.hud(); Coach.show(0);
+  syncMenuBar(); layoutMenuBar();   /* PT3.1 fix: lay the bar out AFTER the run state
+     is live — the old early call ran before Run/hud existed, so the menu bar
+     stayed hidden for the entire run until a window resize fired the layout. */
   saveGame(true);
 }
 
@@ -4398,5 +4474,8 @@ window.addEventListener('beforeunload', () => { Meta.lastSeen = now(); saveGame(
 boot();
 
 </script>
+<!-- PT3.1: shared SVG defs for the golden icosahedron dice (DM interventions,
+     tavern duel) — traced from the T&T v26.12.22-W-7 reference build. -->
+<svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true" focusable="false"><defs><radialGradient id="cd-g-f" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fef3c7"/><stop offset=".45" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></radialGradient><linearGradient id="cd-g-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#b45309"/></linearGradient><linearGradient id="cd-g-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#c9760a"/></linearGradient><linearGradient id="cd-g-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#78350f"/></linearGradient><linearGradient id="cd-g-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#5c2a0a"/></linearGradient><radialGradient id="cd-r-f" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#fecaca"/><stop offset=".45" stop-color="#ef4444"/><stop offset="1" stop-color="#7f1d1d"/></radialGradient><linearGradient id="cd-r-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#7f1d1d"/></linearGradient><linearGradient id="cd-r-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fca5a5"/><stop offset="1" stop-color="#991b1b"/></linearGradient><linearGradient id="cd-r-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b91c1c"/><stop offset="1" stop-color="#450a0a"/></linearGradient><linearGradient id="cd-r-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f1d1d"/><stop offset="1" stop-color="#2a0606"/></linearGradient><radialGradient id="cd-e-f" cx=".5" cy=".3" r=".8"><stop offset="0" stop-color="#d1fae5"/><stop offset=".45" stop-color="#34d399"/><stop offset="1" stop-color="#047857"/></radialGradient><linearGradient id="cd-e-l" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#065f46"/></linearGradient><linearGradient id="cd-e-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a7f3d0"/><stop offset="1" stop-color="#059669"/></linearGradient><linearGradient id="cd-e-lo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#059669"/><stop offset="1" stop-color="#022c22"/></linearGradient><linearGradient id="cd-e-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#065f46"/><stop offset="1" stop-color="#022c22"/></linearGradient><linearGradient id="cd-gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="cd-hex"><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25"/></clipPath><filter id="cd-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="7"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.7 -.62"/></filter></defs></svg>
 </body>
 </html>

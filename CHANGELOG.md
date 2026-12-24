@@ -6,6 +6,31 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.24-PT3.1] — 2026-12-24
+
+The fix pass after PT3 ("not fully finished, needs fixes"): the Dungeon Master and tavern-duel dice finally wear the TRUE golden icosahedron, the raid info frame drops below the roof line into the raid arena zone, the party frame grows into a full-width formation tray that fills the black under-floor band, and the Android landscape view mirrors the desktop zones — plus two genuine PT3 bugs fixed (a menu bar that never showed in-run on phones, and a winning DM roll that crashed its own callback).
+
+### Fixed
+- **DM-intervention & tavern-duel dice now match the golden d20** (the plan's first item, against the T&T `Index v26.12.22-W-7.html` reference). `.d20big` was still a flat CSS hexagon; it is now the real golden icosahedron traced from W-7 — six shaded gradient faces, engraved facet lines, grain, glint, the number riding the bright front face — served from shared SVG `<defs>` at the end of `<body>` and mounted as three outcome variants on the W-7 round d20-tray: **gold** at rest, **emerald on a success, red on a failure** (the duel winner's die goes emerald; the Keeper keeps his gold). The number span stays the first child, so the rolling code is untouched.
+- **A winning DM roll crashed its own callback.** `classList.add(out.win ? '' : 'fail')` threw a `DOMTokenList` `SyntaxError` on the empty token, so any WON check that wasn't a natural 20 never rendered the math, the result line or the audio — the die just froze mid-roll. The tint is outcome-driven now and never passes an empty token.
+- **The left menu bar never showed in-run on phones.** `startRun()` called `layoutMenuBar()` before the run state existed (`Run` still `null`, the HUD still hidden), so the bar stayed `.hidden` for the whole run until a window resize happened to fire the layout. The layout now runs after `newRun`/`UI.hud()` — the bar really appears on Android landscape (measured: 46px wide inside the 91px left margin at 915×412).
+- **The phone tiers never applied at all.** The old `≤480px`/`≤400px` media blocks sat *before* the base `.ph-card`/`#party-hud` rules in the stylesheet, so the later rules always won the cascade — phone cards stayed desktop-sized (92px) and wrapped into two rows (exactly the "Mobile view" screenshot). The PT3.1 tiers live at the end of the stylesheet, after every base and override rule, and actually apply.
+
+### Changed — the zone plan, per the PT3.1 planning note
+- **The raid info frame goes below the roof line and crosses into the raid arena zone.** Both HUD cards — the pooled party HP + gold/combo/buffs/**Eldritch Boons pill** on the left, the FLOOR · PHASE pips + THE SUNLESS GATE · BEST FLOOR plaque on the right — moved off the roof band (top:2.2% ≈ stage y 8) down onto the wall band of the level art (**top:18% ≈ stage y 65**, under every biome's ceiling cornice: Sunless Gate y=64, bands 1–5 y=48). The boss / zone-cleared / biome banners join them (**top:20%**, over the wall, clear of both cards), so the whole raid info frame now lives inside the Raid Arena zone. The roof band stays empty, and nothing covers the walking actors or the wandering golden d20.
+- **The party frame fills the blank black area under the bottom floor line.** The rail is now a **formation tray**: anchored from just under the walking ground (**top:62% ≈ stage y 223**) to the stage bottom, the seven slots flex equally edge-to-edge. Desktop cards grow 92px → **128px wide × 265px tall** (at 720p) with the content distributed — portrait/name/bars/DPS centered as a group, the ability button pinned to the card bottom — and empty slots render as dashed trays with a ghost slot number (still drag-and-drop targets). The combat log joined it as a full-height tray: chat-style bottom-anchored lines with a 12-line fading history.
+- **Android landscape mirrors the desktop view, phone-optimized.** Same zones, one row: the log slims to 150px (132px on ≤360px-tall viewports) so all seven formation cards keep **ONE row** in the band — 72px cards at 915×412, 63px at 800×360 — with compact portrait/name/bar/button tiers; the S-slot tag hides so names like **"Stone Golem"** render untruncated. Portrait phones keep their bottom-docked trays with a 4+3 wrap (96px cards, nothing truncated there either).
+
+### Verified (headless Chromium, zero console errors)
+- Desktop 1280×720, Android landscape 915×412 and 800×360, portrait 412×915: 7 cards, single row (the intended 4+3 wrap on portrait), **no name truncation, no content clipping** (measured with a strict sub-pixel `scrollWidth` check), cards flush to the frame's right margin, both info cards below the roof line, party + log trays inside the under-floor band, menu bar in the left margin (and only there).
+- The golden icosahedron dice: DM success **emerald** / failure **red**, duel winner emerald — numbers centered on the front face, trays rendered, no missing art; a full boot → delve → DM event → save → reload round-trip runs clean on desktop and Android viewports.
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`); PT3 snapshots load as-is.
+- File size 4.99 MB (was 4.98 MB — the shared SVG defs + die art). Builder: `tools/Patches/v26.12.24-PT3.1_patch.py` — 38 one-match asserted edits on the committed PT3 build (`tools/Patches/pt31_w7_d20_art.json` holds the traced W-7 die art); every planning item verified in a headless browser.
+
+---
+
 ## [v26.12.24-PT3] — 2026-12-24
 
 The zone-layout patch from the 8:47 PM planning section: the screen is measured into zones (Raid HUD / Raid Arena / Raid info frame / left Menu Bar), the menu bar becomes the always-visible navigation, the boons move into the raid info frame as a hover pill, the dice all wear the golden texture, the charged attack joins the 90s cooldown economy, and the save system gains copy/import/export. Five planning bugs fixed.
@@ -262,7 +287,9 @@ The "new depths" build: hand-built level art every 20 floors, plus the visual QA
 
 ---
 
-[Unreleased]: https://github.com/Kn-weather/Rogue-Tyrants/compare/v26.12.24-PT2...HEAD
+[Unreleased]: https://github.com/Kn-weather/Rogue-Tyrants/compare/v26.12.24-PT3.1...HEAD
+[v26.12.24-PT3.1]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.24-PT3.1
+[v26.12.24-PT3]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.24-PT3
 [v26.12.24-PT2]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.24-PT2
 [v26.12.24-PT1]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.24-PT1
 [v26.12.23-PT4]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT4
