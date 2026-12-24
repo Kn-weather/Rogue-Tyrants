@@ -6,6 +6,104 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.24-PT3] — 2026-12-24
+
+The zone-layout patch from the 8:47 PM planning section: the screen is measured into zones (Raid HUD / Raid Arena / Raid info frame / left Menu Bar), the menu bar becomes the always-visible navigation, the boons move into the raid info frame as a hover pill, the dice all wear the golden texture, the charged attack joins the 90s cooldown economy, and the save system gains copy/import/export. Five planning bugs fixed.
+
+### Fixed (planning bugs)
+- **The '20' on the golden d20 sat left of center.** The die's whole reference frame hung down-right of its anchor point, so the label (and the wobble pivot and halo) were off the true center. The frame is now centered on the die's centroid and the 20 rides the front face's centroid — verified centered.
+- **Hero charged attack now starts at a 90s cooldown** (was a flat 3.5s). It joins the class-ability economy: −2.5%/level (cap −25%), Battle Cadence −15%/stack, Quickened Sigils −25%/stack, floor 12s, and Battle Fervor ticks it 2× (measured: 10s of cooldown in a 5s window). The card tooltip shows the live number; taps still swing normally while it recharges.
+- **Ally portraits on the party frame clipped the heads off.** Full-body sprites squeezed into a square box were the culprit. Every portrait now renders a cached **head-and-shoulders bust** (top 52% of the sprite, centered on the head) and the CSS anchors `object-position: 50% 12%` — heads fully visible on cards and in the merchant's companion section.
+- **The left wall torch clipped the Sunless Gate's stained-glass window.** Removed; the right torch (x=490) keeps the Gate lit.
+- **Dungeon Master quest dice and tavern duel dice didn't match the golden d20.** `.d20big` is reskinned as the golden icosahedron — engraved facet lines, shaded faces, bright front face, the number centered on the face centroid (numbers ride a positioned span now).
+
+### Added
+- **Zone measurements (the plan's measurement request).** Measured from the six level band arts and documented as the `ZONES` constant: floor line y=192, walking ground y=202–216, ceiling bottoms y=64 (Sunless Gate) / y=48 (bands 1–5), roof y=0, on the 640×360 stage. Page zones: **Raid info frame** above the roof, **Raid Arena** ceiling→floor line, **Raid HUD** below the floor line, **Menu Bar** in the left background screen.
+- **Left Menu Bar (always visible).** Eight slots — Delve/Retreat, Forge, Tavern, Market, Guild, Records | Mute, Options — living in the page margin outside the arena, never over it. In-run the top slot is **Retreat** (arm→confirm); in town it is **Delve**. Town tabs open as a **non-modal peek**: the raid stays visible behind a translucent pane with a "raid paused" tag, and updateRun's pause guard freezes combat until you resume (the sword slot). Portrait phones hide the bar (their town rail already navigates); it reappears whenever the left margin is ≥54px.
+- **Save copy / import / export.** The in-run Quick Settings and the town Options tab both gain: **Copy to clipboard**, **Export as .txt file**, **Import from string**, **Open save file** from disk. Round-trip verified.
+- **Four new icons** (copy, download, upload, folder — game-icons.net, CC BY 3.0, plate-stripped and recolored like the PT2 set).
+
+### Changed
+- **Eldritch Boons live in the raid info frame now** — a gold-trimmed **ELDRITCH BOONS ×N pill under the gold amount** that expands open on hover (tap toggles on touch) and closes when the pointer leaves. The PT2 floating dock and its resize choreography are retired.
+- **Bigger party frame filling the Raid HUD zone**: cards 88→92px (84px portrait), portraits 26→30px (27px), taller ability buttons, the rail anchored to the stage's bottom band under the floor line.
+- **Android landscape fixes**: menu-bar and card sizing steps at ≤480px and ≤400px heights (viewport 915×412 audited: menu bar fits the 91px left margin, cards 92×103 sit inside the HUD band, no overflow).
+- The old left-sidebar buttons (mute, retreat, quick settings) are gone — their functions moved to the menu bar.
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`); PT2 snapshots load as-is.
+- How-to-play mentions the menu bar; coach tips and tooltips updated for the 90s charged attack.
+- File size 4.98 MB (was 4.96 MB). Builder: `tools/Patches/v26.12.24-PT3_patch.py` — 58 one-match asserted edits on the committed PT2 build; all planning items verified in a headless browser (zero console errors).
+
+---
+
+## [v26.12.24-PT2] — 2026-12-24
+
+The Update-Planning patch: the party frame mirrors the raid, boons leave the arena for the background screen, companions become merchant unlocks, class cooldowns move to a 90s economy, and the d20 + Market wear the Tavern & Tyrants reference art. Every emoji UI icon is replaced with game-icons.net SVGs.
+
+### Fixed
+- **Coins sank under the floorline** (a bug in every version so far). Coins now rest on the lit floor line with the actors (`WORLD.enemyY - 4`, not `groundY - 4` — 14px lower than the floor edge).
+- **The Hero stood frozen in idle.** The hero now visibly breathes: a living procedural bob rides on top of the baked 15-frame idle cycle.
+- **Party members clipped through each other.** Slot spacing widened from ~38px to a uniform 42px (`SLOT_X = [266…14]`), keeping the front line at the same reach.
+
+### Changed — party frame (Update Planning)
+- **The rail now mirrors the standing order**: cards render slot 7 → slot 1, so the leftmost card is the backline — exactly how the party stands on the field.
+- **Reposition arrows are ◀ ▶** (landscape) instead of ▲ ▼.
+- **Drag-and-drop reordering:** click-hold a card (~220ms) and drag it to any slot — occupied slots swap, empty slots receive. Ability buttons keep their clicks; quick flicks never arm a drag.
+- **Bigger frames:** cards 66→88px (76px in portrait), portraits 22→26px, taller ability buttons.
+
+### Changed — augments leave the arena
+- The augment pills moved **out of the left sidebar onto the background screen** — docked into the unused space outside the level art: the page margin beside the frame on wide windows, the band above/below the battle strip on portrait phones, and only when a window is exactly 16:9 (no background space at all) do they hug the arena's right edge. Titled "ELDRITCH BOONS", hidden until the first boon is drafted.
+
+### Added — cooldown overhaul (90s economy)
+- Every class ability now sits on a **90-second base cooldown**, trimmed by: the wielder's level (−2.5%/level, cap −25%), two new draftable boons — **Battle Cadence** (iron, −15%/stack) and **Quickened Sigils** (gold, −25%/stack) — and the new **Battle Fervor** temp buff (cooldowns tick 2× faster for 45s; granted by the Bottled Tempest Djinn and by winning Three-Card Dragon). Ability tooltips show the live effective cooldown. Fully stacked at L5 that's ~52s; at L11 ~48s.
+
+### Changed — hero charged attack (balance pass + hold pose)
+- While charging, the Hero now **holds the sword-raised wind-up pose** (attack frame 13) with a growing tremble and glow; releasing **resumes the baked swipe-down from that exact frame** (the slash arc now tracks the real swipe for taps too).
+- Charge curve balance (Orteil/idle-math pass): wind-up 1.2s→1.35s, damage curve eased (`2·ch^0.85` — partial charges pay more, full charge still +200%), crit range widened by 5 at full charge, post-strike cooldown 3s→3.5s.
+
+### Changed — companion unlock progression
+- **No more free starter Dire Wolf.** Companions are unlocked at the **Dungeon Merchant** with a new COMPANIONS section (portraits, requirements, prices): Dire Wolf — Hero L2, 40 gold; Stone Golem — Grenadier L3, 90 gold; Shadow Phantom — Hero L4 + a Necromancy boon, 70 gold. Necromancy 101 now *wakes* the Phantom for purchase instead of summoning it outright. Unlocks persist in the mid-run save; PT1 snapshots keep the pet they had fielded.
+- **Pet stat balance pass:** Wolf 80/13→70/12 HP/dmg base (1.2s bites), Golem 170→200 base HP +55/level (a real sponge), Phantom 45→50 HP, 6→7 damage.
+
+### Changed — Tavern & Tyrants reskins
+- **Golden d20:** redrawn as vector art to the T&T reference — an icosahedron seen corner-on, six shaded gradient faces, engraved edges, halo, the 20 in Cinzel.
+- **d20 duel / DM dice:** `.d20big` reskinned from a rounded square to the gold icosahedron-face die (hexagon clip-path, engraved shade, white engraved number).
+- **Fighter Market:** re-laid-out to the T&T reference — sky-tinted portfolio panel with Wallet/Portfolio/Next-bout tiles, per-fighter cards (2 columns) with #rank badges (top-2 gold, 3-4 sky, rest zinc), W–L record, streak flame, price with ▲/▼ and %, bigger sparklines, holding line, emerald BUY / crimson SELL, and a "Tavern Brawl Wire" log box.
+
+### Changed — icons
+- **Every emoji UI icon replaced with game-icons.net SVGs** (CC BY 3.0 — Lorc, Delapouite & friends; embedded as 67 data-URI icons, ~133 KB): town tabs, sidebar buttons, shop/perk/venture cards, boon tiers, party cards and ability buttons, pets, tavern slots & card backs, toasts, logs, and canvas hint pulses (chest, stun) and shield/charge floats. The only survivors are two ✦ ornaments on the draft header (typography, not icons).
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`); PT1 snapshots load with their pet auto-granted.
+- How-to-play, coach tips and boon text updated for the new systems.
+- File size 4.96 MB (was 4.80 MB — the icon set). Builder: `tools/Patches/v26.12.24-PT2_patch.py` (deterministic, 162 one-match edits on the PT1 build).
+
+---
+
+## [v26.12.24-PT1] — 2026-12-24
+
+The raid/party/UI/gameplay overhaul (also merges the PT3 3D-rotation reskin into the live game). Full patch notes: `tools/Docs/v26.12.24-PT1_PATCH_NOTES.md`.
+
+### Added
+- **Raid failure & the Cleric's oath.** The Hero's death no longer ends the run — the party fights on; the raid fails only if the Hero is dead with no living Cleric at the next floor, or the whole party wipes. At every floor transition a living Cleric raises all fallen members for 100% of their mana and cannot heal again until the bar is full. Mana persists between floors.
+- **Companions.** Dire Wolf (Hero), Stone Golem (Grenadier), Shadow Phantom (Necromancy boon) — one active pet per raid, living-pet swapping (12s cd), separate dead-pet re-summon (30s cd), no auto-revive between floors.
+- **Class special abilities** with buttons in the party HUD: Shield Wall, Arrow Rain, Mass Mend, Arcane Nova, Cluster Bomb, Companion Surge.
+- **Hero charged attack:** hold to charge (up to +200% damage, widened crit range), release to strike; 3s cooldown; quick taps stay plain attacks.
+- **Smarter auto-combat:** Grenadier and pet auto-attack chests when no foes remain.
+- **Horizontal WoW-style party HUD** beside the event log (portraits, HP/mana bars, DPS/HPS, ability buttons, reposition arrows). Top bar = pooled party HP. Left sidebar: mute, retreat, quick settings, stacked augment pills.
+- **Major Bosses** at every biome's midpoint (floors 10, 30, …), per-biome foe rosters, and the Three-Card Dragon tavern minigame.
+- PWA manifest + embedded icons — the single file is installable on Chrome/Edge/Android/iOS.
+
+### Fixed
+- Boss floated above the floor while walking (hooves now land on the lit floor edge).
+- Version strings unified (`v26.12.24-PT1` on every surface); `version.txt` corrected.
+- Augment pills stack into one chip with ×N; candles/torches no longer leak past floor 20.
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`). The PT3 sprite set is regenerated and pixel-verified (175 sprites) plus 26 companion frames. Builder: `tools/Patches/v26.12.24-PT4_patch.py` (the PT1 builder — file kept its working name).
+
+---
+
 ## [v26.12.23-PT4] — 2026-12-23
 
 The raid-party update: the delve becomes a 7-slot formation fight, boons stack, every 20th floor ends in a Zone Boss, and the new depths stop wearing the old zone's candles.
@@ -164,7 +262,10 @@ The "new depths" build: hand-built level art every 20 floors, plus the visual QA
 
 ---
 
-[Unreleased]: https://github.com/Kn-weather/Rogue-Tyrants/compare/v26.12.23-PT3...HEAD
+[Unreleased]: https://github.com/Kn-weather/Rogue-Tyrants/compare/v26.12.24-PT2...HEAD
+[v26.12.24-PT2]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.24-PT2
+[v26.12.24-PT1]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.24-PT1
+[v26.12.23-PT4]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT4
 [v26.12.23-PT3]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT3
 [v26.12.23-PT2]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT2
 [v26.12.23-PT1]: https://github.com/Kn-weather/Rogue-Tyrants/releases/tag/v26.12.23-PT1
