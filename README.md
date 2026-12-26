@@ -23,7 +23,7 @@ Standalone sibling of *Critical Elements: Tavern & Tyrants*. Where the first gam
 - **Class abilities share a 90s base cooldown**, trimmed by the wielder's level, the **Battle Cadence** / **Quickened Sigils** boons and the **Battle Fervor** buff.
 - **The left menu bar is always available** — peek at the **Forge, Tavern, Market, Guild or Records mid-run** (the raid pauses behind a translucent pane; the sword slot resumes it), and in town the same slot is **Delve**. Mute and Options live there too.
 - **Eldritch Boons ride in the raid info frame** — a labeled pill under your gold that **expands on hover** to the full stack.
-- **Saves anywhere**: Options (in-run or town) offers **Copy to clipboard, Import, and Export/Open save files**.
+- **Saves anywhere**: Options (in-run or town) offers **Copy to clipboard, Import, and Export/Open save files**. Importing first **backs up your current save** — **Restore Backup** in town Options undoes an import — and a corrupt save is never auto-saved over. Testers get a `window.RT` console API (forced d20 rolls, pinned RNG, time travel) — see the v26.12.26-PT1 patch notes.
 - **Companions are bought at the Dungeon Merchant** behind their own requirements — **Dire Wolf** (Hero L2), **Stone Golem** (Grenadier L3), **Shadow Phantom** (Hero L4 + Necromancy) — then summoned and swapped at the companion slot.
 - If the Hero falls, the party fights on: a living **Cleric raises the fallen at the next floor** for 100% of their mana. No Cleric standing? The raid is lost — Renown and part of your gold persist in the Guild Tavern forever.
 - The **Dungeon Master** intervenes now and then — pass his checks for loot, buffs and heals. A **golden d20** sometimes drifts by. Click it. Trust me.

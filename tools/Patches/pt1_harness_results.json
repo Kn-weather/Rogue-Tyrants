@@ -1,0 +1,65 @@
+{
+ "build": "/home/z/my-project/work/rt_clone/index_v26.12.26-PT1.html",
+ "results": [
+  {
+   "test": "T1 boot: version + town + RT API",
+   "ok": true,
+   "detail": "ver=v26.12.26-PT1 town=True RT=object errors=[]"
+  },
+  {
+   "test": "T2 Phase 1 dice hook: forced sequence + rng sequence + restore",
+   "ok": true,
+   "detail": "forced=[20, 20, 20, 1, 5] fixedRI=[100, 100] randomsOK=True"
+  },
+  {
+   "test": "T3 Phase 1 time hook: freeze/travel/restore",
+   "ok": true,
+   "detail": "{'frozen': True, 'traveled': True, 'live': True}"
+  },
+  {
+   "test": "T2b forced nat-20 crits through the real attack path",
+   "ok": true,
+   "detail": "{'critGain': 1, 'critT': 20}"
+  },
+  {
+   "test": "T4 Phase 2 import safety: guard/backup/replace/restore round-trip",
+   "ok": true,
+   "detail": "{\"midRun\": true, \"bad\": false, \"badNoChange\": true, \"valOnly\": true, \"afterValOnly\": true, \"ok\": true, \"backupIsPrev\": true, \"importedWallet\": 12345, \"runDead\": true, \"snapGone\": true, \"resumeCardGone\": true, \"restored\": true, \"walletBack\": true, \"snapBack\": true}"
+  },
+  {
+   "test": "T4b settings Import arms on 1st click mid-run, replaces on 2nd",
+   "ok": true,
+   "detail": "{'armed': True, 'stillMine': True, 'replaced': True}"
+  },
+  {
+   "test": "T4c Restore Backup button armed-restores the pre-import save",
+   "ok": true,
+   "detail": "{'first': True, 'armed': True, 'restoredWallet': 55}"
+  },
+  {
+   "test": "T5 Phase 6: 5 immediate floor-1 retreats \u2014 renown +3 each, totalRuns 5, legend x1.60",
+   "ok": true,
+   "detail": "{\"history\": [{\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798283630464}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798283630464}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798283630464}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798283630464}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798283630464}], \"renown\": 15, \"totalR"
+  },
+  {
+   "test": "T5b perk tree = 79 renown \u2192 27 floor-1 retreats",
+   "ok": true,
+   "detail": "{'perkTreeCost': 79, 'quickRunsNeeded': 27}"
+  },
+  {
+   "test": "T6 Phase 3 rotation: portrait\u2192landscape mid-play, zones intact, menu live",
+   "ok": true,
+   "detail": "portrait=[] landscape={'bad': [], 'menuOK': True} errs=[]"
+  },
+  {
+   "test": "T7 zone regression on 4 viewports (PT3.2 rules + menu-bar design)",
+   "ok": true,
+   "detail": "[('desktop', True, [], 0), ('android-landscape', True, [], 0), ('android-small', True, [], 0), ('portrait', True, [], 0)]"
+  },
+  {
+   "test": "T8 Phase 2: failed load preserves the corrupted save (auto-save locked)",
+   "ok": true,
+   "detail": "{'locked': True, 'backupNow': '{corrupted!!!', 'preserved': True, 'unlocked': True, 'rawBackedUp': True}"
+  }
+ ]
+}

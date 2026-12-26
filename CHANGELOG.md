@@ -6,6 +6,32 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.26-PT1] — 2026-12-26
+
+**Test-safety patch** from the v26.12.26-PT1 plan (7:25 PM 12/25): the phased update campaign opens with controlled dice & time for testing (Phase 1) and import protection (Phase 2). **No balance changes** — every perk cost, the Renown formula, the legend multiplier and all combat math are untouched (verified by line diff against v26.12.24-PT3.3: the only touched lines are version strings, RNG indirection with identical defaults, and save-safety logic).
+
+### Added
+- **Phase 1 — controlled dice & time (test hooks).** The RNG helpers (`R`, `RI`, `d20`, `pick`, `weighted`) and `now()` now route through swappable indirections whose default behavior is byte-identical (`Math.random` / `Date.now`). A `window.RT` harness API exposes `RT.dice.queue(...)` (force exact d20 rolls — crits, fumbles, DM events), `RT.rng.fixed/sequence/restore`, `RT.time.freeze/travel/restore` (advance cooldowns, buffs, offline gold deterministically) and `RT.reset()`. The five direct `Math.random()` call sites (fumble check, DM heal, wander, market noise, duel tiebreak) route through the same hook so every random path is testable. Gameplay code still calls the same helpers; nothing reads RT in play.
+- **Phase 2 — import protection.** `importSave()` now validates the payload completely **before** touching state (v must be 1, meta must be an object), then writes the current save to a sibling backup key (`critical_elements_rogue_v1_backup`) **before** replacing game state — a wrong paste can no longer erase progress. Both Import buttons (in-run quick settings and town Options) use the game's arm→confirm idiom when a delve is live, like Retreat and the hard-reset wipe. Settings gains a **Restore Backup** button (armed) that undoes an import.
+- **Phase 2 — failed-load lock.** A corrupted main save no longer gets silently overwritten: `loadGame()` failure stashes the raw bytes into the backup slot and locks auto-save until a successful load, a confirmed import/restore, or a confirmed hard reset.
+
+### Fixed
+- **Stale resume card after import.** `importSave()` left `UI._snapshot` alive, so after importing mid-run the town still offered RESUME THE DELVE for the replaced run — clicking it re-persisted the old run over the imported save. Import now clears the snapshot (verified: the resume card dies with the run).
+- `hardReset()` now also clears the run snapshot and stale resume pointers instead of leaving them to resurface.
+
+### Verified (12/12 automated checks, headless Chromium)
+- Boot on the new build: `v26.12.26-PT1` badge, town opens, zero console errors; forced d20 sequences land through the real attack path (nat-20 → crit); time freeze/travel/restore behaves.
+- Import safety round-trip: garbage string changes nothing; validation-only pass replaces nothing; confirmed import backs up the exact previous save, replaces, kills the run and the resume card; Restore Backup round-trips; the failed-load lock preserves a corrupted save against auto-save.
+- **Phase 6 report (verified live, no code change):** five immediate floor-1 retreats paid exactly +3 Renown each and each counted as a completed run, raising the Guild Ventures legend multiplier from ×1.00 to ×1.60 (+12% per quick retreat). The full Renown perk tree costs 79 Renown, so **27 floor-1 retreats buy the entire tree** — the farm loop flagged in review is real. Balance response is deferred to the next planning cycle per the plan's no-balance-changes rule.
+- Phase 3 rotation: portrait→landscape mid-play keeps every zone intact (HUD cards, party tray, menu bar design rules) with zero console errors; the PT3.2 zone measurement re-run passes on all four viewports (desktop 1280×720, Android landscape 915×412 and 800×360, portrait 412×915).
+- ToC rebuilt from the real banner lines and re-verified line-for-line (43 entries, 42 banners, no gaps).
+
+### Notes
+- Save key unchanged (`critical_elements_rogue_v1`); new sibling key `critical_elements_rogue_v1_backup` holds the pre-import / failed-load copy. PT3.3 snapshots load as-is.
+- Builder: `tools/Patches/v26.12.26-PT1_patch.py` style (asserted one-match edits on the PT3.3 build + ToC rebuild), harness `tools/Patches/pt1_harness.py` (12 checks).
+
+---
+
 ## [v26.12.24-PT3.3] — 2026-12-24
 
 Dev update: **index.html now opens with a verified Table of Contents.** Right under the `<!DOCTYPE html>` line sits a fixed-width 55-line HTML comment that maps the entire file — every section's exact line range (`L0002-L0056` style), its unique `[SEC-XX]` tag, its name, and a short summary of what lives there — and every section in the file opens with a matching one-line `[SEC-XX]` banner comment written in the syntax of its own block (`/* … */` inside the stylesheet, `<!-- … -->` in markup, `// …` inside the scripts).
