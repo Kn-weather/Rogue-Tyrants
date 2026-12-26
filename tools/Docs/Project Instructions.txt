@@ -13,7 +13,7 @@
 Because changes are made outside this environment, previous conversations may be out of date. **Always verify the following first** to pick up from the latest state:
 1. Check `version.txt` in the repo root for the current live version.
 2. Check `CHANGELOG.md` and the latest patch notes.
-3. Review update plans at `/tools/Docs/Update Planning.odt`.
+3. Review update plans at `/tools/Docs/Update Planning.doc`.
 
 ## 3. Versioning Scheme (`vYY.MM.DD-PTn`)
 - Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`
