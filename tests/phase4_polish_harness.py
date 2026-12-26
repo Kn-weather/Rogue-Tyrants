@@ -21,7 +21,6 @@ Phase 4 and Phase 6):
         descend to floor 2, retreat -> Renown/hour for shallow honest play.
 
 Usage: python3 phase4_polish_harness.py <index.html> [--json out.json]
-       (default: the repo-root index.html built by build.py)
 """
 import json, sys, time, statistics, os
 
@@ -31,16 +30,7 @@ try:
 except ImportError:
     print('playwright required'); sys.exit(2)
 
-def _default_build():
-    """R1: resolve the repo root (dir with version.txt), use its index.html."""
-    d = os.path.dirname(os.path.abspath(__file__))
-    for _ in range(4):
-        if os.path.isfile(os.path.join(d, 'version.txt')):
-            return os.path.join(d, 'index.html')
-        d = os.path.dirname(d)
-    return 'index.html'
-
-BUILD = sys.argv[1] if len(sys.argv) > 1 else _default_build()
+BUILD = sys.argv[1] if len(sys.argv) > 1 else 'index.html'
 OUT = sys.argv[1+sys.argv.index('--json')] if '--json' in sys.argv else None
 URL = 'file://' + os.path.abspath(BUILD)
 
@@ -165,7 +155,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.27-PT-R1' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.26-PT3' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────

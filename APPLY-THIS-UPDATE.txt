@@ -1,38 +1,53 @@
-APPLY-THIS-UPDATE.txt - v26.12.27-PT-R1 (Restructure phase R1: split the files)
+APPLY-THIS-UPDATE.txt - v26.12.27-PT-R2 (Restructure phase R2: theme settings)
 ===============================================================================
 This file is NOT part of the repository. Delete it after applying.
 
 What this bundle contains (paths mirror the repo):
-  build.py, build.cmd          the one-command builder (NEW)
-  AI-EDITOR-STANDING-DIRECTIVE.md   the standing rule (NEW)
-  version.txt                  v26.12.27-PT-R1
-  index.html                   the generated build (5,018,818 bytes, 4,850 lines)
-  CHANGELOG.md, README.md      updated
-  src/                         42 section files + src/assets/ASSETS.md (NEW)
-  tests/                       pt1/pt2/pt3 + phase4 harnesses, release_check.py,
-                               test_saves/oldest_legacy.txt (MOVED from tools/Patches)
-  tools/Docs/                  v26.12.27-PT-R1_PATCH_NOTES.md (NEW) +
-                               Html Table Of Contents.txt (refreshed)
-  tools/Backups/index_v26.12.26-PT3.html   the pre-push backup (NEW)
-  version/v26.12.27-PT-R1/index.html       the shipped build archive (NEW)
+  settings/theme.yaml           NEW - the fonts & colors (69 colors + 3 fonts)
+  build.py                      updated - resolves theme tokens, regenerates
+                                the PWA manifest colors, fails on misspelled /
+                                dead settings
+  version.txt                   v26.12.27-PT-R2
+  index.html                    the generated build (5,019,399 bytes, 4,859 lines)
+  src/                          26 updated section files - typed values became
+                                {{theme.colors.*}} / {{theme.fonts.*}} tokens
+                                (480 references; the other 16 src files are
+                                unchanged and not included)
+  tests/pt3_harness.py          T1 re-pinned to v26.12.27-PT-R2
+  tests/phase4_polish_harness.py  S0 re-pinned to v26.12.27-PT-R2
+  tests/release_check.py        new THEME gate (check 5) + selftest B6/B7
+  CHANGELOG.md, README.md       updated
+  AI-EDITOR-STANDING-DIRECTIVE.md  updated (theme.yaml is live)
+  tools/Docs/v26.12.27-PT-R2_PATCH_NOTES.md      NEW
+  tools/Docs/v26.12.27-PT-R2_Phase_Report.docx   NEW - the keep-or-tokenize
+                                differences list and full verification evidence
+  tools/Docs/Html Table Of Contents.txt          refreshed by the build
+  tools/Backups/index_v26.12.27-PT-R1.html       the pre-push backup (NEW)
+  version/v26.12.27-PT-R2/index.html             the shipped build archive (NEW)
 
 How to apply
 ------------
 1. Copy everything in this bundle into your local repo clone
-   (paths match the repo layout).
-2. DELETE the moved originals (they now live in tests/):
-      tools/Patches/pt1_harness.py
-      tools/Patches/pt2_harness.py
-      tools/Patches/pt3_harness.py
-      tools/Patches/phase4_polish_harness.py
-      tools/Patches/release_check.py
-      tools/test_saves/oldest_legacy.txt        (folder can go if empty)
-   The patch builders and result JSONs stay in tools/Patches as history.
-3. Verify on your PC:
+   (paths match the repo layout). Nothing is deleted or moved this
+   time - the bundle is all additions and in-place updates.
+2. Verify on your PC:
       python build.py --check
       python tests/release_check.py
-4. Commit and push from GitHub Desktop as usual.
+   The gate now also checks the theme settings file (check 5, THEME):
+   every color/font live, every token resolving, nothing unresolved
+   in the build.
+3. Commit and push from GitHub Desktop as usual.
 
-Reminder: from now on, never edit index.html by hand - edit the files
-under src/ (and version.txt), then run build.py. See
-AI-EDITOR-STANDING-DIRECTIVE.md.
+What changed in the game itself
+-------------------------------
+Nothing you can see. The tokenized source rebuilds the shipped
+v26.12.27-PT-R1 file byte-for-byte before the header note and version
+stamps; the complete R1->R2 diff is 9 header lines + the ToC stamp +
+the 42 ToC range rows + 3 version stamps. Saves load exactly as before.
+
+From now on: fonts and colors are edited in settings/theme.yaml -
+never inside the src/ files. Change a value, run `python build.py`,
+reload; every place that uses the name updates together. See
+AI-EDITOR-STANDING-DIRECTIVE.md and the phase report for the token
+forms (@aa alpha, |rgb triples, |url font links) and the near-duplicate
+color decisions awaiting your call.

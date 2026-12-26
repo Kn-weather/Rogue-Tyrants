@@ -2,7 +2,8 @@
 
 *Established by restructure R1 (v26.12.27-PT-R1) per the v26.12.27-PT-R#
 plan: "edit source and settings files and rebuild, never index.html
-directly."*
+directly." R2 (v26.12.27-PT-R2) made the settings half real:
+fonts and colors now live in `settings/theme.yaml`.*
 
 ## The one rule
 
@@ -18,12 +19,19 @@ thrown away by the next build.
    - the version → `version.txt` (repo root) — the `{{VERSION}}` token
      stamps it into every surface (ToC header, file-header comment, JS
      source banner, `GAME.version`);
-   - from R2 on, fonts/colors → `settings/theme.yaml`, and later the other
-     `settings/*.yaml` files.
+   - fonts or colors → **`settings/theme.yaml`** (R2). The `src/` files
+     reference them by name — `{{theme.colors.gold}}`, `{{theme.colors.gold@55}}`
+     (alpha), `{{theme.colors.gold_deep|rgb}}` (rgba triples),
+     `{{theme.fonts.mono}}` / `{{theme.fonts.mono|url}}` (family name /
+     Google-Fonts URL). The PWA manifest colors are regenerated from
+     `ink` / `page_bg` — never hand-edit the base64 manifest. The build
+     fails naming the file and setting on anything misspelled, wrongly
+     formatted, or dead (unused), and so does the release gate's THEME check.
+     characters.yaml / balance.yaml / layout.yaml land in R3/R4.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
-   the full 29-check regression suite).
+   theme settings, the full 29-check regression suite).
 
 ## What lives where
 
@@ -31,6 +39,7 @@ thrown away by the next build.
 | --- | --- |
 | `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt`) |
 | `version.txt` | The version stamp — single source of truth |
+| `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
 | `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py`, test saves |

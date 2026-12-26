@@ -3,7 +3,9 @@
 
 Restructure R1 of the v26.12.27-PT-R# plan (Update Planning, 6:46 AM 12/26):
 the game now lives as source files under src/ and this script combines them
-into the single self-contained index.html.
+into the single self-contained index.html. R2 adds the settings layer: the
+repeated fonts and colors live in settings/theme.yaml and the tokens below
+resolve from it at build time.
 
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
@@ -14,10 +16,20 @@ into the single self-contained index.html.
   * The version stamp comes from version.txt (repo root). The token
     {{VERSION}} inside a source file is replaced with it — bump version.txt,
     run the build, and every stamped surface updates together.
+  * Theme tokens (R2) resolve from settings/theme.yaml:
+      {{theme.colors.gold}}          '#d4a942'  (the value as written)
+      {{theme.colors.gold@55}}       '#d4a94255' (same color + alpha)
+      {{theme.colors.gold_deep|rgb}} '138,114,32' (for rgba(...))
+      {{theme.fonts.mono}}           'JetBrains Mono'
+      {{theme.fonts.mono|url}}       'JetBrains+Mono' (Google-Fonts link)
+    The PWA manifest's theme_color / background_color are regenerated from
+    ink / page_bg (the build round-trips the base64 JSON and refuses to
+    touch it if it cannot reproduce it byte-for-byte).
   * The build FAILS LOUDLY, naming the file and the problem, if a section
     file is missing, its [SEC-xx] banner does not match the manifest, a
-    token is left unresolved, or a regenerated ToC range does not match the
-    real banner line positions.
+    token is left unresolved or misspelled, a theme setting is missing,
+    wrongly formatted, or dead (referenced by no token), or a regenerated
+    ToC range does not match the real banner line positions.
 
 AI-EDITOR STANDING DIRECTIVE: index.html is GENERATED. Never edit it by
 hand — edit the source files under src/ (and version.txt / settings), then
@@ -33,6 +45,8 @@ Usage:
                                  #   text copy at PATH (tools/Docs/...)
   python build.py --out PATH     # write the build somewhere else
 """
+import base64
+import json
 import os
 import re
 import sys
@@ -43,6 +57,17 @@ DOCTYPE = '<!DOCTYPE html>'
 TOC_HEIGHT = 55          # the ToC block occupies L2-L56 — fixed height (PT3.3 rule)
 VERSION_TOKEN = '{{VERSION}}'
 VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-PT(?:-R)?\d+(?:\.\d+)?')  # PTn and PT-Rn
+
+# ── Settings layer (R2): settings/theme.yaml ──────────────────────────────
+THEME_FILE = 'settings/theme.yaml'
+THEME_GROUPS = ('colors', 'fonts')
+HEX_SETTING_RX = re.compile(r'^#[0-9a-f]{6}$')       # lowercase #rrggbb only
+FONT_SETTING_RX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 '\-]*$")
+GROUP_RX = re.compile(r'^([a-z_]+):\s*(?:#.*)?$')
+SETTING_RX = re.compile(r"^  ([a-z0-9_]+):\s*'([^']*)'\s*(?:#.*)?$")
+TOKEN_RX = re.compile(r'\{\{theme\.(colors|fonts)\.([a-z0-9_]+)'  # kind, name
+                      r'(?:@([0-9a-fA-F]{2})|\|(rgb|url))?\}\}')   # @aa | mod
+MANIFEST_DATA_RX = re.compile(r'(data:application/manifest\+json;base64,)([A-Za-z0-9+/=]+)')
 
 # ── ToC frame lines (byte-exact, verified against the v26.12.26-PT3 build) ──
 TOC_TOP    = '<!-- ' + '═' * 93
@@ -179,8 +204,112 @@ def load_version():
     return ver
 
 
-def read_section(sec, path, after_banner, append, ver):
-    """Read one source file, validate it, stamp the version, inject wrappers."""
+def load_theme():
+    """Parse settings/theme.yaml — the strict block-YAML subset the plan's
+    format uses (two-space nesting, single-quoted values, # comments).
+    R3/R4 extend this loader when characters.yaml / balance.yaml / layout.yaml
+    land; until then anything but colors:/fonts: fails loudly."""
+    path = os.path.join(HERE, THEME_FILE)
+    if not os.path.isfile(path):
+        fail(THEME_FILE, 'missing — the theme tokens under src/ cannot resolve without it')
+    theme, group = {}, None
+    for n, raw in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+        if not raw.strip() or raw.lstrip().startswith('#'):
+            continue
+        if not raw.startswith((' ', '\t')):
+            m = GROUP_RX.match(raw)
+            if not m or m.group(1) not in THEME_GROUPS:
+                fail(THEME_FILE, f'line {n}: expected "colors:" or "fonts:" '
+                                 f'(the four-file settings plan lands in R3/R4), got {raw.strip()!r}')
+            group = m.group(1)
+            theme[group] = {}
+            continue
+        if group is None:
+            fail(THEME_FILE, f'line {n}: setting before any "colors:" / "fonts:" group')
+        m = SETTING_RX.match(raw)
+        if not m:
+            fail(THEME_FILE, f'line {n}: expected "  name: \'value\'" with a single-quoted '
+                             f'value and two-space indent, got {raw.strip()!r}')
+        name, val = m.group(1), m.group(2)
+        if name in theme[group]:
+            fail(THEME_FILE, f'line {n}: duplicate setting {group}.{name}')
+        if group == 'colors' and not HEX_SETTING_RX.fullmatch(val):
+            fail(THEME_FILE, f'{group}.{name}: {val!r} is not a lowercase six-digit hex '
+                             f'color (#rrggbb) — alpha belongs in the @aa token modifier')
+        if group == 'fonts' and not FONT_SETTING_RX.fullmatch(val):
+            fail(THEME_FILE, f'{group}.{name}: {val!r} is not a plain font family name')
+        theme[group][name] = val
+    for g in THEME_GROUPS:
+        if not theme.get(g):
+            fail(THEME_FILE, f'no {g}: group found')
+    return theme
+
+
+def resolve_tokens(ln, path, n, theme, used):
+    """Resolve every {{theme.*}} token on one line; unknown names fail with
+    the file, line and setting name (the plan's rule)."""
+    def repl(m):
+        kind, name, alpha, mod = m.group(1), m.group(2), m.group(3), m.group(4)
+        if name not in theme[kind]:
+            fail(path, f'line {n}: theme.{kind}.{name} is not defined in {THEME_FILE} '
+                       f'— misspelled, or the setting was removed?')
+        used.add((kind, name))
+        val = theme[kind][name]
+        if kind == 'colors':
+            if alpha:
+                return val + alpha.lower()
+            if mod == 'rgb':
+                return '%d,%d,%d' % (int(val[1:3], 16), int(val[3:5], 16), int(val[5:7], 16))
+            if mod:
+                fail(path, f'line {n}: |{mod} is a font modifier — colors take @aa or |rgb')
+            return val
+        if mod == 'url':
+            return val.replace(' ', '+')
+        if alpha or mod:
+            fail(path, f'line {n}: @{alpha}@|{mod} is a color modifier — fonts take |url or nothing')
+        return val
+    return TOKEN_RX.sub(repl, ln)
+
+
+def regenerate_manifest(lines, path, theme):
+    """Rewrite the PWA manifest's theme_color / background_color from
+    theme.yaml (ink / page_bg). No-op for files without a manifest link; a
+    hard fail if the base64 JSON cannot be reproduced byte-for-byte first."""
+    hits = [i for i, l in enumerate(lines) if 'rel="manifest"' in l and 'base64,' in l]
+    if not hits:
+        return lines
+    if len(hits) > 1:
+        fail(path, 'more than one PWA manifest link')
+    i = hits[0]
+    m = MANIFEST_DATA_RX.search(lines[i])
+    if not m:
+        fail(path, 'the manifest link carries no base64 JSON payload')
+    b64 = m.group(2)
+    try:
+        obj = json.loads(base64.b64decode(b64).decode('utf-8'))
+    except Exception as e:
+        fail(path, f'the PWA manifest is not valid base64 JSON ({e})')
+
+    def enc(o):
+        return base64.b64encode(json.dumps(o, separators=(',', ':'),
+                                           ensure_ascii=True).encode('utf-8')).decode('ascii')
+
+    if enc(obj) != b64:
+        fail(path, 'the PWA manifest does not round-trip through the JSON encoder '
+                   '— refusing to rewrite it; update its colors by hand and report this')
+    for key, setting in (('theme_color', 'ink'), ('background_color', 'page_bg')):
+        if key not in obj:
+            fail(path, f'the PWA manifest has no {key} key')
+        if setting not in theme['colors']:
+            fail(THEME_FILE, f'colors.{setting} missing — the PWA manifest {key} is built from it')
+        obj[key] = theme['colors'][setting]
+    lines[i] = lines[i][:m.start(2)] + enc(obj) + lines[i][m.end(2):]
+    return lines
+
+
+def read_section(sec, path, after_banner, append, ver, theme, used):
+    """Read one source file, validate it, stamp the version, resolve theme
+    tokens, inject wrappers, and re-stamp the PWA manifest colors."""
     full = os.path.join(HERE, path)
     if not os.path.isfile(full):
         fail(path, 'source file missing')
@@ -196,19 +325,22 @@ def read_section(sec, path, after_banner, append, ver):
     for n, ln in enumerate(lines, 1):
         if VERSION_TOKEN in ln:
             ln = ln.replace(VERSION_TOKEN, ver)
-        if VERSION_TOKEN in ln or ('{{' in ln and '}}' in ln):
-            fail(path, f'line {n}: unresolved token after version stamping')
+        if '{{' in ln:      # every token opens with {{ (a lone }} is CSS keyframes)
+            ln = resolve_tokens(ln, path, n, theme, used)
+            if VERSION_TOKEN in ln or '{{' in ln:
+                fail(path, f'line {n}: unresolved token after version + theme stamping')
         stamped.append(ln)
+    stamped = regenerate_manifest(stamped, path, theme)
     return [stamped[0]] + list(after_banner) + stamped[1:] + list(append)
 
 
-def assemble(ver):
+def assemble(ver, theme, used):
     """Assemble the full file. Returns (lines, {sec: (start,end)})."""
     if [m[0] for m in MANIFEST] != [t for t, _, _ in TOC_ROWS if t != '00']:
         raise BuildError('MANIFEST and TOC_ROWS disagree on section order — fix build.py')
     body, pos, cursor = [], {}, 2 + TOC_HEIGHT   # L1 DOCTYPE, L2-L56 ToC, body from L57
     for sec, path, after_banner, append in MANIFEST:
-        chunk = read_section(sec, path, after_banner, append, ver)
+        chunk = read_section(sec, path, after_banner, append, ver, theme, used)
         start = cursor
         end = cursor + len(chunk) - 1
         pos[sec] = (start, end)
@@ -263,8 +395,14 @@ def main():
     verbose = '--check' in args
 
     ver = load_version()
-    lines, pos = assemble(ver)
+    theme = load_theme()
+    used = set()
+    lines, pos = assemble(ver, theme, used)
     verify_banners(lines, pos)
+    dead = sorted(f'theme.{k}.{n}' for k, g in theme.items() for n in g if (k, n) not in used)
+    if dead:
+        raise BuildError(f'{THEME_FILE}: {", ".join(dead)} referenced by no '
+                         f'{{{{theme.*}}}} token in src/ — remove the setting or use it')
     data = ('\n'.join(lines) + '\n').encode('utf-8')
 
     if verify_ref is not None:
@@ -299,6 +437,8 @@ def main():
     print(f'BUILT index.html — {len(data):,} bytes, {len(lines)} lines, version {ver}')
     print(f'  42 sections, ToC regenerated and verified banner-for-banner '
           f'(map L0002-L{1 + TOC_HEIGHT:04d}, body L{pos["01"][0]}-L{pos["06.5"][1]})')
+    print(f'  theme: {len(theme["colors"])} colors + {len(theme["fonts"])} fonts '
+          f'from {THEME_FILE}, {sum(1 for _ in used)} settings in use')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:
             s, e = pos[tag]

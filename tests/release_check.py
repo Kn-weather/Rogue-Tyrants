@@ -20,7 +20,11 @@ Checks, fast-to-slow — stops at the FIRST failure:
   3. CHANGELOG      a '## [<version>] — date' section exists for exactly this version
   4. TOC INTEGRITY  43 table rows; 42 real [SEC-xx] banners; every banner sits
                     inside its row's line range; ranges tile the file with no gaps
-  5. REGRESSIONS    the full pt3_harness suite (29 checks — includes the test-save
+  5. THEME (R2)     settings/theme.yaml parses via the builder's own loader,
+                    every color/font is referenced by at least one token in
+                    src/ (no dead settings), every token resolves to a setting
+                    that exists, and the built file carries no unresolved token
+  6. REGRESSIONS    the full pt3_harness suite (29 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -164,6 +168,55 @@ def check_toc(html, quiet=False):
     if not quiet:
         ok('TOC INTEGRITY', f"43 rows · 42 banners · every banner inside its range · ranges tile L{sorted_rows[0]['start']}-L{last_end} with no gaps")
 
+def check_theme(root, html, quiet=False):
+    """R2: the theme settings file parses, every setting is live, every token
+    resolves, and the release file carries no unresolved token."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('THEME', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('THEME', f'build.py failed to import: {e}')
+    try:
+        theme = build.load_theme()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('THEME', str(e).strip())
+    srcdir = os.path.join(root, 'src')
+    if not os.path.isdir(srcdir):
+        fail('THEME', f'no src/ tree at {srcdir}')
+    tok_rx = re.compile(r'\{\{theme\.(colors|fonts)\.([a-z0-9_]+)')
+    used, n_ref = set(), 0
+    for base, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if fn == 'ASSETS.md':
+                continue
+            try:
+                text = open(os.path.join(base, fn), encoding='utf-8').read()
+            except Exception:
+                continue
+            for m in tok_rx.finditer(text):
+                used.add((m.group(1), m.group(2)))
+                n_ref += 1
+    dead = sorted(f'theme.{k}.{n}' for k in ('colors', 'fonts')
+                  for n in theme.get(k, {}) if (k, n) not in used)
+    if dead:
+        fail('THEME', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
+    missing = sorted(f'theme.{k}.{n}' for (k, n) in used if n not in theme.get(k, {}))
+    if missing:
+        fail('THEME', 'tokens reference settings that do not exist: ' + ', '.join(missing))
+    if '{{' in html:
+        fail('THEME', 'the built index.html still contains a "{{" — unresolved token')
+    if not quiet:
+        ok('THEME', f'settings/theme.yaml · {len(theme["colors"])} colors + {len(theme["fonts"])} fonts, '
+            f'all live ({n_ref} token references in src/) · no unresolved tokens in the build')
+
+
 def check_regressions(idx, quiet=False):
     harn = os.path.join(HERE, 'pt3_harness.py')
     if not os.path.isfile(harn):
@@ -195,6 +248,7 @@ def run_all(idx, quiet_version=False):
     ver = check_version_sync(root, html, quiet=quiet_version)
     check_changelog(root, ver, quiet=quiet_version)
     check_toc(html, quiet=quiet_version)
+    check_theme(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
     print("Publishing stays a manual step: this command never publishes.")
@@ -209,7 +263,7 @@ def selftest():
     base = tempfile.mkdtemp(prefix='relcheck_selftest_')
     caught = 0
     total = 0
-    def stage(name, html_new=None, ver_new=None, changelog_new=None):
+    def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None):
         d = os.path.join(base, name)
         os.makedirs(os.path.join(d, 'tests'), exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w').write(html_new if html_new is not None else html)
@@ -218,6 +272,12 @@ def selftest():
         open(os.path.join(d, 'CHANGELOG.md'), 'w').write(changelog_new if changelog_new is not None else cl)
         shutil.copy(os.path.abspath(__file__), os.path.join(d, 'tests', 'release_check.py'))
         shutil.copy(os.path.join(HERE, 'pt3_harness.py'), os.path.join(d, 'tests', 'pt3_harness.py'))
+        # THEME (R2): the gate reads the builder, the settings file and src/
+        shutil.copy(os.path.join(root, 'build.py'), os.path.join(d, 'build.py'))
+        shutil.copytree(os.path.join(root, 'settings'), os.path.join(d, 'settings'), dirs_exist_ok=True)
+        shutil.copytree(os.path.join(root, 'src'), os.path.join(d, 'src'), dirs_exist_ok=True)
+        if theme_new is not None:
+            open(os.path.join(d, 'settings', 'theme.yaml'), 'w').write(theme_new)
         return os.path.join(d, 'tests', 'release_check.py')
 
     def expect_caught(name, script, gate):
@@ -232,16 +292,21 @@ def selftest():
 
     ver_now = open(os.path.join(root, 'version.txt')).read().strip()
     half = len(html) // 2
+    theme_src = open(os.path.join(root, 'settings', 'theme.yaml')).read()
     expect_caught('B1 truncated build (no </html>)', stage('b1', html_new=html[:half]), 'RELEASE FILE')
     expect_caught('B2 stale in-game version (GAME.version bumped, version.txt not)',
-                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R1',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
+                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R2',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
     expect_caught('B3 changelog missing the release section',
-                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R1\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
+                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R2\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
                                                    open(os.path.join(root, 'CHANGELOG.md')).read(), count=1, flags=re.M)), 'CHANGELOG')
     expect_caught('B4 corrupted [SEC] banner (ToC out of sync)',
                   stage('b4', html_new=html.replace('// [SEC-16] GAME LOOP, INPUT & BOOT', '// [SEC-16X] GAME LOOP, INPUT & BOOT', 1)), 'TOC INTEGRITY')
     expect_caught('B5 silent balance edit slipped into the build (legend multiplier 0.12 -> 0.13)',
                   stage('b5', html_new=html.replace('1 + 0.12 * (Meta.stats.totalRuns || 0)', '1 + 0.13 * (Meta.stats.totalRuns || 0)', 1)), 'REGRESSIONS')
+    expect_caught('B6 malformed theme setting (gold is not a hex color)',
+                  stage('b6', theme_new=theme_src.replace("  gold: '#d4a942'", "  gold: '#12xz45'", 1)), 'THEME')
+    expect_caught('B7 dead theme setting (zzz referenced by no token)',
+                  stage('b7', theme_new=theme_src.replace("  gold: '#d4a942'", "  gold: '#d4a942'\n  zzz: '#123456'", 1)), 'THEME')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

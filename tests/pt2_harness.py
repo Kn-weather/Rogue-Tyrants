@@ -21,23 +21,11 @@ init, DM dice callback).
   P0-d DM dice callback resolves with a forced roll (no empty-token freeze)
 
 Usage: python3 pt2_harness.py <index.html> [--json out.json]
-       Default build: version/v26.12.26-PT2/index.html — this suite's pinned
-       archived build. (R1 moved the harnesses to tests/; the live build is
-       covered by pt3_harness, which re-runs this entire suite on it.)
 """
-import json, os, sys
+import json, sys
 from playwright.sync_api import sync_playwright
 
-def _default_build():
-    """R1: resolve the repo root, then this suite's pinned archived build."""
-    d = os.path.dirname(os.path.abspath(__file__))
-    for _ in range(4):
-        if os.path.isfile(os.path.join(d, 'version.txt')):
-            return os.path.join(d, 'version', 'v26.12.26-PT2', 'index.html')
-        d = os.path.dirname(d)
-    return 'index_v26.12.26-PT2.html'
-
-BUILD = sys.argv[1] if len(sys.argv) > 1 else _default_build()
+BUILD = sys.argv[1] if len(sys.argv) > 1 else 'index_v26.12.26-PT2.html'
 OUT = None
 if '--json' in sys.argv:
     OUT = sys.argv[sys.argv.index('--json') + 1]
@@ -52,7 +40,7 @@ def fresh_page(ctx):
     errs = []
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: errs.append(str(e)))
-    page.goto('file://' + os.path.abspath(BUILD))   # R1: resolve CWD-relative paths too
+    page.goto(f'file://{BUILD}' if not BUILD.startswith('/') else f'file://{BUILD}')
     page.wait_for_timeout(900)
     return page, errs
 

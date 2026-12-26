@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.27-PT-R1) — Chromium
-headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
- tests/ and re-pinned T1 to the restructure series (the release gate rule:
-the suite must never lag a release).
+"""v26.12.26-PT3 regression harness — Chromium headless via Playwright.
 
 Re-runs every PT1 + PT2 test (plan rule 7) + the PT3 regression suite for the
 parked-delve save fix (plan rule 8 — every confirmed bug gets a permanent
@@ -21,21 +18,11 @@ regression test).
   W8  Restore Backup revives the parked delve (card back up, persists)
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
-       (default: the repo-root index.html built by build.py)
 """
-import json, os, sys
+import json, sys
 from playwright.sync_api import sync_playwright
 
-def _default_build():
-    """R1: resolve the repo root (dir with version.txt), use its index.html."""
-    d = os.path.dirname(os.path.abspath(__file__))
-    for _ in range(4):
-        if os.path.isfile(os.path.join(d, 'version.txt')):
-            return os.path.join(d, 'index.html')
-        d = os.path.dirname(d)
-    return 'index_v26.12.26-PT3.html'
-
-BUILD = sys.argv[1] if len(sys.argv) > 1 else _default_build()
+BUILD = sys.argv[1] if len(sys.argv) > 1 else 'index_v26.12.26-PT3.html'
 OUT = None
 if '--json' in sys.argv:
     OUT = sys.argv[sys.argv.index('--json') + 1]
@@ -50,7 +37,7 @@ def fresh_page(ctx):
     errs = []
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: errs.append(str(e)))
-    page.goto('file://' + os.path.abspath(BUILD))   # R1: resolve CWD-relative paths too
+    page.goto(f'file://{BUILD}' if not BUILD.startswith('/') else f'file://{BUILD}')
     page.wait_for_timeout(900)
     return page, errs
 
@@ -64,7 +51,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.27-PT-R1' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.26-PT3' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────

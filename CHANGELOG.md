@@ -6,6 +6,31 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.27-PT-R2] — 2026-12-27
+
+**Restructure phase R2 — theme settings** (phase 2 of the 6-phase `v26.12.27-PT-R#` plan; R1 tested and approved). **No gameplay, balance, art or save changes — the built game is the R1 game line-for-line, apart from the build header and the version stamps.**
+
+### Added
+- **`settings/theme.yaml` — the fonts-and-colors settings file.** 69 colors + 3 fonts (`Cinzel` / `Inter` / `JetBrains Mono`), every one a value that repeats across the game: the R0-approved 16-color core palette (the `:root` vars), black/white, the status-feedback family (mana, heal, damage, wound, danger, combo…), the golden-d20 art ramp the change history shows being re-tuned (PT3 / PT3.1), the iron/panel/well hardware shades, and the prismatic/teal/verdant tier tints. Every value is the shipped v26.12.26-PT3 value, untouched.
+- **Theme build tokens.** `src/` now references the settings by name: `{{theme.colors.gold}}` for a color, `{{theme.colors.gold@55}}` for the same color at alpha 0x55, `{{theme.colors.gold_deep|rgb}}` for `rgba(138,114,32,…)` triples, `{{theme.fonts.mono}}` for a family name and `{{theme.fonts.mono|url}}` for the Google-Fonts link. **480 typed values across 26 source files became names.** The build fails with the file, line and setting name on a misspelled or missing setting, and never leaves a `{{` unresolved.
+- **PWA manifest colors regenerate from the theme.** `theme_color` is stamped from `ink` and `background_color` from `page_bg`: the build decodes the base64 manifest, first proves it can reproduce it byte-for-byte, then re-stamps the two colors — no hand-editing base64, ever again.
+- **THEME gate in `tests/release_check.py`** (new check 5, between ToC integrity and the regression suite): `theme.yaml` parses via the builder's own loader, every setting is live (referenced by at least one token in `src/` — dead settings fail the gate), every token resolves to a setting that exists, and the release file carries no unresolved token. The selftest gained two deliberately-broken-theme cases (malformed hex value, dead setting) — **7/7** caught, up from 5/5.
+
+### Changed
+- **No values changed anywhere.** The tokenized source rebuilds the shipped v26.12.27-PT-R1 file **byte-identical** (5,018,818 bytes, 4,850 lines) before the header note and version stamps; the complete R1→R2 diff is 9 header-note lines + the ToC stamp + the 42 ToC range rows (shifted) + 3 version stamps — 101 changed lines, nothing else.
+- Test tooling only: `pt3_harness` T1 and `phase4_polish_harness` S0 re-pinned to `v26.12.27-PT-R2` (the designed release-pin rule — the suite never lags a release); `release_check`'s selftest simulations track the current version and now stage `settings/` + `src/` so the THEME gate runs inside every simulation.
+- `AI-EDITOR-STANDING-DIRECTIVE.md` and `README.md` updated: fonts and colors are now edited in `settings/theme.yaml` and rebuilt — never inside the source files.
+
+### Verified
+- **Byte-identity:** `python build.py --verify` against the shipped R1 file passed on the tokenized-but-otherwise-untouched tree (proof above); after the R2 header + stamps the build is reproducible byte-for-byte — 5,019,399 bytes, 4,859 lines.
+- **Done-when proof (the plan's exit test):** changing `gold` in `theme.yaml` and rebuilding updates **all 26 references** (9 solid + 17 `@aa` alpha variants) across 22 lines with zero old-value remnants; renaming `mono` updates all 20 references (19 CSS/JS + the Google-Fonts URL). Reverted after the proof.
+- `python tests/release_check.py` — RELEASE FILE / VERSION SYNC (all six surfaces == v26.12.27-PT-R2) / CHANGELOG / TOC INTEGRITY (43 rows, 42 banners, tiling L2-L4859) / **THEME (69 colors + 3 fonts, all live — 480 token references)** / REGRESSIONS 29/29.
+- Selftest: **7/7** deliberately broken builds caught by the right gate.
+- `pt1_harness` 12/12 and `pt2_harness` 21/21 still green against their pinned archived builds (`version/v26.12.26-PT1`, `version/v26.12.26-PT2`).
+- Known findings unchanged (floor-1 retreat farming, DM-screen "Lore" checks, biome variants, combat-log buff/boon entries, guild/tavern/market removal) — all queued behind the restructure per the plan's no-gameplay-changes rule.
+
+---
+
 ## [v26.12.27-PT-R1] — 2026-12-27
 
 **Restructure phase R1 — split the files** (the v26.12.27-PT-R# plan, 6:46 AM 12/26; R0's inventory and settings list approved, the 8:51 hold lifted). **No gameplay, balance, art or save changes.**
