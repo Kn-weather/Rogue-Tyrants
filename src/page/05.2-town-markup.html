@@ -1,0 +1,35 @@
+<!-- [SEC-05.2] TOWN & GUILD · MARKUP · town, modal root, toast root -->
+  <div id="town">
+    <div class="tn-rail">
+      <div class="tn-tab on" data-tab="descend"><span class="ic" data-gi="swords"></span>Delve</div>
+      <div class="tn-tab" data-tab="forge"><span class="ic" data-gi="anvil"></span>Forge</div>
+      <div class="tn-tab" data-tab="tavern"><span class="ic" data-gi="d20"></span>Tavern</div>
+      <div class="tn-tab" data-tab="market"><span class="ic" data-gi="chart"></span>Market</div>
+      <div class="tn-tab" data-tab="ventures"><span class="ic" data-gi="castle"></span>Guild</div>
+      <div class="tn-tab" data-tab="records"><span class="ic" data-gi="scroll"></span>Records</div>
+      <div style="flex:1"></div>
+      <div class="tn-tab" data-tab="settings"><span class="ic" data-gi="gears"></span>Options</div>
+    </div>
+    <div class="tn-main">
+      <div class="tn-head">
+        <div class="font-display" style="font-size:15px;color:#fde68a;letter-spacing:.05em;">CRITICAL ELEMENTS <span style="color:#a8a29e;font-size:10px;">· ROGUE TYRANTS</span></div>
+        <div style="flex:1"></div>
+        <div class="gold-pill"><img id="gold-icon-img2" alt="gold"><span class="font-mono2" id="town-gold">0</span></div>
+        <div class="hud-bar" style="position:static;padding:3px 10px;display:flex;align-items:center;gap:5px;">
+          <span style="font-size:13px;display:inline-flex;" data-gi="trophy"></span><span class="font-mono2 text-[11.5px] text-amber-200" id="town-renown">0</span><span style="font-size:9px;color:#a8a29e;">RENOWN</span>
+        </div>
+      </div>
+      <div class="tn-body scroll-y" id="tn-body"></div>
+    </div>
+  </div>
+
+  <!-- modal root -->
+  <div class="layer" id="modal-root" style="z-index:40;"></div>
+  <div id="toast-root" style="position:absolute;top:24%;right:1.8%;display:flex;flex-direction:column;gap:6px;z-index:50;pointer-events:none;"></div>
+  <div class="layer" id="coach-root" style="z-index:60;"></div>
+</div>
+
+<!-- removed: PT2 aug-dock ( floated over the background screen ) — PT3 moves the
+     boons into the raid info frame as a hover pill (see renderBoons) -->
+</div>
+

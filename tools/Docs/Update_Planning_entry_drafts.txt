@@ -1,0 +1,32 @@
+Paste-ready drafts for Update_Planning.doc (from the R1 phase report, section 7.2).
+Edit to taste - these record R0 closing and R1 completing.
+
+------------------------------------------------------------------------
+DRAFT 1 - closes R0 (paste under the 6:46 AM v26.12.27-PT-R# entry)
+------------------------------------------------------------------------
+
+Status:  Completed |  v26.12.27-PT-R0
+R0 approved - move table and settings list accepted as proposed
+(42/42 sections; four YAML drafts as scope). Working answers: Q4 keep
+the town/ split; Q5 no Dev DB; Q7 gameplay queued behind the restructure;
+Q3 ten-things list pending (R0 Table 2 top ten used provisionally);
+Q6 F1/F2 folded into R3/R4 unless told otherwise.
+
+------------------------------------------------------------------------
+DRAFT 2 - closes R1 (paste as a new entry)
+------------------------------------------------------------------------
+
+Status:  Completed |  v26.12.27-PT-R1
+R1: Split the files - COMPLETED
+    - 42 [SEC] sections split into src/ (page, styles, assets, core,
+      data, combat, render, ui, town) exactly per the approved move table.
+    - build.py + build.cmd: one command builds index.html - manifest
+      keeps the original order, ToC regenerated with exact line ranges,
+      version stamped from version.txt ({{VERSION}} token).
+    - Tests moved to tests/; historical suites pinned to version/ builds.
+      No test weakened.
+    - Byte-identity proof: the untouched split rebuilds v26.12.26-PT3
+      byte-for-byte; the R1 diff is only the header note + version stamps
+      + shifted ToC ranges.
+    - release_check PASSED (29/29 regressions; selftest 5/5).
+      Awaiting approval before R2 (theme settings).

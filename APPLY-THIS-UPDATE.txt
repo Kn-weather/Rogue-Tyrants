@@ -1,0 +1,38 @@
+APPLY-THIS-UPDATE.txt - v26.12.27-PT-R1 (Restructure phase R1: split the files)
+===============================================================================
+This file is NOT part of the repository. Delete it after applying.
+
+What this bundle contains (paths mirror the repo):
+  build.py, build.cmd          the one-command builder (NEW)
+  AI-EDITOR-STANDING-DIRECTIVE.md   the standing rule (NEW)
+  version.txt                  v26.12.27-PT-R1
+  index.html                   the generated build (5,018,818 bytes, 4,850 lines)
+  CHANGELOG.md, README.md      updated
+  src/                         42 section files + src/assets/ASSETS.md (NEW)
+  tests/                       pt1/pt2/pt3 + phase4 harnesses, release_check.py,
+                               test_saves/oldest_legacy.txt (MOVED from tools/Patches)
+  tools/Docs/                  v26.12.27-PT-R1_PATCH_NOTES.md (NEW) +
+                               Html Table Of Contents.txt (refreshed)
+  tools/Backups/index_v26.12.26-PT3.html   the pre-push backup (NEW)
+  version/v26.12.27-PT-R1/index.html       the shipped build archive (NEW)
+
+How to apply
+------------
+1. Copy everything in this bundle into your local repo clone
+   (paths match the repo layout).
+2. DELETE the moved originals (they now live in tests/):
+      tools/Patches/pt1_harness.py
+      tools/Patches/pt2_harness.py
+      tools/Patches/pt3_harness.py
+      tools/Patches/phase4_polish_harness.py
+      tools/Patches/release_check.py
+      tools/test_saves/oldest_legacy.txt        (folder can go if empty)
+   The patch builders and result JSONs stay in tools/Patches as history.
+3. Verify on your PC:
+      python build.py --check
+      python tests/release_check.py
+4. Commit and push from GitHub Desktop as usual.
+
+Reminder: from now on, never edit index.html by hand - edit the files
+under src/ (and version.txt), then run build.py. See
+AI-EDITOR-STANDING-DIRECTIVE.md.

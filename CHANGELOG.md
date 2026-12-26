@@ -6,6 +6,32 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.27-PT-R1] — 2026-12-27
+
+**Restructure phase R1 — split the files** (the v26.12.27-PT-R# plan, 6:46 AM 12/26; R0's inventory and settings list approved, the 8:51 hold lifted). **No gameplay, balance, art or save changes.**
+
+### Added
+- **The `src/` tree — 42 source files, one per [SEC] section** — in the nine folders the plan drew: `page/` (01, 03.4, 05.2, 06.5), `styles/` (the ten CSS sections in their cascade-critical original order), `assets/` (13 + ASSETS.md), `core/` (14, 10, 11, 15, 16), `data/` (08.1, 09.1, 08.2, 06.3, 05.3, 07.3), `combat/` (09.2–09.5), `render/` (12), `ui/` (04.3, 03.5, 04.2, 08.3, 07.4, 06.4), `town/` (05.4, 06.2, 07.5, 05.5, 05.6). Every file opens with its own `[SEC-XX]` banner; the `<style>`, `</style>`, `</head>`, `<body>`, `<script>`, `</script>` wrapper lines are injected by the build at manifest positions, so the CSS files carry no style tags and the JS files no script tags.
+- **`build.py` (+ `build.cmd`) — the one-command builder.** Concatenates the manifest in ORIGINAL section order (never alphabetical — CSS cascade and JS load order are load-bearing), regenerates the fixed-width 55-line TABLE OF CONTENTS with exact line ranges on every build, and stamps the version from `version.txt` into every surface via the `{{VERSION}}` token (ToC header, file-header comment, JS source banner, `GAME.version` — bump version.txt, rebuild, and all six surfaces move together). Fails loudly with the file and problem if a section file is missing, its banner mismatches the manifest, a token is left unresolved, or a regenerated ToC range drifts from the real banner lines. Modes: `--check` (verbose), `--verify REF` (byte-compare against a reference, never writes), `--toc-txt PATH` (refresh the docs ToC copy).
+- **`src/assets/ASSETS.md`** — the embedded pack documented by name: 275 PNG sprites (environment, hero, five ally sets, three companion sets, four foe sets, boss, projectiles, UI) + 16 audio clips (2 music loops, 14 SFX), grouped with frame counts.
+- **`AI-EDITOR-STANDING-DIRECTIVE.md`** at the repo root — the standing rule the plan asked for: index.html is generated; edit `src/`, `version.txt` and `settings/` and rebuild, never index.html directly. (The same directive rides at the top of build.py. The one-page per-task AI_GUIDE.md is R5.)
+- **`tests/`** — the four harnesses (`pt1_harness` 12 checks, `pt2_harness` 21, `pt3_harness` 29, `phase4_polish_harness`) and `release_check.py` moved out of `tools/Patches/`, which keeps the historical patch builders as build history. The historical suites now default to their pinned archived builds under `version/` so they keep running; `tests/test_saves/oldest_legacy.txt` moved alongside.
+
+### Changed
+- **Test tooling only — no test scope weakened:** `pt3_harness` T1 re-pinned to `v26.12.27-PT-R1` (the designed release-pin rule — "the suite cannot lag a release"); the harnesses' default build paths now resolve the repo root (the old defaults pointed at long-gone working files in tools/Patches); `release_check`'s version-stamp rule accepts the restructure series `PT-Rn` alongside `PTn` (every sync requirement unchanged — version.txt, GAME.version, ToC stamp, source banner, file header and the harness pin must all still match), and its selftest breakage simulations track the current version.
+- `tools/Docs/Html Table Of Contents.txt` is refreshed by the build (`python build.py --toc-txt "tools/Docs/Html Table Of Contents.txt"`); it had been stale since PT3.3.
+- Version stamping now flows from `version.txt` through the `{{VERSION}}` token — the only remaining hand-edited version text is the release-note history inside `src/page/01-head.html`.
+
+### Verified
+- **Byte-identity gate (the R1 exit criterion):** the untouched split — before the header note and version tokens — rebuilds **byte-identical** to the shipped v26.12.26-PT3 file: 5,018,258 bytes, 4,842 lines, zero differences. With the R1 edits applied, the complete diff vs PT3 classifies exhaustively as: the ToC header stamp, the 42 ToC range rows (shifted +8 by the new header note), the 8-line R1 header note, and the 3 version stamps — 101 changed lines, nothing else. No code, style, markup, asset or save line touched.
+- The full **29-check pt3_harness suite passes on the exact R1 build** (headless Chromium — it re-runs the whole PT1+PT2 scope on the live file); `phase4_polish_harness` baselines re-run; **release_check passes end-to-end** (RELEASE FILE / VERSION SYNC / CHANGELOG / TOC INTEGRITY 43 rows + 42 banners / REGRESSIONS) and its **selftest still catches 5/5 deliberately broken builds**.
+- `pt1_harness` (12/12) and `pt2_harness` (21/21) re-run green against their pinned archived builds in `version/`.
+
+### Notes
+- Save keys unchanged (`critical_elements_rogue_v1` + `critical_elements_rogue_v1_backup`); PT3 snapshots load as-is — the game itself did not change.
+- Version label: the restructure ships as `vYY.MM.DD-PT-Rn` per the plan's `v26.12.27-PT-R#` series; the post-restructure gameplay patch stays earmarked `v26.12.27-PT1` per the Update Planning status line. release_check accepts both forms.
+- Builder: `build.py` at the repo root (this patch *is* the builder — no patch script); harness `tests/pt3_harness.py` (29 checks); gate `tests/release_check.py`.
+
 ## [v26.12.26-PT3] — 2026-12-26
 
 **Save-safety fix** from the full review of the shipped PT1/PT2 builds (the review gate the Update Planning doc required before any next version). **No balance changes** — every perk cost, the Renown formula, the legend multiplier and all combat math are untouched (line diff vs PT2: the two save paths and version strings).

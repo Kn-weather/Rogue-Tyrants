@@ -6,7 +6,7 @@ A **D&D roguelite clicker** — roll the d20, delve the Tyrants' depths, draft e
 
 Standalone sibling of *Critical Elements: Tavern & Tyrants*. Where the first game was an endless idle climb, this one is **run-based**: every delve can be your last, and everything banked at the tavern makes the next hero stronger.
 
-> **Play**: open `index.html` — one file, zero dependencies, works offline. (Or host it anywhere static, e.g. GitHub Pages.)
+> **Play**: open `index.html` — one file, zero dependencies, works offline. (Or host it anywhere static, e.g. GitHub Pages.) The file is *generated* — see [Repository structure & build](#repository-structure--build).
 
 ---
 
@@ -50,7 +50,7 @@ d20 attack rolls, crits and fumbles, ability scores (STR/DEX/CON/CHA), combo win
 
 ## Tech
 
-- **One self-contained HTML file** (~5.0 MB): game code + all pixel art and audio embedded as base64. No build, no dependencies, works from `file://` or any static host.
+- **One self-contained `index.html`** (~5.0 MB): game code + all pixel art and audio embedded as base64 — zero *runtime* dependencies, works from `file://` or any static host. The file is **generated** from the `src/` tree by `build.py` (see below) — never edit it by hand.
 - **Installable** (PWA): Chrome/Edge *Install app*, iOS *Add to Home Screen*.
 - UI styled after *Tavern & Tyrants*: antique-gold trim on warm bronze panels, Cinzel display type, JetBrains Mono numbers.
 - All UI icons are embedded **game-icons.net** SVGs (CC BY 3.0).
@@ -59,9 +59,36 @@ d20 attack rolls, crits and fumbles, ability scores (STR/DEX/CON/CHA), combo win
 - **Code map**: `index.html` opens with a fixed-width **TABLE OF CONTENTS** right under the DOCTYPE — every section carries a `[SEC-XX]` banner comment with exact, verified line ranges; the CSS, markup and JS parts of one feature share decimal sub-tags (e.g. `[SEC-09.x]` Monsters & Combat: data, run engine, spawning, combat core, run-end modal).
 - **Zone-measured layout** (per the update plan): the raid info frame (party HP, boons pill, floor/zone plaques) rides **above the roof line** — both cards dock to the top edge inside the black roof band of the level art, clear of the cornice and wall; boss banners ride the wall over the Raid Arena, which spans ceiling→floor line (y≈192 on the 640×360 stage); the party formation tray and the combat log fill the Raid HUD band under the floor line; the menu bar lives in the left background screen — verified against Android landscape viewports, where the mobile view mirrors the desktop zones (one row of seven cards).
 
+## Repository structure & build
+
+Since **v26.12.27-PT-R1** the game builds from source files — one command, one output file (restructure phase R1 of the `v26.12.27-PT-R#` plan):
+
+```
+build.py / build.cmd   one command -> index.html (python build.py)
+AI-EDITOR-STANDING-DIRECTIVE.md   index.html is generated — never edit it by hand
+version.txt            the version stamp — single source of truth ({{VERSION}} token)
+src/
+  page/      01 head · 03.4 HUD · 05.2 town · 06.5 SVG tail     (markup)
+  styles/    the ten CSS sections, in cascade-critical original order
+  assets/    13 the base64 sprite + audio pack · ASSETS.md (what every key shows)
+  core/      14 utilities · 10 audio · 11 save/load · 15 run services · 16 loop/boot
+  data/      08.1 shop · 09.1 foes · 08.2 boons · 06.3 encounters · 05.3 perks · 07.3 fighters
+  combat/    09.2 run engine · 09.3 spawning · 09.4 combat core · 09.5 run end
+  render/    12 canvas renderer & biome bands
+  ui/        04.3 icons · 03.5 HUD · 04.2 modals · 08.3 draft · 07.4 merchant · 06.4 DM modal
+  town/      05.4 shell · 06.2 tavern · 07.5 market · 05.5 ventures · 05.6 records/settings
+tests/        pt1/pt2/pt3 + phase4 harnesses, release_check.py, test saves
+index.html    GENERATED — do not edit
+```
+
+- **Build:** `python build.py` (Windows: `build.cmd`). `--check` verifies verbosely; `--verify REF` byte-compares against a reference build without writing; `--toc-txt "tools/Docs/Html Table Of Contents.txt"` refreshes the docs copy.
+- **Version bumps:** edit `version.txt`, the T1 pin in `tests/pt3_harness.py`, and add the `CHANGELOG.md` section — then rebuild; `tests/release_check.py` enforces that all six stamped surfaces match.
+- **Tests:** `python tests/release_check.py` is the release gate (version sync, changelog, ToC integrity, the full 29-check regression suite — it never publishes). Historical suites run against their pinned builds in `version/`.
+- Files are concatenated in their **original section order** (the build manifest) — CSS cascade order and JS load order are load-bearing; the build never reorders them.
+
 ## Versioning
 
-- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). Current version: **`v26.12.26-PT3`**.
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series ships as **`vYY.MM.DD-PT-Rn`** (R = restructure phase). Current version: **`v26.12.27-PT-R1`**.
 - The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
 - Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
 

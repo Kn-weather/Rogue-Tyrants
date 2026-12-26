@@ -1,0 +1,79 @@
+  /* [SEC-03.2] HUD & LAYOUT · PT5 TRAY CSS · tray + dock overrides (PT3.2) */
+  /* ---------- PT5: horizontal party HUD (right of the event log) ---------- */
+  /* PT3.2 — the raid info frame rides ABOVE the roof line: both HUD cards
+     dock to the top edge and live entirely inside the black roof band of the
+     level art (stage y 0–48 — measured near-black in all six biomes), their
+     bottoms ABOVE the top of their PT3.1 wall-band spot (stage y ≈ 65), per
+     the v26.12.24-PT3.2 plan. The left card re-flows into a wrap-friendly
+     column — HP / gold+combo / buffs+boons — and every part slims so the
+     card stays a low strip inside the band on every viewport (≈88px at 720p
+     against the 96px band); the short-window and phone tiers flatten it
+     further. */
+  .hud-tl{left:1.6%;top:0.6%;padding:5px 9px;min-width:196px;}
+  .hud-tr{right:1.6%;top:0.6%;padding:5px 12px;text-align:right;}
+  .hud-flow{display:flex;flex-direction:column;gap:4px;}
+  .hud-xrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .hud-tl .hp-shell{height:16px;}
+  .hud-tl .gold-pill{padding:2px 10px 2px 6px;}
+  .hud-tl .buff-chip{font-size:9.5px;padding:1.5px 7px;}
+  /* PT3.2: short landscape windows (600–640px tall — the roof band shrinks
+     below 86px) get one more slim step so the cards never leave the band. */
+  @media (max-height:640px) and (orientation:landscape) {
+    .hud-tl{padding:3px 8px;}
+    .hud-flow{gap:3px;}
+    .hud-tl .hp-shell{height:14px;}
+    .hud-tl .gold-pill img{width:13px;height:13px;}
+    .hud-tr{padding:3px 10px;}
+    .hud-tr .floor-plaque{font-size:10px;padding:2px 8px;}
+  }
+  /* PT3.1 — the party frame fills the under-floor band (the blank black area
+     below the floor line): anchored from just under the walking ground
+     (top:62% ≈ stage y 223) to the stage bottom; the seven slots flex equally
+     into a formation tray that stretches edge-to-edge on every viewport —
+     desktop AND Android landscape keep ONE row (mobile mirrors desktop). */
+  #party-hud{position:absolute;left:calc(1.6% + 312px);right:1.6%;top:62%;bottom:1.2%;display:flex;gap:5px;
+    align-items:stretch;flex-wrap:nowrap;z-index:6;}
+  /* PT3.1 — the log tray fills the under-floor band alongside the party tray
+     (top anchor shared with #party-hud; portrait keeps its old bottom-docked
+     log via its own override). */
+  #log-box{top:62%;display:flex;flex-direction:column;}
+  #log-lines{justify-content:flex-end;}   /* PT3.1: chat-style — the newest line sits at the tray bottom */
+  .ph-card{flex:1 1 0;min-width:0;min-height:0;padding:5px 6px 6px;border-radius:.5rem;position:relative;
+    display:flex;flex-direction:column;gap:3px;
+    background:linear-gradient(180deg,#1e1710f0,#130e08f0);border:1px solid #c9a13b26;font-size:10px;
+    transition:border-color .12s;}
+  .ph-card.empty{min-height:0;border:1px dashed #c9a13b22;background:#120c0666;align-items:center;justify-content:center;}
+  .ph-card.empty::after{content:"S" attr(data-s);font-family:'JetBrains Mono',monospace;font-size:8px;color:#8a722066;letter-spacing:.08em;}
+  .ph-top{margin-top:auto;}   /* PT3.1: the card's spare air splits evenly above the
+    content block and above the ability button — content centers, button pins */
+  .ph-card.fallen{opacity:.42;filter:grayscale(.85);}
+  .ph-card.hurt{border-color:#ef4444aa;box-shadow:0 0 10px #dc262655;}
+  .ph-top{display:flex;align-items:flex-start;gap:2px;}
+  .ph-face{width:36px;height:36px;flex-shrink:0;image-rendering:pixelated;border-radius:4px;border:1px solid #8a722066;
+    background:#0f0b06;object-fit:cover;object-position:50% 12%;}   /* PT3: head-anchored — heads never clip */
+  .ph-arrows{display:flex;flex-direction:column;gap:1px;margin-left:auto;flex-shrink:0;}
+  .pa-btn{width:14px;height:10px;line-height:8px;text-align:center;font-size:7px;color:#c9a13b;background:#1c150ecc;
+    border:1px solid #8a722055;border-radius:3px;cursor:pointer;user-select:none;}
+  .pa-btn:hover{color:#f0d68a;background:#8a722044;}
+  .pa-btn.off{opacity:.22;cursor:default;pointer-events:none;}
+  .ph-name{display:flex;align-items:baseline;gap:3px;margin-top:1px;white-space:nowrap;overflow:hidden;}
+  .ph-name b{font-size:8px;color:#e7dabe;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;}
+  .ph-lvl{font-family:'JetBrains Mono',monospace;color:#7dd3fc;font-size:7px;}
+  .ph-slot{font-family:'JetBrains Mono',monospace;color:#8a7220;font-size:6.5px;margin-left:auto;letter-spacing:.06em;}
+  .ph-bars{margin-top:2px;display:flex;flex-direction:column;gap:1.5px;}
+  .ph-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:8px;
+    color:#a8a29e;margin-top:1px;gap:2px;white-space:nowrap;}
+  .ph-ab{margin-top:auto;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;
+    font-size:11px;cursor:pointer;color:#f0d68a;background:linear-gradient(180deg,#8a7220,#5c4712);
+    border:1px solid #e8c86e55;font-family:'JetBrains Mono',monospace;font-weight:700;
+    box-shadow:inset 0 1px 0 #f6e2a033;user-select:none;transition:filter .12s;}
+  .ph-ab:hover{filter:brightness(1.2);}
+  .ph-ab:active{transform:translateY(1px);}
+  .ph-ab.off{background:linear-gradient(180deg,#3a3226,#211b12);color:#8a8272;border-color:#57503f55;cursor:default;}
+  .ph-ab.hero{background:linear-gradient(180deg,#b45309,#7c2d12);border-color:#fbbf2466;}
+  .ph-swap{position:absolute;top:2px;right:-1px;width:14px;height:12px;line-height:10px;text-align:center;
+    font-size:8px;color:#c9a13b;background:#1c150ecc;border:1px solid #8a722055;border-radius:3px;cursor:pointer;}
+  .ph-swap:hover{color:#f0d68a;background:#8a722044;}
+  .ph-swap.off{opacity:.22;cursor:default;pointer-events:none;}
+  .banner-boss.major{color:#fed7aa;font-size:23px;text-shadow:0 0 26px #ea580c, 0 0 44px #d4a94266, 0 2px 4px #000;}
+

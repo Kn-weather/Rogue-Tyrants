@@ -1,0 +1,52 @@
+<!-- [SEC-02.1] THEME & BASE STYLES · CSS · root vars, stage, frame, canvas -->
+  :root{
+    /* antique-gold tavern palette, matched to Tavern & Tyrants */
+    --gold:#d4a942; --gold-bright:#e8c86e; --gold-soft:#f0d68a;
+    --gold-deep:#8a7220; --gold-frame:#c9a13b;
+    --bronze:#2e2418; --bronze-dark:#1c150e;
+    --ink:#09090b; --parchment:#e7d5b0; --prismatic:#e879f9;
+    --teal:#2e8a7a; --teal-bright:#4de0d0;
+    --blood:#dc2626; --ember:#f59e0b;
+  }
+  html,body{height:100%;margin:0;background:#080604;overflow:hidden;
+    font-family:'Inter',system-ui,sans-serif;color:#e7dabe;
+    -webkit-tap-highlight-color:transparent;user-select:none;}
+  .font-display{font-family:'Cinzel',serif;}
+  .font-mono2{font-family:'JetBrains Mono',ui-monospace,monospace;}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,235,190,0.014) 0 26px, rgba(0,0,0,0.16) 26px 27px),
+      repeating-linear-gradient(90deg, rgba(255,235,190,0.012) 0 52px, rgba(0,0,0,0.14) 52px 54px),
+      radial-gradient(120% 90% at 50% 0%, #26190e 0%, #120d09 55%, #070504 100%);}
+  #frame{position:relative;width:min(100vw, calc(100vh * 16 / 9));height:min(100vh, calc(100vw * 9 / 16));
+    overflow:hidden;box-shadow:0 0 80px #000d, 0 0 0 1px #d4a94230;border-radius:2px;}
+  @media (max-aspect-ratio: 16/9){ #frame{width:100vw;height:calc(100vw*9/16);} }
+  /* PT3 Android landscape: on real phone viewports (wide + short) the frame
+     letterboxes at 16:9 and the page margins are thin — the menu bar docks
+     flush-left and the HUD zones shrink to fit the short band under the
+     floor line without covering the arena. */
+  @media (max-height:480px) and (orientation:landscape) {
+    #menu-bar{left:2px;width:40px;padding:4px 0;gap:2px;border-radius:10px;}
+    #menu-bar .mb-btn{width:32px;height:28px;}
+    #menu-bar .mb-btn .gi{width:14px;height:14px;}
+    #menu-bar .mb-sep{margin:1px 0;}
+  }
+  @media (max-height:400px) and (orientation:landscape) {
+    #menu-bar .mb-btn{width:30px;height:26px;}
+  }
+  @media (min-aspect-ratio: 16/9){ #frame{height:100vh;width:calc(100vh*16/9);} }
+  #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;}
+  .layer{position:absolute;inset:0;pointer-events:none;}
+  .layer > *{pointer-events:auto;}
+
+  /* gold corner rivets — the signature frame detail of the clicker */
+  .rivets{position:relative;}
+  .rivets::before,.rivets::after{
+    content:'';position:absolute;width:4px;height:4px;border-radius:999px;
+    background:radial-gradient(circle at 35% 30%, #f6e2a0, #a9821f 70%);
+    box-shadow:0 0 3px #000a;pointer-events:none;}
+  .rivets::before{top:5px;left:5px;}
+  .rivets::after{top:5px;right:5px;}
+  .rivets-b::before{bottom:5px;top:auto;}
+  .rivets-b::after{bottom:5px;top:auto;}
+

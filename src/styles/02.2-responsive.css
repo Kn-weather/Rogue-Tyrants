@@ -1,0 +1,129 @@
+  /* [SEC-02.2] THEME & RESPONSIVE TIERS · CSS · portrait + Android tiers */
+  /* ---------- portrait / tall screens: escape the 16:9 letterbox ---------- */
+    /* ═══ PT3.1: Android landscape tiers — placed AFTER the base + PT2 rules so
+     they actually win the cascade (the old ≤480/≤400 blocks sat before the
+     base rules and never applied — that is why phone cards wrapped into two
+     rows). Same zones as desktop, phone-sized parts: the log slims so all
+     seven formation slots keep ONE row in the under-floor band; the tray
+     fills the band edge to edge — the mobile view mirrors the desktop. ═══ */
+  @media (max-height:480px) and (orientation:landscape) {
+    #log-lines{width:150px !important;}
+    .log-line{font-size:8px;}
+    #party-hud{left:calc(1.6% + 178px);gap:4px;}
+    .ph-card{padding:3px 4px 4px;gap:2px;}
+    .ph-face{width:24px;height:24px;}
+    .ph-name{gap:2px;}
+    .ph-name b{font-size:7.5px;}
+    .ph-lvl{font-size:6.5px;}
+    .ph-slot{display:none;}
+    .ph-meta{font-size:6.5px;}
+    .ph-ab{height:18px;font-size:9.5px;}
+    .pa-btn{width:12px;height:9px;font-size:6px;}
+    .ph-swap{width:13px;height:11px;}
+    .ph-card.empty::after{font-size:6px;}
+    /* PT3.2: the info cards flatten into the black roof band (≤55px tall at
+       412px-tall phones): the flow turns into a wrapping row — HP + gold +
+       combo inline, then the buff chips + Eldritch Boons pill — and every
+       part slims to phone scale. Bottom lands at stage y ≈ 41. */
+    .hud-tl{min-width:0;padding:3px 7px;}
+    .hud-tl .hp-shell{flex:0 0 92px;height:12px;}
+    .hud-tl #hp-text{font-size:8.5px;}
+    .hud-tl .gold-pill{padding:1.5px 6px 1.5px 4px;gap:4px;}
+    .hud-tl .gold-pill img{width:11px;height:11px;}
+    .hud-tl .combo-track{width:56px;}
+    .hud-tl .buff-chip{font-size:8px;padding:1px 6px;}
+    .hud-tl #boon-pill{font-size:8px;letter-spacing:.1em;padding:1.5px 8px;}
+    .hud-flow{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px;}
+    .hud-xrow{gap:6px;}
+    .hud-tr{padding:3px 8px;}
+    .hud-tr .floor-plaque{font-size:9px;padding:1.5px 6px;}
+    .hud-tr .pip{width:8px;height:4px;}
+    #depth-tag{font-size:7.5px;margin-top:2px;}
+  }
+  @media (max-height:400px) and (orientation:landscape) {
+    /* PT3.1: the small-phone tier (≤360px-tall viewports) — still ONE row. */
+    .ph-card{padding:2px 3px 3px;gap:1.5px;}
+    .ph-face{width:20px;height:20px;}
+    .ph-name b{font-size:7px;}
+    .ph-meta{font-size:6px;}
+    .ph-ab{height:16px;font-size:9px;}
+    #log-lines{width:132px !important;}
+    .log-line{font-size:7.5px;}
+    #party-hud{left:calc(1.6% + 158px);gap:3px;}
+    /* PT3.2: the ≤360px-tall roof band is only 48px — one more slim step
+       (the right card is the binding one: its plaque + pips + depth tag stack
+       ≈44px; the depth tag loses its margin and the plaque shrinks to 8px). */
+    .hud-tl{padding:2px 6px;}
+    .hud-tl .hp-shell{flex-basis:78px;height:10px;}
+    .hud-tl .gold-pill{padding:1px 5px 1px 3px;}
+    .hud-tl .gold-pill img{width:9px;height:9px;}
+    .hud-tl .buff-chip{font-size:7.5px;padding:1px 5px;}
+    .hud-tl #boon-pill{font-size:7.5px;padding:1px 6px;}
+    .hud-flow{row-gap:3px;column-gap:6px;}
+    .hud-tr{padding:2px 7px;}
+    .hud-tr .floor-plaque{font-size:8px;padding:1px 5px;}
+    .hud-tr .pip{width:7px;height:3px;}
+    #depth-tag{font-size:7px;margin-top:0;}
+  }
+  @media (max-aspect-ratio: 4/5) {
+    #frame{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none;}
+    #cv{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto;
+      width:auto;height:auto;max-width:100%;max-height:100%;}
+    /* town: content on top, tab rail docks to the bottom like a mobile tab bar */
+    #town.open{flex-direction:column;}
+    .tn-rail{order:2;width:100%;height:58px;flex-direction:row;justify-content:space-between;
+      align-items:center;padding:0 6px;border-right:none;border-top:1px solid #c9a13b30;
+      padding-bottom:env(safe-area-inset-bottom);gap:0;}
+    .tn-rail>div:not(.tn-tab){display:none;}
+    .tn-tab{width:56px;height:50px;border-radius:10px;}
+    .tn-tab .ic{font-size:18px;}
+    .tn-main{order:1;min-height:0;}
+    .tn-head{padding:7px 10px;gap:8px;flex-wrap:wrap;}
+    .tn-head .font-display{font-size:12px;}
+    .tn-body{padding:10px 12px;}
+    .tn-title{font-size:17px;}
+    .modal{max-width:96%;max-height:96%;}
+    .draft-card{width:152px;padding:12px 10px 10px;}
+    .coach{bottom:5%;max-width:88%;}
+    /* combat HUD: keep the panels tidy around the letterboxed battle strip */
+    #log-box{max-width:44vw;}
+    #log-lines{width:auto !important;min-width:0;}
+    #hud-side{left:1%;top:20%;width:34px;gap:4px;}
+    #hud-side .btn{width:34px;height:30px;}
+    #aug-col{max-width:34vw;}
+    #aug-col .aug-chip{font-size:7.5px;padding:1px 4px;}
+    #party-hud{left:2%;right:2%;top:auto;bottom:1.2%;gap:3px;flex-wrap:wrap;}
+    #log-box{top:auto;}
+    .ph-card{flex:1 1 80px;padding:3px 4px 4px;gap:1.5px;}
+    .ph-card.empty{min-height:0;flex:1 1 80px;}
+    .ph-slot{display:none;}
+    .ph-face{width:22px;height:22px;}
+    .pa-btn{width:11px;height:8px;font-size:5.5px;}
+    .ph-name b{font-size:8px;}
+    .ph-meta{font-size:6.5px;}
+    .ph-ab{height:16px;font-size:9px;}
+    .ph-card.empty::after{font-size:6px;}
+    .banner-boss{font-size:16px;}
+    .banner-boss.zone{font-size:18px;}
+    .banner-zone .bz-name{font-size:16px;}
+    .banner-biome .bb-name{font-size:15px;}
+    /* PT3.2: the portrait letterbox STACKS the two info cards — the PT3.1
+       tier left both at the same top and they overlapped on 412px screens.
+       The left card takes the phone flat layout (two flow lines ≈ 60px), the
+       floor card docks under it, and both stay above the letterboxed arena
+       art's roof line (bottoms well above the old spot). */
+    .hud-tl{left:2%;top:0.6%;min-width:0;width:96%;padding:3px 8px;box-sizing:border-box;}
+    .hud-flow{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px;}
+    .hud-tl .hp-shell{flex:0 0 110px;height:12px;}
+    .hud-tl .gold-pill{padding:1.5px 7px 1.5px 5px;}
+    .hud-tl .gold-pill img{width:11px;height:11px;}
+    .hud-tl .combo-track{width:64px;}
+    .hud-tl .buff-chip{font-size:8px;padding:1px 6px;}
+    .hud-tl #boon-pill{font-size:8px;padding:1.5px 8px;}
+    .hud-xrow{gap:6px;}
+    .hud-tr{left:2%;right:auto;top:calc(0.6% + 68px);text-align:left;padding:3px 8px;}
+    .hud-tr .floor-plaque{font-size:9px;padding:1.5px 6px;}
+    .hud-tr .pip{width:8px;height:4px;}
+    #depth-tag{font-size:7.5px;margin-top:2px;}
+    #toast-root{top:28%;}
+  }

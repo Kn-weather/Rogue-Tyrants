@@ -1,0 +1,46 @@
+<!-- [SEC-03.4] HUD & LAYOUT · MARKUP · stage, frame, HUD cards, trays -->
+<div id="stage">
+<!-- PT3: the always-visible left Menu Bar — lives in the background screen
+     (the page margin outside the 16:9 stage), never over the raid arena. -->
+<div id="menu-bar"></div>
+<div id="frame">
+  <canvas id="cv" width="640" height="360"></canvas>
+  <div class="vignette-hurt" id="hurt-vignette"></div>
+
+  <!-- ═══════════ RUN HUD ═══════════ -->
+  <div class="layer" id="hud" style="display:none;">
+    <div class="hud-bar rivets hud-tl">
+      <div class="hud-flow">
+      <div class="flex items-center gap-2">
+        <div class="hp-shell flex-1"><div class="hp-ghost" id="hp-ghost"></div><div class="hp-fill" id="hp-fill"></div>
+          <span class="shield-chip" id="shield-chip">0</span></div>
+        <span class="font-mono2 text-[10px] text-red-300" id="hp-text">50/50</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="gold-pill" id="gold-pill"><img id="gold-icon-img" alt="gold"><span class="font-mono2" id="gold-num">0</span></div>
+        <div class="flex items-center gap-1.5"><div class="combo-track"><div class="combo-fill" id="combo-fill"></div></div>
+          <span class="combo-num" id="combo-num">×0</span></div>
+      </div>
+      <div class="hud-xrow"><div class="flex items-center gap-1.5 flex-wrap" id="buff-row"></div>
+      <div id="boon-row"><!-- PT3: the Eldritch Boons pill mounts here --></div></div>
+      </div>
+    </div>
+
+    <div class="hud-bar rivets hud-tr">
+      <div class="floor-plaque" id="floor-tag">FLOOR 1 · PHASE 1/10</div>
+      <div class="phase-pips" id="phase-pips" style="justify-content:flex-end;"></div>
+      <div class="font-mono2 text-[9.5px] mt-1" style="color:#c9a13b;letter-spacing:.08em;" id="depth-tag">THE SUNLESS GATE · BEST · FLOOR 1</div>
+    </div>
+
+    <div style="position:absolute;left:1.6%;bottom:2.2%;" class="hud-bar rivets" id="log-box" >
+      <div class="px-3 py-2 flex flex-col gap-0.5" id="log-lines" style="min-height:64px;flex:1 1 auto;width:280px;overflow:hidden;"></div>
+    </div>
+
+    <!-- PT5: horizontal WoW-style party HUD, right of the event log -->
+    <div id="party-hud"></div>
+
+    <!-- PT3: the old hud-side is retired — mute, retreat and settings now live on
+         the always-visible left Menu Bar (background screen, never over the arena) -->
+  </div>
+
+  <!-- ═══════════ TOWN (meta hub) ═══════════ -->

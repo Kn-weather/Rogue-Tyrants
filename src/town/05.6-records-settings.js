@@ -1,0 +1,162 @@
+  // [SEC-05.6] TOWN & GUILD · JS RECORDS/SETTINGS · records, settings, welcome back
+  /* ---------- RECORDS ---------- */
+  tabRecords() {
+    const s = Meta.stats;
+    return `
+    <div class="fade-in" style="max-width:640px;margin:0 auto;">
+      <div class="tn-title font-display">${gi('scroll')} RECORDS OF THE GROVE</div>
+      ${Meta.legacy.imported ? `<div class="mt-3 p-3 rounded-lg text-[12px]" style="background:rgba(138,114,32,0.13);border:1px solid rgba(138,114,32,0.33);">
+        ${gi('castle')} <b>Legacy of the Tavern</b> — your hero from <i>Critical Elements: Tavern &amp; Tyrants</i> answered the call, carrying <b class="text-amber-200 font-mono2">${fmt(Meta.legacy.renown)}</b> Renown.</div>` : ''}
+      <div class="grid grid-cols-3 gap-2 mt-3">
+        ${[['Runs', s.totalRuns], ['Best floor', s.bestFloor || '—'], ['Foes slain', s.totalKills],
+           ['Critical hits', s.totalCrits], ['Fumbles', s.totalFumbles], ['Gold earned', fmt(s.totalGold)],
+           ['Renown earned', fmt(s.totalRenown)], ['Legend ×', legendMult().toFixed(2)], ['Version', GAME.version]]
+          .map(([k, v]) => `<div class="stat4 flex justify-between"><span class="text-stone-500">${k}</span><b>${v}</b></div>`).join('')}
+      </div>
+      <div class="mt-4">
+        <div class="font-display text-[13px] text-amber-200 mb-1">Recent delves</div>
+        <div class="flex flex-col gap-1">
+        ${Meta.history.length ? Meta.history.map(h => `
+          <div class="stat4 flex justify-between">
+            <span>${h.endedBy === 'death' ? gi('skull') : gi('tent')} Floor ${h.floor}</span>
+            <span>${h.kills} slain · ${gi('trophy')}${fmt(h.renown)} · ${gi('coin')}${fmt(h.gold)}</span>
+          </div>`).join('') : '<div class="text-[11px] text-stone-500">No delves yet. The depths await.</div>'}
+        </div>
+      </div>
+      <div class="mt-4 text-[10px] text-zinc-600 leading-relaxed">
+        ${GAME.name} · ${GAME.version}<br>
+        Built on the <b>${GAME.templateCredit}</b> (pixel art, audio, upgrade-curve DNA).<br>
+        A standalone sibling of <i>Critical Elements: Tavern &amp; Tyrants</i>.
+      </div>
+    </div>`;
+  },
+
+  /* ---------- SETTINGS ---------- */
+  tabSettings() {
+    const s = Meta.settings;
+    return `
+    <div class="fade-in" style="max-width:520px;margin:0 auto;">
+      <div class="tn-title font-display">${gi('gears')} OPTIONS</div>
+      <div class="mt-3 flex flex-col gap-3">
+        <div class="perk-card">
+          <div class="text-[12px] font-semibold mb-2">${gi('speaker')} Audio</div>
+          ${[['master','Master'],['music','Music'],['sfx','Effects']].map(([k, label]) => `
+            <div class="flex items-center gap-3 mb-1.5">
+              <div class="text-[11px] w-16 text-stone-400">${label}</div>
+              <input type="range" min="0" max="1" step="0.05" value="${s[k]}" data-vol="${k}" class="flex-1">
+              <span class="font-mono2 text-[10px] w-8 text-right" id="vol-${k}">${Math.round(s[k] * 100)}%</span>
+            </div>`).join('')}
+        </div>
+        <div class="perk-card">
+          <div class="text-[12px] font-semibold mb-2">${gi('grad')} Tutorial</div>
+          <label class="flex items-center gap-2 text-[11px] text-stone-300 cursor-pointer">
+            <input type="checkbox" id="set-tut" ${s.tutorial ? 'checked' : ''}> Show the guide during delves</label>
+          <button class="btn btn-ghost btn-xs mt-2" id="set-tutreset">Replay tutorial</button>
+        </div>
+        <div class="perk-card">
+          <div class="text-[12px] font-semibold mb-2">${gi('floppy')} Save</div>
+          <div class="flex gap-2"><button class="btn btn-sm" id="set-export">Export save string</button>
+          <button class="btn btn-sm" id="set-import">Import save string</button>
+          <button class="btn btn-sm" id="set-restore">Restore Backup</button></div>
+          <div class="text-[10px] text-zinc-600">PT1: importing first backs up your current save — Restore Backup undoes an import.</div>
+          <textarea id="set-savestr" class="w-full mt-2 font-mono2 text-[10px] p-2 rounded bg-black/40 border border-zinc-700" rows="3" placeholder="save string appears / paste here"></textarea>
+          <div class="flex gap-2 mt-2">
+            <button class="btn btn-ghost btn-xs" id="set-copy" title="Copy the save string to the clipboard">${gi('copy')} Copy to clipboard</button>
+            <label class="btn btn-ghost btn-xs" title="Load a save file from disk">${gi('folder')} Open file<input type="file" id="set-file" accept=".txt" style="display:none;"></label>
+          </div>
+          <button class="btn btn-blood btn-sm mt-2" id="set-reset">${gi('warning')} Hard reset (wipe everything)</button>
+        </div>
+        <div class="text-[10px] text-zinc-600">Version badge: <b>${GAME.version}</b> · auto-saves every 10s and between floors.</div>
+      </div>
+    </div>`;
+  },
+  mountSettings() {
+    document.querySelectorAll('[data-vol]').forEach(inp => inp.oninput = () => {
+      Meta.settings[inp.dataset.vol] = +inp.value;
+      document.getElementById('vol-' + inp.dataset.vol).textContent = Math.round(inp.value * 100) + '%';
+      AudioSys.applyVolumes(); AudioSys.play('gold', 0.8);
+    });
+    document.getElementById('set-tut').onchange = e => { Meta.settings.tutorial = e.target.checked; };
+    document.getElementById('set-tutreset').onclick = () => { Meta.settings.tutorial = true; Meta.settings.tutorialStep = 0; this.toast('Tutorial will replay next delve.', 'info'); };
+    document.getElementById('set-export').onclick = () => { document.getElementById('set-savestr').value = exportSave(); document.getElementById('set-savestr').select(); };
+    document.getElementById('set-import').onclick = e => {
+      /* PT1 Phase 2: armed two-step when a run is live (retreat/wipe idiom).  */
+      const b = e.currentTarget, v = document.getElementById('set-savestr').value;
+      if (Run && !Run.endedBy && !b.dataset.armed) {
+        b.dataset.armed = '1'; b.textContent = 'Sure? Import replaces the run';
+        this.toast('Import replaces your current run. Click again to confirm.', 'warning');
+        setTimeout(() => { delete b.dataset.armed; b.textContent = 'Import save string'; }, 2600);
+        return;
+      }
+      delete b.dataset.armed; b.textContent = 'Import save string';
+      if (v.trim()) importSave(v);
+    };
+    document.getElementById('set-restore').onclick = e => {
+      /* PT1 Phase 2: restore the pre-import backup (armed, like the wipe).    */
+      const b = e.currentTarget;
+      if (b.dataset.armed) { delete b.dataset.armed; b.textContent = 'Restore Backup'; restoreBackup(); }
+      else {
+        b.dataset.armed = '1'; b.textContent = 'Click again to RESTORE';
+        setTimeout(() => { delete b.dataset.armed; b.textContent = 'Restore Backup'; }, 2500);
+      }
+    };
+    document.getElementById('set-copy').onclick = async () => {
+      const str = exportSave();
+      document.getElementById('set-savestr').value = str;
+      try { await navigator.clipboard.writeText(str); this.toast('Save string copied to clipboard.', 'success'); }
+      catch (e) { document.getElementById('set-savestr').select(); this.toast('Clipboard blocked — string selected; copy it manually.', 'info'); }
+    };
+    document.getElementById('set-file').onchange = e => {
+      const f = e.target.files && e.target.files[0]; if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => importSave(String(rd.result));
+      rd.readAsText(f);
+    };
+    document.getElementById('set-reset').onclick = e => {
+      const b = e.target;
+      if (b.dataset.armed) { hardReset(); }
+      else { b.dataset.armed = '1'; b.innerHTML = `${gi('warning')} Click again to WIPE`; setTimeout(() => { delete b.dataset.armed; b.innerHTML = `${gi('warning')} Hard reset (wipe everything)`; }, 2500); }
+    };
+  },
+
+  /* ---------- WELCOME BACK ---------- */
+  welcomeBack(gold, hours) {
+    const html = `
+      <div class="p-6 text-center" style="width:400px;">
+        <div class="font-display" style="font-size:18px;color:var(--gold-soft);">${gi('beer')} WELCOME BACK, ADVENTURER</div>
+        <div class="text-[12px] text-stone-400 mt-2">While you were away (${hours.toFixed(1)}h), the tavern kept the coin flowing:</div>
+        <div class="my-4"><span class="wb-gold">+${fmt(gold)}</span> <span class="text-[11px] text-amber-200">${gi('coin')} GOLD</span></div>
+        <div class="text-[10px] text-stone-500">Offline earnings cap: ${offlineCapH()}h at ${Math.round(offlineEff() * 100)}% efficiency · income ${goldPerSec().toFixed(1)}/s</div>
+        <button class="btn btn-gold mt-4" id="wb-ok">Collect</button>
+      </div>`;
+    this.openModal(html);
+    document.getElementById('wb-ok').onclick = () => {
+      Meta.wallet += gold; this.townHeader(); saveGame(false); this.closeModal();
+    };
+  },
+
+  howto() {
+    const html = `
+      <div class="p-5" style="width:560px;">
+        <div class="font-display text-[15px] text-amber-200">${gi('book')} HOW TO DELVE</div>
+        <ol class="text-[12px] text-stone-300 mt-3 space-y-1.5 list-decimal list-inside leading-relaxed">
+          <li><b>Click monsters</b> to attack. Every click rolls a d20 — the roll flavors your damage. The <b>left menu bar</b> is always available — peek at the Forge, Tavern, Market, Guild or Records mid-run (the raid pauses), mute, or open Options for save copy/import/export.</li>
+          <li><b>Natural 20</b> = critical hit (×5 damage!). <b>Natural 1</b> = fumble: brief stun, combo lost.</li>
+          <li><b>10 phases per floor.</b> Phase 10 is the floor's <b>Tyrant</b> — kill it to clear the floor.</li>
+          <li>After each Tyrant: take an <b>Eldritch Boon</b> (1 of 3), then shop the <b>Dungeon Merchant</b>.</li>
+          <li>Slaying foes scatters <b>gold coins</b> — they bounce, then fly to you. Spend at the merchant.</li>
+          <li>Raid with a party of five plus a <b>companion</b>: the <b>Knight</b> (Shield Wall), <b>Sentinel</b> (Arrow Rain), <b>Cleric</b> (Mass Mend &amp; resurrection), <b>Seraph</b> (Arcane Nova), <b>Grenadier</b> (Cluster Bomb, bombs chests). <b>Companions are bought at the Dungeon Merchant</b> — Dire Wolf (Hero L2), Stone Golem (Grenadier L3), Shadow Phantom (Hero L4 + Necromancy) — then summoned &amp; swapped with the ⇄ on the pet card.</li>
+          <li><b>Hold</b> your click or touch — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage and a wider crit range. Taps stay quick attacks.</li>
+          <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
+          <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff.</li>
+          <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
+          <li>A <b>golden d20</b> sometimes drifts by. Click it. Trust me.</li>
+          <li><b>The raid fails only if the Hero dies with no living Cleric</b> — Renown and part of your gold persist in the Guild Tavern forever.</li>
+        </ol>
+        <div class="text-center mt-4"><button class="btn btn-gold btn-sm" id="ht-ok">To the depths!</button></div>
+      </div>`;
+    this.openModal(html, true);
+    document.getElementById('ht-ok').onclick = () => this.closeModal();
+  },
+};
+
