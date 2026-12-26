@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.26-PT1 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.26-PT2 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0112  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0113-L0165  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0166-L0246  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0247-L0300  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0301-L0433  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0434-L0512  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0513-L0519  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0520-L0533  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0534-L0573  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0574-L0603  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0604-L0734  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0735-L0781  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0782-L0816  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0817-L0820  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0821-L0898  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L0899-L0907  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L0908-L0927  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L0928-L0981  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L0982-L1031  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1032-L1081  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1082-L1112  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1113-L1125  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1126-L1175  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1176-L1322  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1323-L1853  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L1854-L1915  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L1916-L2516  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2517-L3138  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3139-L3612  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L3613-L3629  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L3630-L3684  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L3685-L3795  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L3796-L3844  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L3845-L3877  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L3878-L3963  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L3964-L4167  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4168-L4258  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4259-L4286  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4287-L4448  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4449-L4540  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L4541-L4780  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L4781-L4786  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0122  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0123-L0175  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0176-L0256  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0257-L0310  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0311-L0443  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0444-L0522  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0523-L0529  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0530-L0543  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0544-L0583  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0584-L0613  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0614-L0744  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0745-L0791  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0792-L0826  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L0827-L0830  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L0831-L0908  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L0909-L0917  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L0918-L0937  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L0938-L0991  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L0992-L1041  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1042-L1091  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1092-L1122  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1123-L1135  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1136-L1185  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1186-L1332  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1333-L1866  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L1867-L1928  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L1929-L2537  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2538-L3159  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3160-L3643  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L3644-L3660  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L3661-L3715  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L3716-L3826  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L3827-L3875  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L3876-L3908  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L3909-L3994  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L3995-L4198  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4199-L4289  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4290-L4317  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4318-L4479  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L4480-L4571  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L4572-L4819  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L4820-L4825  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.26-PT1 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.26-PT2 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.26-PT2 (bug-fix pass, manual-testing findings): peek reentry —
+     the menu-bar sword now closes an open town peek (the raid resumes; the
+     dead menuPeekClose path is wired up) and startRun() always unpauses, so a
+     DESCEND click inside a peek can no longer start a second frozen delve;
+     charge debounce — the wind-up pose and the charge only begin after a
+     240ms hold, so quick clicks never flash the charge or eat the 90s
+     cooldown; chest sweep — nextPhase() no longer deletes live chests before
+     the Grenadier/pet auto-crack can open them, and Cluster Bomb may target
+     a lone chest; wolf bust — the raid-HUD portrait crop anchors on the
+     wolf's actual head instead of the sprite's canvas center.
      v26.12.26-PT1 (test-safety patch): Phase 1 controlled dice + time —
      the RNG helpers and now() reroute through swappable indirections with
      byte-identical defaults, and a window.RT harness API forces d20
@@ -821,7 +831,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.26-PT1
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.26-PT2
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -831,7 +841,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.26-PT1',
+  version: 'v26.12.26-PT2',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1596,10 +1606,13 @@ function triggerSpecial(id) {
     r.shake = 7; AudioSys.play('mage', 0.75);
     logLine(`${gi('explosion')} <b>ARCANE NOVA!</b> ${hits} foe${hits === 1 ? '' : 's'} caught in crimson fire.`, 'text-fuchsia-300');
   } else if (id === 'engineer') { // Cluster Bomb: double charge, wide blast
-    if (!front) return noTarget();
+    /* PT2 fix: with the field clear of foes a lone chest is a valid target —
+       the Grenadier bombs it open instead of refusing ('No foes in sight'). */
+    const chestOnly = !front && r.chest && !r.chest.dead && !r.chest.breaking ? r.chest : null;
+    if (!front && !chestOnly) return noTarget();
     const dmg = Math.max(4, Math.round((12 + 6 * (m.lvl - 1)) * 2 * c.allyDmg));
     const ex = slotXOf('engineer') || 40;
-    r.bombs.push({ x: ex, y: WORLD.groundY - 54, tx: front, dmg, t: 0, dur: 0.9, fromX: ex, fromY: WORLD.groundY - 54, lastX: 560, src: 'engineer', radius: 100 });
+    r.bombs.push({ x: ex, y: WORLD.groundY - 54, tx: front || chestOnly, dmg, t: 0, dur: 0.9, fromX: ex, fromY: WORLD.groundY - 54, lastX: 560, src: 'engineer', txChest: !front && !!chestOnly, radius: 100 });
     AudioSys.play('engi', 0.88);
     logLine(`${gi('bomb')} <b>CLUSTER BOMB!</b> A double charge arcs toward the horde.`, 'text-amber-300');
   } else if (id === 'necro') {    // Companion Surge: frenzied strike
@@ -2008,7 +2021,10 @@ function killEnemy(e) {
 function nextPhase() {
   Run.phase++;
   Run.phaseTransition = true;
-  if (Run.chest && !(Run.chest.dead || Run.chest.breaking > 0)) Run.chest = null;  // sweep stale chest
+  /* PT2 fix: LIVE chests are no longer swept at the phase turn — the
+     Grenadier/pet auto-crack (PT5) and the player's own clicks keep their
+     chance to open them. The anti-softlock in updateRun already waits for
+     chest.dead before advancing a chest-only field. */
   setTimeout(() => { if (Run) { Run.phaseTransition = false; beginPhase(); } }, 650);
 }
 function floorCleared(delay) {
@@ -2426,8 +2442,13 @@ function updateRun(dt) {
   if (r.hero.anim === 'attack' && r.hero.animT > 0.55) { r.hero.anim = 'idle'; r.hero.animT = 0; }
   if (r.hero.hurtT > 0) r.hero.hurtT -= dt;
   // PT5: charged attack — hold to charge (1.2s to full), release to strike
+  if (_press && !r.hero.charging && now() - _press.t0 >= CHARGE_ARM_MS
+      && r.hero.chargeCd <= 0 && r.hero.stunUntil <= now()) {
+    r.hero.charging = true; r.hero.charge = 0;   /* PT2 fix: the wind-up only
+        begins once the hold outlasts a quick tap — the debounce */
+  }
   if (r.hero.charging) {
-    if (r.hero.stunUntil > now()) { r.hero.charging = false; r.hero.charge = 0; }
+    if (r.hero.stunUntil > now()) { r.hero.charging = false; r.hero.charge = 0; _press = null; }
     else r.hero.charge = Math.min(1, r.hero.charge + dt / 1.35);   /* PT2 balance: a slower, heavier wind-up */
   }
   r.hero.chargeCd = Math.max(0, r.hero.chargeCd - dt * heroChargeCdSpeed());   /* PT3: 90s economy — Battle Fervor ticks it 2× */
@@ -3166,6 +3187,11 @@ function buildMenuBar() {
     if (id === 'mute') return menuMute();
     if (id === 'options') return UI.runSettings();
     if (id === 'delve') {
+      /* PT2 fix: with a town PEEK open over a live raid the sword RESUMES the
+         raid (the peek pane promises exactly that) — it never retreats and
+         never starts a second delve. */
+      const peekOpen = document.getElementById('town').classList.contains('peek');
+      if (peekOpen && Run && !Run.endedBy) return menuPeekClose();
       const inRun = Run && !Run.endedBy;
       if (inRun) return menuRetreat();          // in-run the slot is RETREAT
       return startRun(UI._snapshot || null);      // in town it is DELVE
@@ -3391,6 +3417,11 @@ const UI = {
      BUST (top ~52% of the sprite, centered on the head) — the face fills the box
      and nothing is cut off. Cached per sprite so it renders once. */
   _bustCache: {},
+  /* PT2 fix: side-profile sprites keep their head far from the canvas center
+     (the wolf faces right, head at x44-66 of 79) — a center-anchored bust crop
+     beheaded it. Anchors are the measured head-center x per sprite; any
+     sprite not listed keeps the old canvas-center crop. */
+  BUST_HEAD_ANCHOR: { wolf_idle_1: 55 },
   bustOf(key) {
     const s = ASSETS.sprites, img = s[key];
     if (!img) return s.gold_icon;
@@ -3403,9 +3434,9 @@ const UI = {
       cv2.width = 48; cv2.height = 48;
       const c2 = cv2.getContext('2d'); c2.imageSmoothingEnabled = false;
       const bustH = Math.max(1, Math.round(ih * 0.52));          // head + shoulders
-      const cx = iw / 2;
+      const cx = (this.BUST_HEAD_ANCHOR[key] != null) ? this.BUST_HEAD_ANCHOR[key] : iw / 2;
       const boxW = Math.min(iw, Math.round(bustH * (48 / 48)));   // square bust window
-      const sx = Math.max(0, Math.round(cx - boxW / 2));
+      const sx = Math.max(0, Math.min(iw - boxW, Math.round(cx - boxW / 2)));
       c2.drawImage(im, sx, 0, boxW, bustH, 0, 0, 48, 48);
       const url = cv2.toDataURL();
       this._bustCache[key] = url;
@@ -4544,6 +4575,9 @@ const Coach = {
 /* ── run start / resume ─────────────────────────────────────────── */
 function startRun(snapshot) {
   UI.closeModal();
+  UI.pauseRun(false);   /* PT2 fix: a delve entry must never inherit the
+                            menu-peek pause — DESCEND inside a peek used to
+                            start a second delve with frozen waves */
   document.getElementById('town').classList.remove('open', 'peek');
   document.getElementById('hud').style.display = '';
   document.getElementById('log-lines').innerHTML = '';
@@ -4599,6 +4633,9 @@ function handleTap(x, y) {
    Quick taps (<240ms) stay plain attacks; charging widens the crit range and
    multiplies damage up to +200%. Works with mouse AND touch (press & hold). */
 let _press = null;
+const CHARGE_ARM_MS = 240;   /* PT2 fix: hold this long before the wind-up pose
+                                begins — the same quick-tap threshold pressEnd
+                                uses, so quick clicks never flash the charge */
 function pressStart(x, y) {
   if (!Run || Run.endedBy || UI.modalOpen) return;
   if (Run.hero.dead) return;
@@ -4608,15 +4645,17 @@ function pressStart(x, y) {
      ability), trimmed by the wielder's level, Battle Cadence / Quickened
      Sigils and ticking 2× under Battle Fervor. Taps still swing normally. */
   if (Run.hero.chargeCd > 0 || Run.hero.stunUntil > now()) { handleTap(x, y); return; }
-  _press = { t0: now(), x, y, foe: (t && t.foe) || null };
-  Run.hero.charging = true; Run.hero.charge = 0;
+  _press = { t0: now(), x, y, foe: (t && t.foe) || null, armed: false };
+  Run.hero.charge = 0;   /* PT2: no pose until the hold arms below */
 }
 function pressEnd() {
   if (!Run || !_press) return;
   const held = now() - _press.t0, ch = Run.hero.charge;
   const foe = _press.foe && !_press.foe.dead ? _press.foe : null;
   _press = null;
-  Run.hero.charging = false;
+  Run.hero.charging = false;   /* PT2: a release before the 240ms arm leaves
+                                   charge at 0 — the quick-tap branch below
+                                   attacks, exactly as before */
   if (Run.hero.dead || Run.endedBy || UI.modalOpen) { Run.hero.charge = 0; return; }
   if (held < 240 || ch < 0.12) {          // a quick tap = a plain attack
     const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
