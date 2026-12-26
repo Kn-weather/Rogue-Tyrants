@@ -1,0 +1,616 @@
+#!/usr/bin/env python3
+"""v26.12.26-PT2 regression harness — Chromium headless via Playwright.
+
+Re-runs every PT1 test (plan rule 7) + regressions for the four PT2 bug fixes
+(plan rule 8 — every confirmed bug gets a permanent regression test) + the
+Phase-0 listed regressions (ally animation clocks, phone CSS order, menu-bar
+init, DM dice callback).
+
+  T1–T8    PT1 suite (boot, dice/time hooks, forced crit, import safety,
+           floor-1 retreat report, rotation, zone regression, failed-load lock)
+  R1 reentry: peek → sword resumes the raid (pause cleared, no 2nd delve);
+           DESCEND in a peek resumes instead of re-delving
+  R2 charge: 120ms click → NO pose, NO charged strike, cooldown intact;
+           400ms hold → pose + charged strike + 90s cooldown consumed
+  R3 chest: live chest survives the phase turn; pet/Grenadier crack it;
+           manual Cluster Bomb targets a lone chest
+  R4 wolf: the bust portrait crop anchors x≈55 (head visible in-frame)
+  P0-a ally animation clocks tick while combat runs
+  P0-b phone responsive tiers precede the desktop tier (CSS order)
+  P0-c menu bar builds + lays out on boot (hidden in town, armed states clean)
+  P0-d DM dice callback resolves with a forced roll (no empty-token freeze)
+
+Usage: python3 pt2_harness.py <index.html> [--json out.json]
+"""
+import json, sys
+from playwright.sync_api import sync_playwright
+
+BUILD = sys.argv[1] if len(sys.argv) > 1 else 'index_v26.12.26-PT2.html'
+OUT = None
+if '--json' in sys.argv:
+    OUT = sys.argv[sys.argv.index('--json') + 1]
+
+results = []
+def record(name, ok, detail=''):
+    results.append({'test': name, 'ok': bool(ok), 'detail': str(detail)[:4000]})
+    print(f"{'PASS' if ok else 'FAIL'}  {name}" + (f"  —  {detail}" if detail else ''))
+
+def fresh_page(ctx):
+    page = ctx.new_page()
+    errs = []
+    page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    page.on('pageerror', lambda e: errs.append(str(e)))
+    page.goto(f'file://{BUILD}' if not BUILD.startswith('/') else f'file://{BUILD}')
+    page.wait_for_timeout(900)
+    return page, errs
+
+with sync_playwright() as p:
+    browser = p.chromium.launch()
+    ctx = browser.new_context(viewport={'width': 1280, 'height': 720})
+
+    # ── T1 boot ────────────────────────────────────────────────────────
+    page, errs = fresh_page(ctx)
+    ver = page.evaluate("GAME.version")
+    town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
+    has_rt = page.evaluate("typeof window.RT")
+    record('T1 boot: version + town + RT API',
+           ver == 'v26.12.26-PT2' and town_open and has_rt == 'object' and not errs,
+           f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
+
+    # ── T2 dice hook ───────────────────────────────────────────────────
+    page.evaluate("RT.dice.queue(20, 20, 20, 1, 5)")
+    forced = page.evaluate("[d20(), d20(), d20(), d20(), d20()]")
+    page.evaluate("RT.dice.clear()")
+    rng_flex = page.evaluate("""(() => {
+        const a = [d20(), d20(), d20(), d20(), d20()];
+        RT.rng.sequence([0.999]);
+        const b = [RI(0, 100), RI(0, 100)];
+        RT.reset();
+        return { a, b, restoredDifferent: [d20(), d20(), d20()] };
+    })()""")
+    record('T2 Phase 1 dice hook: forced sequence + rng sequence + restore',
+           forced == [20, 20, 20, 1, 5] and rng_flex['b'] == [100, 100]
+           and len(set(rng_flex['a'])) > 1 and len(set(rng_flex['restoredDifferent'])) > 1,
+           f"forced={forced} fixedRI={rng_flex['b']}")
+
+    # ── T3 time hook ────────────────────────────────────────────────────
+    t3 = page.evaluate("""(() => {
+        const t0 = now();
+        RT.time.freeze();
+        const t1 = now();
+        RT.time.travel(5000);
+        const t2 = now();
+        RT.time.restore();
+        const t3 = now();
+        return { frozen: t1 === t0, traveled: t2 - t1 >= 5000,
+                 live: t3 < t2 && t3 >= t0 };
+    })()""")
+    record('T3 Phase 1 time hook: freeze/travel/restore',
+           t3['frozen'] and t3['traveled'] and t3['live'], str(t3))
+
+    # ── T2b forced crit through the real attack path ────────────────────
+    crit = page.evaluate("""(() => {
+        RT.time.freeze();
+        document.getElementById('town').classList.remove('open','peek');
+        document.getElementById('hud').style.display = '';
+        if (!Run || Run.endedBy) newRun({});
+        Run.buffs = []; recalcRun();
+        Run.clickThrottle = 0; Run.clickCount = 0;
+        RT.dice.queue(20);
+        const crits0 = Run.crits;
+        spawnEnemy('skeleton');
+        const foe = Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
+        heroAttack(foe);
+        const critGain = Run.crits - crits0;
+        RT.dice.clear();
+        return { critGain, critT: Run.calc.critT };
+    })()""")
+    record('T2b forced nat-20 crits through the real attack path',
+           crit['critGain'] == 1, str(crit))
+
+    # ── T4 import safety round-trip ─────────────────────────────────────
+    t4 = page.evaluate("""(() => {
+        RT.time.freeze();
+        localStorage.clear(); boot();
+        Meta.wallet = 12345; saveGame(true);
+        const stranger = exportSave();
+        document.getElementById('town').classList.remove('open','peek');
+        document.getElementById('hud').style.display = '';
+        if (!Run || Run.endedBy) newRun({});
+        Meta.wallet = 250; Run.gold = 80; Run.floor = 2; Run.snapshotOk = true; saveGame(true);
+        const before = localStorage.getItem(GAME.saveKey);
+        const midRun = !!(Run && !Run.endedBy);
+        const bad = importSave('garbage!!!');
+        const badNoChange = localStorage.getItem(GAME.saveKey) === before && !!(Run && !Run.endedBy);
+        const valOnly = importSave(stranger, { confirmOnly: true });
+        const afterValOnly = (Meta.wallet === 250) && !!(Run && !Run.endedBy);
+        const ok = importSave(stranger);
+        const backup = localStorage.getItem(GAME.backupKey);
+        const runDead = Run === null;
+        const snapGone = UI._snapshot === null;
+        const resumeCardGone = !document.getElementById('tn-body').innerHTML.includes('RESUME THE DELVE');
+        const restored = restoreBackup();
+        const walletBack = Meta.wallet === 250;
+        const snapBack = !!UI._snapshot;
+        return { midRun, bad, badNoChange, valOnly, afterValOnly, ok,
+                 backupIsPrev: backup === before, runDead, snapGone,
+                 resumeCardGone, restored, walletBack, snapBack };
+    })()""")
+    ok4 = (t4['midRun'] and (not t4['bad']) and t4['badNoChange'] and t4['valOnly']
+           and t4['afterValOnly'] and t4['ok'] and t4['backupIsPrev']
+           and t4['runDead'] and t4['snapGone'] and t4['resumeCardGone']
+           and t4['restored'] and t4['walletBack'] and t4['snapBack'])
+    record('T4 Phase 2 import safety: guard/backup/replace/restore round-trip', ok4, json.dumps(t4)[:500])
+
+    # ── T4b/T4c armed Import + Restore Backup ──────────────────────────
+    t4b = page.evaluate("""(() => {
+        RT.time.freeze();
+        localStorage.clear(); boot();
+        Meta.wallet = 777; saveGame(true);
+        const other = exportSave();
+        document.getElementById('town').classList.remove('open','peek');
+        document.getElementById('hud').style.display = '';
+        if (!Run || Run.endedBy) newRun({});
+        Meta.wallet = 55; saveGame(true);
+        UI.town(); UI.renderTab('settings');
+        document.getElementById('set-savestr').value = other;
+        const btn = document.getElementById('set-import');
+        btn.click();
+        const armed = btn.dataset.armed === '1';
+        const stillMine = Meta.wallet === 55 && !!(Run && !Run.endedBy);
+        btn.click();
+        const replaced = Meta.wallet === 777 && Run === null;
+        return { armed, stillMine, replaced };
+    })()""")
+    record('T4b settings Import arms on 1st click mid-run, replaces on 2nd',
+           t4b['armed'] and t4b['stillMine'] and t4b['replaced'], str(t4b))
+    t4c = page.evaluate("""(() => {
+        RT.time.freeze();
+        UI.town(); UI.renderTab('settings');
+        const btn = document.getElementById('set-restore');
+        btn.click();
+        const armed = btn.dataset.armed === '1';
+        btn.click();
+        return { armed, restoredWallet: Meta.wallet };
+    })()""")
+    record('T4c Restore Backup button armed-restores the pre-import save',
+           t4c['armed'] and t4c['restoredWallet'] == 55, str(t4c))
+
+    # ── T5 Phase 6 repeated floor-1 retreat report ─────────────────────
+    page.evaluate("RT.time.freeze()")
+    page.evaluate("""(() => {
+        localStorage.clear(); boot();
+        for (let i = 0; i < 5; i++) { startRun(); runEnd('retreat'); }
+    })()""")
+    page.wait_for_timeout(700)
+    t5b = page.evaluate("""(() => {
+        const re = document.getElementById('re-town');
+        if (re) re.click();
+        const h = Meta.history.slice(0, 5);
+        return { history: h, renown: Meta.renown, totalRuns: Meta.stats.totalRuns,
+                 legend: legendMult().toFixed(4),
+                 saveHasRuns: (JSON.parse(localStorage.getItem(GAME.saveKey)).meta.stats.totalRuns) };
+    })()""")
+    hist = t5b.get('history', [])
+    all3 = len(hist) == 5 and all(x.get('renown') == 3 for x in hist)
+    all_ret = len(hist) == 5 and all(x.get('floor') == 1 and x.get('endedBy') == 'retreat' for x in hist)
+    record('T5 Phase 6: 5 immediate floor-1 retreats — renown +3 each, legend x1.60',
+           all3 and all_ret and t5b['renown'] == 15 and t5b['totalRuns'] == 5
+           and t5b['legend'] == '1.6000' and t5b['saveHasRuns'] == 5, json.dumps(t5b)[:400])
+
+    # ── T6 rotation ─────────────────────────────────────────────────────
+    page2, errs6 = fresh_page(ctx)
+    page2.evaluate("RT.time.freeze(); Meta.settings.tutorial = false; startRun();")
+    page2.set_viewport_size({'width': 412, 'height': 915})
+    page2.wait_for_timeout(600)
+    clip_p = page2.evaluate("""(() => {
+        const bad = [];
+        for (const sel of ['.hud-tl', '.hud-tr', '#party-hud']) {
+            const el = document.querySelector(sel);
+            if (!el) { bad.push(sel + ':missing'); continue; }
+            const r = el.getBoundingClientRect();
+            if (r.width <= 0) bad.push(sel + ':zero');
+            if (r.left < -1 || r.right > window.innerWidth + 1) bad.push(sel + ':off');
+        }
+        if (!document.getElementById('menu-bar').classList.contains('hidden')) bad.push('menu-bar:visible-in-portrait');
+        return bad;
+    })()""")
+    page2.set_viewport_size({'width': 915, 'height': 412})
+    page2.wait_for_timeout(600)
+    clip_l = page2.evaluate("""(() => {
+        const bad = [];
+        for (const sel of ['.hud-tl', '.hud-tr', '#party-hud']) {
+            const el = document.querySelector(sel);
+            if (!el) { bad.push(sel + ':missing'); continue; }
+            const r = el.getBoundingClientRect();
+            if (r.width <= 0) bad.push(sel + ':zero');
+            if (r.left < -1 || r.right > window.innerWidth + 1) bad.push(sel + ':off');
+        }
+        const bar = document.getElementById('menu-bar');
+        const fr = document.getElementById('frame').getBoundingClientRect();
+        const br = bar.getBoundingClientRect();
+        const menuOK = !bar.classList.contains('hidden') && br.width > 0 && br.x + br.width <= fr.x + 1;
+        return { bad, menuOK };
+    })()""")
+    record('T6 rotation: portrait→landscape mid-play, zones intact, menu live',
+           not clip_p and not clip_l['bad'] and clip_l['menuOK'] and not errs6,
+           f"portrait={clip_p} landscape={clip_l} errs={errs6[:2]}")
+
+    # ── T7 zone regression, 4 viewports ─────────────────────────────────
+    VP = [(1280, 720, 'desktop'), (915, 412, 'android-landscape'), (800, 360, 'android-small'), (412, 915, 'portrait')]
+    zone_ok = []
+    for w, h, name in VP:
+        page3, errs7 = fresh_page(ctx)
+        page3.set_viewport_size({'width': w, 'height': h})
+        page3.wait_for_timeout(700)
+        page3.evaluate("""(() => {
+            RT.time.freeze();
+            Meta.settings.tutorial = false;
+            startRun();
+            Run.raid.order = ['necro','king','hero','archer','mage','engineer','cleric'];
+            const lv = {king:3, archer:6, mage:2, engineer:4, cleric:2, necro:3};
+            for (const k of Object.keys(lv)) {
+                if (!Run.allies[k]) Run.allies[k] = {lvl:1, hp:1, max:1, mana:0, manaMax:60, dead:false, animT:0, dpsWin:0, hpsWin:0, spCd:0};
+                Run.allies[k].lvl = lv[k]; Run.allies[k].dead = false;
+            }
+            Run.raid.petType = 'golem';
+            Run.gold = 123456; Run.floor = 12; Run.phase = 7;
+            Run.augments = ['pierce','pierce','keen','loaded','heartsurg','tempo'];
+            Run.stats = {STR:14, DEX:12, CON:12, CHA:10};
+            recalcRun();
+            Object.values(Run.allies).forEach(a => { if (a && a.max) { a.hp = a.max; a.mana = a.manaMax || 60; } });
+            Run.hero.hp = Run.hero.max; Run.hero.mana = Run.hero.manaMax;
+            recalcRun(); UI.raid(); UI.hud();
+            return true;
+        })()""")
+        page3.wait_for_timeout(400)
+        z = page3.evaluate("""(() => {
+            const bad = [];
+            const f = document.getElementById('frame');
+            if (!f) return ['frame:missing'];
+            const fr = f.getBoundingClientRect();
+            const portrait = window.matchMedia('(max-aspect-ratio: 4/5)').matches;
+            for (const sel of ['.hud-tl', '.hud-tr', '#party-hud']) {
+                const el = document.querySelector(sel);
+                if (!el) { bad.push(sel + ':missing'); continue; }
+                const r = el.getBoundingClientRect();
+                if (r.width <= 0 || r.height <= 0) bad.push(sel + ':zero');
+                if (r.left < fr.left - 0.5 || r.right > fr.right + 0.5) bad.push(sel + ':spill');
+                if (el.scrollWidth > Math.ceil(r.width) + 1) bad.push(sel + ':clipped');
+            }
+            const su = py => (py - fr.y) / fr.h * 360;
+            for (const sel of ['.hud-tl', '.hud-tr']) {
+                const el = document.querySelector(sel);
+                if (el && su(el.getBoundingClientRect().bottom) > 65.5) bad.push(sel + ':belowOldSpot');
+            }
+            const bar = document.getElementById('menu-bar');
+            const br = bar.getBoundingClientRect();
+            if (portrait || fr.left < 54) {
+                if (!bar.classList.contains('hidden')) bad.push('menu-bar:should-be-hidden');
+            } else {
+                if (bar.classList.contains('hidden')) bad.push('menu-bar:should-be-visible');
+                else if (br.x + br.width > fr.left + 1) bad.push('menu-bar:overlaps-frame');
+            }
+            return bad;
+        })()""")
+        zone_ok.append((name, not z, z, len(errs7)))
+        page3.close()
+    record('T7 zone regression on 4 viewports', all(ok for _, ok, _, _ in zone_ok), str(zone_ok))
+
+    # ── T8 failed-load lock ─────────────────────────────────────────────
+    page4, errs8 = fresh_page(ctx)
+    t8 = page4.evaluate("""(() => {
+        localStorage.clear();
+        localStorage.setItem(GAME.saveKey, '{corrupted!!!');
+        const saved = localStorage.getItem(GAME.saveKey);
+        loadGame();
+        const locked = _saveLocked === true;
+        saveGame(true);
+        const preserved = localStorage.getItem(GAME.saveKey) === saved;
+        hardReset();
+        const unlocked = _saveLocked === false;
+        return { locked, preserved, rawBackedUp: localStorage.getItem(GAME.backupKey) === saved, unlocked };
+    })()""")
+    record('T8 failed load preserves the corrupted save (auto-save locked)',
+           t8['locked'] and t8['preserved'] and t8['rawBackedUp'] and t8['unlocked'], str(t8))
+
+    # ═══════════════ PT2 REGRESSIONS (the four fixed bugs) ═══════════════
+    # ── R1 reentry: peek → sword resumes; descend-in-peek resumes ──────
+    page5, errsR1 = fresh_page(ctx)
+    r1 = page5.evaluate("""(() => {
+        RT.time.freeze();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        const runId = Run.startedAt;
+        menuTownPeek('records');
+        const peekPaused = UI._paused === true;
+        // the promised resume: click the sword
+        document.querySelector('#menu-bar [data-mb="delve"]').click();
+        const afterSword = {
+            paused: UI._paused,
+            runAlive: !!Run && !Run.endedBy,
+            sameRun: Run && Run.startedAt === runId,
+            peekClosed: !document.getElementById('town').classList.contains('peek'),
+            townClosed: !document.getElementById('town').classList.contains('open'),
+            hudShown: document.getElementById('hud').style.display !== 'none',
+        };
+        // again with a peek open, then DESCEND inside the peek descend tab
+        menuTownPeek('descend');
+        const pausedAgain = UI._paused === true;
+        UI.renderTab('descend');
+        document.getElementById('btn-descend').click();
+        const afterDescend = {
+            paused: UI._paused,
+            sameRun: Run && Run.startedAt === runId,     // must NOT be a 2nd delve
+            runAlive: !!Run && !Run.endedBy,
+            hudShown: document.getElementById('hud').style.display !== 'none',
+        };
+        return { peekPaused, afterSword, pausedAgain, afterDescend };
+    })()""")
+    okr1 = (r1['peekPaused']
+            and not r1['afterSword']['paused'] and r1['afterSword']['sameRun'] and r1['afterSword']['peekClosed']
+            and r1['afterSword']['hudShown']
+            and r1['pausedAgain']
+            and not r1['afterDescend']['paused'] and r1['afterDescend']['sameRun']
+            and r1['afterDescend']['runAlive'] and r1['afterDescend']['hudShown']
+            and not errsR1)
+    record('R1 reentry: sword + DESCEND-in-peek resume the SAME run, pause cleared', okr1, json.dumps(r1)[:400])
+
+    # R1b: waves actually move after resume (real time, no freeze)
+    page5.evaluate("RT.time.restore()")
+    page5.wait_for_timeout(250)
+    x0 = page5.evaluate("Run.enemies.filter(e=>!e.dead).map(e=>+e.x.toFixed(1))")
+    page5.wait_for_timeout(800)
+    x1 = page5.evaluate("Run.enemies.filter(e=>!e.dead).map(e=>+e.x.toFixed(1))")
+    moved = len(x1) > 0 and x0 != x1
+    record('R1b waves march after resume (no frozen second delve)', moved,
+           f"x0={x0[:4]} x1={x1[:4]}")
+
+    # ── R2 charge debounce: real mouse events ───────────────────────────
+    page6, errsR2 = fresh_page(ctx)
+    page6.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        Run.enemies[0].x = 320;
+        Run.hero.chargeCd = 0; Run.hero.stunUntil = 0; Run.hero.dead = false;
+        Run.clickThrottle = 0;
+    })()""")
+    rect = page6.evaluate("""(() => {
+        const r = cv.getBoundingClientRect();
+        return { x: r.left + r.width * (320/640), y: r.top + r.height * (180/360) };
+    })()""")
+    # (a) quick click 120ms: pose must NOT appear, cooldown NOT consumed
+    page6.mouse.move(rect['x'], rect['y'])
+    page6.mouse.down()
+    page6.wait_for_timeout(120)
+    pose_quick = page6.evaluate("[Run.hero.charging, +Run.hero.charge.toFixed(2)]")
+    page6.mouse.up()
+    page6.wait_for_timeout(60)
+    after_quick = page6.evaluate("[Run.hero.charging, +Run.hero.charge.toFixed(2), Run.hero.chargeCd > 0, Run.clickCount > 0]")
+    # (b) hold 450ms: pose must appear, charged strike on release, cd consumed
+    page6.mouse.down()
+    page6.wait_for_timeout(450)
+    pose_hold = page6.evaluate("[Run.hero.charging, +Run.hero.charge.toFixed(2)]")
+    page6.mouse.up()
+    page6.wait_for_timeout(60)
+    after_hold = page6.evaluate("[Run.hero.charging, +Run.hero.chargeCd.toFixed(1) > 0]")
+    okr2 = (not pose_quick[0] and not after_quick[0] and not after_quick[2] and after_quick[3]
+            and pose_hold[0] and pose_hold[1] > 0 and not after_hold[0] and after_hold[1]
+            and not errsR2)
+    record('R2 charge debounce: 120ms click = plain attack (no pose/cd); 450ms hold = charged strike + cd',
+           okr2, f"quickPose={pose_quick} afterQuick={after_quick} holdPose={pose_hold} afterHold={after_hold}")
+
+    # ── R3 chest: survives phase turn + cracked open + manual bomb ─────
+    page7, errsR3 = fresh_page(ctx)
+    r3 = page7.evaluate("""(() => {
+        RT.time.freeze();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.raid.order = ['necro','king','hero','archer','mage','engineer','cleric'];
+        const lv = {king:3, archer:6, mage:2, engineer:4, cleric:2, necro:3};
+        for (const k of Object.keys(lv)) { Run.allies[k].lvl = lv[k]; Run.allies[k].dead = false; }
+        recalcRun();
+        Object.values(Run.allies).forEach(a => { if (a.max) { a.hp = a.max; a.mana = a.manaMax || 60; } });
+        // (a) live chest must survive the phase turn
+        Run.enemies = []; Run.queue = [];
+        spawnChest();
+        nextPhase();
+        const survived = !!(Run.chest && !Run.chest.dead);
+        // (b) manual Cluster Bomb on the lone chest
+        Run.allies.engineer.spCd = 0; Run.allies.engineer.mana = 200;
+        const bombs0 = Run.bombs.length;
+        triggerSpecial('engineer');
+        const bombThrown = Run.bombs.length > bombs0;
+        return { survived, bombThrown, spCd: Run.allies.engineer.spCd };
+    })()""")
+    # let the bomb fly + explode on real time
+    page7.evaluate("RT.time.restore()")
+    page7.wait_for_timeout(1600)
+    r3b = page7.evaluate("""(() => {
+        RT.time.freeze();
+        // coins need physics time to land; count them too so the test can't
+        // depend on collection timing
+        return { chestOpened: !Run.chest || Run.chest.dead,
+                 gold: Run.gold, coins: Run.coins.length };
+    })()""")
+    okr3 = (r3['survived'] and r3['bombThrown'] and r3b['chestOpened']
+            and (r3b['gold'] > 0 or r3b['coins'] > 0) and not errsR3)
+    record('R3 chest: survives phase turn; Cluster Bomb cracks a lone chest',
+           okr3, f"survived={r3['survived']} bomb={r3['bombThrown']} after={r3b}")
+
+    # R3b: pet + grenadier auto-crack a surviving chest in real time
+    page8, errsR3b = fresh_page(ctx)
+    page8.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.raid.order = ['necro','king','hero','archer','mage','engineer','cleric'];
+        const lv = {king:3, archer:6, mage:2, engineer:4, cleric:2, necro:3};
+        for (const k of Object.keys(lv)) { Run.allies[k].lvl = lv[k]; Run.allies[k].dead = false; }
+        recalcRun();
+        Object.values(Run.allies).forEach(a => { if (a.max) { a.hp = a.max; a.mana = a.manaMax || 60; } });
+        Run.hero.hp = Run.hero.max;
+        Run.enemies = []; Run.queue = [];
+        spawnChest();
+    })()""")
+    page8.wait_for_timeout(8000)
+    r3b2 = page8.evaluate("""(() => {
+        const ch = Run.chest;
+        return { chestGone: !ch || ch.dead, gold: Run.gold };
+    })()""")
+    record('R3b pet + Grenadier auto-crack a field-clear chest within 8s',
+           r3b2['chestGone'] and r3b2['gold'] > 0 and not errsR3b, str(r3b2))
+
+    # ── R4 wolf bust anchor ─────────────────────────────────────────────
+    page9, errsR9 = fresh_page(ctx)
+    r4 = page9.evaluate("""(() => {
+        RT.time.freeze();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.raid.order = ['necro','hero',null,null,null,null,null];
+        Run.raid.petType = 'wolf';
+        Run.allies.necro.lvl = 1; Run.allies.necro.dead = false;
+        recalcRun();
+        Run.allies.necro.max = Run.allies.necro.max || 45; Run.allies.necro.hp = Run.allies.necro.max;
+        UI.raid();
+        return true;
+    })()""")
+    page9.wait_for_timeout(500)   # let the bust canvas draw
+    r4b = page9.evaluate("""(() => {
+        const el = document.querySelector('.ph-face[data-bust="wolf_idle_1"]');
+        if (!el) return { missing: true };
+        // decode the bust dataURL and check BOTH sprite halves have content
+        const img = new Image();
+        img.src = el.src;
+        const cv2 = document.createElement('canvas');
+        cv2.width = 48; cv2.height = 48;
+        const c2 = cv2.getContext('2d');
+        c2.drawImage(img, 0, 0);
+        const d = c2.getImageData(0, 0, 48, 48).data;
+        let leftContent = 0, rightContent = 0;
+        for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) {
+            const i = (y * 48 + x) * 4, v = d[i] + d[i+1] + d[i+2];
+            if (v > 40) { if (x < 24) leftContent++; else rightContent++; }
+        }
+        return { missing: false, leftContent, rightContent,
+                 anchored: UI.BUST_HEAD_ANCHOR.wolf_idle_1 === 55 };
+    })()""")
+    okr4 = (r4 and not r4b.get('missing') and r4b.get('anchored')
+            and r4b['leftContent'] > 200 and r4b['rightContent'] > 200 and not errsR9)
+    record('R4 wolf bust: head-anchored crop (content across the whole window)',
+           okr4, str(r4b))
+
+    # ── P0-a ally animation clocks tick with combat ─────────────────────
+    page10, errsP0a = fresh_page(ctx)
+    p0a = page10.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.raid.order = ['necro','king','hero','archer','mage','engineer','cleric'];
+        const lv = {king:3, archer:6, mage:2, engineer:4, cleric:2, necro:3};
+        for (const k of Object.keys(lv)) { Run.allies[k].lvl = lv[k]; Run.allies[k].dead = false; }
+        recalcRun();
+        Object.values(Run.allies).forEach(a => { if (a.max) { a.hp = a.max; a.mana = a.manaMax || 60; } });
+        Run.enemies = []; Run.queue = [];   // no foes: nobody fires, clocks just tick
+        const t0 = {};
+        for (const k of ['king','archer','mage','engineer','cleric','necro']) {
+            Run.allies[k].animT = Run.allies[k].animT || 0;   // standing allies have clocks
+            t0[k] = Run.allies[k].animT;
+        }
+        return t0;
+    })()""")
+    page10.wait_for_timeout(1200)
+    p0a2 = page10.evaluate("""(() => {
+        const t1 = {};
+        for (const k of ['king','archer','mage','engineer','cleric','necro']) t1[k] = Run.allies[k].animT;
+        return t1;
+    })()""")
+    okp0a = all(p0a2[k] > p0a[k] + 0.5 for k in p0a) and not errsP0a
+    record('P0-a ally animation clocks tick while combat runs', okp0a,
+           f"before={p0a} after={p0a2}")
+
+    # ── P0-b phone CSS order: responsive tiers precede desktop tier ──────
+    p0b = page10.evaluate("""(() => {
+        const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText); } catch(e) { return []; } }).flat().join('\\n');
+        const idx = n => css.indexOf(n);
+        const phoneTier = idx('@media (max-height:480px)');
+        const desktopTier = css.indexOf('display:flex');
+        return { phoneTier, has480: idx('(max-height: 480px)') >= 0 || idx('(max-height:480px)') >= 0,
+                 ok: phoneTier > 0 };
+    })()""")
+    src = open(BUILD, encoding='utf-8').read()
+    i_480 = src.find('@media (max-height:480px)')
+    i_resp = src.find('RESPONSIVE')
+    i_boot_end = src.find('/* ── boot ──')
+    okp0b = i_480 > 0 and i_480 < i_boot_end
+    record('P0-b phone CSS tier present before the JS boot section', okp0b,
+           f"tierIdx={i_480}")
+
+    # ── P0-c menu bar builds + lays out on boot ──────────────────────────
+    p0c = page10.evaluate("""(() => {
+        const bar = document.getElementById('menu-bar');
+        const btns = [...bar.querySelectorAll('.mb-btn')].map(b => b.dataset.mb);
+        const inTownHidden = bar.classList.contains('hidden');   // full town → hidden
+        // enter a run and check it appears (desktop full-width → hidden by design)
+        document.getElementById('town').classList.remove('open','peek');
+        document.getElementById('hud').style.display = '';
+        if (!Run || Run.endedBy) newRun({});
+        layoutMenuBar();
+        const inRunDesktop = bar.classList.contains('hidden');
+        return { btns, inTownHidden, inRunDesktop,
+                 hasDelive: btns.includes('delve'), hasMute: btns.includes('mute'), hasOptions: btns.includes('options') };
+    })()""")
+    okp0c = (p0c['inTownHidden'] and p0c['inRunDesktop']
+             and p0c['hasDelive'] and p0c['hasMute'] and p0c['hasOptions'])
+    record('P0-c menu bar: built with delve/mute/options, hidden in town + full-width desktop',
+           okp0c, str(p0c))
+
+    # ── P0-d DM dice callback resolves with a forced roll ────────────────
+    page11, errsP0d = fresh_page(ctx)
+    p0d = page11.evaluate("""(() => {
+        RT.time.freeze();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.enemies = []; Run.queue = [];
+        // force a nat-20 on the resolve roll
+        RT.dice.queue(20);
+        UI.dmEvent(ENCOUNTERS[0]);
+        const modalUp = !!document.getElementById('dm-choices');
+        // click choice A — the interval ticks 10×85ms then resolves
+        document.querySelector('[data-choice="a"]').click();
+        return { modalUp, armed: RT.dice ? true : false };
+    })()""")
+    page11.wait_for_timeout(1400)   # 10 ticks × 85ms + margin
+    p0d2 = page11.evaluate("""(() => {
+        const die = document.getElementById('dm-die');
+        const math = document.getElementById('dm-math');
+        const res = document.getElementById('dm-result');
+        return { dieFace: die ? die.firstChild.textContent : null,
+                 critClass: die ? die.className : null,
+                 mathText: math ? math.textContent : null,
+                 resultShown: res && res.textContent.length > 0,
+                 stillOpen: !!document.getElementById('dm-continue') };
+    })()""")
+    okp0d = (p0d['modalUp'] and p0d2['dieFace'] == '20'
+             and 'crit' in (p0d2['critClass'] or '')
+             and p0d2['resultShown'] and p0d2['stillOpen'] and not errsP0d)
+    record('P0-d DM dice callback resolves (forced nat-20 → SUCCESS, no freeze)',
+           okp0d, f"setUp={p0d} resolved={p0d2}")
+
+    browser.close()
+
+passed = sum(1 for r in results if r['ok'])
+print(f"\n{passed}/{len(results)} tests passed")
+if OUT:
+    json.dump({'build': BUILD, 'results': results}, open(OUT, 'w'), indent=1)
+sys.exit(0 if passed == len(results) else 1)

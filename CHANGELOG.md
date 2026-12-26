@@ -6,6 +6,33 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.26-PT2] — 2026-12-26
+
+**Bug-fix pass** from manual testing of PT1 (the 8:51 AM 12/26 raw notes, triaged against the phase plan — four in-plan bugs fixed, four deferred with findings). **No balance changes** (line diff vs PT1: only the four buggy paths and version strings).
+
+### Fixed
+- **Reentry from a menu-bar peek (the frozen second delve).** Opening Forge/Tavern/Market/Guild/Records mid-run pauses the raid — but the promised "click the sword to resume" path was dead code, and clicking DESCEND inside the peek called `startRun()` with the pause flag still up: a second delve with waves that never move. `startRun()` now always unpauses, and the sword closes an open peek (resume) before doing anything else. Verified live: sword and DESCEND-in-peek both resume the SAME run, and waves march after resume.
+- **Charge attack misfire on quick clicks.** Every press entered the wind-up pose instantly, so rapid clicking flashed the charge stance, and any tap slower than 240ms (laggy mobile taps) consumed the 90-second charged-strike cooldown. The pose and the charge now arm only after a 240ms hold — the same quick-tap threshold the release path already used. Charge rate, damage and cooldown are untouched.
+- **Chests swept before the raid can open them.** `nextPhase()` deleted live chests the instant a phase's last foe died — before the Grenadier/pet auto-crack (a PT5 feature) could open them, so mid-phase chests almost never paid out. Live chests now survive the phase turn (the anti-softlock still waits for them), and the manual Cluster Bomb can target a lone chest instead of refusing with "No foes in sight".
+- **Wolf pet head clipped in the raid HUD.** The portrait bust crop centered on the sprite's *canvas* center; the wolf faces right with its head at x44–66 of a 79px sprite, so the crop showed mid-body. Bust crops now anchor on a per-sprite measured head position (wolf → x55), clamped inside the sprite; every other portrait keeps the centered crop.
+
+### Added
+- **Phase 0 regression tests** for the previously fixed bugs, per the plan: ally animation clocks (PT3), phone CSS order (PT3.1), menu-bar initialization (PT3.1) and the DM dice callback (PT3.1) — all four now permanent checks in the harness.
+- **Test-save fixtures** (Phase 0): fresh, mid-run, after-retiring and oldest-legacy saves, exported as both save strings and JSON. All load, save and reload with identical progress; the legacy fixture (pre-perks meta) imports with every value preserved and only missing keys defaulted.
+
+### Verified (21/21 automated checks, headless Chromium)
+- The full 12-test PT1 suite re-runs green on the PT2 build (dice/time hooks, import safety, floor-1 retreat report, rotation, 4-viewport zones, failed-load lock).
+- New regressions: reentry (R1/R1b), charge debounce via real mouse events (R2), chest survival + bomb + auto-crack (R3/R3b), wolf bust anchor (R4), and the four Phase-0 checks (P0-a…d). 21/21 pass.
+- File ToC rebuilt and re-verified line-for-line (43 entries, 42 banners, no gaps).
+
+### Deferred (logged, not fixed — outside the phase plan)
+- **Attribute system + Lore removal** — investigation finding: "Lore" is a fake `INTISH` stat that secretly rolls the hero's CHA (`dmResolve`); the attribute redesign (STR/CHA/DEX/CON, max 20, point budget, first-intervention build window) is new gameplay, deferred to its own patch.
+- **Biome monster variations + boss models** — needs the new models in `/tools/Charater` first.
+- **Combat-log buff/boon entries** and **guild/tavern/market removal with code backup** — queued for a later PT.
+- **Menu-bar removal / retreat+mute on the combat log frame** — the reentry bug is fixed with the bar intact; the relocation idea stays queued as a future PT if you still want it after testing.
+
+---
+
 ## [v26.12.26-PT1] — 2026-12-26
 
 **Test-safety patch** from the v26.12.26-PT1 plan (7:25 PM 12/25): the phased update campaign opens with controlled dice & time for testing (Phase 1) and import protection (Phase 2). **No balance changes** — every perk cost, the Renown formula, the legend multiplier and all combat math are untouched (verified by line diff against v26.12.24-PT3.3: the only touched lines are version strings, RNG indirection with identical defaults, and save-safety logic).

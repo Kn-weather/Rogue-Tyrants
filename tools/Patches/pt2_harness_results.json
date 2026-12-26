@@ -1,0 +1,110 @@
+{
+ "build": "/home/z/my-project/work/pt2_base/index_v26.12.26-PT2.html",
+ "results": [
+  {
+   "test": "T1 boot: version + town + RT API",
+   "ok": true,
+   "detail": "ver=v26.12.26-PT2 town=True RT=object errors=[]"
+  },
+  {
+   "test": "T2 Phase 1 dice hook: forced sequence + rng sequence + restore",
+   "ok": true,
+   "detail": "forced=[20, 20, 20, 1, 5] fixedRI=[100, 100]"
+  },
+  {
+   "test": "T3 Phase 1 time hook: freeze/travel/restore",
+   "ok": true,
+   "detail": "{'frozen': True, 'traveled': True, 'live': True}"
+  },
+  {
+   "test": "T2b forced nat-20 crits through the real attack path",
+   "ok": true,
+   "detail": "{'critGain': 1, 'critT': 20}"
+  },
+  {
+   "test": "T4 Phase 2 import safety: guard/backup/replace/restore round-trip",
+   "ok": true,
+   "detail": "{\"midRun\": true, \"bad\": false, \"badNoChange\": true, \"valOnly\": true, \"afterValOnly\": true, \"ok\": true, \"backupIsPrev\": true, \"runDead\": true, \"snapGone\": true, \"resumeCardGone\": true, \"restored\": true, \"walletBack\": true, \"snapBack\": true}"
+  },
+  {
+   "test": "T4b settings Import arms on 1st click mid-run, replaces on 2nd",
+   "ok": true,
+   "detail": "{'armed': True, 'stillMine': True, 'replaced': True}"
+  },
+  {
+   "test": "T4c Restore Backup button armed-restores the pre-import save",
+   "ok": true,
+   "detail": "{'armed': True, 'restoredWallet': 55}"
+  },
+  {
+   "test": "T5 Phase 6: 5 immediate floor-1 retreats \u2014 renown +3 each, legend x1.60",
+   "ok": true,
+   "detail": "{\"history\": [{\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798296239782}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798296239782}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798296239782}, {\"floor\": 1, \"kills\": 0, \"renown\": 3, \"gold\": 0, \"endedBy\": \"retreat\", \"at\": 1798296239782}, {\"floor\": 1, \"k"
+  },
+  {
+   "test": "T6 rotation: portrait\u2192landscape mid-play, zones intact, menu live",
+   "ok": true,
+   "detail": "portrait=[] landscape={'bad': [], 'menuOK': True} errs=[]"
+  },
+  {
+   "test": "T7 zone regression on 4 viewports",
+   "ok": true,
+   "detail": "[('desktop', True, [], 0), ('android-landscape', True, [], 0), ('android-small', True, [], 0), ('portrait', True, [], 0)]"
+  },
+  {
+   "test": "T8 failed load preserves the corrupted save (auto-save locked)",
+   "ok": true,
+   "detail": "{'locked': True, 'preserved': True, 'rawBackedUp': True, 'unlocked': True}"
+  },
+  {
+   "test": "R1 reentry: sword + DESCEND-in-peek resume the SAME run, pause cleared",
+   "ok": true,
+   "detail": "{\"peekPaused\": true, \"afterSword\": {\"paused\": false, \"runAlive\": true, \"sameRun\": true, \"peekClosed\": true, \"townClosed\": true, \"hudShown\": true}, \"pausedAgain\": true, \"afterDescend\": {\"paused\": false, \"sameRun\": true, \"runAlive\": true, \"hudShown\": true}}"
+  },
+  {
+   "test": "R1b waves march after resume (no frozen second delve)",
+   "ok": true,
+   "detail": "x0=[657.3] x1=[612.3]"
+  },
+  {
+   "test": "R2 charge debounce: 120ms click = plain attack (no pose/cd); 450ms hold = charged strike + cd",
+   "ok": true,
+   "detail": "quickPose=[False, 0] afterQuick=[False, 0, False, True] holdPose=[True, 0.16] afterHold=[False, True]"
+  },
+  {
+   "test": "R3 chest: survives phase turn; Cluster Bomb cracks a lone chest",
+   "ok": true,
+   "detail": "survived=True bomb=True after={'chestOpened': True, 'gold': 0, 'coins': 8}"
+  },
+  {
+   "test": "R3b pet + Grenadier auto-crack a field-clear chest within 8s",
+   "ok": true,
+   "detail": "{'chestGone': True, 'gold': 44}"
+  },
+  {
+   "test": "R4 wolf bust: head-anchored crop (content across the whole window)",
+   "ok": true,
+   "detail": "{'missing': False, 'leftContent': 207, 'rightContent': 566, 'anchored': True}"
+  },
+  {
+   "test": "P0-a ally animation clocks tick while combat runs",
+   "ok": true,
+   "detail": "before={'king': 0, 'archer': 0, 'mage': 0, 'engineer': 0, 'cleric': 0, 'necro': 0} after={'king': 1.1497999999999997, 'archer': 1.1497999999999997, 'mage': 1.1497999999999997, 'engineer': 1.1497999999999997, 'cleric': 1.1497999999999997, 'necro': 1.1497999999999997}"
+  },
+  {
+   "test": "P0-b phone CSS tier present before the JS boot section",
+   "ok": true,
+   "detail": "tierIdx=73646"
+  },
+  {
+   "test": "P0-c menu bar: built with delve/mute/options, hidden in town + full-width desktop",
+   "ok": true,
+   "detail": "{'btns': ['delve', 'forge', 'tavern', 'market', 'guild', 'records', 'mute', 'options'], 'inTownHidden': True, 'inRunDesktop': True, 'hasDelive': True, 'hasMute': True, 'hasOptions': True}"
+  },
+  {
+   "test": "P0-d DM dice callback resolves (forced nat-20 \u2192 SUCCESS, no freeze)",
+   "ok": true,
+   "detail": "setUp={'modalUp': True, 'armed': True} resolved={'dieFace': '20', 'critClass': 'd20big crit', 'mathText': 'd20(20) DEX(+0) = 20 vs DC 13', 'resultShown': True, 'stillOpen': True}"
+  }
+ ]
+}
