@@ -6,6 +6,26 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.26-PT3] — 2026-12-26
+
+**Save-safety fix** from the full review of the shipped PT1/PT2 builds (the review gate the Update Planning doc required before any next version). **No balance changes** — every perk cost, the Renown formula, the legend multiplier and all combat math are untouched (line diff vs PT2: the two save paths and version strings).
+
+### Fixed
+- **Parked delves were silently destroyed by town-time saves** (the full review's save-risk finding, reported per the plan's "report any risk of losing saves immediately" rule). With a mid-delve parked at a floor boundary — game booted, RESUME THE DELVE card up, the run not yet started — every `saveGame()` call with no active in-memory run nulled the persisted snapshot. That includes the **10-second autosave**, **mute**, **perk purchases**, **tavern gambling**, **ventures collection** and the **beforeunload** save: open the game after quitting mid-delve, wait ten seconds or buy one perk or just close the tab before clicking RESUME, and the next boot had no delve to resume. Verified live on the PT2 build in five scenarios (direct town save, real loop autosave, mute, close-and-reopen, same-session resume still working — the mitigation that kept the bug out of every earlier test, since nothing ever reloaded a parked delve). Fix: `saveGame()` persists the parked snapshot instead of nulling it, and `startRun()` consumes the parked reference so a finished run can never resurrect an old delve. Abandon, import, hard reset and run-end still clear the snapshot exactly as before.
+- The shipped test-save fixtures carry no `run` field (export strings are meta-only by design), which is why the Phase 2 round-trip could not catch this; a new **`parked_delve`** fixture (a genuine floor-2 parked run) closes that gap.
+
+### Verified (29/29 automated checks, headless Chromium)
+- The full 21-test PT1+PT2 suite re-runs green on the PT3 build (dice/time hooks, import safety, floor-1 retreat report, rotation, 4-viewport zones, failed-load lock, reentry, charge debounce, chests, wolf bust, Phase-0 regressions).
+- Eight new permanent regressions (W1–W8): a parked delve survives a direct town save, mute, and the real 10-second loop autosave; a reload keeps the RESUME card and DESCEND resumes floor 2; the resumed run's end does not resurrect the snapshot; abandon still kills the parked delve; import while parked still replaces it **with the pre-import backup preserving the delve byte-for-byte**; Restore Backup revives it.
+- All four shipped fixtures still round-trip identically (seed and import paths, meta-only); the parked_delve fixture round-trips with its run intact.
+- File ToC rebuilt and re-verified line-for-line (43 entries, 42 banners, no gaps).
+
+### Notes
+- Save keys unchanged (`critical_elements_rogue_v1` + `critical_elements_rogue_v1_backup`). PT1/PT2 snapshots load as-is.
+- Builder: `tools/Patches/v26.12.26-PT3_patch.py` (asserted one-match edits on the PT2 build + ToC rebuild), harness `tools/Patches/pt3_harness.py` (29 checks).
+
+---
+
 ## [v26.12.26-PT2] — 2026-12-26
 
 **Bug-fix pass** from manual testing of PT1 (the 8:51 AM 12/26 raw notes, triaged against the phase plan — four in-plan bugs fixed, four deferred with findings). **No balance changes** (line diff vs PT1: only the four buggy paths and version strings).

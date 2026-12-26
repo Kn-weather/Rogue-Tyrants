@@ -61,7 +61,7 @@ d20 attack rolls, crits and fumbles, ability scores (STR/DEX/CON/CHA), combo win
 
 ## Versioning
 
-- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). Current version: **`v26.12.24-PT3.3`**.
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). Current version: **`v26.12.26-PT3`**.
 - The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
 - Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
 
