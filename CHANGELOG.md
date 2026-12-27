@@ -6,6 +6,36 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.28-PT0] — 2026-12-28
+
+**PT1.0 — baseline and regression verification** (the first phase of the `v26.12.28-PT1` gameplay-quality series per the Master Development Phase Plan in `Update_Planning.doc`; starting baseline `v26.12.27-PT-R6` at commit `de719e8`). **No game, balance, layout, art or save changes** — the shipped R6 game is untouched apart from the version stamps and the rolling header note. `PT0` is the owner-labeled zero-gameplay-change stamp that opens the series: it records the exact condition of the game following R6 and re-baselines every gate before the gameplay phases begin.
+
+### Added
+- **The PT1.0 baseline record — `tools/Docs/v26.12.28-PT0_PATCH_NOTES.md`:** the commit/version evidence, the build-reproduction proof, the gate runs, the performance baseline, the map of the plan's nine required regression checks onto the live 33-check suite (with the coverage gaps named for PT1.2/PT1.3/PT1.5), the intermittent-failure investigation with its evidence — and the mandatory completion report.
+- **`tools/Docs/v26.12.28-PT0_Planning_Entry_Drafts.txt`** — paste-ready status entries for `Update_Planning.doc`: the PT1.0 completion entry, plus the R6 closeout entry re-offered (the doc's restructure section still reads complete-at-R5).
+- **`tools/Backups/index_v26.12.27-PT-R6.html`** — the pre-update backup: sha256 `941ee50d…`, byte-identical to the release, and `build.py --verify` is green on the backup file itself — restoration proven.
+- **`version/v26.12.28-PT0/`** — the archived release.
+
+### Changed
+- **Nothing in the game.** The complete R6→PT0 diff of `index.html` is the version stamps (file-header comment, ToC title stamp, JS source banner, `GAME.version`), the PT0 header note prepended to the rolling note stack in [SEC-01], and the ToC range rows the note shifts — nothing else.
+- `version.txt` → `v26.12.28-PT0`; `tests/pt3_harness.py` T1 and `tests/phase4_polish_harness.py` S0 re-pinned (the release-pin rule); the `README.md` current-version line.
+- `build.py` `REPO_TREE`: five new registry rows declared (the R6 backup, the PT0 archive folder + release, both PT0 docs), and the R6 patch-notes row retired from its "— this update" wording now that R6 is history; both docs ToC copies regenerated (`--toc-txt` / `--tree-txt`) and re-verified by the DOCS TOC PAIR gate.
+
+### Verified
+- **Baseline, before any change (pristine clone at `de719e8`):** `python build.py --verify index.html` VERIFIED — the repo's own tree rebuilds the shipped R6 file **byte-identically** (5,024,772 bytes / 4,934 lines, sha256 `941ee50d…`); `python build.py --check` clean; `python tests/release_check.py` **PASSED 3/3 runs — all 9 checks, REGRESSIONS 33/33 each** on the exact release file.
+- **Performance baseline (phase-4 polish harness, 8/8):** tap-to-visible mean 51.0 ms / p95 63.0 ms headless (the plan's provisional ≤50 ms target misses at p95 on desktop headless; the game-side ack — release → presented frame — is 6.49 ms mean / 16.7 ms p95), 59.6 FPS avg with 99.3% of frames ≤17 ms, exactly one damage event per accepted tap (no dupes, no drops), the 1.5 s charged strike fires once with damage synced on release (90 s cooldown armed), and the floor-1 farm loop re-measured live: **15,719 Renown/hour farmed vs 252 honest** — the queued balance question, now measured three sessions running.
+- **The previously reported intermittent browser-test failures, investigated with evidence:** seven `pt2_harness` runs against its pinned `v26.12.26-PT2` archive (sha256 `fe04b117…`, byte-identical to what R5/R6 certified; the working tree stayed clean throughout) → three fully green, three single-check timing misses on three *different* checks (T3 time-hook freeze, R2 charge debounce — the same check class that flaked once during the R6 session — and one not captured), and one abort at a `Page.goto` 30 s timeout before the game even booted. Non-deterministic, on an unchanged artifact, with immediate re-runs green: **test timing under back-to-back browser-suite load in this sandbox, not game regressions.** The gate-relevant R2 charge-debounce check on the *current* release passed 33/33 in all three `release_check` runs this session. If either flake recurs on the owner's PC, the remedy is test-side (widen the window / re-record the results JSON when PT1.2/PT1.3 touch those suites), not game-side.
+- **Save compatibility:** the 33-check suite boots the release file and exercises the test-save fixtures — import guard/backup/replace/restore (T4/T4b/T4c), corrupted-save preservation with auto-save locked (T8), the eight parked-delve paths (W1–W8), and the old-format buff + market saves (F1/F2) — green in all three gate runs; save keys untouched and the game code byte-identical to R6.
+- **Gates on the final PT0 build:** `python build.py --check` clean; `python tests/release_check.py` PASSED **3/3 runs** — all 9 checks, REGRESSIONS 33/33 on the exact PT0 file; the phase-4 polish suite re-ran **8/8** on the final build (S0 boots `v26.12.28-PT0`, measurements consistent with the baseline).
+
+### Notes
+- The label `v26.12.28-PT0` follows the owner's Update Planning status line ("Pending updates | v26.12.28-PT0") — the zero-patch baseline stamp; the gameplay phases ship as `v{date}-PTn` per the plan's release strategy.
+- Coverage gaps recorded for their phases, from the plan's required regression checks: no dedicated combat-log buff/boon-entry check yet (PT1.5), no Mimic-targeting check yet (PT1.3), and the 100/200/450/900/1500 ms timing table arrives with PT1.2's charge-attack state machine. Every required check that has coverage today passed on the current release.
+- Known limitation: the performance numbers are desktop-headless sandbox measurements — the plan's device-level targets (the reference Android phone) remain manual owner tests, re-measured per phase.
+- Next phase: **PT1.1 — menu and run-state stability.** Not authorized until owner approval.
+
+---
+
 ## [v26.12.27-PT-R6] — 2026-12-27
 
 **Restructure closeout — audit, repo map & the docs ToC pair** (a seventh phase added at the owner's request after R5 completed the planned six of the `v26.12.27-PT-R#` series: "perform repo audit … create an after update summary audit report and a repo tree table of contents file and pair it with the html table of contents … also update project instructions"). **No game, balance, layout, art or save changes** — the shipped R5 build is untouched apart from the version stamps, the rolling header note, and the two ToC prose lines that name the repo map. R6 closes the books: the after-update audit, the repository map, the pair that keeps both tables of contents honest, and the rewritten instructions.

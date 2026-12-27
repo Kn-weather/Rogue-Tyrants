@@ -12,6 +12,19 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT0 (PT1.0 — baseline and regression verification): the
+     first phase of the PT1 gameplay-quality series. The baseline was
+     verified before any change at commit de719e8: build.py --verify
+     rebuilt the shipped R6 file byte-identically, the release gate
+     passed all 9 checks with the 33-check regression suite green
+     three times, the phase-4 polish suite re-recorded the performance
+     baseline (59.6 FPS, tap-to-visible p95 63 ms headless, the
+     floor-1 farm loop at 15,719 renown/hour farmed vs 252 honest),
+     and the reported browser-test flakes were chased across seven
+     pt2 runs — test timing under back-to-back load, not game
+     regressions (evidence in the patch notes). No game, balance,
+     layout, art or save changes: the built game is the R6 game
+     line-for-line, apart from this header and the version stamps.
      v26.12.27-PT-R6 (restructure closeout — audit and the repo map pair):
      the six-phase restructure is closed out. Every phase was re-audited
      against the live tree (the after-update summary audit report ships as

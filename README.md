@@ -100,7 +100,7 @@ index.html    GENERATED — do not edit
 
 ## Versioning
 
-- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series ships as **`vYY.MM.DD-PT-Rn`** (R = restructure phase; R0–R6, complete). Current version: **`v26.12.27-PT-R6`**.
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series shipped as **`vYY.MM.DD-PT-Rn`** (R = restructure phase; R0–R6, complete). Current version: **`v26.12.28-PT0`**.
 - The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
 - Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
 

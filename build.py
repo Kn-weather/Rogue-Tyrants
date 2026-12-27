@@ -915,6 +915,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.27-PT-R3.html', 'file', 'the v26.12.27-PT-R3 build, backed up'),
     ('tools/Backups/index_v26.12.27-PT-R4.html', 'file', 'the v26.12.27-PT-R4 build, backed up'),
     ('tools/Backups/index_v26.12.27-PT-R5.html', 'file', 'the v26.12.27-PT-R5 build, backed up (R6)'),
+    ('tools/Backups/index_v26.12.27-PT-R6.html', 'file', 'the v26.12.27-PT-R6 build, backed up (PT0)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -957,10 +958,12 @@ REPO_TREE = [
     ('tools/Docs/v26.12.27-PT-R5_PATCH_NOTES.md', 'file', 'R5 patch notes'),
     ('tools/Docs/v26.12.27-PT-R5_Phase_Report.docx', 'file', 'R5 phase report — guide & safeguards'),
     ('tools/Docs/v26.12.27-PT-R5_Phase_Report_preview.pdf', 'file', 'R5 phase report, pdf preview'),
-    ('tools/Docs/v26.12.27-PT-R6_PATCH_NOTES.md', 'file', 'R6 patch notes — this update'),
+    ('tools/Docs/v26.12.27-PT-R6_PATCH_NOTES.md', 'file', 'the R6 closeout patch notes'),
     ('tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx', 'file', 'the after-update summary audit report'),
     ('tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report_preview.pdf', 'file', 'the audit report, pdf preview'),
     ('tools/Docs/v26.12.27-PT-R6_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
+    ('tools/Docs/v26.12.28-PT0_PATCH_NOTES.md', 'file', 'v26.12.28-PT0 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT0_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -995,6 +998,8 @@ REPO_TREE = [
     ('version/v26.12.27-PT-R5/index.html', 'file', 'the v26.12.27-PT-R5 release, archived'),
     ('version/v26.12.27-PT-R6/', 'dir', 'the v26.12.27-PT-R6 archive'),
     ('version/v26.12.27-PT-R6/index.html', 'file', 'the v26.12.27-PT-R6 release, archived'),
+    ('version/v26.12.28-PT0/', 'dir', 'the v26.12.28-PT0 archive'),
+    ('version/v26.12.28-PT0/index.html', 'file', 'the v26.12.28-PT0 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

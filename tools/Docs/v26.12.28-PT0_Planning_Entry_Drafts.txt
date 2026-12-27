@@ -1,0 +1,69 @@
+Paste-ready status entries for Update_Planning.doc (from the v26.12.28-PT0
+update - phase PT1.0, baseline and regression verification, of the PT1
+gameplay-quality series). Mirrors the R1/R6 planning-entry-drafts
+convention. Evidence and the full completion report:
+tools/Docs/v26.12.28-PT0_PATCH_NOTES.md
+
+------------------------------------------------------------------------
+DRAFT 0 - the R6 closeout, re-offered (the restructure section of this doc
+still reads complete-at-R5; paste under the R5 status block in the 6:46 AM
+12/26/2026 v26.12.27-PT-R# section IF not already pasted - it is the same
+text as tools/Docs/v26.12.27-PT-R6_Planning_Entry_Drafts.txt DRAFT 1)
+------------------------------------------------------------------------
+
+Status:  Completed |  v26.12.27-PT-R6
+R6: Restructure closeout - audit and the repo map pair - COMPLETED
+    - Full repo audit + after-update summary audit report, the repo tree
+      table of contents paired with the html table of contents, project
+      instructions rewritten, release gate grown to 9 checks (DOCS TOC
+      PAIR), selftest 20/20. No game changes - the R5 game apart from
+      version stamps. The R-series (R0-R6) reads complete.
+
+------------------------------------------------------------------------
+DRAFT 1 - closes PT1.0 (replace "Status: Not started." under PHASE PT1.0:
+Baseline and Regression Verification in the 8:51 AM 12/26/2026 section)
+------------------------------------------------------------------------
+
+Status:  Completed |  v26.12.28-PT0
+PT1.0: Baseline and regression verification - COMPLETED
+    - Baseline verified before any change at commit de719e8: build.py
+      --verify rebuilt the shipped R6 file byte-identically (5,024,772
+      bytes / 4,934 lines); build.py --check clean; release_check PASSED
+      3/3 runs on the untouched tree - all 9 checks, 33/33 regressions
+      each.
+    - Performance baseline re-recorded (phase-4 polish 8/8): 59.6 FPS
+      avg, 99.3% of frames <= 17 ms; tap-to-visible p95 63 ms on desktop
+      headless (the <= 50 ms provisional target misses at p95 headless;
+      the game-side ack is 6.5 ms mean); floor-1 farm loop re-measured:
+      15,719 renown/hour farmed vs 252 honest (third session running).
+    - Reported intermittent browser-test failures investigated with
+      evidence: seven pt2 runs on the pinned archive (sha256-verified
+      unchanged, tree clean throughout) - three fully green, three
+      single-check timing misses on three DIFFERENT checks (T3 time
+      hook, R2 charge debounce, one uncaptured), one boot-timeout abort.
+      Verdict: test timing under back-to-back browser-suite load in the
+      sandbox, not game regressions; the R2 charge-debounce check on the
+      CURRENT release passed 33/33 in all three gate runs. If a flake
+      recurs on the owner's PC: widen the window / re-record the results
+      JSON when PT1.2/PT1.3 touch those suites - test-side, not
+      game-side.
+    - Save compatibility green via the 33-check suite: import
+      guard/backup/replace/restore, corrupted-save preservation, the
+      eight parked-delve paths, old-format buff + market saves.
+    - Known-good backup: tools/Backups/index_v26.12.27-PT-R6.html
+      (sha256-identical; --verify green on the backup itself); release
+      archived to version/v26.12.28-PT0/.
+    - Coverage gaps recorded for their phases: no combat-log buff/boon
+      entry check yet (PT1.5), no Mimic-targeting check yet (PT1.3), and
+      the 100/200/450/900/1500 ms input table arrives with PT1.2's
+      charge state machine.
+    - No game, balance, layout, art or save changes: the R6 game apart
+      from the version stamps and the PT0 header note. Gates green on
+      the final PT0 build (9 checks, 33/33). Report:
+      tools/Docs/v26.12.28-PT0_PATCH_NOTES.md.
+
+------------------------------------------------------------------------
+DRAFT 2 - the entry status line (the 8:51 AM 12/26/2026 header)
+------------------------------------------------------------------------
+
+Status:  In progress - PT1.0 completed (v26.12.28-PT0); PT1.1 pending owner approval

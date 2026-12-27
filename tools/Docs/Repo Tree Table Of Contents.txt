@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.27-PT-R6 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT0 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -139,6 +139,7 @@ tools/                                                              non-build as
     index_v26.12.27-PT-R3.html                                      the v26.12.27-PT-R3 build, backed up
     index_v26.12.27-PT-R4.html                                      the v26.12.27-PT-R4 build, backed up
     index_v26.12.27-PT-R5.html                                      the v26.12.27-PT-R5 build, backed up (R6)
+    index_v26.12.27-PT-R6.html                                      the v26.12.27-PT-R6 build, backed up (PT0)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -180,10 +181,12 @@ tools/                                                              non-build as
     v26.12.27-PT-R5_PATCH_NOTES.md                                  R5 patch notes
     v26.12.27-PT-R5_Phase_Report.docx                               R5 phase report — guide & safeguards
     v26.12.27-PT-R5_Phase_Report_preview.pdf                        R5 phase report, pdf preview
-    v26.12.27-PT-R6_PATCH_NOTES.md                                  R6 patch notes — this update
+    v26.12.27-PT-R6_PATCH_NOTES.md                                  the R6 closeout patch notes
     v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx          the after-update summary audit report
     v26.12.27-PT-R6_After_Update_Summary_Audit_Report_preview.pdf   the audit report, pdf preview
     v26.12.27-PT-R6_Planning_Entry_Drafts.txt                       paste-ready Update_Planning.doc entries
+    v26.12.28-PT0_PATCH_NOTES.md                                    v26.12.28-PT0 patch notes — this update
+    v26.12.28-PT0_Planning_Entry_Drafts.txt                         paste-ready Update_Planning.doc entries
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
     index.html                                                      the original build, archived
@@ -217,6 +220,8 @@ version/                                                            archived kno
     index.html                                                      the v26.12.27-PT-R5 release, archived
   v26.12.27-PT-R6/                                                  the v26.12.27-PT-R6 archive
     index.html                                                      the v26.12.27-PT-R6 release, archived
+  v26.12.28-PT0/                                                    the v26.12.28-PT0 archive
+    index.html                                                      the v26.12.28-PT0 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     202 paths mapped (43 folders, 159 files) — regenerated from build.py REPO_TREE · v26.12.27-PT-R6
+     207 paths mapped (44 folders, 163 files) — regenerated from build.py REPO_TREE · v26.12.28-PT0
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
