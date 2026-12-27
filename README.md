@@ -61,12 +61,15 @@ d20 attack rolls, crits and fumbles, ability scores (STR/DEX/CON/CHA), combo win
 
 ## Repository structure & build
 
-Since **v26.12.27-PT-R1** the game builds from source files — one command, one output file (restructure phase R1 of the `v26.12.27-PT-R#` plan):
+Since **v26.12.27-PT-R1** the game builds from source files — one command, one output file (restructure phases R1–R3 of the `v26.12.27-PT-R#` plan):
 
 ```
 build.py / build.cmd   one command -> index.html (python build.py)
 AI-EDITOR-STANDING-DIRECTIVE.md   index.html is generated — never edit it by hand
 version.txt            the version stamp — single source of truth ({{VERSION}} token)
+settings/
+  theme.yaml           the fonts & colors — every repeated value, edited here (R2)
+  characters.yaml      the roster — names, icons, stats, costs, pets (R3)
 src/
   page/      01 head · 03.4 HUD · 05.2 town · 06.5 SVG tail     (markup)
   styles/    the ten CSS sections, in cascade-critical original order
@@ -82,13 +85,15 @@ index.html    GENERATED — do not edit
 ```
 
 - **Build:** `python build.py` (Windows: `build.cmd`). `--check` verifies verbosely; `--verify REF` byte-compares against a reference build without writing; `--toc-txt "tools/Docs/Html Table Of Contents.txt"` refreshes the docs copy.
+- **Fonts & colors (R2):** edit `settings/theme.yaml`, never the source files — `src/` references the settings by name (`{{theme.colors.gold}}`, `{{theme.colors.gold@55}}` for alpha, `{{theme.colors.gold_deep|rgb}}` for rgba() triples, `{{theme.fonts.mono|url}}` for the Google-Fonts link), and the build stamps the values in, including the PWA manifest colors (from `ink` / `page_bg`). The build and the release gate both fail on a misspelled setting, a wrong format, or a dead (unused) setting.
+- **Characters & pets (R3):** edit `settings/characters.yaml` — the hero and allies' names, raid-role labels, icons, stats and hire costs, the class specials' names and mana, and the pets' sprites, stats, costs and unlock requirements. `src/` references them by name (`{{characters.king.name}}`, `{{characters.king.role}}` for the raid HUD label, `{{specials.king.name|upper}}` for log headlines, `{{pets.wolf.requires}}` for unlock text), and values may reference each other (`requires: '{characters.hero.name} Level 2'`) so a rename flows into menus, tooltips and logs from one edit. IDs are the permanent save keys — rename display names freely, never the ids. Balance and layout values move into `settings/` in R4 the same way.
 - **Version bumps:** edit `version.txt`, the T1 pin in `tests/pt3_harness.py`, and add the `CHANGELOG.md` section — then rebuild; `tests/release_check.py` enforces that all six stamped surfaces match.
-- **Tests:** `python tests/release_check.py` is the release gate (version sync, changelog, ToC integrity, the full 29-check regression suite — it never publishes). Historical suites run against their pinned builds in `version/`.
+- **Tests:** `python tests/release_check.py` is the release gate (version sync, changelog, ToC integrity, theme settings, character settings, the full 29-check regression suite — it never publishes). Historical suites run against their pinned builds in `version/`.
 - Files are concatenated in their **original section order** (the build manifest) — CSS cascade order and JS load order are load-bearing; the build never reorders them.
 
 ## Versioning
 
-- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series ships as **`vYY.MM.DD-PT-Rn`** (R = restructure phase). Current version: **`v26.12.27-PT-R1`**.
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series ships as **`vYY.MM.DD-PT-Rn`** (R = restructure phase). Current version: **`v26.12.27-PT-R3`**.
 - The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
 - Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
 

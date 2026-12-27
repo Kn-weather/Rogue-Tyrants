@@ -111,13 +111,13 @@ const SLOT_X = [266, 224, 182, 140, 98, 56, 14];   /* PT2: 42px spacing — part
 const ALLY_KEYS = ['king', 'necro', 'archer', 'mage', 'engineer', 'cleric'];
 const DEF_SLOT  = { necro: 0, king: 1, hero: 2, archer: 3, mage: 4, engineer: 5, cleric: 6 };
 const RAID_ROLES = {
-  hero:     { icon:gi('swords'), name:'Hero' },
-  necro:    { icon:gi('paw'), name:'Pet' },
-  king:     { icon:gi('shield'), name:'Knight' },
-  archer:   { icon:gi('snowflake'), name:'Sentinel' },
-  mage:     { icon:gi('wand'), name:'Seraph' },
-  engineer: { icon:gi('bomb'), name:'Grenadier' },
-  cleric:   { icon:gi('sparkle'), name:'Cleric' },
+  hero:     { icon:gi('{{characters.hero.icon}}'), name:'{{characters.hero.name}}' },
+  necro:    { icon:gi('{{characters.necro.icon}}'), name:'{{characters.necro.role}}' },
+  king:     { icon:gi('{{characters.king.icon}}'), name:'{{characters.king.role}}' },
+  archer:   { icon:gi('{{characters.archer.icon}}'), name:'{{characters.archer.role}}' },
+  mage:     { icon:gi('{{characters.mage.icon}}'), name:'{{characters.mage.role}}' },
+  engineer: { icon:gi('{{characters.engineer.icon}}'), name:'{{characters.engineer.role}}' },
+  cleric:   { icon:gi('{{characters.cleric.icon}}'), name:'{{characters.cleric.role}}' },
 };
 /* ═══ PT2 PETS — bought at the Dungeon Merchant, one active companion per raid ═══
    The companion slot holds ONE pet at a time. Swapping is a LIVING-pet
@@ -126,15 +126,15 @@ const RAID_ROLES = {
 const PETS = {
   /* PT2 balance pass + unlock progression: companions are no longer granted —
      each is bought at the Dungeon Merchant behind its own requirement. */
-  wolf:    { id:'wolf',    name:'Dire Wolf',      icon:gi('wolf'),   spr:'wolf',  owner:'hero',
-             hpB:70,  hpP:20, dmgB:12, dmgP:4, atkCd:1.2, mana:8,  tag:'offense · fast single-target bites',
-             cost:40, reqTxt:'Hero Level 2' },
-  golem:   { id:'golem',   name:'Stone Golem',    icon:gi('golem'), spr:'golem', owner:'engineer',
-             hpB:200, hpP:55, dmgB:7,  dmgP:2, atkCd:2.1, mana:6,  tag:'defense · soaks the front line',
-             cost:90, reqTxt:'Grenadier Level 3' },
-  phantom: { id:'phantom', name:'Shadow Phantom', icon:gi('ghost'), spr:'pet',   owner:null,
-             hpB:50,  hpP:12, dmgB:7,  dmgP:3, atkCd:1.8, mana:10, tag:'spectre · steady pressure',
-             cost:70, reqTxt:'Hero Level 4 + a Necromancy boon' },
+  wolf:    { id:'wolf',    name:'{{pets.wolf.name}}',      icon:gi('wolf'),   spr:'{{pets.wolf.sprite}}',  owner:'hero',
+             hpB:{{pets.wolf.hp}},  hpP:{{pets.wolf.hp_per_level}}, dmgB:{{pets.wolf.dmg}}, dmgP:{{pets.wolf.dmg_per_level}}, atkCd:{{pets.wolf.atk_cd}}, mana:8,  tag:'offense · fast single-target bites',
+             cost:{{pets.wolf.cost}}, reqTxt:'{{pets.wolf.requires}}' },
+  golem:   { id:'golem',   name:'{{pets.golem.name}}',    icon:gi('golem'), spr:'{{pets.golem.sprite}}', owner:'engineer',
+             hpB:{{pets.golem.hp}}, hpP:{{pets.golem.hp_per_level}}, dmgB:{{pets.golem.dmg}},  dmgP:{{pets.golem.dmg_per_level}}, atkCd:{{pets.golem.atk_cd}}, mana:6,  tag:'defense · soaks the front line',
+             cost:{{pets.golem.cost}}, reqTxt:'{{pets.golem.requires}}' },
+  phantom: { id:'phantom', name:'{{pets.phantom.name}}', icon:gi('ghost'), spr:'{{pets.phantom.sprite}}',   owner:null,
+             hpB:{{pets.phantom.hp}},  hpP:{{pets.phantom.hp_per_level}}, dmgB:{{pets.phantom.dmg}},  dmgP:{{pets.phantom.dmg_per_level}}, atkCd:{{pets.phantom.atk_cd}}, mana:10, tag:'spectre · steady pressure',
+             cost:{{pets.phantom.cost}}, reqTxt:'{{pets.phantom.requires}}' },
 };
 function petReqMet(type) {   // PT2: each companion waits for its own milestone
   const r = Run; if (!r) return false;
@@ -147,12 +147,12 @@ const SPECIALS = {
   /* PT2 cooldown overhaul: every class ability sits on a 90s base cooldown,
      trimmed by the wielder's level (−2.5%/level, cap −25%), the Battle
      Cadence & Quickened Sigils boons, and the Battle Fervor buff (ticks 2×). */
-  king:     { name:'Shield Wall',    icon:gi('shield'),    cd:90, mana:30, desc:'−50% party damage taken for 6s' },
-  archer:   { name:'Arrow Rain',     icon:gi('bow'),       cd:90, mana:30, desc:'a volley strikes every foe on the field' },
-  cleric:   { name:'Mass Mend',      icon:gi('heal'),      cd:90, mana:30, desc:'heals the whole party at once' },
-  mage:     { name:'Arcane Nova',    icon:gi('explosion'), cd:90, mana:30, desc:'a crimson detonation on the front rank' },
-  engineer: { name:'Cluster Bomb',   icon:gi('bomb'),      cd:90, mana:30, desc:'a double-strength bomb, wide blast' },
-  necro:    { name:'Companion Surge',icon:gi('paw'),       cd:90, mana:20, desc:'the pet unleashes a frenzied strike (re-summons when fallen)' },
+  king:     { name:'{{specials.king.name}}',    icon:gi('shield'),    cd:90, mana:{{specials.king.mana}}, desc:'−50% party damage taken for 6s' },
+  archer:   { name:'{{specials.archer.name}}',     icon:gi('bow'),       cd:90, mana:{{specials.archer.mana}}, desc:'a volley strikes every foe on the field' },
+  cleric:   { name:'{{specials.cleric.name}}',      icon:gi('heal'),      cd:90, mana:{{specials.cleric.mana}}, desc:'heals the whole party at once' },
+  mage:     { name:'{{specials.mage.name}}',    icon:gi('explosion'), cd:90, mana:{{specials.mage.mana}}, desc:'a crimson detonation on the front rank' },
+  engineer: { name:'{{specials.engineer.name}}',   icon:gi('bomb'),      cd:90, mana:{{specials.engineer.mana}}, desc:'a double-strength bomb, wide blast' },
+  necro:    { name:'{{specials.necro.name}}',icon:gi('paw'),       cd:90, mana:{{specials.necro.mana}}, desc:'the pet unleashes a frenzied strike (re-summons when fallen)' },
 };
 function abilityCd(id, m) {   // PT2: the effective cooldown after every reduction
   const lvl = (m && m.lvl) || 1;
@@ -243,9 +243,9 @@ function triggerSpecial(id) {
   const noTarget = () => { m.mana += sp.mana; m.spCd = 0; UI.toast('No foes in sight.', 'info'); return; };
   m.mana -= sp.mana; m.spCd = abilityCd(id, m);   // PT2: 90s base, trimmed by level & cooldown boons
   if (id === 'king') {            // Shield Wall: the party takes half damage for 6s
-    r.buffs.push({ id:'wall', name:'Shield Wall', icon:gi('shield'), desc:'party takes −50% damage', foeDmg:0.5, until: now() + 6000 });
+    r.buffs.push({ id:'wall', name:'{{specials.king.name}}', icon:gi('shield'), desc:'party takes −50% damage', foeDmg:0.5, until: now() + 6000 });
     recalcRun();
-    logLine(`${gi('shield')} <b>SHIELD WALL!</b> The Knight plants his oath — the party takes half damage.`, 'text-sky-300');
+    logLine(`${gi('shield')} <b>{{specials.king.name|upper}}!</b> The {{characters.king.role}} plants his oath — the party takes half damage.`, 'text-sky-300');
     r.shake = 5;
   } else if (id === 'archer') {   // Arrow Rain: every foe on the field
     if (!front) return noTarget();
@@ -255,24 +255,24 @@ function triggerSpecial(id) {
       dealDamage(e, dmg, false, null); m.dpsWin += dmg; hits++;
       spark(e.x, e.y - 40, '#bae6fd', 8);
     }
-    logLine(`${gi('bow')} <b>ARROW RAIN!</b> ${hits} foe${hits === 1 ? '' : 's'} raked by silver shards.`, 'text-sky-300');
+    logLine(`${gi('bow')} <b>{{specials.archer.name|upper}}!</b> ${hits} foe${hits === 1 ? '' : 's'} raked by silver shards.`, 'text-sky-300');
     r.shake = 4; AudioSys.play('archer', 0.8);
   } else if (id === 'cleric') {   // Mass Mend: the whole party
     let healed = 0;
     for (const mm of memberList()) if (!mm.dead && mm.hp < mm.max) healed += healMember(mm, Math.round((10 + 3 * (m.lvl - 1)) * c.clericMult + 2 * r.floor));
     m.hpsWin += healed;
     healOrb(slotXOf('cleric') || 28, WORLD.groundY - 40);
-    logLine(`${gi('heal')} <b>MASS MEND!</b> The party is stitched back together (+${healed}).`, 'text-emerald-300');
+    logLine(`${gi('heal')} <b>{{specials.cleric.name|upper}}!</b> The party is stitched back together (+${healed}).`, 'text-emerald-300');
     AudioSys.play('gold', 1.05);
   } else if (id === 'mage') {     // Arcane Nova: detonation on the front rank
     if (!front) return noTarget();
     const dmg = Math.max(4, Math.round((12 + 6 * (m.lvl - 1)) * 2.5 * c.allyDmg));
     shockwave(front.x, WORLD.groundY - 12);
-    spark(front.x, front.y - 40, '#fb7185', 14);
+    spark(front.x, front.y - 40, '{{theme.colors.rose}}', 14);
     let hits = 0;
     for (const e of r.enemies) if (!e.dead && Math.abs(e.x - front.x) < 110) { dealDamage(e, dmg, false, null); m.dpsWin += dmg; hits++; }
     r.shake = 7; AudioSys.play('mage', 0.75);
-    logLine(`${gi('explosion')} <b>ARCANE NOVA!</b> ${hits} foe${hits === 1 ? '' : 's'} caught in crimson fire.`, 'text-fuchsia-300');
+    logLine(`${gi('explosion')} <b>{{specials.mage.name|upper}}!</b> ${hits} foe${hits === 1 ? '' : 's'} caught in crimson fire.`, 'text-fuchsia-300');
   } else if (id === 'engineer') { // Cluster Bomb: double charge, wide blast
     /* PT2 fix: with the field clear of foes a lone chest is a valid target —
        the Grenadier bombs it open instead of refusing ('No foes in sight'). */
@@ -282,23 +282,23 @@ function triggerSpecial(id) {
     const ex = slotXOf('engineer') || 40;
     r.bombs.push({ x: ex, y: WORLD.groundY - 54, tx: front || chestOnly, dmg, t: 0, dur: 0.9, fromX: ex, fromY: WORLD.groundY - 54, lastX: 560, src: 'engineer', txChest: !front && !!chestOnly, radius: 100 });
     AudioSys.play('engi', 0.88);
-    logLine(`${gi('bomb')} <b>CLUSTER BOMB!</b> A double charge arcs toward the horde.`, 'text-amber-300');
+    logLine(`${gi('bomb')} <b>{{specials.engineer.name|upper}}!</b> A double charge arcs toward the horde.`, 'text-amber-300');
   } else if (id === 'necro') {    // Companion Surge: frenzied strike
     const tgt = front || ((r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null);
     if (!tgt) return noTarget();
     const d = petDef();
     const dmg = Math.max(2, Math.round((d.dmgB + d.dmgP * (m.lvl - 1)) * 3 * c.allyDmg));
     m.animT = 0; m.lungeT = 0.3;
-    if (tgt === r.chest) { hitChest(); spark(tgt.x, tgt.y - 26, '#a3e635', 10); }
-    else { dealDamage(tgt, dmg, false, null); m.dpsWin += dmg; spark(tgt.x, tgt.y - 30, '#a3e635', 10); }
+    if (tgt === r.chest) { hitChest(); spark(tgt.x, tgt.y - 26, '{{theme.colors.combo}}', 10); }
+    else { dealDamage(tgt, dmg, false, null); m.dpsWin += dmg; spark(tgt.x, tgt.y - 30, '{{theme.colors.combo}}', 10); }
     logLine(`${gi('paw')} <b>${d.name.toUpperCase()} SURGE!</b> A frenzied strike lands.`, 'text-lime-300');
     AudioSys.play('swing', 1.2);
   }
   UI.raid(); UI.hud();
 }
-const ALLY_BASE_HP  = { king: 110, necro: 45, archer: 55, mage: 48, engineer: 62, cleric: 72 };
-const ALLY_HP_PER   = { king: 70,  necro: 12, archer: 30, mage: 26, engineer: 34, cleric: 40 };
-const ALLY_MANA_COST = { archer: 8, mage: 16, engineer: 22, king: 14, cleric: 24, necro: 10 };
+const ALLY_BASE_HP  = { king: {{characters.king.base_hp}}, necro: 45, archer: {{characters.archer.base_hp}}, mage: {{characters.mage.base_hp}}, engineer: {{characters.engineer.base_hp}}, cleric: {{characters.cleric.base_hp}} };
+const ALLY_HP_PER   = { king: {{characters.king.hp_per_level}},  necro: 12, archer: {{characters.archer.hp_per_level}}, mage: {{characters.mage.hp_per_level}}, engineer: {{characters.engineer.hp_per_level}}, cleric: {{characters.cleric.hp_per_level}} };
+const ALLY_MANA_COST = { archer: {{characters.archer.attack_mana}}, mage: {{characters.mage.attack_mana}}, engineer: {{characters.engineer.attack_mana}}, king: {{characters.king.attack_mana}}, cleric: {{characters.cleric.attack_mana}}, necro: 10 };
 function syncHeroX() { WORLD.heroX = SLOT_X[Run.raid.order.indexOf('hero')] || 128; }
 function slotXOf(id) { const i = Run.raid.order.indexOf(id); return (i < 0) ? null : SLOT_X[i]; }
 function augCount(id) { return Run ? Run.augments.reduce((s, x) => s + (x === id ? 1 : 0), 0) : 0; }
@@ -449,8 +449,8 @@ function reviveParty() {
         else { r.allies[f].dead = false; r.allies[f].hp = r.allies[f].max; }
       }
       cl.mana = 0; cl.resLock = true;   // 100% mana spent; no healing until the bar is full again
-      logLine(`${gi('heal')} <b>The Crimson Cleric RAISES THE FALLEN</b> — ${fallen.map(id => RAID_ROLES[id].name).join(', ')} stand again! The Cleric's mana is fully spent.`, 'text-fuchsia-300');
-      UI.toast(`${gi('heal')} The Cleric resurrects ${fallen.length > 1 ? 'the fallen' : RAID_ROLES[fallen[0]].name} — mana drained!`, 'pris');
+      logLine(`${gi('heal')} <b>The {{characters.cleric.name}} RAISES THE FALLEN</b> — ${fallen.map(id => RAID_ROLES[id].name).join(', ')} stand again! The {{characters.cleric.role}}'s mana is fully spent.`, 'text-fuchsia-300');
+      UI.toast(`${gi('heal')} The {{characters.cleric.role}} resurrects ${fallen.length > 1 ? 'the fallen' : RAID_ROLES[fallen[0]].name} — mana drained!`, 'pris');
       AudioSys.play('upgrade', 1.1);
     }
   }
@@ -462,8 +462,8 @@ function damageMember(m, d) {  // foes hit whoever holds the slot they stopped a
   const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : 128;
   m.hp -= dmg; m.hurtT = 0.25;
   r.shake = Math.min(8, 2 + dmg / 6);
-  addFloat(x + R(-4, 8), WORLD.groundY - 78, `-${dmg}`, '#f87171', false, 0.8, 11);
-  spark(x, WORLD.groundY - 34, '#fca5a5', 3);
+  addFloat(x + R(-4, 8), WORLD.groundY - 78, `-${dmg}`, '{{theme.colors.damage}}', false, 0.8, 11);
+  spark(x, WORLD.groundY - 34, '{{theme.colors.wound}}', 3);
   AudioSys.play('swing', 0.5);
   if (m.hp <= 0) {
     m.hp = 0; m.dead = true;
@@ -478,7 +478,7 @@ function healMember(m, amt) {
   const healed = Math.min(amt, m.max - m.hp);
   m.hp += healed;
   const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : 128;
-  addFloat(x, WORLD.groundY - 84, `+${healed}`, '#4ade80', false, 0.8, 10);
+  addFloat(x, WORLD.groundY - 84, `+${healed}`, '{{theme.colors.heal}}', false, 0.8, 10);
   UI.hud();
   return healed;
 }

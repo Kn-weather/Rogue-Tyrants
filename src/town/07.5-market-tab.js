@@ -8,12 +8,12 @@
     <div class="fade-in" style="max-width:900px;margin:0 auto;">
       <div class="mkt-panel">
         <div class="mp-title"><span>${gi('chart')} FIGHTER MARKET — TAVERN BRAWL STOCKS</span>
-          <span class="text-[10px] font-mono2" style="color:#a8a29e;">Ticks every ${MARKET_TICK}s</span></div>
+          <span class="text-[10px] font-mono2" style="color:{{theme.colors.muted}};">Ticks every ${MARKET_TICK}s</span></div>
         <div class="text-[11px] text-stone-500 mt-1">Back shares in pit brawlers. Bouts pay purses to shareholders; prices swing with wins and losses.</div>
         <div class="grid grid-cols-3 gap-2 mt-3">
-          <div class="mkt-tile"><div class="mt-label">Wallet</div><div class="mt-value" style="color:#f0d68a;">${fmt(Meta.wallet)}</div></div>
-          <div class="mkt-tile"><div class="mt-label">Portfolio</div><div class="mt-value" style="color:#7dd3fc;">${fmt(port)}</div></div>
-          <div class="mkt-tile"><div class="mt-label">Next bout</div><div class="mt-value" style="color:#fbbf24;" id="mkt-bout-t">${Math.ceil((m.nextBoutAt - now()) / 1000)}s</div></div>
+          <div class="mkt-tile"><div class="mt-label">Wallet</div><div class="mt-value" style="color:{{theme.colors.gold_soft}};">${fmt(Meta.wallet)}</div></div>
+          <div class="mkt-tile"><div class="mt-label">Portfolio</div><div class="mt-value" style="color:{{theme.colors.mana}};">${fmt(port)}</div></div>
+          <div class="mkt-tile"><div class="mt-label">Next bout</div><div class="mt-value" style="color:{{theme.colors.coin}};" id="mkt-bout-t">${Math.ceil((m.nextBoutAt - now()) / 1000)}s</div></div>
         </div>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3" id="mkt-rows">
@@ -36,14 +36,14 @@
           <div class="flex items-center gap-1.5">
             <span class="font-bold text-[12px] text-stone-100 truncate">${f.name}</span>
             <span class="rank-badge ${badge}">#${rank}</span>
-            ${f.streak > 1 ? `<span class="text-[9px] font-bold flex items-center" style="color:#f87171;">${gi('flame', 'gi-12')}${f.streak}</span>` : ''}
+            ${f.streak > 1 ? `<span class="text-[9px] font-bold flex items-center" style="color:{{theme.colors.damage}};">${gi('flame', 'gi-12')}${f.streak}</span>` : ''}
           </div>
-          <div class="text-[10px] text-stone-500 mt-0.5">${f.wins}W–${f.losses}L · Price <strong class="font-mono2" style="color:#f0d68a;">${fmt(f.price)}</strong>
+          <div class="text-[10px] text-stone-500 mt-0.5">${f.wins}W–${f.losses}L · Price <strong class="font-mono2" style="color:{{theme.colors.gold_soft}};">${fmt(f.price)}</strong>
             <span class="${last >= 0 ? 'up' : 'down'}">${arrow} ${Math.abs(chg).toFixed(1)}%</span></div>
         </div>
         <canvas class="spark" width="80" height="22" data-spark="${i}"></canvas>
       </div>
-      ${f.owned > 0 ? `<div class="flex items-center justify-between text-[10px] text-stone-400 pt-1.5 mt-1.5" style="border-top:1px solid #c9a13b1e;">
+      ${f.owned > 0 ? `<div class="flex items-center justify-between text-[10px] text-stone-400 pt-1.5 mt-1.5" style="border-top:1px solid {{theme.colors.gold_frame@1e}};">
         <span>Holding: <strong class="text-sky-300 font-mono2">${f.owned} sh</strong></span>
         <span class="font-mono2 font-bold ${last >= 0 ? 'up' : 'down'}">≈ ${fmt(f.owned * f.price)}</span></div>` : ''}
       <div class="flex items-center gap-1.5 mt-2">
@@ -63,7 +63,7 @@
         g.clearRect(0, 0, W, H);
         const hist = f.hist.slice(-24);
         const min = Math.min(...hist), max = Math.max(...hist);
-        g.strokeStyle = f.price >= hist[0] ? '#4ade80' : '#f87171';
+        g.strokeStyle = f.price >= hist[0] ? '{{theme.colors.heal}}' : '{{theme.colors.damage}}';
         g.lineWidth = 1; g.beginPath();
         hist.forEach((p, j) => {
           const x = j / (hist.length - 1 || 1) * (W - 2) + 1;

@@ -6,7 +6,7 @@
       <div class="tn-title font-display">${gi('d20')} THE LUCKY d20 TAVERN</div>
       <div class="text-[11px] text-stone-500 mb-3">Wager tavern gold. Wins pay out — and grant <b>luck buffs for your next delve</b>.</div>
       <div class="grid grid-cols-1 gap-4">
-        <div class="p-4 rounded-xl" style="background:#1b1410;border:1px solid #ffffff14;">
+        <div class="p-4 rounded-xl" style="background:{{theme.colors.tavern_ink}};border:1px solid {{theme.colors.white@14}};">
           <div class="font-display text-[14px] text-amber-200">${gi('slot')} SLOTS OF THE DRUNKEN DRAGON</div>
           <div class="flex items-center justify-between mt-3">
             <div class="text-[11px] text-stone-400">Bet:</div>
@@ -19,7 +19,7 @@
           <div class="text-center mt-3"><button class="btn btn-gold" id="slot-spin">SPIN</button>
           <div class="payline mt-2">Lines: 3 rows + 2 diagonals · ${gi('d20')} is wild · 3×${gi('d20')} = 100× jackpot</div></div>
         </div>
-        <div class="p-4 rounded-xl" style="background:#1b1410;border:1px solid #ffffff14;">
+        <div class="p-4 rounded-xl" style="background:{{theme.colors.tavern_ink}};border:1px solid {{theme.colors.white@14}};">
           <div class="font-display text-[14px] text-amber-200">${gi('jester')} THREE-CARD DRAGON — follow the wyrm</div>
           <div class="text-[11px] text-stone-400 mt-1">Three cards, one dragon, quick hands. Find it and the wager pays 2.2×.</div>
           <div class="flex items-center justify-between mt-3">
@@ -33,7 +33,7 @@
           <div class="text-center mt-2"><button class="btn btn-gold" id="dragon-deal">DEAL</button></div>
           <div class="text-[11px] mt-2 text-stone-400 text-center" id="dragon-msg">The dealer shuffles, eyes gleaming.</div>
         </div>
-        <div class="p-4 rounded-xl" style="background:#1b1410;border:1px solid #ffffff14;">
+        <div class="p-4 rounded-xl" style="background:{{theme.colors.tavern_ink}};border:1px solid {{theme.colors.white@14}};">
           <div class="font-display text-[14px] text-amber-200">${gi('d20')} d20 DUEL — vs the Keeper</div>
           <div class="flex items-center justify-between mt-3">
             <div class="text-[11px] text-stone-400">Bet:</div>

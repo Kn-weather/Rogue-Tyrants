@@ -6,6 +6,39 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.27-PT-R3] — 2026-12-27
+
+**Restructure phase R3 — characters and pets** (phase 3 of the 6-phase `v26.12.27-PT-R#` plan; R2 tested and approved). **No gameplay, balance, art or save changes — the built game is the R2 game line-for-line, apart from the build header and the version stamps.**
+
+### Added
+- **`settings/characters.yaml` — the roster settings file.** 83 settings across 16 roster ids: the hero and the five hireable allies (display name, raid-role label, icon, base HP, HP per level, attack mana, hire cost, unlock cost), the companion slot's raid-role row, the six class specials (name + mana cost), and the three pets (name, sprite, cost, HP, HP per level, damage, damage per level, attack cooldown, unlock requirement). Every value is the shipped v26.12.27-PT-R2 value, untouched. IDs are the permanent save keys (`serializeRun`'s ally keys, the PETS and SPECIALS ids) — the parser refuses anything else.
+- **Character build tokens.** `src/` references the roster by name — `{{characters.king.name}}` for a display name, `{{characters.king.role}}` for the raid HUD label, `{{characters.king.base_hp}}` for a stat, `{{specials.king.name|upper}}` for a log headline, `{{pets.wolf.requires}}` for an unlock string. **53 asserted edits across 8 source files** turned every hardcoded roster value and every player-facing line that names the hero, an ally, a class special or a pet (merchant hire + companion cards, party-tray cards, ability tooltips, the combat log, toasts, boon descriptions, the how-to-play) into settings references — **144 token references covering all 83 settings** (89 characters + 32 pets + 23 specials).
+- **{references} inside settings values.** A value like `requires: '{characters.hero.name} Level 2'` resolves against the settings themselves at build time — rename the hero once and every requirement string, help line and log follows. Circular references fail loudly with the chain.
+- **`|upper` token modifier** for text settings — the log headlines (SHIELD WALL!, ARROW RAIN!, THE HERO FALLS!) are the settings' own names uppercased.
+- **CHARACTERS gate in `tests/release_check.py`** (new check 6, between THEME and the regression suite): characters.yaml parses via the builder's own loader, the ID sets equal the permanent save keys exactly, every setting is live (referenced by a token in src/ or a {ref} inside another setting), every token resolves, and the release file carries no unresolved token. The selftest gained three deliberately-broken-roster cases (mistyped value, dead setting, broken {ref}) — **10/10** caught, up from 7/7.
+- **Completes the R2 application.** The R2 push had missed the R2-tokenized `src/` files (26), the four test harnesses and the README update — the repo's source tree no longer matched the shipped build. This patch's bundle carries all of them (with R3's changes on top), so `python build.py` reproduces the release again from the repo's own tree.
+
+### Changed
+- **No values changed anywhere.** The tokenized source rebuilds the shipped v26.12.27-PT-R2 file **byte-identical** (5,019,399 bytes, 4,859 lines) before the header note and version stamps; the complete R2→R3 diff is the 9-line header note + the ToC stamp + the 42 shifted ToC range rows + 3 version stamps — 101 changed lines, nothing else. Final build: 5,020,019 bytes, 4,868 lines, reproducible byte-for-byte.
+- `build.py`: one token grammar for every settings file (theme + characters), a strict 3-level parser for characters.yaml (fixed save-key ID sets, declared field names, quoted-text vs bare-number typing — misspelled fields and unknown ids fail with the file, line and setting name), `{ref}` resolution with cycle detection, and the dead-setting rule extended to both settings files.
+- Test tooling only: `pt3_harness` T1 and `phase4_polish_harness` S0 re-pinned to `v26.12.27-PT-R3` (the designed release-pin rule — the suite never lags a release).
+- `AI-EDITOR-STANDING-DIRECTIVE.md` and `README.md` updated: the roster is edited in `settings/characters.yaml` and rebuilt — never inside the source files.
+
+### Verified
+- **Byte-identity:** `python build.py --verify` against the shipped R2 file passed on the tokenized-but-otherwise-untouched tree (proof above); after the R3 header + stamps the build is reproducible byte-for-byte.
+- **Done-when proof (the plan's exit test):** renaming the hero and the Dire Wolf in characters.yaml — one edit each — updates every surface: the party-tray card and its tooltip (menu), the hero charge tooltip and the ability tooltips (tooltips), the move/fall/combat log lines, toasts and the merchant's requirement text (logs), plus the how-to-play. Zero old-name remnants outside the file's own header-note history and the monster roster (the foe named "Shadow Phantom" in [SEC-09.1] is a different entity, untouched by design). Reverted after the proof; the build re-verified byte-identical to the clean R3 file.
+- `python tests/release_check.py` — RELEASE FILE / VERSION SYNC (all six surfaces == v26.12.27-PT-R3) / CHANGELOG / TOC INTEGRITY (43 rows, 42 banners, tiling L2-L4868) / THEME (72 settings, all live) / **CHARACTERS (83 settings across 16 roster ids, all live — 144 token references in src/, save-key ID sets verified)** / REGRESSIONS 29/29.
+- Selftest: **10/10** deliberately broken builds caught by the right gate (B8 mistyped value, B9 dead setting and B10 broken {ref} are new).
+- `pt1_harness` 12/12 and `pt2_harness` 21/21 green against their pinned archived builds (`version/v26.12.26-PT1`, `version/v26.12.26-PT2`); `phase4_polish_harness` 8/8 on the new build (S0 boots v26.12.27-PT-R3).
+- Known findings unchanged (floor-1 retreat farming, DM-screen "Lore" checks, biome variants, combat-log buff/boon entries, guild/tavern/market removal) — all queued behind the restructure per the plan's no-gameplay-changes rule.
+
+### Notes
+- Save keys unchanged (`critical_elements_rogue_v1` + `critical_elements_rogue_v1_backup`); R2/PT3 snapshots load as-is — the game itself did not change.
+- Scope fidelity: the R0-approved draft's `golem.requires` read `{characters.engineer.name} Level 3`, which would have changed the shipped text ("Grenadier Level 3" → "Gothic Grenadier Level 3"); R3 uses `.role` so the shipped string stays byte-identical. The hero row drops the draft's duplicate `role` field (name and role were both "Hero" — one field means one rename moves every hero surface, the plan's done-when), and the `necro` row (role + icon — the companion slot's raid card) is the one addition beyond the draft, needed so RAID_ROLES reads entirely from the settings. Pet icons, pet attack mana and flavor tags, special icons/cooldowns/descriptions and the foe roster stay in code (cooldown math moves to balance.yaml in R4) — the promotion path for any of them is one field + one token.
+- Version label: `v26.12.27-PT-R3` per the plan's series; the post-restructure gameplay patch stays earmarked `v26.12.27-PT1`. Builder: `build.py` at the repo root; harness `tests/pt3_harness.py` (29 checks); gate `tests/release_check.py` (7 checks + selftest).
+
+---
+
 ## [v26.12.27-PT-R2] — 2026-12-27
 
 **Restructure phase R2 — theme settings** (phase 2 of the 6-phase `v26.12.27-PT-R#` plan; R1 tested and approved). **No gameplay, balance, art or save changes — the built game is the R1 game line-for-line, apart from the build header and the version stamps.**

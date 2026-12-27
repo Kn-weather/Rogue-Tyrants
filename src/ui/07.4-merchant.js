@@ -46,7 +46,7 @@
           <div class="gold-pill"><img src="${ASSETS.sprites.gold_icon}"><span class="font-mono2" id="mkt-gold">${fmt(r.gold)}</span></div>
         </div>
         <div class="text-[11px] text-stone-400 mt-1 mb-3">Between floors. Stock up — the depths only get meaner.</div>
-        ${r.hero.dead ? `<div class="text-[11px] text-fuchsia-300 mb-2">${gi('heal')} The Hero has fallen — a living Cleric will raise them at the start of Floor ${r.floor + 1} (costs ALL of the Cleric's mana).</div>` : ''}
+        ${r.hero.dead ? `<div class="text-[11px] text-fuchsia-300 mb-2">${gi('heal')} The {{characters.hero.name}} has fallen — a living {{characters.cleric.role}} will raise them at the start of Floor ${r.floor + 1} (costs ALL of the {{characters.cleric.role}}'s mana).</div>` : ''}
         <div class="grid grid-cols-2 gap-2">${rows}</div>
         <div class="flex items-center gap-2 mt-3 mb-1">
           <div class="font-display" style="font-size:12px;color:#bef264;letter-spacing:.12em;">COMPANIONS</div>
@@ -55,7 +55,7 @@
         <div class="grid grid-cols-3 gap-2">${petCards}</div>
         <div class="flex justify-between items-center mt-5">
           <button class="btn btn-blood btn-sm" id="mkt-retreat">${gi('flag')} Retreat to Town (bank your haul)</button>
-          <button class="btn btn-gold" id="mkt-descend">${r.hero.dead ? gi('down') + ' Descend — the Cleric will raise the Hero' : gi('down') + ` Descend to Floor ${r.floor + 1}`}</button>
+          <button class="btn btn-gold" id="mkt-descend">${r.hero.dead ? gi('down') + ' Descend — the {{characters.cleric.role}} will raise the {{characters.hero.name}}' : gi('down') + ` Descend to Floor ${r.floor + 1}`}</button>
         </div>
       </div>`;
     this.openModal(html);

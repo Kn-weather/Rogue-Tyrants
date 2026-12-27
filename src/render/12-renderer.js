@@ -193,9 +193,9 @@ const Bg = {
     c2.fillStyle = b.tint;
     c2.fillRect(0, 0, 640, 360);
     const g = c2.createLinearGradient(0, 0, 0, 360);
-    g.addColorStop(0, 'rgba(0,0,0,0.34)');
-    g.addColorStop(0.55, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,0.42)');
+    g.addColorStop(0, 'rgba({{theme.colors.black|rgb}},0.34)');
+    g.addColorStop(0.55, 'rgba({{theme.colors.black|rgb}},0)');
+    g.addColorStop(1, 'rgba({{theme.colors.black|rgb}},0.42)');
     c2.fillStyle = g;
     c2.fillRect(0, 0, 640, 360);
     this._vin = null; // rebuild vignette cache for the new biome
@@ -273,7 +273,7 @@ function render(dt) {
     for (const ar of r.arrows) {
       const spr = SPR[ar.spr || 'arrow'] || SPR.arrow;
       if (ar.done || !spr) continue;
-      if (ar.spr === 'bolt') glow(ar.x, ar.y, 14, 'rgba(251,113,133,0.35)');
+      if (ar.spr === 'bolt') glow(ar.x, ar.y, 14, 'rgba({{theme.colors.rose|rgb}},0.35)');
       ctx.save(); ctx.translate(ar.x, ar.y); ctx.rotate(ar.ang || 0);
       if (ar.spr === 'bolt') ctx.drawImage(spr, -6, -6);
       else ctx.drawImage(spr, -12, -3.5);
@@ -305,9 +305,9 @@ function render(dt) {
       const scale = f.crit ? clamp(1.55 - f.t * 1.5, 1, 1.55) : 1;
       ctx.save();
       ctx.globalAlpha = clamp(f.life * 2, 0, 1);
-      ctx.font = `700 ${Math.round((f.size || 10) * scale)}px 'JetBrains Mono', monospace`;
+      ctx.font = `700 ${Math.round((f.size || 10) * scale)}px '{{theme.fonts.mono}}', monospace`;
       ctx.textAlign = 'center';
-      ctx.lineWidth = 3; ctx.strokeStyle = '#000000cc';
+      ctx.lineWidth = 3; ctx.strokeStyle = '{{theme.colors.black@cc}}';
       if (f.icon && ICONS[f.icon] && ICONS[f.icon].complete) {   // PT2: a small icon rides ahead of the number
         const iw = 11 * scale;
         ctx.drawImage(ICONS[f.icon], f.x - ctx.measureText(f.text).width / 2 - iw - 2, f.y - iw + 1, iw, iw);
@@ -342,7 +342,7 @@ function render(dt) {
   /* — biome transition fade-through-black — */
   if (Bg.fade > 0) {
     Bg.fade = Math.max(0, Bg.fade - dt * 1.6);
-    ctx.fillStyle = `rgba(0,0,0,${(Bg.fade * Bg.fade).toFixed(3)})`;
+    ctx.fillStyle = `rgba({{theme.colors.black|rgb}},${(Bg.fade * Bg.fade).toFixed(3)})`;
     ctx.fillRect(0, 0, 640, 360);
   }
   ctx.restore();
@@ -384,7 +384,7 @@ function drawEnemy(e) {
     const f = FOES[e.type];
     const rate = e.type === 'boss' ? (e.enraged ? 1.2 : 2.0) : (f ? f.atk : 2);
     if (e.tele > rate * 0.72 && Math.floor(e.tele * 12) % 2 === 0) {
-      ctx.globalAlpha = 0.35; ctx.fillStyle = '#dc2626';
+      ctx.globalAlpha = 0.35; ctx.fillStyle = '{{theme.colors.blood}}';
       ctx.fillRect(x - 3, y - 3, w + 6, h + 6); ctx.globalAlpha = 1;
     }
   }
@@ -394,12 +394,12 @@ function drawEnemy(e) {
     const bw = Math.round(56 * scale), bh = 5;
     const bx = e.x - bw / 2, by = y - 13;
     // dark plate + frame so the bar reads against torch glow
-    ctx.fillStyle = '#000000b0'; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
-    ctx.fillStyle = '#3f3f46'; ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = '{{theme.colors.black@b0}}'; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+    ctx.fillStyle = '{{theme.colors.slate}}'; ctx.fillRect(bx, by, bw, bh);
     const pctv = clamp(e.hp / e.max, 0, 1);
     if (pctv > 0) {
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(bx + 1, by + 1, Math.max(1, (bw - 2) * pctv), bh - 2);
-      ctx.fillStyle = '#fca5a5'; ctx.fillRect(bx + 1, by + 1, Math.max(1, (bw - 2) * pctv), 1);
+      ctx.fillStyle = '{{theme.colors.blood_bright}}'; ctx.fillRect(bx + 1, by + 1, Math.max(1, (bw - 2) * pctv), bh - 2);
+      ctx.fillStyle = '{{theme.colors.wound}}'; ctx.fillRect(bx + 1, by + 1, Math.max(1, (bw - 2) * pctv), 1);
     }
   }
 }
@@ -429,15 +429,15 @@ function drawHero() {
   if (r.hero.charging && r.hero.charge > 0.04) {
     const ch = r.hero.charge;
     ctx.save();
-    ctx.strokeStyle = ch >= 1 ? '#fde68a' : '#fbbf24';
+    ctx.strokeStyle = ch >= 1 ? '{{theme.colors.gold_glow}}' : '{{theme.colors.coin}}';
     ctx.globalAlpha = 0.5 + 0.3 * Math.abs(Math.sin(bgT * 6));
     ctx.lineWidth = 2 + ch * 2;
     ctx.beginPath();
     ctx.arc(WORLD.heroX, WORLD.groundY - 30, 18 + ch * 16, -Math.PI / 2, -Math.PI / 2 + ch * Math.PI * 2);
     ctx.stroke();
     ctx.globalAlpha = 1;
-    ctx.font = `700 ${Math.round(9 + ch * 4)}px 'JetBrains Mono', monospace`;
-    ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a';
+    ctx.font = `700 ${Math.round(9 + ch * 4)}px '{{theme.fonts.mono}}', monospace`;
+    ctx.textAlign = 'center'; ctx.fillStyle = '{{theme.colors.gold_glow}}';
     ctx.fillText(Math.round(ch * 100) + '%', WORLD.heroX, WORLD.groundY - 62 - ch * 6);
     ctx.restore();
   }
@@ -446,7 +446,7 @@ function drawHero() {
     const ap = r.hero.animT - 8 / 26;
     if (ap >= 0 && ap < 0.18) {
       const p = ap / 0.18;
-      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.globalAlpha = 1 - p; ctx.lineWidth = 3;
+      ctx.save(); ctx.strokeStyle = '{{theme.colors.white}}'; ctx.globalAlpha = 1 - p; ctx.lineWidth = 3;
       ctx.beginPath();
       const cx = WORLD.heroX + 12, cy = WORLD.groundY - 34;
       ctx.arc(cx, cy, 26, -1.2 + p * 2.4, 0.4 + p * 2.4);
@@ -519,23 +519,23 @@ function drawGD20(g) {
     ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
   };
   const halo = ctx.createRadialGradient(0, 0, 2, 0, 0, 42);
-  halo.addColorStop(0, 'rgba(251,191,36,0.55)');
-  halo.addColorStop(0.55, 'rgba(245,158,11,0.22)');
-  halo.addColorStop(1, 'rgba(245,158,11,0)');
+  halo.addColorStop(0, 'rgba({{theme.colors.coin|rgb}},0.55)');
+  halo.addColorStop(0.55, 'rgba({{theme.colors.ember|rgb}},0.22)');
+  halo.addColorStop(1, 'rgba({{theme.colors.ember|rgb}},0)');
   ctx.fillStyle = halo; ctx.fillRect(-42, -42, 84, 84);
   const grad = (a, b, c0, c1) => {
     const gr = ctx.createLinearGradient(scx(P[a][0]), scy(P[a][1]), scx(P[b][0]), scy(P[b][1]));
     gr.addColorStop(0, c0); gr.addColorStop(1, c1); return gr;
   };
-  poly([P[0], P[5], P[4]], grad(0, 4, '#fcd34d', '#b45309'));   // left face
-  poly([P[0], P[1], P[2]], grad(0, 2, '#fde68a', '#c9760a'));   // right face
-  poly([P[5], P[4], P[3]], grad(5, 3, '#d97706', '#78350f'));   // left lower
-  poly([P[1], P[2], P[3]], grad(1, 3, '#d97706', '#78350f'));   // right lower
-  poly([P[4], P[2], P[3]], grad(4, 3, '#b45309', '#5c2a0a'));   // bottom
+  poly([P[0], P[5], P[4]], grad(0, 4, '{{theme.colors.die_bright}}', '{{theme.colors.die_shade}}'));   // left face
+  poly([P[0], P[1], P[2]], grad(0, 2, '{{theme.colors.gold_glow}}', '{{theme.colors.die_dim}}'));   // right face
+  poly([P[5], P[4], P[3]], grad(5, 3, '{{theme.colors.die_mid}}', '{{theme.colors.die_deep}}'));   // left lower
+  poly([P[1], P[2], P[3]], grad(1, 3, '{{theme.colors.die_mid}}', '{{theme.colors.die_deep}}'));   // right lower
+  poly([P[4], P[2], P[3]], grad(4, 3, '{{theme.colors.die_shade}}', '{{theme.colors.die_dark}}'));   // bottom
   const front = ctx.createRadialGradient(scx(50), scy(28), 2, scx(50), scy(62), sc(62));
-  front.addColorStop(0, '#fef3c7'); front.addColorStop(0.45, '#fbbf24'); front.addColorStop(1, '#d97706');
+  front.addColorStop(0, '{{theme.colors.die_gleam}}'); front.addColorStop(0.45, '{{theme.colors.coin}}'); front.addColorStop(1, '{{theme.colors.die_mid}}');
   poly([P[0], P[2], P[4]], front);                              // front face
-  ctx.strokeStyle = 'rgba(124,45,18,0.6)'; ctx.lineWidth = 0.8;
+  ctx.strokeStyle = 'rgba({{theme.colors.die_base|rgb}},0.6)'; ctx.lineWidth = 0.8;
   ctx.beginPath();
   ctx.moveTo(scx(50), scy(0)); ctx.lineTo(scx(6.7), scy(75));
   ctx.moveTo(scx(50), scy(0)); ctx.lineTo(scx(93.3), scy(75));
@@ -543,29 +543,29 @@ function drawGD20(g) {
   ctx.moveTo(scx(50), scy(100)); ctx.lineTo(scx(6.7), scy(25));
   ctx.moveTo(scx(50), scy(100)); ctx.lineTo(scx(93.3), scy(25));
   ctx.stroke();
-  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '{{theme.colors.die_edge}}'; ctx.lineWidth = 1.4;
   ctx.beginPath();
   P.forEach((p, i) => i ? ctx.lineTo(scx(p[0]), scy(p[1])) : ctx.moveTo(scx(p[0]), scy(p[1])));
   ctx.closePath(); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,247,224,0.55)'; ctx.lineWidth = 0.7;
+  ctx.strokeStyle = 'rgba({{theme.colors.ivory|rgb}},0.55)'; ctx.lineWidth = 0.7;
   ctx.beginPath(); ctx.moveTo(scx(50), scy(0)); ctx.lineTo(scx(93.3), scy(25)); ctx.lineTo(scx(93.3), scy(75)); ctx.stroke();
   poly([[50, 10], [83, 68], [17, 68]], 'rgba(60,20,0,0.28)');    // engraved shade
   /* the 20 rides the front face's centroid: the front triangle's center of
      gravity sits at ((50+93.3+6.7)/3, (0+75+75)/3) = (50, 50) reference units */
-  ctx.font = "900 12px 'Cinzel', serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.lineWidth = 3; ctx.strokeStyle = '#5c2a0a';
+  ctx.font = "900 12px '{{theme.fonts.display}}', serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3; ctx.strokeStyle = '{{theme.colors.die_dark}}';
   ctx.strokeText('20', 0, 0);
   ctx.fillStyle = '#fff'; ctx.fillText('20', 0, 0);
   ctx.restore();
 }
 function drawBossBar(b) {
   const w = 300, h = 10, x = 170, y = 8;
-  ctx.fillStyle = '#000000aa'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
+  ctx.fillStyle = '{{theme.colors.black@aa}}'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6);
   ctx.drawImage(SPR.hp_bar_bg || dummyBar(), x, y, w, h);
   const pctv = clamp(b.hp / b.max, 0, 1);
   if (pctv > 0) ctx.drawImage(SPR.hp_bar || dummyBar(), 0, 0, 100, 7, x + 1, y + 1, (w - 2) * pctv, h - 2);
-  ctx.font = "700 9px 'JetBrains Mono', monospace"; ctx.textAlign = 'center';
-  ctx.fillStyle = '#fecaca';
+  ctx.font = "700 9px '{{theme.fonts.mono}}', monospace"; ctx.textAlign = 'center';
+  ctx.fillStyle = '{{theme.colors.wound_pale}}';
   ctx.fillText(b.zone
     ? `ZONE BOSS · ${(b.bname || Bg.cur().name || '').toUpperCase()}  ·  ${fmt(Math.max(0, b.hp))} / ${fmt(b.max)}`
     : (b.major
@@ -579,7 +579,7 @@ function dummyBar() {
 }
 function glow(x, y, r, color) {
   const g = ctx.createRadialGradient(x, y, 4, x, y, r);
-  g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+  g.addColorStop(0, color); g.addColorStop(1, 'rgba({{theme.colors.black|rgb}},0)');
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
@@ -590,7 +590,7 @@ function vignetteCache() {
   if (!_vin || _vin._edge !== edge) {
     _vin = ctx.createRadialGradient(320, 180, 200, 320, 180, 430);
     _vin._edge = edge;
-    _vin.addColorStop(0, 'rgba(0,0,0,0)');
+    _vin.addColorStop(0, 'rgba({{theme.colors.black|rgb}},0)');
     _vin.addColorStop(1, edge);
   }
   return _vin;

@@ -5,7 +5,7 @@
     return `
     <div class="fade-in" style="max-width:640px;margin:0 auto;">
       <div class="tn-title font-display">${gi('scroll')} RECORDS OF THE GROVE</div>
-      ${Meta.legacy.imported ? `<div class="mt-3 p-3 rounded-lg text-[12px]" style="background:rgba(138,114,32,0.13);border:1px solid rgba(138,114,32,0.33);">
+      ${Meta.legacy.imported ? `<div class="mt-3 p-3 rounded-lg text-[12px]" style="background:rgba({{theme.colors.gold_deep|rgb}},0.13);border:1px solid rgba({{theme.colors.gold_deep|rgb}},0.33);">
         ${gi('castle')} <b>Legacy of the Tavern</b> — your hero from <i>Critical Elements: Tavern &amp; Tyrants</i> answered the call, carrying <b class="text-amber-200 font-mono2">${fmt(Meta.legacy.renown)}</b> Renown.</div>` : ''}
       <div class="grid grid-cols-3 gap-2 mt-3">
         ${[['Runs', s.totalRuns], ['Best floor', s.bestFloor || '—'], ['Foes slain', s.totalKills],
@@ -145,13 +145,13 @@
           <li><b>10 phases per floor.</b> Phase 10 is the floor's <b>Tyrant</b> — kill it to clear the floor.</li>
           <li>After each Tyrant: take an <b>Eldritch Boon</b> (1 of 3), then shop the <b>Dungeon Merchant</b>.</li>
           <li>Slaying foes scatters <b>gold coins</b> — they bounce, then fly to you. Spend at the merchant.</li>
-          <li>Raid with a party of five plus a <b>companion</b>: the <b>Knight</b> (Shield Wall), <b>Sentinel</b> (Arrow Rain), <b>Cleric</b> (Mass Mend &amp; resurrection), <b>Seraph</b> (Arcane Nova), <b>Grenadier</b> (Cluster Bomb, bombs chests). <b>Companions are bought at the Dungeon Merchant</b> — Dire Wolf (Hero L2), Stone Golem (Grenadier L3), Shadow Phantom (Hero L4 + Necromancy) — then summoned &amp; swapped with the ⇄ on the pet card.</li>
-          <li><b>Hold</b> your click or touch — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage and a wider crit range. Taps stay quick attacks.</li>
-          <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
+          <li>Raid with a party of five plus a <b>companion</b>: the <b>{{characters.king.role}}</b> ({{specials.king.name}}), <b>{{characters.archer.role}}</b> ({{specials.archer.name}}), <b>{{characters.cleric.role}}</b> ({{specials.cleric.name}} &amp; resurrection), <b>{{characters.mage.role}}</b> ({{specials.mage.name}}), <b>{{characters.engineer.role}}</b> ({{specials.engineer.name}}, bombs chests). <b>Companions are bought at the Dungeon Merchant</b> — {{pets.wolf.name}} ({{characters.hero.name}} L2), {{pets.golem.name}} ({{characters.engineer.role}} L3), {{pets.phantom.name}} ({{characters.hero.name}} L4 + Necromancy) — then summoned &amp; swapped with the ⇄ on the pet card.</li>
+          <li><b>Hold</b> your click or touch — <b>the {{characters.hero.name}} raises his blade and holds</b> — then release to swipe: up to +200% damage and a wider crit range. Taps stay quick attacks.</li>
+          <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the {{characters.hero.name}} falls, the party fights on: a living <b>{{characters.cleric.role}} raises the fallen at the next floor</b> for 100% of their mana. No {{characters.cleric.role}} standing? The raid is lost.</li>
           <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff.</li>
           <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
           <li>A <b>golden d20</b> sometimes drifts by. Click it. Trust me.</li>
-          <li><b>The raid fails only if the Hero dies with no living Cleric</b> — Renown and part of your gold persist in the Guild Tavern forever.</li>
+          <li><b>The raid fails only if the {{characters.hero.name}} dies with no living {{characters.cleric.role}}</b> — Renown and part of your gold persist in the Guild Tavern forever.</li>
         </ol>
         <div class="text-center mt-4"><button class="btn btn-gold btn-sm" id="ht-ok">To the depths!</button></div>
       </div>`;

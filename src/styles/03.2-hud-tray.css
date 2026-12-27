@@ -40,40 +40,40 @@
   #log-lines{justify-content:flex-end;}   /* PT3.1: chat-style — the newest line sits at the tray bottom */
   .ph-card{flex:1 1 0;min-width:0;min-height:0;padding:5px 6px 6px;border-radius:.5rem;position:relative;
     display:flex;flex-direction:column;gap:3px;
-    background:linear-gradient(180deg,#1e1710f0,#130e08f0);border:1px solid #c9a13b26;font-size:10px;
+    background:linear-gradient(180deg,{{theme.colors.panel@f0}},{{theme.colors.panel_edge@f0}});border:1px solid {{theme.colors.gold_frame@26}};font-size:10px;
     transition:border-color .12s;}
-  .ph-card.empty{min-height:0;border:1px dashed #c9a13b22;background:#120c0666;align-items:center;justify-content:center;}
-  .ph-card.empty::after{content:"S" attr(data-s);font-family:'JetBrains Mono',monospace;font-size:8px;color:#8a722066;letter-spacing:.08em;}
+  .ph-card.empty{min-height:0;border:1px dashed {{theme.colors.gold_frame@22}};background:{{theme.colors.veil@66}};align-items:center;justify-content:center;}
+  .ph-card.empty::after{content:"S" attr(data-s);font-family:'{{theme.fonts.mono}}',monospace;font-size:8px;color:{{theme.colors.gold_deep@66}};letter-spacing:.08em;}
   .ph-top{margin-top:auto;}   /* PT3.1: the card's spare air splits evenly above the
     content block and above the ability button — content centers, button pins */
   .ph-card.fallen{opacity:.42;filter:grayscale(.85);}
-  .ph-card.hurt{border-color:#ef4444aa;box-shadow:0 0 10px #dc262655;}
+  .ph-card.hurt{border-color:{{theme.colors.blood_bright@aa}};box-shadow:0 0 10px {{theme.colors.blood@55}};}
   .ph-top{display:flex;align-items:flex-start;gap:2px;}
-  .ph-face{width:36px;height:36px;flex-shrink:0;image-rendering:pixelated;border-radius:4px;border:1px solid #8a722066;
-    background:#0f0b06;object-fit:cover;object-position:50% 12%;}   /* PT3: head-anchored — heads never clip */
+  .ph-face{width:36px;height:36px;flex-shrink:0;image-rendering:pixelated;border-radius:4px;border:1px solid {{theme.colors.gold_deep@66}};
+    background:{{theme.colors.panel_deep}};object-fit:cover;object-position:50% 12%;}   /* PT3: head-anchored — heads never clip */
   .ph-arrows{display:flex;flex-direction:column;gap:1px;margin-left:auto;flex-shrink:0;}
-  .pa-btn{width:14px;height:10px;line-height:8px;text-align:center;font-size:7px;color:#c9a13b;background:#1c150ecc;
-    border:1px solid #8a722055;border-radius:3px;cursor:pointer;user-select:none;}
-  .pa-btn:hover{color:#f0d68a;background:#8a722044;}
+  .pa-btn{width:14px;height:10px;line-height:8px;text-align:center;font-size:7px;color:{{theme.colors.gold_frame}};background:{{theme.colors.bronze_dark@cc}};
+    border:1px solid {{theme.colors.gold_deep@55}};border-radius:3px;cursor:pointer;user-select:none;}
+  .pa-btn:hover{color:{{theme.colors.gold_soft}};background:{{theme.colors.gold_deep@44}};}
   .pa-btn.off{opacity:.22;cursor:default;pointer-events:none;}
   .ph-name{display:flex;align-items:baseline;gap:3px;margin-top:1px;white-space:nowrap;overflow:hidden;}
-  .ph-name b{font-size:8px;color:#e7dabe;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;}
-  .ph-lvl{font-family:'JetBrains Mono',monospace;color:#7dd3fc;font-size:7px;}
-  .ph-slot{font-family:'JetBrains Mono',monospace;color:#8a7220;font-size:6.5px;margin-left:auto;letter-spacing:.06em;}
+  .ph-name b{font-size:8px;color:{{theme.colors.body_text}};letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;}
+  .ph-lvl{font-family:'{{theme.fonts.mono}}',monospace;color:{{theme.colors.mana}};font-size:7px;}
+  .ph-slot{font-family:'{{theme.fonts.mono}}',monospace;color:{{theme.colors.gold_deep}};font-size:6.5px;margin-left:auto;letter-spacing:.06em;}
   .ph-bars{margin-top:2px;display:flex;flex-direction:column;gap:1.5px;}
-  .ph-meta{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:8px;
-    color:#a8a29e;margin-top:1px;gap:2px;white-space:nowrap;}
+  .ph-meta{display:flex;justify-content:space-between;font-family:'{{theme.fonts.mono}}',monospace;font-size:8px;
+    color:{{theme.colors.muted}};margin-top:1px;gap:2px;white-space:nowrap;}
   .ph-ab{margin-top:auto;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;
-    font-size:11px;cursor:pointer;color:#f0d68a;background:linear-gradient(180deg,#8a7220,#5c4712);
-    border:1px solid #e8c86e55;font-family:'JetBrains Mono',monospace;font-weight:700;
-    box-shadow:inset 0 1px 0 #f6e2a033;user-select:none;transition:filter .12s;}
+    font-size:11px;cursor:pointer;color:{{theme.colors.gold_soft}};background:linear-gradient(180deg,{{theme.colors.gold_deep}},#5c4712);
+    border:1px solid {{theme.colors.gold_bright@55}};font-family:'{{theme.fonts.mono}}',monospace;font-weight:700;
+    box-shadow:inset 0 1px 0 {{theme.colors.gloss@33}};user-select:none;transition:filter .12s;}
   .ph-ab:hover{filter:brightness(1.2);}
   .ph-ab:active{transform:translateY(1px);}
-  .ph-ab.off{background:linear-gradient(180deg,#3a3226,#211b12);color:#8a8272;border-color:#57503f55;cursor:default;}
-  .ph-ab.hero{background:linear-gradient(180deg,#b45309,#7c2d12);border-color:#fbbf2466;}
+  .ph-ab.off{background:linear-gradient(180deg,{{theme.colors.iron_face}},{{theme.colors.iron_face_deep}});color:#8a8272;border-color:{{theme.colors.iron@55}};cursor:default;}
+  .ph-ab.hero{background:linear-gradient(180deg,{{theme.colors.die_shade}},{{theme.colors.die_base}});border-color:{{theme.colors.coin@66}};}
   .ph-swap{position:absolute;top:2px;right:-1px;width:14px;height:12px;line-height:10px;text-align:center;
-    font-size:8px;color:#c9a13b;background:#1c150ecc;border:1px solid #8a722055;border-radius:3px;cursor:pointer;}
-  .ph-swap:hover{color:#f0d68a;background:#8a722044;}
+    font-size:8px;color:{{theme.colors.gold_frame}};background:{{theme.colors.bronze_dark@cc}};border:1px solid {{theme.colors.gold_deep@55}};border-radius:3px;cursor:pointer;}
+  .ph-swap:hover{color:{{theme.colors.gold_soft}};background:{{theme.colors.gold_deep@44}};}
   .ph-swap.off{opacity:.22;cursor:default;pointer-events:none;}
-  .banner-boss.major{color:#fed7aa;font-size:23px;text-shadow:0 0 26px #ea580c, 0 0 44px #d4a94266, 0 2px 4px #000;}
+  .banner-boss.major{color:#fed7aa;font-size:23px;text-shadow:0 0 26px #ea580c, 0 0 44px {{theme.colors.gold@66}}, 0 2px 4px #000;}
 

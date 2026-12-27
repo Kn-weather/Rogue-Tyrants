@@ -3,7 +3,9 @@
 *Established by restructure R1 (v26.12.27-PT-R1) per the v26.12.27-PT-R#
 plan: "edit source and settings files and rebuild, never index.html
 directly." R2 (v26.12.27-PT-R2) made the settings half real:
-fonts and colors now live in `settings/theme.yaml`.*
+fonts and colors now live in `settings/theme.yaml`. R3
+(v26.12.27-PT-R3) added the roster: names, role labels, icons, stats,
+costs and pets now live in `settings/characters.yaml`.*
 
 ## The one rule
 
@@ -27,11 +29,22 @@ thrown away by the next build.
      `ink` / `page_bg` — never hand-edit the base64 manifest. The build
      fails naming the file and setting on anything misspelled, wrongly
      formatted, or dead (unused), and so does the release gate's THEME check.
-     characters.yaml / balance.yaml / layout.yaml land in R3/R4.
+   - characters or pets → **`settings/characters.yaml`** (R3). Display
+     names, raid-role labels, icons, per-ally stats, hire costs, special
+     names/mana and the pets' sprites, stats, costs and unlock strings —
+     `{{characters.king.name}}` (merchant cards + prose),
+     `{{characters.king.role}}` (the raid HUD labels),
+     `{{specials.king.name|upper}}` (log headlines), `{{pets.wolf.requires}}`
+     (unlock text). Values may reference each other —
+     `requires: '{characters.hero.name} Level 2'` — so one rename flows
+     into menus, tooltips and logs. IDs are the PERMANENT SAVE KEYS:
+     rename display names freely, never the ids. The release gate's
+     CHARACTERS check enforces all of this. balance.yaml / layout.yaml
+     land in R4.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
-   theme settings, the full 29-check regression suite).
+   theme settings, character settings, the full 29-check regression suite).
 
 ## What lives where
 
@@ -40,6 +53,7 @@ thrown away by the next build.
 | `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt`) |
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
+| `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
 | `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py`, test saves |

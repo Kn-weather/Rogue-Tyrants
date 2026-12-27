@@ -1,7 +1,7 @@
   /* [SEC-07.1] MARKET & ECONOMY · CSS · market ledger polish */
   /* ---------- PT5: market ledger polish ---------- */
-  .mkt-row{grid-template-columns:1.7fr 1fr .8fr .9fr 1fr;border-left:3px solid #8a722077;
-    background:linear-gradient(180deg,#1e1710,#130e08);}
-  .mkt-row:hover{border-left-color:#d4a942;}
-  .mkt-row b{color:#f0d68a;letter-spacing:.03em;}
+  .mkt-row{grid-template-columns:1.7fr 1fr .8fr .9fr 1fr;border-left:3px solid {{theme.colors.gold_deep@77}};
+    background:linear-gradient(180deg,{{theme.colors.panel}},{{theme.colors.panel_edge}});}
+  .mkt-row:hover{border-left-color:{{theme.colors.gold}};}
+  .mkt-row b{color:{{theme.colors.gold_soft}};letter-spacing:.03em;}
 

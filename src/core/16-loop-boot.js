@@ -113,8 +113,8 @@ function chargedAttack(target, ch) {
   r.hero.dpsWin += dmg;
   if (isCrit) { r.crits++; r.shake = 7; }
   else r.shake = Math.max(r.shake, 3);
-  spark(target.x, target.y - 40, '#fde68a', isCrit ? 14 : 8);
-  addFloat(WORLD.heroX, WORLD.groundY - 100, `${Math.round(ch * 100)}%`, '#fbbf24', false, 0.9, 11, 'lightning');
+  spark(target.x, target.y - 40, '{{theme.colors.gold_glow}}', isCrit ? 14 : 8);
+  addFloat(WORLD.heroX, WORLD.groundY - 100, `${Math.round(ch * 100)}%`, '{{theme.colors.coin}}', false, 0.9, 11, 'lightning');
   logLine(`${gi('lightning')} <b>Charged strike${isCrit ? ' — CRITICAL!' : '!'}</b> (charge ${Math.round(ch * 100)}%)`, 'text-amber-300');
   AudioSys.play(isCrit ? 'gold' : 'swing', isCrit ? 1.1 : R(0.94, 1.08));
   r.combo++; r.comboT = r.calc.comboWindow; r.bestCombo = Math.max(r.bestCombo, r.combo);

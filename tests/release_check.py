@@ -24,7 +24,14 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     every color/font is referenced by at least one token in
                     src/ (no dead settings), every token resolves to a setting
                     that exists, and the built file carries no unresolved token
-  6. REGRESSIONS    the full pt3_harness suite (29 checks — includes the test-save
+  6. CHARACTERS (R3) settings/characters.yaml parses via the builder's own
+                    loader, the ID sets are exactly the permanent save keys
+                    (hero/king/archer/mage/engineer/cleric/necro, the six
+                    specials, wolf/golem/phantom), every setting is live
+                    (referenced by a token in src/ or a {ref} inside another
+                    setting), every token resolves, and the built file carries
+                    no unresolved token
+  7. REGRESSIONS    the full pt3_harness suite (29 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -217,6 +224,80 @@ def check_theme(root, html, quiet=False):
             f'all live ({n_ref} token references in src/) · no unresolved tokens in the build')
 
 
+def check_characters(root, html, quiet=False):
+    """R3: settings/characters.yaml parses via the builder's own loader,
+    the ID sets are exactly the permanent save keys, every setting is live
+    (referenced by a token in src/ or a {ref} inside another setting), every
+    character token resolves, and the release file carries no unresolved
+    character token."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('CHARACTERS', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_c', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('CHARACTERS', f'build.py failed to import: {e}')
+    try:
+        chars = build.load_characters()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('CHARACTERS', str(e).strip())
+    for g, ids in build.CHAR_IDS.items():
+        found = set(chars.get(g, {}))
+        if found != set(ids):
+            fail('CHARACTERS', f'{g}: the ids are the permanent save keys {sorted(ids)} — found {sorted(found)}')
+    srcdir = os.path.join(root, 'src')
+    if not os.path.isdir(srcdir):
+        fail('CHARACTERS', f'no src/ tree at {srcdir}')
+    try:
+        build.load_settings()          # publishes SETTINGS for token_value()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('CHARACTERS', str(e).strip())
+    used, n_ref = set(), 0
+    for base, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if fn == 'ASSETS.md':
+                continue
+            try:
+                text = open(os.path.join(base, fn), encoding='utf-8').read()
+            except Exception:
+                continue
+            for m in build.TOKEN_RX.finditer(text):
+                path, alpha, mod = m.group(1), m.group(2), m.group(3)
+                if path.split('.')[0] == 'theme':      # theme tokens belong to check 5
+                    continue
+                n_ref += 1
+                try:
+                    build.token_value(path, alpha=alpha, mod=mod, used=used,
+                                      where=os.path.relpath(os.path.join(base, fn), root))
+                except SystemExit:
+                    raise
+                except Exception as e:
+                    fail('CHARACTERS', str(e).strip())
+    leaves = set()
+    for g in build.CHAR_GROUPS:
+        for iid, fields in chars[g].items():
+            for f in fields:
+                leaves.add((g, iid, f))
+    dead = sorted('.'.join(p) for p in leaves if p not in used)
+    if dead:
+        fail('CHARACTERS', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
+    for tok in ('{{characters', '{{specials', '{{pets'):
+        if tok in html:
+            fail('CHARACTERS', f'the built index.html still contains an unresolved {tok[2:]} token')
+    if not quiet:
+        n = sum(len(f) for g in build.CHAR_GROUPS for f in chars[g].values())
+        ok('CHARACTERS', f'settings/characters.yaml · {n} settings across '
+            f'{sum(len(chars[g]) for g in build.CHAR_GROUPS)} roster ids, all live '
+            f'({n_ref} token references in src/) · save-key ID sets verified · no unresolved tokens')
+
+
 def check_regressions(idx, quiet=False):
     harn = os.path.join(HERE, 'pt3_harness.py')
     if not os.path.isfile(harn):
@@ -249,6 +330,7 @@ def run_all(idx, quiet_version=False):
     check_changelog(root, ver, quiet=quiet_version)
     check_toc(html, quiet=quiet_version)
     check_theme(root, html, quiet=quiet_version)
+    check_characters(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
     print("Publishing stays a manual step: this command never publishes.")
@@ -263,7 +345,7 @@ def selftest():
     base = tempfile.mkdtemp(prefix='relcheck_selftest_')
     caught = 0
     total = 0
-    def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None):
+    def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None):
         d = os.path.join(base, name)
         os.makedirs(os.path.join(d, 'tests'), exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w').write(html_new if html_new is not None else html)
@@ -278,6 +360,8 @@ def selftest():
         shutil.copytree(os.path.join(root, 'src'), os.path.join(d, 'src'), dirs_exist_ok=True)
         if theme_new is not None:
             open(os.path.join(d, 'settings', 'theme.yaml'), 'w').write(theme_new)
+        if chars_new is not None:
+            open(os.path.join(d, 'settings', 'characters.yaml'), 'w').write(chars_new)
         return os.path.join(d, 'tests', 'release_check.py')
 
     def expect_caught(name, script, gate):
@@ -295,9 +379,9 @@ def selftest():
     theme_src = open(os.path.join(root, 'settings', 'theme.yaml')).read()
     expect_caught('B1 truncated build (no </html>)', stage('b1', html_new=html[:half]), 'RELEASE FILE')
     expect_caught('B2 stale in-game version (GAME.version bumped, version.txt not)',
-                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R2',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
+                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R3',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
     expect_caught('B3 changelog missing the release section',
-                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R2\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
+                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R3\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
                                                    open(os.path.join(root, 'CHANGELOG.md')).read(), count=1, flags=re.M)), 'CHANGELOG')
     expect_caught('B4 corrupted [SEC] banner (ToC out of sync)',
                   stage('b4', html_new=html.replace('// [SEC-16] GAME LOOP, INPUT & BOOT', '// [SEC-16X] GAME LOOP, INPUT & BOOT', 1)), 'TOC INTEGRITY')
@@ -307,6 +391,14 @@ def selftest():
                   stage('b6', theme_new=theme_src.replace("  gold: '#d4a942'", "  gold: '#12xz45'", 1)), 'THEME')
     expect_caught('B7 dead theme setting (zzz referenced by no token)',
                   stage('b7', theme_new=theme_src.replace("  gold: '#d4a942'", "  gold: '#d4a942'\n  zzz: '#123456'", 1)), 'THEME')
+    chars_src = open(os.path.join(root, 'settings', 'characters.yaml')).read()
+    expect_caught('B8 mistyped characters setting (king base_hp quoted as text)',
+                  stage('b8', chars_new=chars_src.replace('    base_hp: 110', "    base_hp: '110'", 1)), 'CHARACTERS')
+    expect_caught('B9 dead characters setting (pets.wolf.icon referenced by no token)',
+                  stage('b9', chars_new=chars_src.replace("    name: 'Dire Wolf'", "    name: 'Dire Wolf'\n    icon: 'wolf'", 1)), 'CHARACTERS')
+    expect_caught('B10 broken {ref} inside pets.wolf.requires',
+                  stage('b10', chars_new=chars_src.replace("requires: '{characters.hero.name} Level 2'",
+                                                          "requires: '{characters.hero.nmae} Level 2'", 1)), 'CHARACTERS')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

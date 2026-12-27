@@ -25,11 +25,25 @@ resolve from it at build time.
     The PWA manifest's theme_color / background_color are regenerated from
     ink / page_bg (the build round-trips the base64 JSON and refuses to
     touch it if it cannot reproduce it byte-for-byte).
+  * Character tokens (R3) resolve from settings/characters.yaml the same
+    way — display names, role labels, icons, per-ally stats and hire
+    costs, the class specials' names and mana, and the pets' sprites,
+    stats, costs and unlock strings:
+      {{characters.king.name}}       'Oathbound Knight'   (merchant cards)
+      {{characters.king.role}}       'Knight'             (raid HUD labels)
+      {{characters.king.base_hp}}    110                  (the stat tables)
+      {{specials.king.name|upper}}   'SHIELD WALL'        (log headlines)
+      {{pets.wolf.requires}}         'Hero Level 2'  — {references} inside a
+    value resolve against the settings themselves ({characters.hero.name}
+    etc.), so a rename flows into every requirement string. IDs are the
+    permanent save keys; behavior stays in code.
   * The build FAILS LOUDLY, naming the file and the problem, if a section
     file is missing, its [SEC-xx] banner does not match the manifest, a
     token is left unresolved or misspelled, a theme setting is missing,
-    wrongly formatted, or dead (referenced by no token), or a regenerated
-    ToC range does not match the real banner line positions.
+    wrongly formatted, or dead (referenced by no token), a characters.yaml
+    setting is missing, misspelled, wrongly typed, dead or circular
+    (references chasing their own tail), or a regenerated ToC range does
+    not match the real banner line positions.
 
 AI-EDITOR STANDING DIRECTIVE: index.html is GENERATED. Never edit it by
 hand — edit the source files under src/ (and version.txt / settings), then
@@ -58,15 +72,48 @@ TOC_HEIGHT = 55          # the ToC block occupies L2-L56 — fixed height (PT3.3
 VERSION_TOKEN = '{{VERSION}}'
 VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-PT(?:-R)?\d+(?:\.\d+)?')  # PTn and PT-Rn
 
-# ── Settings layer (R2): settings/theme.yaml ──────────────────────────────
+# ── Settings layer (R2+R3): theme.yaml + characters.yaml ──────────────────
 THEME_FILE = 'settings/theme.yaml'
 THEME_GROUPS = ('colors', 'fonts')
 HEX_SETTING_RX = re.compile(r'^#[0-9a-f]{6}$')       # lowercase #rrggbb only
 FONT_SETTING_RX = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 '\-]*$")
 GROUP_RX = re.compile(r'^([a-z_]+):\s*(?:#.*)?$')
 SETTING_RX = re.compile(r"^  ([a-z0-9_]+):\s*'([^']*)'\s*(?:#.*)?$")
-TOKEN_RX = re.compile(r'\{\{theme\.(colors|fonts)\.([a-z0-9_]+)'  # kind, name
-                      r'(?:@([0-9a-fA-F]{2})|\|(rgb|url))?\}\}')   # @aa | mod
+
+# characters.yaml: three groups, each id → field → value. The ids are the
+# permanent save keys (serializeRun / PETS / SPECIALS) — the parser refuses
+# anything else. Fields are free to grow (promote a value from code by
+# adding the field + a token), but every field name must be declared in
+# CHAR_STR_FIELDS or CHAR_NUM_FIELDS here so typos fail loudly.
+CHARACTERS_FILE = 'settings/characters.yaml'
+CHAR_GROUPS = ('characters', 'specials', 'pets')
+CHAR_IDS = {
+    'characters': ('hero', 'king', 'archer', 'mage', 'engineer', 'cleric', 'necro'),
+    'specials':   ('king', 'archer', 'cleric', 'mage', 'engineer', 'necro'),
+    'pets':       ('wolf', 'golem', 'phantom'),
+}
+CHAR_STR_FIELDS = frozenset((
+    'name', 'role', 'icon', 'sprite', 'requires',       # identity & unlock text
+))
+CHAR_NUM_FIELDS = frozenset((
+    'base_hp', 'hp_per_level', 'attack_mana',           # ally stats
+    'shop_base', 'shop_unlock',                         # hire / level pricing
+    'mana',                                             # special mana cost
+    'cost', 'hp', 'hp_per_level', 'dmg', 'dmg_per_level', 'atk_cd',   # pets
+))
+NUM_RX = re.compile(r'^-?[0-9]+(?:\.[0-9]+)?$')
+CGROUP_RX = re.compile(r'^([a-z_]+):\s*(?:#.*)?$')      # group line, col 0
+CID_RX    = re.compile(r'^  ([a-z_]+):\s*(?:#.*)?$')    # id line, 2 spaces
+CFIELD_RX = re.compile(r"^    ([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)?))\s*(?:#.*)?$")
+
+# One token grammar for every settings file — 3 dotted segments:
+#   theme.<group>.<name>   (theme.yaml: colors/…, fonts/…)
+#   <group>.<id>.<field>   (characters.yaml: characters/specials/pets)
+# Modifiers: @aa (hex colors only), |rgb (hex colors), |url (fonts),
+# |upper (character text — log headlines).
+TOKEN_RX = re.compile(r'\{\{([a-z_]+(?:\.[a-z0-9_]+){2})'          # path
+                      r'(?:@([0-9a-fA-F]{2})|\|(rgb|url|upper))?\}\}')   # @aa | mod
+REF_RX = re.compile(r'\{([a-z_]+(?:\.[a-z0-9_]+){2})\}')          # {ref} in values
 MANIFEST_DATA_RX = re.compile(r'(data:application/manifest\+json;base64,)([A-Za-z0-9+/=]+)')
 
 # ── ToC frame lines (byte-exact, verified against the v26.12.26-PT3 build) ──
@@ -194,6 +241,11 @@ def fail(path, msg):
     raise BuildError(f'{path}: {msg}')
 
 
+# The combined settings tree (theme.yaml + characters.yaml), published by
+# load_settings() and walked by token_value(). Empty until the first load.
+SETTINGS = {}
+
+
 def load_version():
     vpath = os.path.join(HERE, 'version.txt')
     if not os.path.isfile(vpath):
@@ -207,8 +259,7 @@ def load_version():
 def load_theme():
     """Parse settings/theme.yaml — the strict block-YAML subset the plan's
     format uses (two-space nesting, single-quoted values, # comments).
-    R3/R4 extend this loader when characters.yaml / balance.yaml / layout.yaml
-    land; until then anything but colors:/fonts: fails loudly."""
+    R4 extends the settings family with balance.yaml / layout.yaml."""
     path = os.path.join(HERE, THEME_FILE)
     if not os.path.isfile(path):
         fail(THEME_FILE, 'missing — the theme tokens under src/ cannot resolve without it')
@@ -245,33 +296,164 @@ def load_theme():
     return theme
 
 
-def resolve_tokens(ln, path, n, theme, used):
-    """Resolve every {{theme.*}} token on one line; unknown names fail with
-    the file, line and setting name (the plan's rule)."""
-    def repl(m):
-        kind, name, alpha, mod = m.group(1), m.group(2), m.group(3), m.group(4)
-        if name not in theme[kind]:
-            fail(path, f'line {n}: theme.{kind}.{name} is not defined in {THEME_FILE} '
-                       f'— misspelled, or the setting was removed?')
-        used.add((kind, name))
-        val = theme[kind][name]
-        if kind == 'colors':
-            if alpha:
-                return val + alpha.lower()
-            if mod == 'rgb':
-                return '%d,%d,%d' % (int(val[1:3], 16), int(val[3:5], 16), int(val[5:7], 16))
-            if mod:
-                fail(path, f'line {n}: |{mod} is a font modifier — colors take @aa or |rgb')
-            return val
-        if mod == 'url':
-            return val.replace(' ', '+')
+def load_characters():
+    """Parse settings/characters.yaml — the strict 3-level block-YAML subset
+    the plan's format example uses (group / id / field at two-space steps,
+    single-quoted strings or bare numbers, # comments). Returns
+    {'characters': {...}, 'specials': {...}, 'pets': {...}} with every value
+    stored as (kind, raw): kind is 'str' or 'num', raw is the value exactly
+    as written (so numbers substitute byte-exactly). Fails loudly with the
+    file, line and setting name on anything unknown, misplaced or mistyped."""
+    path = os.path.join(HERE, CHARACTERS_FILE)
+    if not os.path.isfile(path):
+        fail(CHARACTERS_FILE, 'missing — the character tokens under src/ cannot resolve without it')
+    data, group, cid = {}, None, None
+    for n, raw in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+        if not raw.strip() or raw.lstrip().startswith('#'):
+            continue
+        if raw.startswith('      ') or raw.startswith('\t'):
+            fail(CHARACTERS_FILE, f'line {n}: unexpected deep indent {raw.strip()!r} — fields sit at exactly four spaces')
+        if not raw.startswith(' '):
+            m = CGROUP_RX.match(raw)
+            if not m or m.group(1) not in CHAR_GROUPS:
+                fail(CHARACTERS_FILE, f'line {n}: expected one of the groups '
+                                     f'{", ".join(CHAR_GROUPS)}:, got {raw.strip()!r}')
+            if m.group(1) in data:
+                fail(CHARACTERS_FILE, f'line {n}: group {m.group(1)} appears twice')
+            group, cid = m.group(1), None
+            data[group] = {}
+            continue
+        if raw.startswith('    '):
+            m = CFIELD_RX.match(raw)
+            if not m:
+                fail(CHARACTERS_FILE, f'line {n}: expected "    field: \'value\'" or "    field: number" '
+                                     f'at four spaces, got {raw.strip()!r}')
+            if cid is None:
+                fail(CHARACTERS_FILE, f'line {n}: field before any id under {group}:')
+            fname, sval, nval = m.group(1), m.group(2), m.group(3)
+            if fname in data[group][cid]:
+                fail(CHARACTERS_FILE, f'line {n}: duplicate field {group}.{cid}.{fname}')
+            if fname not in CHAR_STR_FIELDS and fname not in CHAR_NUM_FIELDS:
+                hint = 'string' if fname.endswith(('name', 'role', 'icon', 'sprite', 'requires')) else 'number'
+                fail(CHARACTERS_FILE, f'line {n}: {group}.{cid}.{fname} is not a known field — misspelled, '
+                                     f'or promoting a new setting? Declare it in build.py '
+                                     f'(CHAR_STR_FIELDS/CHAR_NUM_FIELDS) as a {hint} field first')
+            if sval is not None and fname not in CHAR_STR_FIELDS:
+                fail(CHARACTERS_FILE, f'{group}.{cid}.{fname}: {sval!r} is quoted text, but this field is a number')
+            if nval is not None and fname not in CHAR_NUM_FIELDS:
+                fail(CHARACTERS_FILE, f'{group}.{cid}.{fname}: {nval!r} is a bare number, but this field is text — quote it')
+            data[group][cid][fname] = ('str', sval) if sval is not None else ('num', nval)
+            continue
+        m = CID_RX.match(raw)
+        if not m:
+            fail(CHARACTERS_FILE, f'line {n}: expected "  id:" at two spaces, got {raw.strip()!r}')
+        iid = m.group(1)
+        if group is None:
+            fail(CHARACTERS_FILE, f'line {n}: id before any group header')
+        if iid not in CHAR_IDS[group]:
+            fail(CHARACTERS_FILE, f'line {n}: {iid!r} is not a {group} id — the ids are the permanent '
+                                 f'save keys {CHAR_IDS[group]} and never change')
+        if iid in data[group]:
+            fail(CHARACTERS_FILE, f'line {n}: {group}.{iid} appears twice')
+        cid = iid
+        data[group][cid] = {}
+    for g in CHAR_GROUPS:
+        if g not in data:
+            fail(CHARACTERS_FILE, f'no {g}: group found')
+        for iid in CHAR_IDS[g]:
+            if not data[g].get(iid):
+                fail(CHARACTERS_FILE, f'{g}.{iid} has no fields — every roster id must be present')
+    return data
+
+
+def load_settings():
+    """theme.yaml + characters.yaml → the combined settings tree the token
+    resolver walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
+    'pets': …}. theme leaves are plain strings (their group carries the
+    kind); characters leaves are (kind, raw) tuples. Also publishes the
+    tree as the module-global SETTINGS that token_value() resolves against
+    (tests/release_check.py's CHARACTERS gate uses the same entry point)."""
+    global SETTINGS
+    SETTINGS = {'theme': load_theme(), **load_characters()}
+    return SETTINGS
+
+
+def token_value(path, alpha=None, mod=None, used=None, where='', stack=None):
+    """Resolve one setting path (+ optional @aa / |rgb / |url / |upper
+    modifier) against SETTINGS. `used` collects every path touched (tokens
+    and {refs} alike feed the dead-setting check); `stack` guards against
+    circular references. Fails with the location and setting name."""
+    segs = tuple(path.split('.'))
+    if len(segs) != 3:
+        fail(where or 'settings', f'{path} is not a settings path — tokens take file.group.name / group.id.field')
+    if segs[0] not in SETTINGS:
+        fail(where or 'settings', f'{path} starts with {segs[0]!r} — the settings files are '
+                                       f'theme (theme.yaml) and {", ".join(CHAR_GROUPS)} (characters.yaml)')
+    node = SETTINGS
+    for s in segs:
+        if not isinstance(node, dict) or s not in node:
+            fail(where or 'settings', f'{path} is not defined in the settings files — '
+                                           f'misspelled, or the setting was removed?')
+        node = node[s]
+    leaf = node
+    if isinstance(leaf, tuple):
+        kind, raw = leaf
+    elif segs[0] == 'theme' and segs[1] == 'colors':
+        kind, raw = 'color', leaf
+    elif segs[0] == 'theme' and segs[1] == 'fonts':
+        kind, raw = 'font', leaf
+    else:
+        fail(where or 'settings', f'{path} does not point at a setting value')
+    if used is not None:
+        used.add(segs)
+
+    def resolve_refs(text):
+        """{characters.hero.name} inside a value resolves against SETTINGS."""
+        def repl(m):
+            ref = m.group(1)
+            if stack and ref in stack:
+                fail(where or 'settings', f'{path} → {ref} → … circular reference '
+                                               f'({" → ".join(list(stack) + [ref])})')
+            return token_value(ref, used=used, where=where,
+                               stack=(stack or set()) | {path})
+        return REF_RX.sub(repl, text)
+
+    if kind == 'num':
         if alpha or mod:
-            fail(path, f'line {n}: @{alpha}@|{mod} is a color modifier — fonts take |url or nothing')
-        return val
+            fail(where or 'settings', f'{path}: numbers take no @aa / |modifier '
+                                           f'(got {"@" + alpha if alpha else "|" + mod})')
+        return raw
+    if alpha:
+        if kind != 'color':
+            fail(where or 'settings', f'{path}: @{alpha} is a color modifier — only theme.colors.* take it')
+        return raw + alpha.lower()
+    if mod == 'rgb':
+        if kind != 'color':
+            fail(where or 'settings', f'{path}: |rgb is a color modifier — only theme.colors.* take it')
+        return '%d,%d,%d' % (int(raw[1:3], 16), int(raw[3:5], 16), int(raw[5:7], 16))
+    if mod == 'url':
+        if kind != 'font':
+            fail(where or 'settings', f'{path}: |url is a font modifier — only theme.fonts.* take it')
+        return raw.replace(' ', '+')
+    if mod == 'upper':
+        if kind not in ('str',):
+            fail(where or 'settings', f'{path}: |upper is a text modifier — character names/labels only')
+        return resolve_refs(raw).upper()
+    if kind == 'str':
+        return resolve_refs(raw)
+    return raw
+
+
+def resolve_tokens(ln, path, n, used):
+    """Resolve every {{...}} settings token on one line; unknown paths fail
+    with the file, line and setting name (the plan's rule)."""
+    def repl(m):
+        p, alpha, mod = m.group(1), m.group(2), m.group(3)
+        return token_value(p, alpha=alpha, mod=mod, used=used, where=f'{path}: line {n}')
     return TOKEN_RX.sub(repl, ln)
 
 
-def regenerate_manifest(lines, path, theme):
+def regenerate_manifest(lines, path, settings):
     """Rewrite the PWA manifest's theme_color / background_color from
     theme.yaml (ink / page_bg). No-op for files without a manifest link; a
     hard fail if the base64 JSON cannot be reproduced byte-for-byte first."""
@@ -300,16 +482,17 @@ def regenerate_manifest(lines, path, theme):
     for key, setting in (('theme_color', 'ink'), ('background_color', 'page_bg')):
         if key not in obj:
             fail(path, f'the PWA manifest has no {key} key')
-        if setting not in theme['colors']:
+        if setting not in settings['theme']['colors']:
             fail(THEME_FILE, f'colors.{setting} missing — the PWA manifest {key} is built from it')
-        obj[key] = theme['colors'][setting]
+        obj[key] = settings['theme']['colors'][setting]
     lines[i] = lines[i][:m.start(2)] + enc(obj) + lines[i][m.end(2):]
     return lines
 
 
-def read_section(sec, path, after_banner, append, ver, theme, used):
-    """Read one source file, validate it, stamp the version, resolve theme
-    tokens, inject wrappers, and re-stamp the PWA manifest colors."""
+def read_section(sec, path, after_banner, append, ver, settings, used):
+    """Read one source file, validate it, stamp the version, resolve the
+    settings tokens (theme + characters), inject wrappers, and re-stamp
+    the PWA manifest colors."""
     full = os.path.join(HERE, path)
     if not os.path.isfile(full):
         fail(path, 'source file missing')
@@ -326,21 +509,21 @@ def read_section(sec, path, after_banner, append, ver, theme, used):
         if VERSION_TOKEN in ln:
             ln = ln.replace(VERSION_TOKEN, ver)
         if '{{' in ln:      # every token opens with {{ (a lone }} is CSS keyframes)
-            ln = resolve_tokens(ln, path, n, theme, used)
+            ln = resolve_tokens(ln, path, n, used)
             if VERSION_TOKEN in ln or '{{' in ln:
-                fail(path, f'line {n}: unresolved token after version + theme stamping')
+                fail(path, f'line {n}: unresolved token after version + settings stamping')
         stamped.append(ln)
-    stamped = regenerate_manifest(stamped, path, theme)
+    stamped = regenerate_manifest(stamped, path, settings)
     return [stamped[0]] + list(after_banner) + stamped[1:] + list(append)
 
 
-def assemble(ver, theme, used):
+def assemble(ver, settings, used):
     """Assemble the full file. Returns (lines, {sec: (start,end)})."""
     if [m[0] for m in MANIFEST] != [t for t, _, _ in TOC_ROWS if t != '00']:
         raise BuildError('MANIFEST and TOC_ROWS disagree on section order — fix build.py')
     body, pos, cursor = [], {}, 2 + TOC_HEIGHT   # L1 DOCTYPE, L2-L56 ToC, body from L57
     for sec, path, after_banner, append in MANIFEST:
-        chunk = read_section(sec, path, after_banner, append, ver, theme, used)
+        chunk = read_section(sec, path, after_banner, append, ver, settings, used)
         start = cursor
         end = cursor + len(chunk) - 1
         pos[sec] = (start, end)
@@ -395,14 +578,25 @@ def main():
     verbose = '--check' in args
 
     ver = load_version()
-    theme = load_theme()
+    settings = load_settings()
     used = set()
-    lines, pos = assemble(ver, theme, used)
+    lines, pos = assemble(ver, settings, used)
     verify_banners(lines, pos)
-    dead = sorted(f'theme.{k}.{n}' for k, g in theme.items() for n in g if (k, n) not in used)
+    # the dead-setting rule: every setting in every settings file must be
+    # referenced by at least one token in src/ (or one {ref} inside another
+    # setting's value) — the R2 rule, now covering both files
+    leaves = set()
+    for g in THEME_GROUPS:
+        for name in settings['theme'][g]:
+            leaves.add(('theme', g, name))
+    for g in CHAR_GROUPS:
+        for iid, fields in settings[g].items():
+            for f in fields:
+                leaves.add((g, iid, f))
+    dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
-        raise BuildError(f'{THEME_FILE}: {", ".join(dead)} referenced by no '
-                         f'{{{{theme.*}}}} token in src/ — remove the setting or use it')
+        raise BuildError(f'settings: {", ".join(dead)} referenced by no token in src/ '
+                         f'and no {{ref}} in the settings — remove the setting or use it')
     data = ('\n'.join(lines) + '\n').encode('utf-8')
 
     if verify_ref is not None:
@@ -437,8 +631,10 @@ def main():
     print(f'BUILT index.html — {len(data):,} bytes, {len(lines)} lines, version {ver}')
     print(f'  42 sections, ToC regenerated and verified banner-for-banner '
           f'(map L0002-L{1 + TOC_HEIGHT:04d}, body L{pos["01"][0]}-L{pos["06.5"][1]})')
-    print(f'  theme: {len(theme["colors"])} colors + {len(theme["fonts"])} fonts '
-          f'from {THEME_FILE}, {sum(1 for _ in used)} settings in use')
+    n_theme = sum(len(settings['theme'][g]) for g in THEME_GROUPS)
+    n_chars = sum(len(f) for g in CHAR_GROUPS for f in settings[g].values())
+    print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}), '
+          f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:
             s, e = pos[tag]

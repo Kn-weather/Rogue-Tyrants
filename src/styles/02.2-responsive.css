@@ -72,7 +72,7 @@
     /* town: content on top, tab rail docks to the bottom like a mobile tab bar */
     #town.open{flex-direction:column;}
     .tn-rail{order:2;width:100%;height:58px;flex-direction:row;justify-content:space-between;
-      align-items:center;padding:0 6px;border-right:none;border-top:1px solid #c9a13b30;
+      align-items:center;padding:0 6px;border-right:none;border-top:1px solid {{theme.colors.gold_frame@30}};
       padding-bottom:env(safe-area-inset-bottom);gap:0;}
     .tn-rail>div:not(.tn-tab){display:none;}
     .tn-tab{width:56px;height:50px;border-radius:10px;}

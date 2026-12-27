@@ -1,25 +1,25 @@
 <!-- [SEC-02.1] THEME & BASE STYLES · CSS · root vars, stage, frame, canvas -->
   :root{
     /* antique-gold tavern palette, matched to Tavern & Tyrants */
-    --gold:#d4a942; --gold-bright:#e8c86e; --gold-soft:#f0d68a;
-    --gold-deep:#8a7220; --gold-frame:#c9a13b;
-    --bronze:#2e2418; --bronze-dark:#1c150e;
-    --ink:#09090b; --parchment:#e7d5b0; --prismatic:#e879f9;
-    --teal:#2e8a7a; --teal-bright:#4de0d0;
-    --blood:#dc2626; --ember:#f59e0b;
+    --gold:{{theme.colors.gold}}; --gold-bright:{{theme.colors.gold_bright}}; --gold-soft:{{theme.colors.gold_soft}};
+    --gold-deep:{{theme.colors.gold_deep}}; --gold-frame:{{theme.colors.gold_frame}};
+    --bronze:{{theme.colors.bronze}}; --bronze-dark:{{theme.colors.bronze_dark}};
+    --ink:{{theme.colors.ink}}; --parchment:{{theme.colors.parchment}}; --prismatic:{{theme.colors.prismatic}};
+    --teal:{{theme.colors.teal}}; --teal-bright:{{theme.colors.teal_bright}};
+    --blood:{{theme.colors.blood}}; --ember:{{theme.colors.ember}};
   }
-  html,body{height:100%;margin:0;background:#080604;overflow:hidden;
-    font-family:'Inter',system-ui,sans-serif;color:#e7dabe;
+  html,body{height:100%;margin:0;background:{{theme.colors.page_bg}};overflow:hidden;
+    font-family:'{{theme.fonts.body}}',system-ui,sans-serif;color:{{theme.colors.body_text}};
     -webkit-tap-highlight-color:transparent;user-select:none;}
-  .font-display{font-family:'Cinzel',serif;}
-  .font-mono2{font-family:'JetBrains Mono',ui-monospace,monospace;}
+  .font-display{font-family:'{{theme.fonts.display}}',serif;}
+  .font-mono2{font-family:'{{theme.fonts.mono}}',ui-monospace,monospace;}
   #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
     background:
-      repeating-linear-gradient(0deg, rgba(255,235,190,0.014) 0 26px, rgba(0,0,0,0.16) 26px 27px),
-      repeating-linear-gradient(90deg, rgba(255,235,190,0.012) 0 52px, rgba(0,0,0,0.14) 52px 54px),
+      repeating-linear-gradient(0deg, rgba(255,235,190,0.014) 0 26px, rgba({{theme.colors.black|rgb}},0.16) 26px 27px),
+      repeating-linear-gradient(90deg, rgba(255,235,190,0.012) 0 52px, rgba({{theme.colors.black|rgb}},0.14) 52px 54px),
       radial-gradient(120% 90% at 50% 0%, #26190e 0%, #120d09 55%, #070504 100%);}
   #frame{position:relative;width:min(100vw, calc(100vh * 16 / 9));height:min(100vh, calc(100vw * 9 / 16));
-    overflow:hidden;box-shadow:0 0 80px #000d, 0 0 0 1px #d4a94230;border-radius:2px;}
+    overflow:hidden;box-shadow:0 0 80px #000d, 0 0 0 1px {{theme.colors.gold@30}};border-radius:2px;}
   @media (max-aspect-ratio: 16/9){ #frame{width:100vw;height:calc(100vw*9/16);} }
   /* PT3 Android landscape: on real phone viewports (wide + short) the frame
      letterboxes at 16:9 and the page margins are thin — the menu bar docks
@@ -43,7 +43,7 @@
   .rivets{position:relative;}
   .rivets::before,.rivets::after{
     content:'';position:absolute;width:4px;height:4px;border-radius:999px;
-    background:radial-gradient(circle at 35% 30%, #f6e2a0, #a9821f 70%);
+    background:radial-gradient(circle at 35% 30%, {{theme.colors.gloss}}, {{theme.colors.gloss_deep}} 70%);
     box-shadow:0 0 3px #000a;pointer-events:none;}
   .rivets::before{top:5px;left:5px;}
   .rivets::after{top:5px;right:5px;}

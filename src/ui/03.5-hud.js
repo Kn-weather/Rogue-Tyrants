@@ -223,7 +223,7 @@ const UI = {
     const manaLow = sp && (m.mana || 0) < sp.mana;
     let abBtn = '';
     if (id === 'hero') {   // the Hero's charged attack: hold & release, no button
-      abBtn = `<div class="ph-ab hero" title="Hold click/touch — the Hero raises his blade; release to swipe. Up to +200% damage — then a ${heroChargeCd()}s cooldown (base 90s; level & boons trim it, Battle Fervor ticks it 2×).">${r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY'}</div>`;
+      abBtn = `<div class="ph-ab hero" title="Hold click/touch — the {{characters.hero.name}} raises his blade; release to swipe. Up to +200% damage — then a ${heroChargeCd()}s cooldown (base 90s; level & boons trim it, Battle Fervor ticks it 2×).">${r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY'}</div>`;
     } else if (id === 'necro') {
       abBtn = m.dead
         ? `<div class="ph-ab${(m.summonCd || 0) > 0 ? ' off' : ''}" data-psumm="1" title="Re-summon the fallen companion (30s cooldown)">${(m.summonCd || 0) > 0 ? Math.ceil(m.summonCd) + 's' : gi('paw') + ' SUMMON'}</div>`
@@ -246,9 +246,9 @@ const UI = {
         <div class="rb"><div class="rb-mp" style="transform:scaleX(${mpP})"></div></div>
       </div>
       <div class="ph-meta">
-        <span style="color:#fca5a5">${Math.ceil(hp)}</span>
-        <span style="color:#7dd3fc">${Math.round(m.mana || 0)}</span>
-        <span style="color:${isHealer ? '#4ade80' : '#fbbf24'}">${dead ? gi('skull') : stat.toFixed(0) + ' ' + statLb}</span>
+        <span style="color:{{theme.colors.wound}}">${Math.ceil(hp)}</span>
+        <span style="color:{{theme.colors.mana}}">${Math.round(m.mana || 0)}</span>
+        <span style="color:${isHealer ? '{{theme.colors.heal}}' : '{{theme.colors.coin}}'}">${dead ? gi('skull') : stat.toFixed(0) + ' ' + statLb}</span>
       </div>
       ${abBtn}
     </div>`;
@@ -331,7 +331,7 @@ const UI = {
       if (ab) {
         if (id === 'hero') {
           ab.innerHTML = r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY';
-          ab.title = `Hold click/touch — the Hero raises his blade; release to swipe. Up to +200% damage — then a ${heroChargeCd()}s cooldown (base 90s; level & boons trim it, Battle Fervor ticks it 2×).`;
+          ab.title = `Hold click/touch — the {{characters.hero.name}} raises his blade; release to swipe. Up to +200% damage — then a ${heroChargeCd()}s cooldown (base 90s; level & boons trim it, Battle Fervor ticks it 2×).`;
           ab.classList.toggle('off', r.hero.chargeCd > 0 || r.hero.dead);
         } else if (id === 'necro') {
           const mm = r.allies.necro;
@@ -368,7 +368,7 @@ const UI = {
               <span class="font-mono2 text-[10px] w-8 text-right" id="qvol-${k}">${Math.round(s[k] * 100)}%</span>
             </div>`).join('')}
         </div>
-        <div class="mt-3 pt-3" style="border-top:1px solid #c9a13b22;">
+        <div class="mt-3 pt-3" style="border-top:1px solid {{theme.colors.gold_frame@22}};">
           <div class="text-[10px] text-stone-400">${gi('scroll')} SAVE — COPY / IMPORT / EXPORT</div>
           <textarea id="qset-savestr" class="w-full mt-2 font-mono2 text-[9.5px] p-2 rounded bg-black/40 border border-zinc-700" rows="2" placeholder="save string appears here — or paste one to import"></textarea>
           <div class="flex gap-2 mt-2">

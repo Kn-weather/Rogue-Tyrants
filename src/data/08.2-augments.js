@@ -15,9 +15,9 @@ const AUGMENTS = [
   { id:'fireball', tier:'gold', name:'Crit Fireball',       desc:'Crits splash 50% damage to all foes.' },
   { id:'vamp',     tier:'gold', name:'Vampiric Essence',    desc:'Crits heal 5% of your max HP.' },
   { id:'economy',  tier:'gold', name:'Action Economy',      desc:'Allies attack 50% faster.' },
-  { id:'heartsurg',tier:'gold', name:'Heart Surge',         desc:'Cleric healing +100%, +10 shield each floor.' },
+  { id:'heartsurg',tier:'gold', name:'Heart Surge',         desc:'{{characters.cleric.role}} healing +100%, +10 shield each floor.' },
   { id:'quickened',tier:'gold', name:'Quickened Sigils',    desc:'Class ability cooldowns −25% (stacks).' },
-  { id:'necro',    tier:'gold', name:'Necromancy 101',      desc:'Wakes the Shadow Phantom — buy it at the Dungeon Merchant (needs Hero L4). Its power grows with every copy drafted.' },
+  { id:'necro',    tier:'gold', name:'Necromancy 101',      desc:'Wakes the {{pets.phantom.name}} — buy it at the Dungeon Merchant (needs {{characters.hero.name}} L4). Its power grows with every copy drafted.' },
   { id:'titan',    tier:'gold', name:'Titan\'s Might',      desc:'+4 STR (clicks hit harder).' },
   // PRISMATIC
   { id:'archfiend',tier:'pris', name:'Pact of the Archfiend',desc:'Critical multiplier +3×.' },

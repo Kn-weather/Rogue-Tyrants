@@ -40,7 +40,7 @@
     <div class="fade-in" style="max-width:560px;margin:0 auto;">
       <div class="font-display text-center" style="font-size:26px;color:var(--gold-soft);letter-spacing:.08em;">THE GUILD TAVERN</div>
       <div class="text-center text-[11px] text-stone-500 mt-1">at the mouth of the Tyrant's depths · ${GAME.version}</div>
-      <div class="mt-5 p-4 rounded-xl text-center" style="background:linear-gradient(180deg,#241a10,#151009);border:1px solid rgba(138,114,32,0.27);">
+      <div class="mt-5 p-4 rounded-xl text-center" style="background:linear-gradient(180deg,#241a10,#151009);border:1px solid rgba({{theme.colors.gold_deep|rgb}},0.27);">
         <div class="text-[13px] text-stone-300">Gold pouch: <b class="text-amber-200 font-mono2">${fmt(Meta.wallet)}</b> ·
           Renown: <b class="text-amber-200 font-mono2">${fmt(Meta.renown)}</b> · Best floor: <b class="text-red-300 font-mono2">${Meta.stats.bestFloor || 1}</b></div>
         <div class="flex flex-wrap justify-center gap-1.5 mt-3">${perksOn.map(p => `<span class="aug-chip aug-gold">${p}</span>`).join('') || '<span class="text-[11px] text-stone-500">No renown perks yet — fall heroically, then visit the Forge.</span>'}</div>
@@ -48,7 +48,7 @@
       </div>
       ${resume}
       <div class="text-center mt-6">
-        <button class="btn btn-gold" id="btn-descend" style="font-size:17px;padding:14px 38px;font-family:'Cinzel',serif;letter-spacing:.1em;">
+        <button class="btn btn-gold" id="btn-descend" style="font-size:17px;padding:14px 38px;font-family:'{{theme.fonts.display}}',serif;letter-spacing:.1em;">
           ${this._snapshot ? gi('swords') + ' RESUME THE DELVE' : gi('swords') + ' DESCEND'}</button>
         <div class="text-[11px] text-stone-500 mt-2">Runs are saved between floors. Death banks Renown &amp; part of your gold.</div>
         <button class="btn btn-ghost btn-sm mt-3" id="btn-howto">${gi('book')} How to play</button>

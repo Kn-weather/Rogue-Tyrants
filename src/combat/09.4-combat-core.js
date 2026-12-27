@@ -16,8 +16,8 @@ function heroAttack(target) {
   if (isFumble) {
     r.fumbles++; r.combo = 0;
     r.hero.stunUntil = t + Math.max(0.3, 0.9 - statMod(r.stats.CON) * 0.06) * 1000;
-    r.floats.push({ x: WORLD.heroX, y: WORLD.groundY - 60, text:'FUMBLE!', color:'#f87171', crit:false, life:0.9, vy:-30 });
-    addFloat(target.x, target.y - 66, 'd20(1)', '#fca5a5', false, 0.7, 8);
+    r.floats.push({ x: WORLD.heroX, y: WORLD.groundY - 60, text:'FUMBLE!', color:'{{theme.colors.damage}}', crit:false, life:0.9, vy:-30 });
+    addFloat(target.x, target.y - 66, 'd20(1)', '{{theme.colors.wound}}', false, 0.7, 8);
     logLine(`${gi('d20')} <b>Natural 1</b> — weapon tangled! Stunned.`, 'text-red-400');
     AudioSys.play('swing', 0.6);
     UI.hud();
@@ -55,8 +55,8 @@ function dealDamage(e, dmg, isCrit, roll, silent) {
   e.hp -= dmg; e.hurtT = 0.1;
   if (roll !== null && roll !== undefined && !silent)
     addFloat(e.x + R(-6, 6), e.y - 64, isCrit ? `${dmg}!` : String(dmg),
-      isCrit ? '#fbbf24' : '#ffffff', isCrit, 0.8, isCrit ? 13 : 10);
-  spark(e.x, e.y - 30, isCrit ? '#fbbf24' : '#e7e5e4', isCrit ? 10 : 5);
+      isCrit ? '{{theme.colors.coin}}' : '{{theme.colors.white}}', isCrit, 0.8, isCrit ? 13 : 10);
+  spark(e.x, e.y - 30, isCrit ? '{{theme.colors.coin}}' : '#e7e5e4', isCrit ? 10 : 5);
   if (e.hp <= 0) killEnemy(e);
 }
 
@@ -108,11 +108,11 @@ function floorCleared(delay) {
     const cleric = r.allies.cleric;
     const saved = cleric && cleric.lvl > 0 && !cleric.dead && cleric.hp > 0;
     if (!saved) {
-      logLine(`${gi('skull')} <b>The floor falls silent… but the Hero is dead and no Cleric stands to raise them.</b> The raid is lost.`, 'text-red-400');
+      logLine(`${gi('skull')} <b>The floor falls silent… but the {{characters.hero.name}} is dead and no {{characters.cleric.role}} stands to raise them.</b> The raid is lost.`, 'text-red-400');
       setTimeout(() => { if (Run) runEnd('death'); }, (delay || 1300) + 700);
       return;
     }
-    logLine(`${gi('heal')} <b>Floor ${r.floor} cleared.</b> The Cleric kneels by the fallen Hero — they will rise at the next floor.`, 'text-fuchsia-300');
+    logLine(`${gi('heal')} <b>Floor ${r.floor} cleared.</b> The {{characters.cleric.role}} kneels by the fallen {{characters.hero.name}} — they will rise at the next floor.`, 'text-fuchsia-300');
   } else {
     logLine(`${gi('swords')} <b>Floor ${r.floor} cleared!</b> An Eldritch Boon awaits…`, 'text-fuchsia-300');
   }
@@ -137,11 +137,11 @@ function damageHero(d) {
   if (r.hero.shield > 0) {
     const absorbed = Math.min(r.hero.shield, dmg);
     r.hero.shield -= absorbed; dmg -= absorbed;
-    addFloat(WORLD.heroX + 20, WORLD.groundY - 80, `${absorbed}`, '#7dd3fc', false, 0.7, 9, 'shield');
+    addFloat(WORLD.heroX + 20, WORLD.groundY - 80, `${absorbed}`, '{{theme.colors.mana}}', false, 0.7, 9, 'shield');
   }
   if (dmg > 0) {
     r.hero.hp -= dmg; r.hero.hurtT = 0.25; r.shake = Math.min(8, 3 + dmg / 4);
-    addFloat(WORLD.heroX + R(-4, 8), WORLD.groundY - 78, `-${dmg}`, '#f87171', false, 0.8, 11);
+    addFloat(WORLD.heroX + R(-4, 8), WORLD.groundY - 78, `-${dmg}`, '{{theme.colors.damage}}', false, 0.8, 11);
     AudioSys.play('swing', 0.5);
     UI.hurtFlash();
   }
@@ -151,9 +151,9 @@ function damageHero(d) {
     const cleric = r.allies.cleric;
     const saved = cleric && cleric.lvl > 0 && !cleric.dead && cleric.hp > 0;
     logLine(saved
-      ? `${gi('skull')} <b>THE HERO FALLS!</b> The line must hold — a living Cleric can raise them at the next floor.`
-      : `${gi('skull')} <b>THE HERO FALLS!</b> With no living Cleric, this delve is lost…`, 'text-red-400');
-    UI.toast(`${gi('skull')} The Hero has fallen${saved ? ' — protect the Cleric!' : '!'}`, 'danger');
+      ? `${gi('skull')} <b>THE {{characters.hero.name|upper}} FALLS!</b> The line must hold — a living {{characters.cleric.role}} can raise them at the next floor.`
+      : `${gi('skull')} <b>THE {{characters.hero.name|upper}} FALLS!</b> With no living {{characters.cleric.role}}, this delve is lost…`, 'text-red-400');
+    UI.toast(`${gi('skull')} The {{characters.hero.name}} has fallen${saved ? ' — protect the {{characters.cleric.role}}!' : '!'}`, 'danger');
     AudioSys.play('boss_die', 0.85);
     r.shake = 10;
   }
@@ -162,7 +162,7 @@ function healHero(amount) {
   const r = Run;
   if (r.hero.dead || r.hero.hp >= r.hero.max) return;   // PT5: the fallen stay fallen until the Cleric raises them
   r.hero.hp = Math.min(r.hero.max, r.hero.hp + amount);
-  addFloat(WORLD.heroX, WORLD.groundY - 84, `+${amount}`, '#4ade80', false, 0.8, 10);
+  addFloat(WORLD.heroX, WORLD.groundY - 84, `+${amount}`, '{{theme.colors.heal}}', false, 0.8, 10);
   UI.hud();
 }
 
@@ -196,7 +196,7 @@ function updateCoins(dt) {
         const v = c.tier.v * (c.carry ? 1 + c.carry : 1);
         r.gold += v; UI.goldPulse();
         AudioSys.play('gold', R(0.9, 1.15));
-        spark(WORLD.heroX, WORLD.groundY - 40, '#fde68a', 4);
+        spark(WORLD.heroX, WORLD.groundY - 40, '{{theme.colors.gold_glow}}', 4);
         UI.hud();
       }
     }
@@ -239,7 +239,7 @@ function updateAllies(dt) {
       shockwave(kx, WORLD.groundY - 8);
       AudioSys.play('king');
       for (const e of near) { dealDamage(e, dmg, false, null); a.king.dpsWin += dmg; }
-      logLine(`${gi('shield')} The Oathbound Knight slams — ${near.length} foe${near.length > 1 ? 's' : ''} stagger!`, 'text-stone-300');
+      logLine(`${gi('shield')} The {{characters.king.name}} slams — ${near.length} foe${near.length > 1 ? 's' : ''} stagger!`, 'text-stone-300');
     }
   }
   // Cleric — mends the most wounded member every 5s (24 mana).
@@ -289,8 +289,8 @@ function updateAllies(dt) {
       if (a.necro.cd <= 0 && a.necro.mana >= d.mana) {
         a.necro.cd = d.atkCd; a.necro.mana -= d.mana; a.necro.animT = 0; a.necro.lungeT = 0.25;
         const dmg = Math.max(1, Math.round((d.dmgB + d.dmgP * (a.necro.lvl - 1)) * c.allyDmg));
-        if (tgt === chest) { hitChest(); spark(chest.x, chest.y - 26, '#a3e635', 5); }
-        else { dealDamage(tgt, dmg, false, null); a.necro.dpsWin += dmg; spark(tgt.x, tgt.y - 26, '#a3e635', 5); }
+        if (tgt === chest) { hitChest(); spark(chest.x, chest.y - 26, '{{theme.colors.combo}}', 5); }
+        else { dealDamage(tgt, dmg, false, null); a.necro.dpsWin += dmg; spark(tgt.x, tgt.y - 26, '{{theme.colors.combo}}', 5); }
       }
     }
   }
@@ -307,7 +307,7 @@ function updateAllies(dt) {
       if (ar.src && r.allies[ar.src]) r.allies[ar.src].dpsWin += ar.dmg;   // PT4: DPS attribution
       addFloat(tgt.x, tgt.y - 70, String(ar.dmg), '#93c5fd', false, 0.6, 9);
       if (ar.spr === 'bolt') {   // sanguine splash
-        spark(tgt.x, tgt.y - 30, '#fb7185', 8);
+        spark(tgt.x, tgt.y - 30, '{{theme.colors.rose}}', 8);
         for (const e of r.enemies) {
           if (e === tgt || e.dead) continue;
           if (Math.abs(e.x - tgt.x) < 52) {
@@ -335,13 +335,13 @@ function updateAllies(dt) {
       const ix = bm.x, iy = WORLD.groundY - 10;
       r.shake = Math.max(r.shake, 5);
       shockwave(ix, iy);
-      spark(ix, iy - 20, '#fbbf24', 10);
+      spark(ix, iy - 20, '{{theme.colors.coin}}', 10);
       AudioSys.play('engi', R(0.85, 0.95));
       const rad = bm.radius || 64;
       const hit = r.enemies.filter(e => !e.dead && Math.abs(e.x - ix) < rad);
       for (const e of hit) { dealDamage(e, bm.dmg, false, null); if (bm.src && r.allies[bm.src]) r.allies[bm.src].dpsWin += bm.dmg; }
       if (bm.txChest && r.chest && !r.chest.dead) { hitChest(); hitChest(); }   // PT5: bombs crack chests open
-        logLine(`${gi('bomb')} The Gothic Grenadier's bomb blasts ${hit.length} foe${hit.length === 1 ? '' : 's'}!`, 'text-stone-300');
+        logLine(`${gi('bomb')} The {{characters.engineer.name}}'s bomb blasts ${hit.length} foe${hit.length === 1 ? '' : 's'}!`, 'text-stone-300');
     }
   }
   r.bombs = r.bombs.filter(b2 => !b2.done);
@@ -399,7 +399,7 @@ function hitChest() {
   const ch = Run.chest;
   if (!ch || ch.dead) return;
   ch.hp--; ch.hurtT = 0.12;
-  spark(ch.x, ch.y - 24, '#fde68a', 6);
+  spark(ch.x, ch.y - 24, '{{theme.colors.gold_glow}}', 6);
   if (ch.hp <= 0) {
     ch.dead = true; ch.breaking = 0.4;
     AudioSys.play('chest');
@@ -461,7 +461,7 @@ function dmResolve(enc, which) {
   const out = { roll, statVal, keen, total, dc: ch.dc, win, statLabel };
   const w = ch.win, l = ch.lose;
   if (win) {
-    if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '#fde68a', false, 1, 10); }
+    if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '{{theme.colors.gold_glow}}', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));
     if (w.buff) { Run.buffs.push({ id:w.buff, ...RUN_BUFFS[w.buff], until: now() + RUN_BUFFS[w.buff].dur * 1000 }); recalcRun(); }
     Run.dmCooldownUntil = now() + 3000;
@@ -539,7 +539,7 @@ function updateRun(dt) {
     if (m.lungeT > 0) m.lungeT -= dt;
     if (m.resLock && m.mana >= m.manaMax) {   // PT5: resurrection mana-debt repaid — healing resumes
       m.resLock = false;
-        logLine(`${gi('heal')} The Cleric's mana is whole again — healing resumes.`, 'text-emerald-300');
+        logLine(`${gi('heal')} The {{characters.cleric.role}}'s mana is whole again — healing resumes.`, 'text-emerald-300');
     }
   }
   // spawns
@@ -599,11 +599,11 @@ function spark(x, y, color, n) {
     Run.parts.push({ x, y, vx: R(-70, 70), vy: R(-120, -20), life: R(0.25, 0.55), color, r: R(1, 2.4) });
 }
 function shockwave(x, y) {
-  Run.parts.push({ x, y, ring:true, life:0.4, r:8, maxr:86, color:'#fbbf24' });
+  Run.parts.push({ x, y, ring:true, life:0.4, r:8, maxr:86, color:'{{theme.colors.coin}}' });
 }
 function healOrb(x, y) {
   for (let i = 0; i < 5; i++)
-    Run.parts.push({ x: x + R(-6, 6), y: y + R(-6, 6), healOrb:true, vx: R(20, 60), vy: R(-40, -10), life: R(0.5, 0.9), color:'#4ade80', r: R(1.5, 3) });
+    Run.parts.push({ x: x + R(-6, 6), y: y + R(-6, 6), healOrb:true, vx: R(20, 60), vy: R(-40, -10), life: R(0.5, 0.9), color:'{{theme.colors.heal}}', r: R(1.5, 3) });
 }
 
 

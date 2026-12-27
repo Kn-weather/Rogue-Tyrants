@@ -1,0 +1,149 @@
+# settings/characters.yaml — the characters-and-pets settings file
+# (restructure R3 of the v26.12.27-PT-R# plan: "characters.yaml holds
+# names, icons, sprites, stats and costs. Behavior stays in code.")
+#
+# WHO LIVES HERE: the display names, role labels, icons, per-ally stats
+# and hire costs of the raid roster, the class specials' names and mana
+# costs, and the three companions' names, sprites, costs, stats and
+# unlock requirements. Every value is the shipped v26.12.27-PT-R2 value,
+# untouched.
+#
+# THE RULES
+#   * IDs (hero, king, archer, mage, engineer, cleric, necro, wolf,
+#     golem, phantom) are the PERMANENT SAVE KEYS — never rename them.
+#     Display names and role labels may change freely.
+#   * Behavior stays in code: what an ability DOES, targeting, cooldown
+#     math (balance.yaml, R4), pet owners, pet flavor tags, and the
+#     special icons/descriptions live in src/, not here.
+#   * Text values may embed {references} to other settings by name —
+#     pets' requires strings say '{characters.hero.name} Level 2', so a
+#     hero rename flows into the merchant cards automatically.
+#   * Change a value, run `python build.py`, reload. The build fails
+#     with the file and setting name on anything misspelled, wrongly
+#     typed, dead (referenced by nothing), or circular.
+#
+# WHERE EACH FIELD FLOWS (all player-facing, all by name)
+#   characters.hero.name        → the party card label, charge tooltip, logs,
+#                                 requirement strings, how-to-play — ONE edit
+#                                 renames every hero surface (the draft's
+#                                 hero.role duplicated the name and is dropped)
+#   characters.<id>.name      → merchant hire cards, prose log lines
+#   characters.<id>.role      → raid HUD card labels + role prose (allies +
+#                               the companion slot; the hero has no role —
+#                               his card shows his name)
+#   characters.<id>.icon      → raid HUD + merchant card icons
+#   characters.<id>.base_hp / hp_per_level / attack_mana → the ally stat
+#                               tables in the run engine (recalc & combat)
+#   characters.<id>.shop_base / shop_unlock → merchant hire/level pricing
+#   specials.<id>.name        → ability buttons, tooltips, combat log
+#   specials.<id>.mana        → ability mana costs
+#   pets.<id>.name / sprite / cost / hp / hp_per_level / dmg /
+#     dmg_per_level / atk_cd / requires → the PETS table (merchant
+#     companion cards, summoning, the run engine's pet stats)
+
+characters:
+  hero:
+    name: 'Hero'
+    icon: 'swords'
+  king:
+    name: 'Oathbound Knight'
+    role: 'Knight'
+    icon: 'shield'
+    base_hp: 110
+    hp_per_level: 70
+    attack_mana: 14
+    shop_base: 240
+    shop_unlock: 70
+  archer:
+    name: 'Silverstorm Sentinel'
+    role: 'Sentinel'
+    icon: 'snowflake'
+    base_hp: 55
+    hp_per_level: 30
+    attack_mana: 8
+    shop_base: 60
+    shop_unlock: 30
+  mage:
+    name: 'Oathbreaker Seraph'
+    role: 'Seraph'
+    icon: 'wand'
+    base_hp: 48
+    hp_per_level: 26
+    attack_mana: 16
+    shop_base: 170
+    shop_unlock: 45
+  engineer:
+    name: 'Gothic Grenadier'
+    role: 'Grenadier'
+    icon: 'bomb'
+    base_hp: 62
+    hp_per_level: 34
+    attack_mana: 22
+    shop_base: 200
+    shop_unlock: 55
+  cleric:
+    name: 'Crimson Cleric'
+    role: 'Cleric'
+    icon: 'sparkle'
+    base_hp: 72
+    hp_per_level: 40
+    attack_mana: 24
+    shop_base: 130
+    shop_unlock: 25
+  # the companion slot's raid-role row (the seventh card) — stats come
+  # from the pets below, so this row is role + icon only
+  necro:
+    role: 'Pet'
+    icon: 'paw'
+
+specials:
+  king:
+    name: 'Shield Wall'
+    mana: 30
+  archer:
+    name: 'Arrow Rain'
+    mana: 30
+  cleric:
+    name: 'Mass Mend'
+    mana: 30
+  mage:
+    name: 'Arcane Nova'
+    mana: 30
+  engineer:
+    name: 'Cluster Bomb'
+    mana: 30
+  necro:
+    name: 'Companion Surge'
+    mana: 20
+
+pets:
+  wolf:
+    name: 'Dire Wolf'
+    sprite: 'wolf'
+    cost: 40
+    hp: 70
+    hp_per_level: 20
+    dmg: 12
+    dmg_per_level: 4
+    atk_cd: 1.2
+    requires: '{characters.hero.name} Level 2'
+  golem:
+    name: 'Stone Golem'
+    sprite: 'golem'
+    cost: 90
+    hp: 200
+    hp_per_level: 55
+    dmg: 7
+    dmg_per_level: 2
+    atk_cd: 2.1
+    requires: '{characters.engineer.role} Level 3'
+  phantom:
+    name: 'Shadow Phantom'
+    sprite: 'pet'
+    cost: 70
+    hp: 50
+    hp_per_level: 12
+    dmg: 7
+    dmg_per_level: 3
+    atk_cd: 1.8
+    requires: '{characters.hero.name} Level 4 + a Necromancy boon'

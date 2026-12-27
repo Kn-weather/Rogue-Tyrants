@@ -1,30 +1,30 @@
   /* [SEC-07.2] MARKET & ECONOMY · PT2 RESKIN CSS · market reskin, companion cards */
   /* ---------- PT2: market reskin (Tavern & Tyrants reference) ---------- */
-  .mkt-panel{background:linear-gradient(180deg,#0b2a3acc,#0c0a09f2);border:2px solid #38bdf855;border-radius:14px;padding:14px 16px;}
-  .mkt-panel .mp-title{display:flex;align-items:center;justify-content:space-between;font-family:'Cinzel',serif;
-    font-size:13px;letter-spacing:.08em;color:#7dd3fc;gap:8px;}
+  .mkt-panel{background:linear-gradient(180deg,#0b2a3acc,{{theme.colors.tile_ink@f2}});border:2px solid {{theme.colors.info@55}};border-radius:14px;padding:14px 16px;}
+  .mkt-panel .mp-title{display:flex;align-items:center;justify-content:space-between;font-family:'{{theme.fonts.display}}',serif;
+    font-size:13px;letter-spacing:.08em;color:{{theme.colors.mana}};gap:8px;}
   .mkt-panel .mp-title .gi{width:18px;height:18px;vertical-align:-3px;}
-  .mkt-tile{background:#0c0a09;border:1px solid #c9a13b22;border-radius:10px;padding:8px 10px;text-align:center;}
-  .mkt-tile .mt-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#a8a29e;}
-  .mkt-tile .mt-value{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;margin-top:2px;}
-  .mkt-card{background:#0c0a09;border:1px solid #c9a13b1e;border-left:3px solid #8a722077;border-radius:10px;padding:10px 12px;transition:border-color .15s;}
-  .mkt-card:hover{border-left-color:#d4a942;}
-  .mkt-card.held{border-color:#38bdf855;border-left-color:#38bdf8;}
-  .rank-badge{font-family:'JetBrains Mono',monospace;font-size:9px;padding:1px 6px;border-radius:999px;border:1px solid;flex-shrink:0;}
-  .rank-badge.top{background:#fbbf2422;border-color:#fbbf2455;color:#fcd34d;}
-  .rank-badge.mid{background:#38bdf815;border-color:#38bdf844;color:#7dd3fc;}
+  .mkt-tile{background:{{theme.colors.tile_ink}};border:1px solid {{theme.colors.gold_frame@22}};border-radius:10px;padding:8px 10px;text-align:center;}
+  .mkt-tile .mt-label{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:{{theme.colors.muted}};}
+  .mkt-tile .mt-value{font-family:'{{theme.fonts.mono}}',monospace;font-size:14px;font-weight:700;margin-top:2px;}
+  .mkt-card{background:{{theme.colors.tile_ink}};border:1px solid {{theme.colors.gold_frame@1e}};border-left:3px solid {{theme.colors.gold_deep@77}};border-radius:10px;padding:10px 12px;transition:border-color .15s;}
+  .mkt-card:hover{border-left-color:{{theme.colors.gold}};}
+  .mkt-card.held{border-color:{{theme.colors.info@55}};border-left-color:{{theme.colors.info}};}
+  .rank-badge{font-family:'{{theme.fonts.mono}}',monospace;font-size:9px;padding:1px 6px;border-radius:999px;border:1px solid;flex-shrink:0;}
+  .rank-badge.top{background:{{theme.colors.coin@22}};border-color:{{theme.colors.coin@55}};color:{{theme.colors.die_bright}};}
+  .rank-badge.mid{background:{{theme.colors.info@15}};border-color:{{theme.colors.info@44}};color:{{theme.colors.mana}};}
   .rank-badge.low{background:#27272a;border-color:#52525b;color:#a1a1aa;}
-  .mkt-wire{background:#0c0a09;border:1px solid #c9a13b22;border-radius:10px;padding:10px 12px;}
-  .mkt-wire .mw-title{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#a8a29e;margin-bottom:6px;}
-  .btn-mk-buy{background:linear-gradient(180deg,#047857,#065f46);border-color:#34d39955;color:#d1fae5;}
+  .mkt-wire{background:{{theme.colors.tile_ink}};border:1px solid {{theme.colors.gold_frame@22}};border-radius:10px;padding:10px 12px;}
+  .mkt-wire .mw-title{font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:{{theme.colors.muted}};margin-bottom:6px;}
+  .btn-mk-buy{background:linear-gradient(180deg,{{theme.colors.verdant}},{{theme.colors.verdant_deep}});border-color:{{theme.colors.verdant_bright@55}};color:{{theme.colors.verdant_text}};}
   .btn-mk-buy:hover{filter:brightness(1.15);}
-  .btn-mk-sell{background:linear-gradient(180deg,#b91c1c,#7f1d1d);border-color:#fca5a533;color:#fee2e2;}
+  .btn-mk-sell{background:linear-gradient(180deg,{{theme.colors.danger}},{{theme.colors.danger_deep}});border-color:{{theme.colors.wound@33}};color:{{theme.colors.danger_text}};}
 
   /* ---------- PT2: companion unlock cards (merchant) ---------- */
   .pet-u-card{border-radius:10px;padding:10px;background:linear-gradient(180deg,#1e2210,#12100a);border:1px solid #65a30d33;
     display:flex;flex-direction:column;gap:5px;align-items:center;text-align:center;}
-  .pet-u-card.owned{border-color:#2e8a7a66;background:linear-gradient(180deg,#0a251e,#0f0b06);}
+  .pet-u-card.owned{border-color:{{theme.colors.teal@66}};background:linear-gradient(180deg,{{theme.colors.teal_ink}},{{theme.colors.panel_deep}});}
   .pet-u-card.locked{opacity:.55;filter:grayscale(.45);}
-  .pet-u-face{width:44px;height:44px;image-rendering:pixelated;border-radius:6px;border:1px solid #8a722055;background:#0f0b06;object-fit:cover;object-position:50% 12%;}
-  .pet-u-req{font-family:'JetBrains Mono',monospace;font-size:8.5px;color:#a8a29e;line-height:1.35;}
+  .pet-u-face{width:44px;height:44px;image-rendering:pixelated;border-radius:6px;border:1px solid {{theme.colors.gold_deep@55}};background:{{theme.colors.panel_deep}};object-fit:cover;object-position:50% 12%;}
+  .pet-u-req{font-family:'{{theme.fonts.mono}}',monospace;font-size:8.5px;color:{{theme.colors.muted}};line-height:1.35;}
 
