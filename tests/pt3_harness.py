@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT0) — Chromium
+"""Regression harness for the current release (v26.12.28-PT1) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -27,12 +27,23 @@ regression test).
       re-syncs names, volatility and base prices from the definitions
       while keeping the runtime state (R0 finding 2)
   F2b a fresh market save persists RUNTIME STATE ONLY — no baked roster
+  N1  every menu-bar tab opens a peek that pauses combat — and the raid
+      state is really frozen (fingerprint identical over real time)
+  N2  sword AND DESCEND-in-peek close the peek and resume the SAME run
+      (floor/gold/kills fingerprint — the PT1.1 fix); a run-less town
+      still DESCENDs fresh
+  N3  five desktop navigation/resume cycles: state identical every cycle,
+      ONE animation loop (updateRun calls == rAF ticks), ONE damage event
+      per tap (no duplicated input listeners)
+  N4  Android landscape 915x412: menu bar visible in-run, five cycles green
+  N5  Android portrait 412x915: bar hidden by design, rail navigates,
+      raid marches unharmed
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
 """
 import json, os, sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PWTimeoutError
 
 def _default_build():
     """R1: resolve the repo root (dir with version.txt), use its index.html."""
@@ -58,7 +69,18 @@ def fresh_page(ctx):
     errs = []
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: errs.append(str(e)))
-    page.goto('file://' + os.path.abspath(BUILD))   # R1: resolve CWD-relative paths too
+    # PT1.1: wait for DOMContentLoaded, not the full load event — the game is
+    # one self-contained file whose boot runs synchronously at script end; the
+    # only external request (the Google-Fonts @import) can stall 'load' for
+    # minutes when the CDN is unreachable (the PT0 §2 boot-timeout flake class,
+    # which recurred twice this session). No assertion depends on 'load'.
+    # A 5 MB file:// navigation also very occasionally stalls past 30 s in
+    # this sandbox — an environment stall, not a game fault; PT0 §2 proved
+    # immediate retries pass. One retry (60 s), then fail loudly.
+    try:
+        page.goto('file://' + os.path.abspath(BUILD), wait_until='domcontentloaded')
+    except PWTimeoutError:
+        page.goto('file://' + os.path.abspath(BUILD), wait_until='domcontentloaded', timeout=60000)
     page.wait_for_timeout(900)
     return page, errs
 
@@ -72,7 +94,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT0' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT1' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -878,6 +900,236 @@ with sync_playwright() as p:
            w8['cardUp'] and w8['runAlive'] and w8['floor'] == 3 and not errsW7,
            str(w8))
     pageW7.close()
+
+    # ── PT1.1 N-checks: menu & run-state stability ─────────────────────
+    # Plan PT1.1: navigation must never create a second delve; opening menus
+    # pauses combat, closing restores it, run state never changes, no
+    # duplicate listeners, no duplicate loops. Fingerprints use
+    # floor/gold/kills/party/foes — NOT startedAt alone (frozen time makes
+    # startedAt blind: a fresh run stamps the same now(); that gap hid the
+    # DESCEND-in-peek run replacement this phase fixes in [SEC-16]/[SEC-05.4]).
+
+    pageN, errsN = fresh_page(ctx)
+    pageN.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.floor = 7; Run.gold = 1234; Run.kills = 42; Run.phase = 3;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        if (Run.enemies[0]) { Run.enemies[0].x = 300; Run.enemies[0].hp = 9999; }
+        Run.snapshotOk = false;
+        window.__fp = () => JSON.stringify({
+            f: Run.floor, p: Run.phase, g: Math.round(Run.gold), k: Run.kills,
+            hero: [Math.round(Run.hero.hp), Math.round(Run.hero.mana), Run.hero.dead ? 1 : 0],
+            allies: Object.values(Run.allies).map(a => [a.id, a.lvl, Math.round(a.hp), a.dead ? 1 : 0]),
+            order: Run.raid.order.slice(),
+            foes: Run.enemies.filter(e => !e.dead).map(e => [Math.round(e.x), Math.round(e.hp)]),
+        });
+        return window.__fp();
+    })()""")
+
+    # N1: every menu-bar tab opens a peek that pauses combat — and the raid
+    # is REALLY frozen: fingerprint identical over real time while peeked.
+    n1_tabs = pageN.evaluate("""(() => {
+        const per = [];
+        for (const t of ['forge', 'tavern', 'market', 'ventures', 'records']) {
+            menuTownPeek(t);
+            per.push({ tab: t, paused: UI._paused === true,
+                       peek: document.getElementById('town').classList.contains('peek'),
+                       hudHidden: document.getElementById('hud').style.display === 'none' });
+            menuPeekClose();
+        }
+        return per;
+    })()""")
+    pageN.evaluate("menuTownPeek('forge')")
+    n1_fpA = pageN.evaluate("window.__fp()")
+    pageN.wait_for_timeout(700)   # real time — foes would advance if not paused
+    n1_fpB = pageN.evaluate("window.__fp()")
+    n1_still = pageN.evaluate("UI._paused === true && document.getElementById('town').classList.contains('peek')")
+    pageN.evaluate("menuPeekClose()")
+    n1_ok = (all(t['paused'] and t['peek'] and t['hudHidden'] for t in n1_tabs)
+             and n1_still and n1_fpA == n1_fpB and not errsN)
+    record('N1 all five menu tabs peek + pause; raid state frozen while peeked',
+           n1_ok, f"tabs={n1_tabs} frozen={n1_fpA == n1_fpB} stillPeeked={n1_still}")
+
+    # N2: closing restores combat and the SAME run — sword AND DESCEND-in-peek
+    # (the rail Delve tab over a live raid — the PT1.1 bug path); a run-less
+    # town still DESCENDs fresh.
+    n2 = pageN.evaluate("""(() => {
+        const out = { fp: window.__fp() };
+        const town = document.getElementById('town');
+        const sword = document.querySelector('#menu-bar [data-mb="delve"]');
+        const railDelve = document.querySelector('.tn-tab[data-tab="descend"]');
+        menuTownPeek('records');
+        sword.click();
+        out.sword = { paused: UI._paused, peekClosed: !town.classList.contains('peek'),
+                      hudShown: document.getElementById('hud').style.display !== 'none',
+                      sameRun: window.__fp() === out.fp };
+        menuTownPeek('tavern');
+        railDelve.click();                      // exactly the user path to the trap
+        out.tab = { label: document.getElementById('btn-descend').textContent.trim(),
+                    card: document.getElementById('tn-body').textContent.includes('The raid waits behind you') };
+        document.getElementById('btn-descend').click();
+        out.descend = { paused: UI._paused, peekClosed: !town.classList.contains('peek'),
+                        hudShown: document.getElementById('hud').style.display !== 'none',
+                        sameRun: window.__fp() === out.fp };
+        runEnd('retreat');                      // bank & end → run-less town
+        UI.town('descend');
+        out.freshLabel = document.getElementById('btn-descend').textContent.trim();
+        document.getElementById('btn-descend').click();
+        out.fresh = { newRun: !!Run && !Run.endedBy && window.__fp() !== out.fp,
+                      floor1: Run && Run.floor === 1 };
+        return out;
+    })()""")
+    n2_ok = (n2['sword']['sameRun'] and not n2['sword']['paused'] and n2['sword']['peekClosed'] and n2['sword']['hudShown']
+             and n2['tab']['label'] == 'RESUME THE DELVE' and n2['tab']['card']
+             and n2['descend']['sameRun'] and not n2['descend']['paused'] and n2['descend']['peekClosed'] and n2['descend']['hudShown']
+             and n2['freshLabel'] == 'DESCEND' and n2['fresh']['newRun'] and n2['fresh']['floor1']
+             and not errsN)
+    record('N2 sword + DESCEND-in-peek resume the SAME run (fingerprint); run-less town still DESCENDs fresh',
+           n2_ok, str(n2)[:400])
+    pageN.close()
+
+    # N3: five navigation/resume cycles on desktop (the exit criteria) —
+    # state fingerprint identical every cycle, ONE animation loop, ONE damage
+    # event per tap (no duplicated input listeners).
+    pageN3, errsN3 = fresh_page(ctx)
+    pageN3.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.floor = 9; Run.gold = 555; Run.kills = 17; Run.phase = 5;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        if (Run.enemies[0]) { Run.enemies[0].x = 300; Run.enemies[0].hp = 9999; }
+        Run.snapshotOk = false;
+        window.__fp = () => JSON.stringify({
+            f: Run.floor, p: Run.phase, g: Math.round(Run.gold), k: Run.kills,
+            hero: [Math.round(Run.hero.hp), Math.round(Run.hero.mana), Run.hero.dead ? 1 : 0],
+            allies: Object.values(Run.allies).map(a => [a.id, a.lvl, Math.round(a.hp), a.dead ? 1 : 0]),
+            order: Run.raid.order.slice(),
+            foes: Run.enemies.filter(e => !e.dead).map(e => [Math.round(e.x), Math.round(e.hp)]),
+        });
+        return window.__fp();
+    })()""")
+    n3 = pageN3.evaluate("""(() => {
+        const fp0 = window.__fp();
+        const sword = document.querySelector('#menu-bar [data-mb="delve"]');
+        const railDelve = document.querySelector('.tn-tab[data-tab="descend"]');
+        const tabs = ['forge', 'tavern', 'market', 'ventures', 'records'];
+        const cycles = [];
+        for (let i = 0; i < 5; i++) {
+            menuTownPeek(tabs[i % tabs.length]);
+            if (i % 2 === 1) { railDelve.click(); document.getElementById('btn-descend').click(); }
+            else sword.click();
+            cycles.push({ i, paused: UI._paused, same: window.__fp() === fp0 });
+        }
+        return { cycles, allSame: cycles.every(c => c.same && !c.paused) };
+    })()""")
+    n3_loop = pageN3.evaluate("""(async () => {
+        const orig = window.updateRun;
+        let ur = 0, ticks = 0;
+        window.updateRun = function(dt){ ur++; return orig(dt); };
+        function tick(){ ticks++; requestAnimationFrame(tick); }
+        const h = requestAnimationFrame(tick);
+        await new Promise(r => setTimeout(r, 600));
+        window.updateRun = orig;
+        return { ur, ticks };
+    })()""")
+    n3_tap = pageN3.evaluate("""(() => {
+        Run.hero.chargeCd = 99999; Run.hero.stunUntil = 0; Run.hero.dead = false;
+        Run.clickThrottle = 0;
+        RT.dice.queue(10, 10, 10, 10, 10);
+        window.__hits = 0;
+        const orig = window.dealDamage;
+        window.dealDamage = function(){ window.__hits++; return orig.apply(this, arguments); };
+        window.__ddRestore = () => { window.dealDamage = orig; };
+        const foe = Run.enemies.find(e => !e.dead);
+        const rect = cv.getBoundingClientRect();
+        return { x: rect.left + (foe.x / 640) * rect.width,
+                 y: rect.top + ((foe.y - 40) / 360) * rect.height };
+    })()""")
+    pageN3.mouse.move(n3_tap['x'], n3_tap['y'])
+    pageN3.mouse.down(); pageN3.mouse.up()
+    n3_hits = pageN3.evaluate("window.__hits")
+    pageN3.evaluate("window.__ddRestore()")
+    n3_ratio = (n3_loop['ur'] / n3_loop['ticks']) if n3_loop['ticks'] else 0
+    n3_ok = (n3['allSame'] and len(n3['cycles']) == 5
+             and n3_loop['ur'] >= 15 and 0.7 <= n3_ratio <= 1.3
+             and n3_hits == 1 and not errsN3)
+    record('N3 five desktop nav/resume cycles: state identical, ONE loop, ONE damage per tap',
+           n3_ok, f"cycles={n3['cycles']} loop={n3_loop} ratio={n3_ratio:.2f} tapHits={n3_hits}")
+    pageN3.close()
+
+    # N4: Android landscape (915x412) — menu bar visible in-run, five
+    # navigation/resume cycles green (the Android half of the exit criteria).
+    ctxA = browser.new_context(viewport={'width': 915, 'height': 412})
+    pageA, errsA = fresh_page(ctxA)
+    pageA.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.floor = 4; Run.gold = 321; Run.kills = 9; Run.phase = 2;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        if (Run.enemies[0]) { Run.enemies[0].x = 300; Run.enemies[0].hp = 9999; }
+        Run.snapshotOk = false;
+        window.__fp = () => JSON.stringify({
+            f: Run.floor, p: Run.phase, g: Math.round(Run.gold), k: Run.kills,
+            foes: Run.enemies.filter(e => !e.dead).map(e => [Math.round(e.x), Math.round(e.hp)]),
+        });
+        return window.__fp();
+    })()""")
+    n4 = pageA.evaluate("""(() => {
+        const bar = document.getElementById('menu-bar');
+        const r = bar.getBoundingClientRect();   /* position:fixed — offsetParent is null; measure the box */
+        const barVisible = !bar.classList.contains('hidden') && r.width > 0 && r.height > 0;
+        const fp0 = window.__fp();
+        const sword = document.querySelector('#menu-bar [data-mb="delve"]');
+        const tabs = ['forge', 'tavern', 'market', 'ventures', 'records'];
+        const cycles = [];
+        for (let i = 0; i < 5; i++) {
+            menuTownPeek(tabs[i % tabs.length]);
+            sword.click();
+            cycles.push({ i, paused: UI._paused, same: window.__fp() === fp0 });
+        }
+        return { barVisible, cycles, allSame: cycles.every(c => c.same && !c.paused) };
+    })()""")
+    n4_ok = n4['barVisible'] and n4['allSame'] and len(n4['cycles']) == 5 and not errsA
+    record('N4 Android landscape 915x412: bar visible, five nav/resume cycles state-identical',
+           n4_ok, f"bar={n4['barVisible']} cycles={n4['cycles']}")
+    pageA.close(); ctxA.close()
+
+    # N5: Android portrait (412x915) — the bar hides by design (the town rail
+    # navigates); the run is unharmed and waves march.
+    ctxP = browser.new_context(viewport={'width': 412, 'height': 915})
+    pageP, errsP = fresh_page(ctxP)
+    n5 = pageP.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        // town rail navigation first (no run)
+        document.querySelector('.tn-tab[data-tab="forge"]').click();
+        const railNav = document.querySelector('.tn-tab[data-tab="forge"]').classList.contains('on');
+        startRun();
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        if (Run.enemies[0]) Run.enemies[0].x = 300;
+        const bar = document.getElementById('menu-bar');
+        return { railNav, barHidden: bar.classList.contains('hidden'),
+                 x0: Run.enemies[0] ? Run.enemies[0].x : null };
+    })()""")
+    pageP.wait_for_timeout(600)
+    n5_x1 = pageP.evaluate("Run.enemies[0] ? Run.enemies[0].x : null")
+    n5_ok = (n5['railNav'] and n5['barHidden'] and n5['x0'] is not None
+             and n5_x1 is not None and abs(n5_x1 - n5['x0']) > 2 and not errsP)
+    record('N5 Android portrait 412x915: bar hidden by design, rail navigates, raid marches unharmed',
+           n5_ok, f"railNav={n5['railNav']} barHidden={n5['barHidden']} x0={n5['x0']} x1={n5_x1}")
+    pageP.close(); ctxP.close()
 
     browser.close()
 

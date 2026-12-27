@@ -75,7 +75,7 @@ thrown away by the next build.
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings, the full
-   33-check regression suite).
+   38-check regression suite).
 
 ## What lives where
 

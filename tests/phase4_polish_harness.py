@@ -95,7 +95,10 @@ def fresh_ctx(p, w=1280, h=720):
     errs = []
     page.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     page.on('pageerror', lambda e: errs.append(str(e)))
-    page.goto(URL)
+    # PT1.1: DOMContentLoaded, not 'load' — the Google-Fonts @import can stall
+    # the load event when the CDN is unreachable (PT0 §2 flake class); the
+    # game boots synchronously at script end and no check needs 'load'.
+    page.goto(URL, wait_until='domcontentloaded')
     page.wait_for_timeout(900)
     page.evaluate("Meta.settings.tutorial = false;")
     return ctx, page, errs
@@ -165,7 +168,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT0' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT1' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────

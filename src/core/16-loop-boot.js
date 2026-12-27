@@ -161,7 +161,14 @@ document.querySelector('.tn-rail').addEventListener('click', e => {
 document.getElementById('tn-body').addEventListener('click', e => {
   const q = sel => e.target.closest(sel);
   let el;
-  if (q('#btn-descend')) return startRun(UI._snapshot || null);
+  if (q('#btn-descend')) {
+    /* PT1.1 fix: DESCEND must never replace a live raid. Reached through a
+       town peek's Delve tab it used to call startRun(null) — silently
+       destroying the running delve, floor/gold/kills unbanked. A live raid
+       always resumes (peek or no peek); only a run-less town starts a delve. */
+    if (Run && !Run.endedBy) return menuPeekClose();
+    return startRun(UI._snapshot || null);
+  }
   if (q('#btn-howto')) return UI.howto();
   if ((el = q('#abandon-run'))) {
     UI._snapshot = null; Run = null; saveGame(true);
@@ -219,6 +226,11 @@ function frame(t) {
 }
 
 /* ── boot ───────────────────────────────────────────────────────── */
+let _loopOn = false;   /* PT1.1: the frame loop starts exactly once, ever — a
+                          second boot() (test re-init, any future re-boot path)
+                          must never stack a duplicate animation loop: a second
+                          chain doubles the render+update work every frame while
+                          the shared lastT keeps the game speed looking normal */
 function boot() {
   const snapshot = loadGame();
   UI._snapshot = snapshot;
@@ -248,7 +260,7 @@ function boot() {
   UI.town();
   if (wb && wb > 0) setTimeout(() => UI.welcomeBack(wb, awayH), 400);
   else if (legacy) UI.toast(`${gi('castle')} Legacy hero detected — <b>+${fmt(legacy.renown)} Renown</b> and ${fmt(legacy.gold)} gold carried over!`, 'success');
-  requestAnimationFrame(frame);
+  if (!_loopOn) { _loopOn = true; requestAnimationFrame(frame); }   /* PT1.1: once, ever */
 }
 window.addEventListener('beforeunload', () => { Meta.lastSeen = now(); saveGame(true); });
 boot();

@@ -12,6 +12,20 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT1 (PT1.1 — menu and run-state stability): the first
+     gameplay phase of the PT1 series. Bug fixed: DESCEND inside a town
+     peek over a LIVE raid silently replaced the delve with a fresh
+     floor-1 run — floor, gold and kills unbanked; the button now
+     resumes the waiting raid and the Delve tab labels it RESUME THE
+     DELVE. Hardened: the frame loop now starts exactly once, ever (a
+     second boot() could stack a duplicate animation chain doubling
+     the render work every frame). Five permanent regressions (N1-N5)
+     fingerprint the run state — every tab peeks and pauses with the
+     raid frozen over real time, both close paths resume the SAME run,
+     five navigation/resume cycles stay state-identical on desktop and
+     Android with ONE loop and ONE damage event per tap, and portrait
+     hides the bar by design. The suite is 38 checks; the apply-note
+     file convention is retired (the registry follows the owner's tree).
      v26.12.28-PT0 (PT1.0 — baseline and regression verification): the
      first phase of the PT1 gameplay-quality series. The baseline was
      verified before any change at commit de719e8: build.py --verify

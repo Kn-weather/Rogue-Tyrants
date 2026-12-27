@@ -31,10 +31,18 @@
   tabDescend() {
     const perksOn = Object.entries(Meta.perks).filter(([k, v]) => v).map(([k]) => PERKS.find(p => p.id === k).icon + ' ' + PERKS.find(p => p.id === k).name);
     const buffs = Meta.nextRunBuffs.map(b => { const d = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || b; return `<span class="buff-chip">${d.icon} ${d.name} — ${d.desc} (first minutes)</span>`; }).join(' ');
+    /* PT1.1: a live raid behind a town peek is as resumable as a parked
+       snapshot — the Delve tab must never offer a progress-destroying fresh
+       DESCEND while the raid waits (the [SEC-16] handler resumes it). */
+    const live = !this._snapshot && Run && !Run.endedBy ? Run : null;
     const resume = this._snapshot ? `
       <div class="mt-4 p-3 rounded-lg flex items-center justify-between" style="background:#0c4a6e33;border:1px solid #0284c766;">
         <div class="text-[12px]"><b class="text-sky-300">Delve in progress</b> — resume at <b>Floor ${this._snapshot.floor}</b> with ${fmt(this._snapshot.gold)} gold.</div>
         <div class="flex gap-2"><button class="btn btn-sm" id="abandon-run">Abandon</button></div>
+      </div>`
+      : live ? `
+      <div class="mt-4 p-3 rounded-lg flex items-center justify-between" style="background:#0c4a6e33;border:1px solid #0284c766;">
+        <div class="text-[12px]"><b class="text-sky-300">The raid waits behind you</b> — resume at <b>Floor ${live.floor}</b> · Phase ${Math.min(live.phase, 10)}/10 with ${fmt(live.gold)} gold.</div>
       </div>` : '';
     return `
     <div class="fade-in" style="max-width:560px;margin:0 auto;">
@@ -49,7 +57,7 @@
       ${resume}
       <div class="text-center mt-6">
         <button class="btn btn-gold" id="btn-descend" style="font-size:17px;padding:14px 38px;font-family:'{{theme.fonts.display}}',serif;letter-spacing:.1em;">
-          ${this._snapshot ? gi('swords') + ' RESUME THE DELVE' : gi('swords') + ' DESCEND'}</button>
+          ${(this._snapshot || live) ? gi('swords') + ' RESUME THE DELVE' : gi('swords') + ' DESCEND'}</button>
         <div class="text-[11px] text-stone-500 mt-2">Runs are saved between floors. Death banks Renown &amp; part of your gold.</div>
         <button class="btn btn-ghost btn-sm mt-3" id="btn-howto">${gi('book')} How to play</button>
       </div>

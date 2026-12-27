@@ -1,0 +1,37 @@
+Paste-ready status entries for Update_Planning.doc — v26.12.28-PT1 (PT1.1)
+===============================================================================
+Companion file: tools/Docs/v26.12.28-PT1_PATCH_NOTES.md (full evidence,
+probes, and the mandatory completion report).
+
+ENTRY 1 — the PT1.1 status line (replace "Status: Reported fixed;
+verification required." under PHASE PT1.1):
+
+    Status: COMPLETE — shipped as v26.12.28-PT1 (commit a6d26bb baseline;
+    see tools/Docs/v26.12.28-PT1_PATCH_NOTES.md). Verification found one
+    real bug in the class this phase targets: DESCEND inside a town peek
+    (via the visible town rail's Delve tab) silently REPLACED a live raid
+    with a fresh floor-1 delve — floor/gold/kills unbanked. The PT2-era fix
+    had cured the frozen second delve, not the replacement; the old R1
+    regression could not see it (startedAt under frozen time is blind — a
+    fresh run stamps the same now()). Fixed: DESCEND now resumes a live
+    raid, and the Delve tab labels it RESUME THE DELVE with a waiting-raid
+    card. Also hardened: boot() can no longer stack a duplicate animation
+    chain (measured 2.00x updateRun-per-frame before the guard, 1.00 after).
+    Five permanent regressions (N1-N5, suite now 38 checks) fingerprint the
+    run state (never startedAt alone): all five tabs peek+pause with the
+    raid frozen over real time, both close paths resume the same run by
+    fingerprint, five navigation/resume cycles stay state-identical on
+    desktop (1280x720) and Android (915x412 landscape, five cycles; 412x915
+    portrait bar hidden by design) with ONE loop and ONE damage event per
+    tap. The menu is RETAINED per the plan's decision rule — it passed
+    testing. Manual owner check remaining: five cycles by hand on the
+    physical reference phone + desktop browser. Next: PT1.2 (not authorized
+    until approval).
+
+ENTRY 2 — the phase-overview table row (if you keep the table current):
+
+    PT1.1   Menu and run-state stability    Critical    COMPLETE (v26.12.28-PT1)
+
+ENTRY 3 — the series status line (top of the plan section):
+
+    Status: PT1.1 complete | Next: PT1.2 — charged attack responsiveness (pending approval) | Live: v26.12.28-PT1

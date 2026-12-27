@@ -794,7 +794,6 @@ REPO_TREE = [
     ('AI-EDITOR-STANDING-DIRECTIVE.md', 'file', 'the standing rule: edit src/+settings/, rebuild'),
     ('CHANGELOG.md', 'file', 'every version documented, newest first'),
     ('README.md', 'file', 'the repo front page — game, tech, build, versioning'),
-    ('APPLY-THIS-UPDATE.txt', 'file', 'apply instructions from the last update bundle'),
     ('grove-map.webp', 'file', 'the Grove Map world-map art (source in tools/Map)'),
     ('index OG.html', 'file', 'the original pre-restructure build, kept for reference'),
     ('apple-touch-icon.png', 'file', 'PWA icon — the iOS home-screen touch icon'),
@@ -868,7 +867,7 @@ REPO_TREE = [
     # tests/ — the gate, the harnesses, the build history
     ('tests/', 'dir', 'the release gate, the harnesses, the build history'),
     ('tests/release_check.py', 'file', 'the release gate — 9 checks, never publishes'),
-    ('tests/pt3_harness.py', 'file', 'the 33-check regression suite (current release)'),
+    ('tests/pt3_harness.py', 'file', 'the 38-check regression suite (current release)'),
     ('tests/phase4_polish_harness.py', 'file', 'the polish harness — S0-S6 checks'),
     ('tests/pt1_harness.py', 'file', 'historical 12-check suite (pinned v26.12.26-PT1)'),
     ('tests/pt2_harness.py', 'file', 'historical 21-check suite (pinned v26.12.26-PT2)'),
@@ -916,6 +915,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.27-PT-R4.html', 'file', 'the v26.12.27-PT-R4 build, backed up'),
     ('tools/Backups/index_v26.12.27-PT-R5.html', 'file', 'the v26.12.27-PT-R5 build, backed up (R6)'),
     ('tools/Backups/index_v26.12.27-PT-R6.html', 'file', 'the v26.12.27-PT-R6 build, backed up (PT0)'),
+    ('tools/Backups/index_v26.12.28-PT0.html', 'file', 'the v26.12.28-PT0 build, backed up (PT1)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -962,8 +962,10 @@ REPO_TREE = [
     ('tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx', 'file', 'the after-update summary audit report'),
     ('tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report_preview.pdf', 'file', 'the audit report, pdf preview'),
     ('tools/Docs/v26.12.27-PT-R6_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
-    ('tools/Docs/v26.12.28-PT0_PATCH_NOTES.md', 'file', 'v26.12.28-PT0 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT0_PATCH_NOTES.md', 'file', 'v26.12.28-PT0 patch notes'),
     ('tools/Docs/v26.12.28-PT0_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
+    ('tools/Docs/v26.12.28-PT1_PATCH_NOTES.md', 'file', 'v26.12.28-PT1 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT1_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -1000,6 +1002,8 @@ REPO_TREE = [
     ('version/v26.12.27-PT-R6/index.html', 'file', 'the v26.12.27-PT-R6 release, archived'),
     ('version/v26.12.28-PT0/', 'dir', 'the v26.12.28-PT0 archive'),
     ('version/v26.12.28-PT0/index.html', 'file', 'the v26.12.28-PT0 release, archived'),
+    ('version/v26.12.28-PT1/', 'dir', 'the v26.12.28-PT1 archive'),
+    ('version/v26.12.28-PT1/index.html', 'file', 'the v26.12.28-PT1 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
