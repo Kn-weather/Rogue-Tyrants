@@ -12,6 +12,20 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.27-PT-R4 (restructure R4 — balance and layout): the shared
+     balance numbers now live in settings/balance.yaml (ability cooldowns,
+     the charge attack, shop curve, hero/crit stats, pet swap cooldowns,
+     the golden d20 and DM first timers, offline, renown, market, ventures)
+     and the stage plan in settings/layout.yaml (stage size, the ZONES
+     screen plan, WORLD actor anchors, raid slots, the HUD CSS anchors) —
+     src/ references them by name through balance./layout. build tokens.
+     The two approved R0 save findings land here: pending tavern buffs
+     persist as ids and resolve from TOWN_BUFFS (F1), and the fighter
+     market save stores runtime state only — names, volatility and base
+     prices re-sync from the definitions, the six base prices now a
+     balance.yaml setting (F2). No balance, layout, art or visual changes:
+     every value is the shipped R3 value; the built game is the R3 game
+     apart from this header, the version stamps and those two save fixes.
      v26.12.27-PT-R3 (restructure R3 — characters and pets): the roster now
      lives in settings/characters.yaml — display names, role labels, icons,
      per-ally stats and hire costs, the class specials' names and mana, and

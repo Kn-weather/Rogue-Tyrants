@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.27-PT-R3 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.27-PT-R4 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0155  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0156-L0208  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0209-L0289  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0290-L0343  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0344-L0476  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0477-L0555  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0556-L0562  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0563-L0576  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0577-L0616  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0617-L0646  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0647-L0777  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0778-L0824  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0825-L0859  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0860-L0863  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0864-L0941  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L0942-L0950  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L0951-L0970  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L0971-L1024  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1025-L1074  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1075-L1124  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1125-L1155  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1156-L1168  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1169-L1218  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1219-L1372  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1373-L1906  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L1907-L1968  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L1969-L2577  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2578-L3199  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3200-L3683  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L3684-L3700  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L3701-L3755  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L3756-L3866  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L3867-L3915  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L3916-L3948  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L3949-L4034  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4035-L4238  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4239-L4329  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4330-L4357  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4358-L4519  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4520-L4611  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L4612-L4862  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L4863-L4868  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0169  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0170-L0222  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0223-L0303  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0304-L0357  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0358-L0490  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0491-L0569  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0570-L0576  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0577-L0590  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0591-L0630  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0631-L0660  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0661-L0791  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0792-L0838  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0839-L0873  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L0874-L0877  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L0878-L0955  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L0956-L0964  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L0965-L0984  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L0985-L1038  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1039-L1088  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1089-L1148  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1149-L1179  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1180-L1197  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1198-L1247  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1248-L1401  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1402-L1935  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L1936-L1997  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L1998-L2606  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2607-L3228  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3229-L3712  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L3713-L3729  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L3730-L3784  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L3785-L3895  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L3896-L3944  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L3945-L3977  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L3978-L4063  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4064-L4265  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4266-L4356  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4357-L4384  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4385-L4546  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L4547-L4652  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L4653-L4908  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L4909-L4914  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,21 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.27-PT-R3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.27-PT-R4 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.27-PT-R4 (restructure R4 — balance and layout): the shared
+     balance numbers now live in settings/balance.yaml (ability cooldowns,
+     the charge attack, shop curve, hero/crit stats, pet swap cooldowns,
+     the golden d20 and DM first timers, offline, renown, market, ventures)
+     and the stage plan in settings/layout.yaml (stage size, the ZONES
+     screen plan, WORLD actor anchors, raid slots, the HUD CSS anchors) —
+     src/ references them by name through balance./layout. build tokens.
+     The two approved R0 save findings land here: pending tavern buffs
+     persist as ids and resolve from TOWN_BUFFS (F1), and the fighter
+     market save stores runtime state only — names, volatility and base
+     prices re-sync from the definitions, the six base prices now a
+     balance.yaml setting (F2). No balance, layout, art or visual changes:
+     every value is the shipped R3 value; the built game is the R3 game
+     apart from this header, the version stamps and those two save fixes.
      v26.12.27-PT-R3 (restructure R3 — characters and pets): the roster now
      lives in settings/characters.yaml — display names, role labels, icons,
      per-ally stats and hire costs, the class specials' names and mana, and
@@ -864,7 +878,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.27-PT-R3
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.27-PT-R4
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -874,7 +888,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.27-PT-R3',
+  version: 'v26.12.27-PT-R4',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1108,6 +1122,16 @@ const RUN_BUFFS = {
   insight: { name:'Runic Insight',  icon:gi('crystal'),   desc:'+1 crit range',      critPlus:1,   dur:30 },
   fervor:  { name:'Battle Fervor',  icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:45 },
 };
+/* R4 (F1): the tavern's next-run buffs — Meta.nextRunBuffs stores these
+   IDS only; the town preview and the run start resolve the live definitions
+   here, so editing a magnitude or duration reaches every pending buff
+   (old saves carrying full buff objects are matched on id). */
+const TOWN_BUFFS = {
+  frenzy: { id:'frenzy', name:'Slots Frenzy', icon:gi('flame'), desc:'+50% click damage', dmgMult:1.5, dur:120 },
+  lucky:  { id:'lucky',  name:'Keeper\'s Respect', icon:gi('clover'), desc:'+1 crit range', critPlus:1, dur:180 },
+  hymn:   { id:'hymn',   name:'Battle Hymn', icon:gi('banjo'), desc:'+35% ally attack speed', allySpeed:1.35, dur:150 },
+  fervor: { id:'fervor', name:'Battle Fervor', icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:150 },
+};
 const CURSES = {
   wary:   { name:'Wary Foes',   icon:gi('angry'), desc:'foes hit +20% harder', foeDmg:1.2, dur:45 },
   sapped: { name:'Sapped',      icon:gi('brokenheart'), desc:'−20% click damage', dmgMult:0.8, dur:45 },
@@ -1165,6 +1189,11 @@ const FIGHTERS = [
 ];
 const MARKET_TICK = 4;        // seconds between price ticks
 const MARKET_BOUT = 42;       // seconds between bouts
+/* R4 (F2): the six base prices live in settings (balance.market.base_prices).
+   The market save stores RUNTIME STATE ONLY keyed by fighter id — names,
+   volatility and base prices always re-sync from these definitions on load. */
+const MARKET_BASE = { bosun: 140, mags: 95, sister: 110, gorm: 160, petra: 85, rattson: 220 };
+const FDEF = {}; FIGHTERS.forEach(f => FDEF[f.id] = { name: f.name, vol: f.vol, base: MARKET_BASE[f.id] });
 
 // [SEC-10] AUDIO ENGINE · JS · WebAudio SFX + music
 /* ═══════════ AUDIO ENGINE ═══════════ */
@@ -1418,7 +1447,7 @@ function newRun(opts) {
        Defaults: 1 pet · 2 knight · 3 hero · 4 archer · 5 mage · 6 engineer · 7 healer. */
     raid: { order: [null, null, 'hero', null, null, null, null], petType: null, petSwapCd: 0, petsUnlocked: {} },   /* PT2: companions are bought, not granted */
     enemies: [], queue: [], coins: [], arrows: [], bombs: [], parts: [], floats: [],
-    chest: null, gd20: null, gd20Next: now() + 25000,
+    chest: null, gd20: null, gd20Next: now() + 25 * 1000,
     buffs: [], dmTimer: 42, dmCooldownUntil: 0,
     bossBar: null, shake: 0, snapshotOk: true, startedAt: now(), endedBy: null,
     phaseKills: 0, phaseTarget: 0, nextBuffQueue: (opts && opts.nextBuffs) || [],
@@ -2452,7 +2481,7 @@ function runEnd(reason) {
   AudioSys.play(reason === 'death' ? 'boss_die' : 'upgrade', 0.8);
   AudioSys.music('music_menu');
   const floors = r.floor - (reason === 'death' ? 1 : 0);
-  const renownGain = Math.round((3 + 2 * Math.max(0, r.floor - 1) + r.bossKills) * (Meta.perks.mastery ? 1.5 : 1));
+  const renownGain = Math.round((3 + 2 * Math.max(0, r.floor - 1) + r.bossKills) * (Meta.perks.mastery ? 1 + 0.5 : 1));
   const keepPct = reason === 'retreat' || Meta.perks.vault ? 1 : 0.4;
   const walletGain = Math.round(r.gold * keepPct + 25 * Math.max(0, r.floor - 1));
   Meta.renown += renownGain; Meta.wallet += walletGain;
@@ -3978,7 +4007,7 @@ const UI = {
 
   tabDescend() {
     const perksOn = Object.entries(Meta.perks).filter(([k, v]) => v).map(([k]) => PERKS.find(p => p.id === k).icon + ' ' + PERKS.find(p => p.id === k).name);
-    const buffs = Meta.nextRunBuffs.map(b => `<span class="buff-chip">${b.icon} ${b.name} — ${b.desc} (first minutes)</span>`).join(' ');
+    const buffs = Meta.nextRunBuffs.map(b => { const d = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || b; return `<span class="buff-chip">${d.icon} ${d.name} — ${d.desc} (first minutes)</span>`; }).join(' ');
     const resume = this._snapshot ? `
       <div class="mt-4 p-3 rounded-lg flex items-center justify-between" style="background:#0c4a6e33;border:1px solid #0284c766;">
         <div class="text-[12px]"><b class="text-sky-300">Delve in progress</b> — resume at <b>Floor ${this._snapshot.floor}</b> with ${fmt(this._snapshot.gold)} gold.</div>
@@ -4225,15 +4254,13 @@ const UI = {
     };
   },
   grantTownBuff(id) {
-    const defs = {
-      frenzy: { id, name:'Slots Frenzy', icon:gi('flame'), desc:'+50% click damage', dmgMult:1.5, dur:120 },
-      lucky:  { id, name:'Keeper\'s Respect', icon:gi('clover'), desc:'+1 crit range', critPlus:1, dur:180 },
-      hymn:   { id, name:'Battle Hymn', icon:gi('banjo'), desc:'+35% ally attack speed', allySpeed:1.35, dur:150 },
-      fervor: { id, name:'Battle Fervor', icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:150 },
-    };
-    if (Meta.nextRunBuffs.some(b => b.id === id)) return;
-    Meta.nextRunBuffs.push(defs[id]);
-    this.toast(`Next delve: <b>${defs[id].name}</b> — ${defs[id].desc}`, 'success');
+    /* R4 (F1): pending tavern buffs persist as IDS ONLY — the definitions
+       live in TOWN_BUFFS ([SEC-06.3]) and the run start resolves them, so
+       a save can never carry stale magnitudes forward. */
+    const has = b => (typeof b === 'string' ? b : b.id) === id;   // old-format objects honored by id
+    if (Meta.nextRunBuffs.some(has)) return;
+    Meta.nextRunBuffs.push(id);
+    this.toast(`Next delve: <b>${TOWN_BUFFS[id].name}</b> — ${TOWN_BUFFS[id].desc}`, 'success');
   },
 
   // [SEC-07.5] MARKET & ECONOMY · JS MARKET TAB · fighter market tab + ledger
@@ -4272,7 +4299,7 @@ const UI = {
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="font-bold text-[12px] text-stone-100 truncate">${f.name}</span>
+            <span class="font-bold text-[12px] text-stone-100 truncate">${FDEF[f.id].name}</span>
             <span class="rank-badge ${badge}">#${rank}</span>
             ${f.streak > 1 ? `<span class="text-[9px] font-bold flex items-center" style="color:#f87171;">${gi('flame', 'gi-12')}${f.streak}</span>` : ''}
           </div>
@@ -4519,16 +4546,30 @@ const UI = {
 
 // [SEC-15] RUN SERVICES · JS · market sim, combat log, coach
 /* ── market sim (ticks in town AND during runs) ─────────────────── */
+function mkMarketState(id) {   // R4 (F2): runtime state only — defs resolve through FDEF
+  return { id, price: MARKET_BASE[id], hist: [MARKET_BASE[id]], wins: 0, losses: 0, streak: 0, owned: 0 };
+}
 function ensureMarket() {
+  const t = now();
   if (!Meta.market || !Meta.market.fighters) {
-    const t = now();
     Meta.market = {
-      fighters: FIGHTERS.map((f, i) => ({
-        ...f, price: [140, 95, 110, 160, 85, 220][i], base: [140, 95, 110, 160, 85, 220][i],
-        hist: [[140, 95, 110, 160, 85, 220][i]], wins: 0, losses: 0, streak: 0, owned: 0,
-      })),
+      fighters: FIGHTERS.map(f => mkMarketState(f.id)),
       nextBoutAt: t + MARKET_BOUT * 1000, tick: 0, log: ['Market opens. The pit bell rings.'],
     };
+  } else {
+    /* R4 (F2): old saves carry the whole roster baked in — re-sync names,
+       volatility and base prices from the definitions; keep the runtime
+       state (price, history, wins, losses, streak, owned) keyed by id. */
+    const saved = {};
+    for (const f of Meta.market.fighters) saved[f.id] = f;
+    Meta.market.fighters = FIGHTERS.map(f => {
+      const s = saved[f.id];
+      if (!s) return mkMarketState(f.id);
+      return { id: f.id,
+               price: (typeof s.price === 'number' && s.price > 0) ? s.price : MARKET_BASE[f.id],
+               hist: (Array.isArray(s.hist) && s.hist.length) ? s.hist : [MARKET_BASE[f.id]],
+               wins: s.wins || 0, losses: s.losses || 0, streak: s.streak || 0, owned: s.owned || 0 };
+    });
   }
   return Meta.market;
 }
@@ -4539,8 +4580,8 @@ function marketTick(dt) {
   if (marketAcc < MARKET_TICK) return;
   marketAcc = 0;
   for (const f of m.fighters) {
-    const drift = (f.base - f.price) * 0.03;
-    const noise = f.price * (rnd() - 0.5) * 2 * f.vol;
+    const drift = (FDEF[f.id].base - f.price) * 0.03;
+    const noise = f.price * (rnd() - 0.5) * 2 * FDEF[f.id].vol;
     f.price = Math.max(4, Math.round(f.price + noise + drift));
     f.hist.push(f.price); if (f.hist.length > 40) f.hist.shift();
   }
@@ -4563,10 +4604,10 @@ function marketTick(dt) {
           Meta.stats.totalGold += purse; UI.townHeader(); }
       }
     }
-    m.log.unshift(`<b>${winner.name}</b> beats ${loser.name}${purseNote}`);
+    m.log.unshift(`<b>${FDEF[winner.id].name}</b> beats ${FDEF[loser.id].name}${purseNote}`);
     m.log = m.log.slice(0, 6);
     if (UI._lastTownTab === 'market') UI.renderTab('market');
-    else if (Run && purseNote) logLine(`${gi('chart')} Market wire: <b>${winner.name}</b> beats ${loser.name}${purseNote}`, 'text-stone-400');
+    else if (Run && purseNote) logLine(`${gi('chart')} Market wire: <b>${FDEF[winner.id].name}</b> beats ${FDEF[loser.id].name}${purseNote}`, 'text-stone-400');
   }
 }
 
@@ -4626,7 +4667,12 @@ function startRun(snapshot) {
                             alive, saveGame would resurrect the old delve from
                             UI._snapshot after this new run ends */
   if (!snapshot) {
-    for (const b of Meta.nextRunBuffs) Run.buffs.push({ ...b, until: now() + b.dur * 1000 });
+    /* R4 (F1): resolve pending tavern buffs from the live definitions —
+       the save carries ids only; old-format objects are matched on id */
+    for (const b of Meta.nextRunBuffs) {
+      const def = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || (typeof b === 'object' && b ? b : null);
+      if (def) Run.buffs.push({ ...def, until: now() + def.dur * 1000 });
+    }
     Meta.nextRunBuffs = [];
     recalcRun();
     logLine(`${gi('swords')} <b>You descend into Floor 1.</b> Click the foes — roll the d20!`, 'text-sky-300');

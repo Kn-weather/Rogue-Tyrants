@@ -5,7 +5,9 @@ plan: "edit source and settings files and rebuild, never index.html
 directly." R2 (v26.12.27-PT-R2) made the settings half real:
 fonts and colors now live in `settings/theme.yaml`. R3
 (v26.12.27-PT-R3) added the roster: names, role labels, icons, stats,
-costs and pets now live in `settings/characters.yaml`.*
+costs and pets now live in `settings/characters.yaml`. R4
+(v26.12.27-PT-R4) added the numbers and the stage plan: shared balance
+values live in `settings/balance.yaml`, positions in `settings/layout.yaml`.*
 
 ## The one rule
 
@@ -39,12 +41,28 @@ thrown away by the next build.
      `requires: '{characters.hero.name} Level 2'` — so one rename flows
      into menus, tooltips and logs. IDs are the PERMANENT SAVE KEYS:
      rename display names freely, never the ids. The release gate's
-     CHARACTERS check enforces all of this. balance.yaml / layout.yaml
-     land in R4.
+     CHARACTERS check enforces all of this.
+   - balance numbers → **`settings/balance.yaml`** (R4). Cooldowns
+     (`{{balance.cooldowns.base}}` — one edit moves every class ability AND
+     the hero charge), the charge-attack curve, the merchant curve and CHA
+     discount, hero/crit stats, the combo window, pet swap/re-summon
+     cooldowns, the golden d20 and DM first timers, offline, renown and the
+     market block (tick, bouts, purses, drift, the six fighter base prices
+     — `{{balance.market.base_prices}}`). Formulas stay in code; numbers go
+     bare (a quoted number fails the build), array/object literals stay
+     quoted strings.
+   - stage positions → **`settings/layout.yaml`** (R4). The canvas space
+     (`{{layout.stage.w}}`), the ZONES screen plan, the WORLD actor anchors,
+     the raid slot map (`{{layout.raid_slots.x}}`, the foe stop offset,
+     default slots) and the HUD CSS anchors (`{{layout.hud.banners_top}}`,
+     the party tray, toasts, the menu bar's width and hide margin, the
+     phone-tier log width). Responsive tiers that deliberately differ (40 px
+     bar, 132 px log, 28% toasts) stay in the stylesheets.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
-   theme settings, character settings, the full 29-check regression suite).
+   theme settings, character settings, balance + layout settings, the full
+   33-check regression suite).
 
 ## What lives where
 
@@ -54,6 +72,8 @@ thrown away by the next build.
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
+| `settings/balance.yaml` | Shared numbers (R4) — 38 settings across 13 groups: cooldowns, charge attack, shop, hero, crit, pets, offline, renown, market, ventures |
+| `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
 | `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py`, test saves |
@@ -71,8 +91,10 @@ thrown away by the next build.
   `## [version]` section in `CHANGELOG.md`. Then rebuild.
 - Never weaken or skip a test. Historical suites (pt1/pt2) are pinned to
   their archived builds under `version/` and stay runnable.
-- Save keys (`critical_elements_rogue_v1`, ally/pet/perk IDs) are permanent —
-  never rename them.
+- Save keys (`critical_elements_rogue_v1`, ally/pet/perk/market fighter IDs)
+  are permanent — never rename them. Pending tavern buffs persist as ids and
+  the market save stores runtime state only (R4, F1/F2): definitions live in
+  code/settings and resolve on load — never bake values into a save.
 
 *(R5 will add `AI_GUIDE.md` — the one-page "which file to open for which
 task" map. This directive remains the standing rule.)*

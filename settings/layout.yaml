@@ -1,0 +1,41 @@
+# settings/layout.yaml — positions (restructure R4, v26.12.27-PT-R4)
+#
+# The single home for the stage plan: the 640x360 canvas coordinate space,
+# the ZONES screen-plan constants, the WORLD actor anchors, the raid slot
+# map, and the HUD CSS anchors the PT3.1/PT3.2 passes moved repeatedly.
+# Source files under src/ reference these BY NAME through build tokens
+# ({{layout.stage.w}}, {{layout.zones.floor_line}}, {{layout.hud.banners_top}}
+# etc.) and build.py stamps the values in. Every value is the shipped
+# v26.12.27-PT-R3 value, untouched.
+#
+# Note: ZONES is the measured screen plan carried as a constant ([SEC-09.2]'s
+# PT3 map) — the live actor positions all read WORLD, SLOT_X and DEF_SLOT,
+# so world/raid_slots are the settings that move things on screen.
+
+stage:                         # the canvas coordinate space [SEC-03.4], [SEC-12], [SEC-16]
+  w: 640
+  h: 360
+zones:                         # ZONES const, [SEC-09.2] — the documented screen plan
+  floor_line: 192              # Raid HUD zone starts below it
+  ground_top: 202              # foes and bosses stand here
+  ground_y: 216                # feet in the band art (WORLD.groundY reads this too)
+  ceiling: '[64, 48, 48, 48, 48, 48]'   # Sunless Gate, then bands 1-5
+  roof: 0                      # Raid info frame zone: 0-48
+world:                         # WORLD const, [SEC-09.2]
+  enemy_y: 202
+  boss_y: 202
+  chest_y: 188
+  spawn_x: 660
+  hero_x_default: 128          # slot fallback until syncHeroX() places the hero
+raid_slots:                    # [SEC-09.2] — the array is authoritative (42px spacing is its structure)
+  x: '[266, 224, 182, 140, 98, 56, 14]'   # slot 1 (front) to slot 7 (back)
+  foe_stop_offset: 44          # foes stop 44 px right of a slot member
+  defaults: '{ necro: 0, king: 1, hero: 2, archer: 3, mage: 4, engineer: 5, cleric: 6 }'
+hud:                           # CSS anchors, [SEC-03.x], [SEC-02.2], [SEC-05.1], [SEC-05.2]
+  info_cards_top: '0.6%'       # docked in the black roof band (PT3.2)
+  party_tray_top: '62%'        # fills the under-floor band
+  banners_top: '20%'           # boss / zone-cleared banners on the wall
+  toasts_top: '24%'
+  menu_bar_width_px: 46        # 40 on the short landscape tiers (tier override stays in CSS)
+  menu_bar_min_margin_px: 54   # bar hides below this left margin (portrait)
+  combat_log_px: 150           # the <=480px-tall tier; 132 on the <=400 tier stays in CSS

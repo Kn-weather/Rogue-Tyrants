@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.27-PT-R2) — Chromium
+"""Regression harness for the current release (v26.12.27-PT-R4) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -19,6 +19,14 @@ regression test).
   W7  import while parked still replaces the delve — and the pre-import
       backup preserves the parked run byte-for-byte
   W8  Restore Backup revives the parked delve (card back up, persists)
+  F1a old-format pending tavern buff resolves from the live TOWN_BUFFS
+      definitions — stale saved names/magnitudes never win (R0 finding 1)
+  F1b a granted tavern buff persists as an ID, previews by name, and
+      applies on the next delve with the definition's live values
+  F2a an old-format market save (roster baked in, tampered names/bases)
+      re-syncs names, volatility and base prices from the definitions
+      while keeping the runtime state (R0 finding 2)
+  F2b a fresh market save persists RUNTIME STATE ONLY — no baked roster
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -64,7 +72,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.27-PT-R3' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.27-PT-R4' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -454,6 +462,13 @@ with sync_playwright() as p:
     record('R3 chest: survives phase turn; Cluster Bomb cracks a lone chest',
            okr3, f"survived={r3['survived']} bomb={r3['bombThrown']} after={r3b}")
 
+    # R4: the early T/R pages above keep their rAF + autosave loops running
+    # against this shared context — under load they steal R3b's 8-second
+    # real-time window (it passes deterministically with the field clear).
+    # page.close() does not fire beforeunload, so no ghost saves happen.
+    for _pg in list(ctx.pages):
+        _pg.close()
+
     # R3b: pet + grenadier auto-crack a surviving chest in real time
     page8, errsR3b = fresh_page(ctx)
     page8.evaluate("""(() => {
@@ -617,6 +632,7 @@ with sync_playwright() as p:
     record('P0-d DM dice callback resolves (forced nat-20 → SUCCESS, no freeze)',
            okp0d, f"setUp={p0d} resolved={p0d2}")
 
+
     # ── PT3 suite preamble ─────────────────────────────────────────────
     # The PT1/PT2 pages above keep running their 10-second autosave loops
     # against this context's shared localStorage; left open they clobber
@@ -625,6 +641,102 @@ with sync_playwright() as p:
     for _pg in list(ctx.pages):
         _pg.close()
 
+
+    # ── F1a old-format pending buff resolves from the live defs (R4) ────
+    pageF1, errsF1 = fresh_page(ctx)
+    pageF1.evaluate("""(() => {
+        RT.time.freeze();
+        localStorage.clear(); boot();
+        // an OLD-FORMAT save: the whole buff object baked in, values tampered
+        Meta.nextRunBuffs = [{ id:'fervor', name:'STALE NAME', icon:'x', desc:'stale', cdSpeed:99, dur:77 }];
+        saveGame(true);
+    })()""")
+    pageF1.reload(); pageF1.wait_for_timeout(900)
+    f1a = pageF1.evaluate("""(() => {
+        const preview = document.getElementById('tn-body').innerHTML.includes('Battle Fervor');
+        const stale = document.getElementById('tn-body').innerHTML.includes('STALE NAME');
+        document.getElementById('town').classList.remove('open','peek');
+        document.getElementById('hud').style.display = '';
+        startRun(null);
+        const b = Run.buffs[0];
+        return { preview, stale, buff: b ? { id: b.id, name: b.name, cdSpeed: b.cdSpeed, dur: b.dur } : null,
+                 consumed: Meta.nextRunBuffs.length === 0 };
+    })()""")
+    record('F1a old-format pending buff resolves from the live definitions',
+           f1a['preview'] and not f1a['stale']
+           and f1a['buff'] == {'id': 'fervor', 'name': 'Battle Fervor', 'cdSpeed': 2, 'dur': 150}
+           and f1a['consumed'] and not errsF1, str(f1a))
+
+    # ── F1b a granted buff persists as an id and applies next run ──────
+    f1b = pageF1.evaluate("""(() => {
+        RT.time.freeze();
+        localStorage.clear(); boot();
+        UI.grantTownBuff('hymn'); UI.grantTownBuff('hymn');   // second grant is a no-op
+        const n = Meta.nextRunBuffs.length;
+        saveGame(true);
+        const p = JSON.parse(localStorage.getItem(GAME.saveKey));
+        return { n, saved: JSON.stringify(p.meta.nextRunBuffs) };
+    })()""")
+    pageF1.reload(); pageF1.wait_for_timeout(900)
+    f1b2 = pageF1.evaluate("""(() => {
+        const preview = document.getElementById('tn-body').innerHTML.includes('Battle Hymn');
+        document.getElementById('town').classList.remove('open','peek');
+        document.getElementById('hud').style.display = '';
+        startRun(null);
+        const b = Run.buffs[0];
+        return { preview, buff: b ? { id: b.id, name: b.name, allySpeed: b.allySpeed, dur: b.dur } : null };
+    })()""")
+    record('F1b granted tavern buff persists as an id and applies on the next run',
+           f1b['n'] == 1 and f1b['saved'] == '["hymn"]' and f1b2['preview']
+           and f1b2['buff'] == {'id': 'hymn', 'name': 'Battle Hymn', 'allySpeed': 1.35, 'dur': 150}
+           and not errsF1, f"{f1b} {f1b2}")
+    pageF1.close()
+
+    # ── F2a old-format market save re-syncs from the definitions (R4) ──
+    pageF2, errsF2 = fresh_page(ctx)
+    pageF2.evaluate("""(() => {
+        RT.time.freeze();
+        localStorage.clear(); boot();
+        // an OLD-FORMAT market save: the whole roster baked in, tampered
+        Meta.market = { fighters: FIGHTERS.map((f, i) => ({ ...f,
+            name: 'TAMPERED ' + i, vol: 0.9, price: 111 + i, base: 999,
+            hist: [111 + i, 105 + i], wins: 3, losses: 1, streak: 2, owned: 1 })),
+          nextBoutAt: now() + 50000, tick: 0, log: ['old log'] };
+        saveGame(true);
+    })()""")
+    pageF2.reload(); pageF2.wait_for_timeout(900)
+    f2a = pageF2.evaluate("""(() => {
+        const m = ensureMarket();
+        const b = m.fighters[0];
+        UI.renderTab('market');
+        const shown = document.getElementById('tn-body').innerHTML;
+        return { id: b.id, keys: Object.keys(b).sort(), price: b.price, hist: b.hist,
+                 wins: b.wins, streak: b.streak, owned: b.owned,
+                 baseFromDefs: FDEF['bosun'].base === 140 && MARKET_BASE['bosun'] === 140,
+                 noTampered: !shown.includes('TAMPERED'), showsLiveName: shown.includes('Bosun'),
+                 allIds: m.fighters.map(f => f.id).join(',') };
+    })()""")
+    record('F2a old-format market save re-syncs names and base prices from the definitions',
+           f2a['id'] == 'bosun'
+           and f2a['keys'] == ['hist', 'id', 'losses', 'owned', 'price', 'streak', 'wins']
+           and f2a['price'] == 111 and f2a['hist'] == [111, 105] and f2a['wins'] == 3
+           and f2a['streak'] == 2 and f2a['owned'] == 1 and f2a['baseFromDefs']
+           and f2a['noTampered'] and f2a['showsLiveName']
+           and f2a['allIds'] == 'bosun,mags,sister,gorm,petra,rattson' and not errsF2, str(f2a))
+
+    # ── F2b a fresh market save persists runtime state only ────────────
+    f2b = pageF2.evaluate("""(() => {
+        RT.time.freeze(); saveGame(true);
+        const p = JSON.parse(localStorage.getItem(GAME.saveKey));
+        const f = p.meta.market.fighters[0];
+        return { keys: Object.keys(f).sort(), id: f.id, price: f.price, wins: f.wins,
+                 allRuntimeOnly: p.meta.market.fighters.every(x => !('name' in x) && !('vol' in x) && !('base' in x)) };
+    })()""")
+    record('F2b the market save persists runtime state only (no baked roster)',
+           f2b['keys'] == ['hist', 'id', 'losses', 'owned', 'price', 'streak', 'wins']
+           and f2b['id'] == 'bosun' and f2b['price'] == 111 and f2b['wins'] == 3
+           and f2b['allRuntimeOnly'] and not errsF2, str(f2b))
+    pageF2.close()
     def build_parked(page):
         """A genuine parked delve: mid-run save at a floor boundary, reload."""
         page.evaluate("""(() => {

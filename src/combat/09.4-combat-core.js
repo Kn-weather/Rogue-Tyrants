@@ -484,7 +484,7 @@ function runEnd(reason) {
   AudioSys.play(reason === 'death' ? 'boss_die' : 'upgrade', 0.8);
   AudioSys.music('music_menu');
   const floors = r.floor - (reason === 'death' ? 1 : 0);
-  const renownGain = Math.round((3 + 2 * Math.max(0, r.floor - 1) + r.bossKills) * (Meta.perks.mastery ? 1.5 : 1));
+  const renownGain = Math.round((3 + 2 * Math.max(0, r.floor - 1) + r.bossKills) * (Meta.perks.mastery ? 1 + {{balance.renown.mastery_bonus}} : 1));
   const keepPct = reason === 'retreat' || Meta.perks.vault ? 1 : 0.4;
   const walletGain = Math.round(r.gold * keepPct + 25 * Math.max(0, r.floor - 1));
   Meta.renown += renownGain; Meta.wallet += walletGain;
@@ -521,7 +521,7 @@ function updateRun(dt) {
   }
   if (r.hero.charging) {
     if (r.hero.stunUntil > now()) { r.hero.charging = false; r.hero.charge = 0; _press = null; }
-    else r.hero.charge = Math.min(1, r.hero.charge + dt / 1.35);   /* PT2 balance: a slower, heavier wind-up */
+    else r.hero.charge = Math.min(1, r.hero.charge + dt / {{balance.charge_attack.windup_s}});   /* PT2 balance: a slower, heavier wind-up */
   }
   r.hero.chargeCd = Math.max(0, r.hero.chargeCd - dt * heroChargeCdSpeed());   /* PT3: 90s economy — Battle Fervor ticks it 2× */
   // PT4: party mana regen + rolling 5s DPS/HPS windows

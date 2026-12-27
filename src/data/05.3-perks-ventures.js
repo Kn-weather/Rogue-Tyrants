@@ -22,10 +22,10 @@ const VENTURES = [
   { id:'fights',  name:'Fixed Fights',       icon:gi('boxing'), base:7000,  rate:10,   desc:'The underdog takes a dive.' },
   { id:'alley',   name:'Back Alley Dealings',icon:gi('herb'), base:15000, rate:20,   desc:'Dreamleaf and moondust, off the books.' },
 ];
-function ventureCost(v, lvl) { return Math.round(v.base * Math.pow(1.35, lvl)); }
+function ventureCost(v, lvl) { return Math.round(v.base * Math.pow({{balance.ventures.cost_curve}}, lvl)); }
 const tavernLevel = () => VENTURES.reduce((s, v) => s + (Meta.ventures[v.id] || 0), 0);
-const offlineCapH = () => 8 + 2 * tavernLevel();
-const offlineEff = () => Math.min(0.95, 0.6 + 0.04 * tavernLevel());
+const offlineCapH = () => {{balance.offline.cap_base_h}} + 2 * tavernLevel();
+const offlineEff = () => Math.min({{balance.offline.eff_cap}}, {{balance.offline.eff_base}} + 0.04 * tavernLevel());
 const goldPerSec = () => VENTURES.reduce((s, v) => s + (Meta.ventures[v.id] || 0) * v.rate, 0) * legendMult();
-const legendMult = () => 1 + 0.12 * (Meta.stats.totalRuns || 0);
+const legendMult = () => 1 + {{balance.renown.legend_per_run}} * (Meta.stats.totalRuns || 0);
 

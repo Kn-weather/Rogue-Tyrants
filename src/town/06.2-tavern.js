@@ -191,14 +191,12 @@
     };
   },
   grantTownBuff(id) {
-    const defs = {
-      frenzy: { id, name:'Slots Frenzy', icon:gi('flame'), desc:'+50% click damage', dmgMult:1.5, dur:120 },
-      lucky:  { id, name:'Keeper\'s Respect', icon:gi('clover'), desc:'+1 crit range', critPlus:1, dur:180 },
-      hymn:   { id, name:'Battle Hymn', icon:gi('banjo'), desc:'+35% ally attack speed', allySpeed:1.35, dur:150 },
-      fervor: { id, name:'Battle Fervor', icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:150 },
-    };
-    if (Meta.nextRunBuffs.some(b => b.id === id)) return;
-    Meta.nextRunBuffs.push(defs[id]);
-    this.toast(`Next delve: <b>${defs[id].name}</b> — ${defs[id].desc}`, 'success');
+    /* R4 (F1): pending tavern buffs persist as IDS ONLY — the definitions
+       live in TOWN_BUFFS ([SEC-06.3]) and the run start resolves them, so
+       a save can never carry stale magnitudes forward. */
+    const has = b => (typeof b === 'string' ? b : b.id) === id;   // old-format objects honored by id
+    if (Meta.nextRunBuffs.some(has)) return;
+    Meta.nextRunBuffs.push(id);
+    this.toast(`Next delve: <b>${TOWN_BUFFS[id].name}</b> — ${TOWN_BUFFS[id].desc}`, 'success');
   },
 

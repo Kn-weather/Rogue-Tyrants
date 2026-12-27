@@ -187,17 +187,17 @@ const Bg = {
     if (!this.canvas) { this.canvas = document.createElement('canvas'); this.canvas.width = 640; this.canvas.height = 360; }
     const c2 = this.canvas.getContext('2d');
     c2.imageSmoothingEnabled = false;
-    c2.clearRect(0, 0, 640, 360);
+    c2.clearRect(0, 0, {{layout.stage.w}}, {{layout.stage.h}});
     c2.drawImage(art, -110, 0);                       // per-band level art
     // subtle unifying wash + vertical gradient for depth
     c2.fillStyle = b.tint;
-    c2.fillRect(0, 0, 640, 360);
-    const g = c2.createLinearGradient(0, 0, 0, 360);
+    c2.fillRect(0, 0, {{layout.stage.w}}, {{layout.stage.h}});
+    const g = c2.createLinearGradient(0, 0, 0, {{layout.stage.h}});
     g.addColorStop(0, 'rgba({{theme.colors.black|rgb}},0.34)');
     g.addColorStop(0.55, 'rgba({{theme.colors.black|rgb}},0)');
     g.addColorStop(1, 'rgba({{theme.colors.black|rgb}},0.42)');
     c2.fillStyle = g;
-    c2.fillRect(0, 0, 640, 360);
+    c2.fillRect(0, 0, {{layout.stage.w}}, {{layout.stage.h}});
     this._vin = null; // rebuild vignette cache for the new biome
   },
   updateFX(dt) {
@@ -207,13 +207,13 @@ const Bg = {
     if (this.fxT <= 0 && this.fx.length < 46) {
       this.fxT = R(0.05, 0.16);
       if (b.fx === 'spores')
-        this.fx.push({ x: R(0, 640), y: R(150, 358), vx: R(-6, 6), vy: R(-14, -4), r: R(1, 2.2), life: R(3, 7), ph: R(0, 6.28) });
+        this.fx.push({ x: R(0, {{layout.stage.w}}), y: R(150, 358), vx: R(-6, 6), vy: R(-14, -4), r: R(1, 2.2), life: R(3, 7), ph: R(0, 6.28) });
       else if (b.fx === 'snow')
-        this.fx.push({ x: R(-20, 640), y: -6, vx: R(-14, 6), vy: R(26, 46), r: R(1, 2), life: R(7, 12), ph: R(0, 6.28) });
+        this.fx.push({ x: R(-20, {{layout.stage.w}}), y: -6, vx: R(-14, 6), vy: R(26, 46), r: R(1, 2), life: R(7, 12), ph: R(0, 6.28) });
       else if (b.fx === 'embers')
-        this.fx.push({ x: R(0, 640), y: R(180, 358), vx: R(-10, 10), vy: R(-34, -14), r: R(1, 2), life: R(1.5, 3.5), ph: R(0, 6.28) });
+        this.fx.push({ x: R(0, {{layout.stage.w}}), y: R(180, 358), vx: R(-10, 10), vy: R(-34, -14), r: R(1, 2), life: R(1.5, 3.5), ph: R(0, 6.28) });
       else // motes
-        this.fx.push({ x: R(0, 640), y: R(40, 300), vx: R(-5, 5), vy: R(-4, 4), r: R(1, 1.8), life: R(4, 9), ph: R(0, 6.28) });
+        this.fx.push({ x: R(0, {{layout.stage.w}}), y: R(40, 300), vx: R(-5, 5), vy: R(-4, 4), r: R(1, 1.8), life: R(4, 9), ph: R(0, 6.28) });
     }
     for (const p of this.fx) {
       p.life -= dt; p.ph += dt;
@@ -337,13 +337,13 @@ function render(dt) {
 
   /* — vignette (per biome) — */
   ctx.fillStyle = vignetteCache();
-  ctx.fillRect(0, 0, 640, 360);
+  ctx.fillRect(0, 0, {{layout.stage.w}}, {{layout.stage.h}});
 
   /* — biome transition fade-through-black — */
   if (Bg.fade > 0) {
     Bg.fade = Math.max(0, Bg.fade - dt * 1.6);
     ctx.fillStyle = `rgba({{theme.colors.black|rgb}},${(Bg.fade * Bg.fade).toFixed(3)})`;
-    ctx.fillRect(0, 0, 640, 360);
+    ctx.fillRect(0, 0, {{layout.stage.w}}, {{layout.stage.h}});
   }
   ctx.restore();
 }

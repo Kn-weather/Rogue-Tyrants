@@ -9,8 +9,8 @@
      card stays a low strip inside the band on every viewport (≈88px at 720p
      against the 96px band); the short-window and phone tiers flatten it
      further. */
-  .hud-tl{left:1.6%;top:0.6%;padding:5px 9px;min-width:196px;}
-  .hud-tr{right:1.6%;top:0.6%;padding:5px 12px;text-align:right;}
+  .hud-tl{left:1.6%;top:{{layout.hud.info_cards_top}};padding:5px 9px;min-width:196px;}
+  .hud-tr{right:1.6%;top:{{layout.hud.info_cards_top}};padding:5px 12px;text-align:right;}
   .hud-flow{display:flex;flex-direction:column;gap:4px;}
   .hud-xrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .hud-tl .hp-shell{height:16px;}
@@ -31,12 +31,12 @@
      (top:62% ≈ stage y 223) to the stage bottom; the seven slots flex equally
      into a formation tray that stretches edge-to-edge on every viewport —
      desktop AND Android landscape keep ONE row (mobile mirrors desktop). */
-  #party-hud{position:absolute;left:calc(1.6% + 312px);right:1.6%;top:62%;bottom:1.2%;display:flex;gap:5px;
+  #party-hud{position:absolute;left:calc(1.6% + 312px);right:1.6%;top:{{layout.hud.party_tray_top}};bottom:1.2%;display:flex;gap:5px;
     align-items:stretch;flex-wrap:nowrap;z-index:6;}
   /* PT3.1 — the log tray fills the under-floor band alongside the party tray
      (top anchor shared with #party-hud; portrait keeps its old bottom-docked
      log via its own override). */
-  #log-box{top:62%;display:flex;flex-direction:column;}
+  #log-box{top:{{layout.hud.party_tray_top}};display:flex;flex-direction:column;}
   #log-lines{justify-content:flex-end;}   /* PT3.1: chat-style — the newest line sits at the tray bottom */
   .ph-card{flex:1 1 0;min-width:0;min-height:0;padding:5px 6px 6px;border-radius:.5rem;position:relative;
     display:flex;flex-direction:column;gap:3px;

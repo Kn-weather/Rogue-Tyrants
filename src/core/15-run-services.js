@@ -1,15 +1,29 @@
 // [SEC-15] RUN SERVICES · JS · market sim, combat log, coach
 /* ── market sim (ticks in town AND during runs) ─────────────────── */
+function mkMarketState(id) {   // R4 (F2): runtime state only — defs resolve through FDEF
+  return { id, price: MARKET_BASE[id], hist: [MARKET_BASE[id]], wins: 0, losses: 0, streak: 0, owned: 0 };
+}
 function ensureMarket() {
+  const t = now();
   if (!Meta.market || !Meta.market.fighters) {
-    const t = now();
     Meta.market = {
-      fighters: FIGHTERS.map((f, i) => ({
-        ...f, price: [140, 95, 110, 160, 85, 220][i], base: [140, 95, 110, 160, 85, 220][i],
-        hist: [[140, 95, 110, 160, 85, 220][i]], wins: 0, losses: 0, streak: 0, owned: 0,
-      })),
+      fighters: FIGHTERS.map(f => mkMarketState(f.id)),
       nextBoutAt: t + MARKET_BOUT * 1000, tick: 0, log: ['Market opens. The pit bell rings.'],
     };
+  } else {
+    /* R4 (F2): old saves carry the whole roster baked in — re-sync names,
+       volatility and base prices from the definitions; keep the runtime
+       state (price, history, wins, losses, streak, owned) keyed by id. */
+    const saved = {};
+    for (const f of Meta.market.fighters) saved[f.id] = f;
+    Meta.market.fighters = FIGHTERS.map(f => {
+      const s = saved[f.id];
+      if (!s) return mkMarketState(f.id);
+      return { id: f.id,
+               price: (typeof s.price === 'number' && s.price > 0) ? s.price : MARKET_BASE[f.id],
+               hist: (Array.isArray(s.hist) && s.hist.length) ? s.hist : [MARKET_BASE[f.id]],
+               wins: s.wins || 0, losses: s.losses || 0, streak: s.streak || 0, owned: s.owned || 0 };
+    });
   }
   return Meta.market;
 }
@@ -20,8 +34,8 @@ function marketTick(dt) {
   if (marketAcc < MARKET_TICK) return;
   marketAcc = 0;
   for (const f of m.fighters) {
-    const drift = (f.base - f.price) * 0.03;
-    const noise = f.price * (rnd() - 0.5) * 2 * f.vol;
+    const drift = (FDEF[f.id].base - f.price) * {{balance.market.drift}};
+    const noise = f.price * (rnd() - 0.5) * 2 * FDEF[f.id].vol;
     f.price = Math.max(4, Math.round(f.price + noise + drift));
     f.hist.push(f.price); if (f.hist.length > 40) f.hist.shift();
   }
@@ -39,15 +53,15 @@ function marketTick(dt) {
     let purseNote = '';
     for (const f of [winner]) {
       if (f.owned > 0) {
-        const purse = Math.round(f.owned * f.price * 0.05);
+        const purse = Math.round(f.owned * f.price * {{balance.market.purse_rate}});
         if (purse > 0) { Meta.wallet += purse; purseNote = ` · purse +${fmt(purse)} ${gi('coin')}`;
           Meta.stats.totalGold += purse; UI.townHeader(); }
       }
     }
-    m.log.unshift(`<b>${winner.name}</b> beats ${loser.name}${purseNote}`);
+    m.log.unshift(`<b>${FDEF[winner.id].name}</b> beats ${FDEF[loser.id].name}${purseNote}`);
     m.log = m.log.slice(0, 6);
     if (UI._lastTownTab === 'market') UI.renderTab('market');
-    else if (Run && purseNote) logLine(`${gi('chart')} Market wire: <b>${winner.name}</b> beats ${loser.name}${purseNote}`, 'text-stone-400');
+    else if (Run && purseNote) logLine(`${gi('chart')} Market wire: <b>${FDEF[winner.id].name}</b> beats ${FDEF[loser.id].name}${purseNote}`, 'text-stone-400');
   }
 }
 

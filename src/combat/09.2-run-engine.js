@@ -22,8 +22,8 @@
    Raid HUD = the full under-floor band (top:62% ≈ stage y 223 → the stage
    bottom) — the party formation tray fills it; Menu Bar = the left
    background screen (outside the 16:9 stage). */
-const ZONES = { floorLine: 192, groundTop: 202, groundY: 216, ceiling: [64, 48, 48, 48, 48, 48], roof: 0 };
-const WORLD = { groundY: 216, enemyY: 202, bossY: 202, chestY: 188, heroX: 128, spawnX: 660 };   /* PT5: boss feet join the foes on the lit floor edge (bossY was 195 — he floated) */
+const ZONES = { floorLine: {{layout.zones.floor_line}}, groundTop: {{layout.zones.ground_top}}, groundY: {{layout.zones.ground_y}}, ceiling: {{layout.zones.ceiling}}, roof: {{layout.zones.roof}} };
+const WORLD = { groundY: {{layout.zones.ground_y}}, enemyY: {{layout.world.enemy_y}}, bossY: {{layout.world.boss_y}}, chestY: {{layout.world.chest_y}}, heroX: {{layout.world.hero_x_default}}, spawnX: {{layout.world.spawn_x}} };   /* PT5: boss feet join the foes on the lit floor edge (bossY was 195 — he floated) */
 
 function newRun(opts) {
   const r = {
@@ -32,7 +32,7 @@ function newRun(opts) {
     combo: 0, comboT: 0, clickCount: 0, clickThrottle: 0,
     shop: {}, augments: [],
     stats: { STR:10, DEX:10, CON:10, CHA:10 },
-    hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:0, manaMax:60, dpsWin:0, hpsWin:0,
+    hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:0, manaMax:{{balance.hero.mana_base}}, dpsWin:0, hpsWin:0,
             dead:false, charging:false, charge:0, chargeCd:0 },
     allies: {
       king:     { id:'king',     lvl:0, cd:0, hp:0, max:0, mana:0, manaMax:0, dead:false, hurtT:0, dpsWin:0, hpsWin:0 },
@@ -46,8 +46,8 @@ function newRun(opts) {
        Defaults: 1 pet · 2 knight · 3 hero · 4 archer · 5 mage · 6 engineer · 7 healer. */
     raid: { order: [null, null, 'hero', null, null, null, null], petType: null, petSwapCd: 0, petsUnlocked: {} },   /* PT2: companions are bought, not granted */
     enemies: [], queue: [], coins: [], arrows: [], bombs: [], parts: [], floats: [],
-    chest: null, gd20: null, gd20Next: now() + 25000,
-    buffs: [], dmTimer: 42, dmCooldownUntil: 0,
+    chest: null, gd20: null, gd20Next: now() + {{balance.golden_d20.first_spawn_s}} * 1000,
+    buffs: [], dmTimer: {{balance.dungeon_master.first_event_s}}, dmCooldownUntil: 0,
     bossBar: null, shake: 0, snapshotOk: true, startedAt: now(), endedBy: null,
     phaseKills: 0, phaseTarget: 0, nextBuffQueue: (opts && opts.nextBuffs) || [],
   };
@@ -72,21 +72,21 @@ function recalcRun() {
   const r = Run, P = Meta.perks, cnt = id => r.augments.reduce((s, x) => s + (x === id ? 1 : 0), 0);
   const buffMult = (key) => r.buffs.reduce((m, b) => m * (b[key] || 1), 1);
   const c = r.calc = {};
-  c.clickBase  = 2 + (r.shop.blade || 0) + statMod(r.stats.STR);
+  c.clickBase  = {{balance.hero.base_click_dmg}} + (r.shop.blade || 0) + statMod(r.stats.STR);
   c.dmgMult    = (P.hardened ? 1.15 : 1) * (1 + 0.25 * cnt('dual')) * buffMult('dmgMult');
-  c.critT      = clamp(20 - statMod(r.stats.DEX) - (P.overclock ? 1 : 0) - cnt('loaded')
-                       - r.buffs.reduce((s, b) => s + (b.critPlus || 0), 0), 15, 20);
-  c.critMult   = 5 + (P.ascendant ? 1 : 0) + 3 * cnt('archfiend');
+  c.critT      = clamp({{balance.crit.range_max}} - statMod(r.stats.DEX) - (P.overclock ? 1 : 0) - cnt('loaded')
+                       - r.buffs.reduce((s, b) => s + (b.critPlus || 0), 0), {{balance.crit.range_min}}, {{balance.crit.range_max}});
+  c.critMult   = {{balance.crit.base_mult}} + (P.ascendant ? 1 : 0) + 3 * cnt('archfiend');
   c.critDmgMult= c.critMult * (1 + 0.2 * cnt('savage'));
   c.fumbleIgnore = (P.lucky ? 0.5 : 0) + 0.5 * cnt('luck');
   if (c.fumbleIgnore > 0.9) c.fumbleIgnore = 0.9;
   const steadyN = cnt('steady');
-  c.comboWindow = steadyN ? Math.min(6, 3 * steadyN) : 1.5;
+  c.comboWindow = steadyN ? Math.min(6, 3 * steadyN) : {{balance.combat.combo_window_s}};
   c.goldMult    = (1 + 0.2 * cnt('tongue')) * buffMult('goldMult');
   c.allyDmg     = (P.commander ? 1.25 : 1) * (1 + 0.25 * cnt('pierce')) * buffMult('allyMult');
   c.allySpeed   = (1 + 0.25 * (P.quickdraw || 0)) * (1 + 0.5 * cnt('economy')) * buffMult('allySpeed');
   c.merchantMult= Math.max(0.25, 1 - 0.25 * cnt('chrono'));
-  c.maxHp       = 50 + (r.shop.guard || 0) * 15 + statMod(r.stats.CON) * 5 + 60 * cnt('resolve');
+  c.maxHp       = {{balance.hero.base_hp}} + (r.shop.guard || 0) * 15 + statMod(r.stats.CON) * 5 + 60 * cnt('resolve');
   c.clericMult  = 1 + cnt('heartsurg');
   c.fireballN   = cnt('fireball');   // crit splash (hero mana: 15 per proc)
   c.vampN       = cnt('vamp');       // crit lifesteal (hero mana: 12 per proc)
@@ -95,7 +95,7 @@ function recalcRun() {
   if (c.maxHp !== prevMax) { r.hero.hp += (c.maxHp - prevMax); }
   r.hero.max = c.maxHp;
   r.hero.hp = clamp(r.hero.hp, 0, c.maxHp);
-  r.hero.manaMax = 60 + 10 * heroLevel(r);
+  r.hero.manaMax = {{balance.hero.mana_base}} + 10 * heroLevel(r);
   r.hero.mana = clamp((r.hero.mana === undefined ? r.hero.manaMax : r.hero.mana), 0, r.hero.manaMax);
 }
 function heroLevel(r) {
@@ -107,9 +107,9 @@ function heroLevel(r) {
    1:x256 · 2:x218 · 3:x180 · 4:x142 · 5:x104 · 6:x66 · 7:x28
    Foes stop 44px right of a slot's member, fight them, then move on
    to the next occupied slot (skipping empty ones) toward slot 7. */
-const SLOT_X = [266, 224, 182, 140, 98, 56, 14];   /* PT2: 42px spacing — party members stop clipping through each other */
+const SLOT_X = {{layout.raid_slots.x}};   /* PT2: 42px spacing — party members stop clipping through each other */
 const ALLY_KEYS = ['king', 'necro', 'archer', 'mage', 'engineer', 'cleric'];
-const DEF_SLOT  = { necro: 0, king: 1, hero: 2, archer: 3, mage: 4, engineer: 5, cleric: 6 };
+const DEF_SLOT  = {{layout.raid_slots.defaults}};
 const RAID_ROLES = {
   hero:     { icon:gi('{{characters.hero.icon}}'), name:'{{characters.hero.name}}' },
   necro:    { icon:gi('{{characters.necro.icon}}'), name:'{{characters.necro.role}}' },
@@ -147,27 +147,27 @@ const SPECIALS = {
   /* PT2 cooldown overhaul: every class ability sits on a 90s base cooldown,
      trimmed by the wielder's level (−2.5%/level, cap −25%), the Battle
      Cadence & Quickened Sigils boons, and the Battle Fervor buff (ticks 2×). */
-  king:     { name:'{{specials.king.name}}',    icon:gi('shield'),    cd:90, mana:{{specials.king.mana}}, desc:'−50% party damage taken for 6s' },
-  archer:   { name:'{{specials.archer.name}}',     icon:gi('bow'),       cd:90, mana:{{specials.archer.mana}}, desc:'a volley strikes every foe on the field' },
-  cleric:   { name:'{{specials.cleric.name}}',      icon:gi('heal'),      cd:90, mana:{{specials.cleric.mana}}, desc:'heals the whole party at once' },
-  mage:     { name:'{{specials.mage.name}}',    icon:gi('explosion'), cd:90, mana:{{specials.mage.mana}}, desc:'a crimson detonation on the front rank' },
-  engineer: { name:'{{specials.engineer.name}}',   icon:gi('bomb'),      cd:90, mana:{{specials.engineer.mana}}, desc:'a double-strength bomb, wide blast' },
-  necro:    { name:'{{specials.necro.name}}',icon:gi('paw'),       cd:90, mana:{{specials.necro.mana}}, desc:'the pet unleashes a frenzied strike (re-summons when fallen)' },
+  king:     { name:'{{specials.king.name}}',    icon:gi('shield'),    cd:{{balance.cooldowns.base}}, mana:{{specials.king.mana}}, desc:'−50% party damage taken for 6s' },
+  archer:   { name:'{{specials.archer.name}}',     icon:gi('bow'),       cd:{{balance.cooldowns.base}}, mana:{{specials.archer.mana}}, desc:'a volley strikes every foe on the field' },
+  cleric:   { name:'{{specials.cleric.name}}',      icon:gi('heal'),      cd:{{balance.cooldowns.base}}, mana:{{specials.cleric.mana}}, desc:'heals the whole party at once' },
+  mage:     { name:'{{specials.mage.name}}',    icon:gi('explosion'), cd:{{balance.cooldowns.base}}, mana:{{specials.mage.mana}}, desc:'a crimson detonation on the front rank' },
+  engineer: { name:'{{specials.engineer.name}}',   icon:gi('bomb'),      cd:{{balance.cooldowns.base}}, mana:{{specials.engineer.mana}}, desc:'a double-strength bomb, wide blast' },
+  necro:    { name:'{{specials.necro.name}}',icon:gi('paw'),       cd:{{balance.cooldowns.base}}, mana:{{specials.necro.mana}}, desc:'the pet unleashes a frenzied strike (re-summons when fallen)' },
 };
 function abilityCd(id, m) {   // PT2: the effective cooldown after every reduction
   const lvl = (m && m.lvl) || 1;
-  const lvlCut = Math.min(0.25, 0.025 * Math.max(0, lvl - 1));
-  const cd = SPECIALS[id].cd * (1 - lvlCut) * Math.pow(0.85, augCount('tempo')) * Math.pow(0.75, augCount('quickened'));
-  return Math.max(12, Math.round(cd));
+  const lvlCut = Math.min({{balance.cooldowns.level_cut_cap}}, {{balance.cooldowns.level_cut}} * Math.max(0, lvl - 1));
+  const cd = SPECIALS[id].cd * (1 - lvlCut) * Math.pow({{balance.cooldowns.battle_cadence_mult}}, augCount('tempo')) * Math.pow({{balance.cooldowns.quickened_mult}}, augCount('quickened'));
+  return Math.max({{balance.cooldowns.floor}}, Math.round(cd));
 }
 /* PT3: the Hero's charged attack joins the 90s cooldown economy — base 90s,
    −2.5%/level (cap −25%), Battle Cadence −15%/stack, Quickened Sigils −25%/stack,
    never below 12s; Battle Fervor makes it tick 2× faster. */
 function heroChargeCd() {
   const lvl = (Run && Run.hero && heroLevel(Run)) || 1;
-  const lvlCut = Math.min(0.25, 0.025 * Math.max(0, lvl - 1));
-  const cd = 90 * (1 - lvlCut) * Math.pow(0.85, augCount('tempo')) * Math.pow(0.75, augCount('quickened'));
-  return Math.max(12, Math.round(cd));
+  const lvlCut = Math.min({{balance.cooldowns.level_cut_cap}}, {{balance.cooldowns.level_cut}} * Math.max(0, lvl - 1));
+  const cd = {{balance.cooldowns.base}} * (1 - lvlCut) * Math.pow({{balance.cooldowns.battle_cadence_mult}}, augCount('tempo')) * Math.pow({{balance.cooldowns.quickened_mult}}, augCount('quickened'));
+  return Math.max({{balance.cooldowns.floor}}, Math.round(cd));
 }
 function heroChargeCdSpeed() {
   const r = Run; if (!r) return 1;
@@ -218,7 +218,7 @@ function swapPet(dir) {   // cycle available pets; LIVING pet only (never bypass
   const i = av.indexOf(r.raid.petType);
   const next = av[(i + dir + av.length) % av.length];
   summonPet(next);
-  r.raid.petSwapCd = 12;
+  r.raid.petSwapCd = {{balance.pets.swap_cd_s}};
 }
 function resummonPet() {   // revive the defeated companion (separate from swapping)
   const r = Run; if (!r || UI.modalOpen || r.endedBy) return;
@@ -226,7 +226,7 @@ function resummonPet() {   // revive the defeated companion (separate from swapp
   if (m.lvl <= 0 || !m.dead) return;
   if ((m.summonCd || 0) > 0) { UI.toast('The whistle is still echoing (' + Math.ceil(m.summonCd) + 's).', 'info'); return; }
   summonPet(r.raid.petType);
-  m.summonCd = 30;
+  m.summonCd = {{balance.pets.resummon_cd_s}};
   logLine(`${gi('paw')} <b>${petDef().name}</b> is called back from the beyond!`, 'text-lime-300');
   AudioSys.play('upgrade', 1.15);
 }
@@ -299,7 +299,7 @@ function triggerSpecial(id) {
 const ALLY_BASE_HP  = { king: {{characters.king.base_hp}}, necro: 45, archer: {{characters.archer.base_hp}}, mage: {{characters.mage.base_hp}}, engineer: {{characters.engineer.base_hp}}, cleric: {{characters.cleric.base_hp}} };
 const ALLY_HP_PER   = { king: {{characters.king.hp_per_level}},  necro: 12, archer: {{characters.archer.hp_per_level}}, mage: {{characters.mage.hp_per_level}}, engineer: {{characters.engineer.hp_per_level}}, cleric: {{characters.cleric.hp_per_level}} };
 const ALLY_MANA_COST = { archer: {{characters.archer.attack_mana}}, mage: {{characters.mage.attack_mana}}, engineer: {{characters.engineer.attack_mana}}, king: {{characters.king.attack_mana}}, cleric: {{characters.cleric.attack_mana}}, necro: 10 };
-function syncHeroX() { WORLD.heroX = SLOT_X[Run.raid.order.indexOf('hero')] || 128; }
+function syncHeroX() { WORLD.heroX = SLOT_X[Run.raid.order.indexOf('hero')] || {{layout.world.hero_x_default}}; }
 function slotXOf(id) { const i = Run.raid.order.indexOf(id); return (i < 0) ? null : SLOT_X[i]; }
 function augCount(id) { return Run ? Run.augments.reduce((s, x) => s + (x === id ? 1 : 0), 0) : 0; }
 function initAllyCombat(k, lvl) {
@@ -346,9 +346,9 @@ function raidFrontMember() {  // frontmost occupied slot with a living member
   const r = Run, o = r.raid.order;
   for (let s = 0; s < 7; s++) {
     const id = o[s]; if (!id) continue;
-    if (id === 'hero') { if (r.hero.hp > 0) return { m: r.hero, id, stopX: SLOT_X[s] + 44 }; continue; }
+    if (id === 'hero') { if (r.hero.hp > 0) return { m: r.hero, id, stopX: SLOT_X[s] + {{layout.raid_slots.foe_stop_offset}} }; continue; }
     const m = r.allies[id];
-    if (m && m.lvl > 0 && !m.dead && m.hp > 0) return { m, id, stopX: SLOT_X[s] + 44 };
+    if (m && m.lvl > 0 && !m.dead && m.hp > 0) return { m, id, stopX: SLOT_X[s] + {{layout.raid_slots.foe_stop_offset}} };
   }
   return null;
 }
@@ -459,7 +459,7 @@ function damageMember(m, d) {  // foes hit whoever holds the slot they stopped a
   const r = Run; if (!m || m.dead || r.endedBy) return;
   if (m.hero) { damageHero(d); return; }
   const dmg = Math.max(1, Math.round(d * r.calc.foeDmg));
-  const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : 128;
+  const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : {{layout.world.hero_x_default}};
   m.hp -= dmg; m.hurtT = 0.25;
   r.shake = Math.min(8, 2 + dmg / 6);
   addFloat(x + R(-4, 8), WORLD.groundY - 78, `-${dmg}`, '{{theme.colors.damage}}', false, 0.8, 11);
@@ -477,7 +477,7 @@ function healMember(m, amt) {
   if (m.hero) { const before = m.hp; healHero(amt); return m.hp - before; }
   const healed = Math.min(amt, m.max - m.hp);
   m.hp += healed;
-  const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : 128;
+  const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : {{layout.world.hero_x_default}};
   addFloat(x, WORLD.groundY - 84, `+${healed}`, '{{theme.colors.heal}}', false, 0.8, 10);
   UI.hud();
   return healed;

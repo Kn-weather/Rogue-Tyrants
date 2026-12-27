@@ -1,0 +1,63 @@
+# settings/balance.yaml — shared numbers (restructure R4, v26.12.27-PT-R4)
+#
+# The single home for the shared balance numbers the change history shows you
+# tune most (cooldowns, charge curve, shop curve, pet economy, renown, market).
+# The source files under src/ reference these BY NAME through build tokens
+# ({{balance.cooldowns.base}} etc.) and build.py stamps the values in.
+# Formulas stay in code; only the numbers they read live here. Every value is
+# the shipped v26.12.27-PT-R3 value, untouched. F2 note: market.base_prices
+# moved here from the hardcoded ensureMarket() initializer at the same time
+# the fighter market save was fixed to store runtime state only — existing
+# saves re-sync names, volatility and base prices from the definitions.
+
+cooldowns:                     # abilityCd()/heroChargeCd() [SEC-09.2]
+  base: 90                     # every class ability and the hero charge attack
+  level_cut: 0.025             # per wielder level above 1
+  level_cut_cap: 0.25          # max -25% from levels
+  battle_cadence_mult: 0.85    # per Battle Cadence stack
+  quickened_mult: 0.75         # per Quickened Sigils stack
+  floor: 12                    # never below 12 s
+  battle_fervor_speed: 2       # cooldowns tick 2x under Battle Fervor
+charge_attack:                 # [SEC-16] + [SEC-09.4]
+  arm_ms: 240                  # hold this long before the wind-up pose arms
+  windup_s: 1.35               # time to full charge
+  min_charge: 0.12             # a release below this is a plain attack
+  dmg_exponent: 0.85           # damage multiplier = 1 + dmg_bonus_max * ch^exp
+  dmg_bonus_max: 2             # +200% at full charge
+  crit_range_bonus: 5          # extra crit range at full charge
+shop:                          # [SEC-08.1]
+  cost_curve: 1.4              # price x1.4 per level
+  cha_discount: 0.04           # per CHA modifier point
+  cha_cap: 0.55                # deepest discount
+hero:                          # recalcRun() [SEC-09.2]
+  base_hp: 50                  # + 15 per Guard Stance + 5 x CON mod + 60 x Resolve
+  base_click_dmg: 2
+  mana_base: 60                # + 10 per hero level
+crit:                          # recalcRun() [SEC-09.2]
+  base_mult: 5                 # natural 20 = x5 (+1 Ascendant, +3 per Archfiend)
+  range_min: 15
+  range_max: 20
+combat:                        # recalcRun() [SEC-09.2]
+  combo_window_s: 1.5          # doubled by Steady Hands, cap 6 s
+pets:                          # swapPet()/resummonPet() [SEC-09.2]
+  swap_cd_s: 12
+  resummon_cd_s: 30
+golden_d20:                    # newRun() [SEC-09.2] (the 60-90 s wander cadence stays in code)
+  first_spawn_s: 25
+dungeon_master:                # newRun() [SEC-09.2] (the 46 s recurrence stays in code)
+  first_event_s: 42
+offline:                       # [SEC-05.3] (+ 2 h cap / + 0.04 efficiency per tavern level, in code)
+  cap_base_h: 8
+  eff_base: 0.6
+  eff_cap: 0.95
+renown:                        # [SEC-05.3] + runEnd() [SEC-09.4]
+  legend_per_run: 0.12         # legend multiplier = 1 + 0.12 x completed runs
+  mastery_bonus: 0.5           # Renown Mastery perk: +50% renown
+market:                        # [SEC-07.3] + [SEC-15] (F2: base prices keyed by fighter id)
+  tick_s: 4
+  bout_s: 42
+  purse_rate: 0.05             # of owned x price on a winner's bout
+  drift: 0.03
+  base_prices: '{ bosun: 140, mags: 95, sister: 110, gorm: 160, petra: 85, rattson: 220 }'
+ventures:                      # ventureCost() [SEC-05.3]
+  cost_curve: 1.35             # venture price x1.35 per level

@@ -37,13 +37,41 @@ resolve from it at build time.
     value resolve against the settings themselves ({characters.hero.name}
     etc.), so a rename flows into every requirement string. IDs are the
     permanent save keys; behavior stays in code.
+  * Balance + layout tokens (R4) resolve from settings/balance.yaml and
+    settings/layout.yaml — the shared numbers and the stage plan:
+      {{balance.cooldowns.base}}     90        (every ability cooldown)
+      {{balance.shop.cost_curve}}    1.4       (the merchant price curve)
+      {{balance.market.base_prices}} '{ bosun: 140, ... }'  (F2)
+      {{layout.stage.w}}             640       (the canvas coordinate space)
+      {{layout.zones.floor_line}}    192       (the PT3 screen plan)
+      {{layout.raid_slots.x}}        '[266, 224, ...]'     (slot 1 to 7)
+      {{layout.hud.banners_top}}     '20%'     (the CSS anchors)
+    Numbers substitute as written; quoted strings substitute verbatim
+    (array / object literals like ceiling or raid_slots.x are quoted
+    strings). A quoted value that is a pure number is refused — numbers
+    go bare.
+  * Balance + layout tokens (R4) resolve from settings/balance.yaml and
+    settings/layout.yaml — the shared numbers and the stage plan:
+      {{balance.cooldowns.base}}     90        (every ability cooldown)
+      {{balance.shop.cost_curve}}    1.4       (the merchant price curve)
+      {{balance.market.base_prices}} '{ bosun: 140, ... }'  (F2)
+      {{layout.stage.w}}             640       (the canvas coordinate space)
+      {{layout.zones.floor_line}}    192       (the PT3 screen plan)
+      {{layout.raid_slots.x}}        '[266, 224, ...]'     (slot 1 to 7)
+      {{layout.hud.banners_top}}     '20%'     (the CSS anchors)
+    Numbers substitute as written; quoted strings substitute verbatim
+    (array / object literals like ceiling or raid_slots.x are quoted
+    strings). A quoted value that is a pure number is refused — numbers
+    go bare.
   * The build FAILS LOUDLY, naming the file and the problem, if a section
     file is missing, its [SEC-xx] banner does not match the manifest, a
     token is left unresolved or misspelled, a theme setting is missing,
     wrongly formatted, or dead (referenced by no token), a characters.yaml
     setting is missing, misspelled, wrongly typed, dead or circular
-    (references chasing their own tail), or a regenerated ToC range does
-    not match the real banner line positions.
+    (references chasing their own tail), a balance.yaml / layout.yaml
+    group is unknown or missing, a value is quoted when it should be a
+    bare number (or vice versa), or a regenerated ToC range does not
+    match the real banner line positions.
 
 AI-EDITOR STANDING DIRECTIVE: index.html is GENERATED. Never edit it by
 hand — edit the source files under src/ (and version.txt / settings), then
@@ -72,7 +100,7 @@ TOC_HEIGHT = 55          # the ToC block occupies L2-L56 — fixed height (PT3.3
 VERSION_TOKEN = '{{VERSION}}'
 VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-PT(?:-R)?\d+(?:\.\d+)?')  # PTn and PT-Rn
 
-# ── Settings layer (R2+R3): theme.yaml + characters.yaml ──────────────────
+# ── Settings layer (R2+R3+R4): theme + characters + balance + layout ─────
 THEME_FILE = 'settings/theme.yaml'
 THEME_GROUPS = ('colors', 'fonts')
 HEX_SETTING_RX = re.compile(r'^#[0-9a-f]{6}$')       # lowercase #rrggbb only
@@ -106,9 +134,23 @@ CGROUP_RX = re.compile(r'^([a-z_]+):\s*(?:#.*)?$')      # group line, col 0
 CID_RX    = re.compile(r'^  ([a-z_]+):\s*(?:#.*)?$')    # id line, 2 spaces
 CFIELD_RX = re.compile(r"^    ([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)?))\s*(?:#.*)?$")
 
+# balance.yaml + layout.yaml (R4): two-level files — group -> name -> value
+# (quoted string or bare number, two-space indent). The groups are declared
+# here so a misspelled or missing group header fails loudly; names inside a
+# group are free (a typo'd name dangles its token and dies as dead weight).
+BAL_FILE = 'settings/balance.yaml'
+BAL_GROUPS = ('cooldowns', 'charge_attack', 'shop', 'hero', 'crit', 'combat',
+              'pets', 'golden_d20', 'dungeon_master', 'offline', 'renown',
+              'market', 'ventures')
+LAYOUT_FILE = 'settings/layout.yaml'
+LAYOUT_GROUPS = ('stage', 'zones', 'world', 'raid_slots', 'hud')
+BGROUP_RX   = re.compile(r'^([a-z0-9_]+):\s*(?:#.*)?$')   # group line, col 0
+BSETTING_RX = re.compile(r"^  ([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)?))\s*(?:#.*)?$")
+
 # One token grammar for every settings file — 3 dotted segments:
 #   theme.<group>.<name>   (theme.yaml: colors/…, fonts/…)
 #   <group>.<id>.<field>   (characters.yaml: characters/specials/pets)
+#   balance.<group>.<name> (balance.yaml)  ·  layout.<group>.<name> (layout.yaml)
 # Modifiers: @aa (hex colors only), |rgb (hex colors), |url (fonts),
 # |upper (character text — log headlines).
 TOKEN_RX = re.compile(r'\{\{([a-z_]+(?:\.[a-z0-9_]+){2})'          # path
@@ -366,6 +408,63 @@ def load_characters():
     return data
 
 
+def load_two_level(fname, groups):
+    """Parse settings/balance.yaml or settings/layout.yaml — the strict
+    two-level block-YAML subset (group at column 0, name at two spaces,
+    single-quoted strings or bare numbers, # comments). Returns
+    {group: {name: (kind, raw)}} with raw exactly as written (numbers
+    substitute byte-exactly). Refuses a quoted value that is a pure
+    number (numbers go bare) and a bare value that is not a number —
+    so a mistyped value fails with the file, line and setting name."""
+    path = os.path.join(HERE, fname)
+    if not os.path.isfile(path):
+        fail(fname, 'missing — the balance/layout tokens under src/ cannot resolve without it')
+    data, group = {}, None
+    for n, raw in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+        if not raw.strip() or raw.lstrip().startswith('#'):
+            continue
+        if raw.startswith(('    ', '\t')) and not raw.startswith('  '):
+            fail(fname, f'line {n}: unexpected indent {raw.strip()!r} — settings sit at two spaces, groups at column 0')
+        if not raw.startswith(' '):
+            m = BGROUP_RX.match(raw)
+            if not m or m.group(1) not in groups:
+                fail(fname, f'line {n}: expected one of the groups {", ".join(groups)}:, got {raw.strip()!r}')
+            if m.group(1) in data:
+                fail(fname, f'line {n}: group {m.group(1)} appears twice')
+            group = m.group(1)
+            data[group] = {}
+            continue
+        if group is None:
+            fail(fname, f'line {n}: setting before any group header')
+        m = BSETTING_RX.match(raw)
+        if not m:
+            fail(fname, f'line {n}: expected "  name: \'value\'" or "  name: number" '
+                         f'at two spaces, got {raw.strip()!r}')
+        name, sval, nval = m.group(1), m.group(2), m.group(3)
+        if name in data[group]:
+            fail(fname, f'line {n}: duplicate setting {group}.{name}')
+        if sval is not None and NUM_RX.fullmatch(sval):
+            fail(fname, f'{group}.{name}: {sval!r} is a number in quotes — '
+                         f'numbers go bare (drop the quotes)')
+        if sval is not None and not sval:
+            fail(fname, f'{group}.{name}: empty string value')
+        data[group][name] = ('str', sval) if sval is not None else ('num', nval)
+    for g in groups:
+        if not data.get(g):
+            fail(fname, f'no {g}: group found — every declared group must be present')
+    return data
+
+
+def load_balance():
+    """settings/balance.yaml → {group: {name: (kind, raw)}}."""
+    return load_two_level(BAL_FILE, BAL_GROUPS)
+
+
+def load_layout():
+    """settings/layout.yaml → {group: {name: (kind, raw)}}."""
+    return load_two_level(LAYOUT_FILE, LAYOUT_GROUPS)
+
+
 def load_settings():
     """theme.yaml + characters.yaml → the combined settings tree the token
     resolver walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
@@ -374,7 +473,8 @@ def load_settings():
     tree as the module-global SETTINGS that token_value() resolves against
     (tests/release_check.py's CHARACTERS gate uses the same entry point)."""
     global SETTINGS
-    SETTINGS = {'theme': load_theme(), **load_characters()}
+    SETTINGS = {'theme': load_theme(), **load_characters(),
+                'balance': load_balance(), 'layout': load_layout()}
     return SETTINGS
 
 
@@ -388,7 +488,8 @@ def token_value(path, alpha=None, mod=None, used=None, where='', stack=None):
         fail(where or 'settings', f'{path} is not a settings path — tokens take file.group.name / group.id.field')
     if segs[0] not in SETTINGS:
         fail(where or 'settings', f'{path} starts with {segs[0]!r} — the settings files are '
-                                       f'theme (theme.yaml) and {", ".join(CHAR_GROUPS)} (characters.yaml)')
+                                       f'theme (theme.yaml), {", ".join(CHAR_GROUPS)} (characters.yaml), '
+                                       f'balance (balance.yaml) and layout (layout.yaml)')
     node = SETTINGS
     for s in segs:
         if not isinstance(node, dict) or s not in node:
@@ -593,6 +694,10 @@ def main():
         for iid, fields in settings[g].items():
             for f in fields:
                 leaves.add((g, iid, f))
+    for prefix, groups in (('balance', BAL_GROUPS), ('layout', LAYOUT_GROUPS)):
+        for g in groups:
+            for name in settings[prefix][g]:
+                leaves.add((prefix, g, name))
     dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
         raise BuildError(f'settings: {", ".join(dead)} referenced by no token in src/ '
@@ -633,7 +738,10 @@ def main():
           f'(map L0002-L{1 + TOC_HEIGHT:04d}, body L{pos["01"][0]}-L{pos["06.5"][1]})')
     n_theme = sum(len(settings['theme'][g]) for g in THEME_GROUPS)
     n_chars = sum(len(f) for g in CHAR_GROUPS for f in settings[g].values())
-    print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}), '
+    n_bal = sum(len(settings['balance'][g]) for g in BAL_GROUPS)
+    n_lay = sum(len(settings['layout'][g]) for g in LAYOUT_GROUPS)
+    print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}) + '
+          f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}), '
           f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:

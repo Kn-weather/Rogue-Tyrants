@@ -34,7 +34,7 @@
       <div class="flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <span class="font-bold text-[12px] text-stone-100 truncate">${f.name}</span>
+            <span class="font-bold text-[12px] text-stone-100 truncate">${FDEF[f.id].name}</span>
             <span class="rank-badge ${badge}">#${rank}</span>
             ${f.streak > 1 ? `<span class="text-[9px] font-bold flex items-center" style="color:{{theme.colors.damage}};">${gi('flame', 'gi-12')}${f.streak}</span>` : ''}
           </div>

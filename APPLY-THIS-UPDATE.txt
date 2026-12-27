@@ -1,90 +1,86 @@
-v26.12.27-PT-R3 — Restructure phase R3: characters and pets
+v26.12.27-PT-R4 — Restructure phase R4: balance and layout
 ============================================================
 
 WHAT THIS PATCH DOES
-  settings/characters.yaml is live: the roster (hero + five allies, the six
-  class specials, the three pets) — names, role labels, icons, per-ally
-  stats, hire costs, special names/mana, pet sprites/stats/costs/unlock
-  strings — now lives in ONE file, and src/ references it by name (53
-  asserted edits, 144 token references, all 83 settings live). Values may
-  reference each other ({characters.hero.name} Level 2), so ONE rename
-  flows into menus, tooltips and logs. No gameplay, balance, art or save
-  changes: the built game is the R2 game line-for-line, apart from the
-  build header and the version stamps (proved byte-for-byte).
+  settings/balance.yaml (38 settings, 13 groups) and settings/layout.yaml
+  (22 settings, 5 groups) are live: the shared numbers (cooldown economy,
+  charge attack, shop curve, hero/crit stats, pet swap cooldowns, golden
+  d20 + DM first timers, offline, renown, market incl. the six fighter
+  base prices, ventures) and the stage plan (640x360 canvas, ZONES, WORLD
+  anchors, raid slots, HUD CSS anchors). src/ references them by name —
+  103 build tokens across 16 files. Every value is the shipped R3 value.
 
-IMPORTANT — THIS PATCH ALSO COMPLETES THE R2 APPLY
-  The R2 push missed part of the R2 bundle: the R2-tokenized src/ files
-  (26 of them), the four test harnesses in tests/, and the README update.
-  Your repo's source tree had drifted from the shipped build (a rebuild
-  would have failed the dead-setting gate). This bundle carries ALL of
-  those files again — with R3's changes on top — so copying the WHOLE
-  bundle heals the tree. After applying, you can prove it yourself:
-
-      python build.py --verify version/v26.12.27-PT-R2/index.html
-
-  (the healed, still-R2-era tree reproduces the archived R2 build
-  byte-for-byte — that check is run with this version bump already in
-  place only on the pre-stamp tree, so if you want to see it green,
-  temporarily set version.txt back to v26.12.27-PT-R2 and remove nothing
-  else — the build will reproduce the R1 build's successor exactly. The
-  normal gate below is the everyday check.)
+  This patch also lands the two save fixes approved back in R0 (Q6):
+  * F1 — pending tavern buffs persist as IDS and resolve from one
+    TOWN_BUFFS table at run start (old saves matched by id; a save can
+    never carry stale magnitudes).
+  * F2 — the fighter market save stores RUNTIME STATE ONLY (price,
+    history, wins, losses, streak, owned); names, volatility and base
+    prices re-sync from the definitions on every load.
 
 HOW TO APPLY
   1. Copy EVERYTHING in this bundle into the repo root (paths mirror the
-     repo). Do not skip src/ or tests/ — they carry the R2 files the last
-     apply missed, plus R3's tokenization.
+     repo). The 20 changed source files, the two new settings files,
+     build.py, the five test files and the docs are all here.
   2. python build.py --check
-     (regenerates index.html — every theme + character token resolves,
-     every [SEC] banner verified line-for-line)
+     (regenerates index.html — every balance/layout token resolves, every
+     [SEC] banner verified line-for-line)
   3. python tests/release_check.py
-     (the full gate: version sync, changelog, ToC integrity, theme
-     settings, character settings, 29-check regression suite — it never
-     publishes)
+     (the full gate: version sync, changelog, ToC integrity, theme,
+      characters, balance+layout, the 33-check regression suite — it
+      never publishes)
 
 WHAT WAS VERIFIED HERE (the short version — full detail in the phase report)
-  * Byte-identity: before the header note and version stamps, the
-    tokenized source rebuilt the shipped v26.12.27-PT-R2 file
-    byte-for-byte (5,019,399 bytes, 4,859 lines, zero differences).
-    The R2 -> R3 diff is ONLY: 9 header-note lines + the ToC stamp + the
-    42 shifted ToC range rows + 3 version stamps (101 changed lines).
-    Final build: 5,020,019 bytes, 4,868 lines, reproducible.
-  * Done-when (the plan's exit test), proven static AND live in headless
-    Chromium: hero -> "Proof Vanguard" and Dire Wolf -> "Proof Hound",
-    ONE edit each — the party card + its tooltip, the charge tooltip, the
-    combat log lines, toasts, the merchant requirement text, the
-    how-to-play and the boon description all follow; the live proof read
-    "Proof Hound answers the call" off the rendered log with zero console
-    errors. Reverted; the build re-verified byte-identical.
-  * release_check.py PASSED on the exact release file (all 7 checks —
-    the CHARACTERS gate is new). Selftest 10/10 (three new broken-roster
-    cases). pt1 12/12, pt2 21/21 on their pinned archived builds,
-    phase4 polish 8/8 on the new build.
-  * Save keys unchanged (critical_elements_rogue_v1 + _backup); PT3/R2
-    snapshots load as-is.
+  * Token-identity: with version.txt still at R3, the tokenized tree
+    rebuilt the shipped v26.12.27-PT-R3 file with a diff of exactly the
+    F1/F2 blocks, two value-preserving expression rewrites (the d20's
+    25000 ms -> 25 s * 1000; Mastery's 1.5 -> 1 + 0.5) and the ToC ranges
+    they shift — audited hunk by hunk, not one token in the diff.
+    Final build: 5,023,298 bytes, 4,914 lines, reproducible.
+  * Done-when (the plan's exit test), proven live in headless Chromium:
+    10/10 one-edit changes — a single cooldown edit moved every class
+    ability AND the hero charge; one Fervor-speed edit hit BOTH buff
+    definitions; a slot-1 move shifted the front line; banner/tray/
+    menu-bar anchors moved their elements; a base-price edit reached a
+    fresh save. Reverted; the rebuild re-verified byte-identical.
+  * release_check.py PASSED on the exact release file (all 8 checks —
+    the BALANCE/LAYOUT gate is new). Selftest 13/13 (three new broken-
+    settings cases). pt3 33/33 (F1a/F1b/F2a/F2b permanent save-fix
+    tests). pt1 12/12, pt2 21/21 on their pinned archives, phase4
+    polish 8/8 on the new build.
+  * Save keys unchanged (critical_elements_rogue_v1 + _backup); R3/PT3
+    snapshots load as-is — F1/F2 migrate on load, never write-only.
 
-THREE DELIBERATE DEVIATIONS FROM THE R0 DRAFT (section 4.2 of the report)
-  1. pets.golem.requires uses {characters.engineer.role} — the draft's
-     .name would have changed the shipped text "Grenadier Level 3".
-  2. The hero row drops the draft's duplicate role field (name and role
-     were both "Hero") — one field means one rename moves every hero
-     surface, which is the plan's done-when.
-  3. A necro row (role "Pet", icon paw) was added so RAID_ROLES reads
-     entirely from the settings.
-  Vetoes welcome — each is a one-line revert folded into R4.
+SIX DEVIATIONS FROM THE R0 DRAFT (section 4.1 of the report)
+  1. combo_window_s nests under a new combat: group (token grammar).
+  2. WORLD.groundY reads zones.ground_y (one edit moves the shared
+     ground depth; the draft's world block omitted it).
+  3. raid_slots.spacing dropped — the slot array is authoritative.
+  4. hud.party_card_px dropped — party cards are flex-sized; no fixed
+     width exists in the code.
+  5. combat_log_px covers its one live site (the <=480px tier); base
+     280px and the 132px short tier stay in CSS per the draft's note.
+  6. market.base_prices added — mandated by the R0 F2 fix text.
+  Vetoes welcome — each is a one-line revert folded into R5.
 
-FILES (44)
-  version.txt, index.html, build.py, settings/characters.yaml (new),
+FILES (40)
+  version.txt, index.html, build.py,
+  settings/balance.yaml (new), settings/layout.yaml (new),
   CHANGELOG.md, README.md, AI-EDITOR-STANDING-DIRECTIVE.md,
-  src/ (29 files — the 26 R2-tokenized files the last apply missed, now
-    carrying R3's character tokens too),
-  tests/ (release_check.py + the pt3/pt1/pt2/phase4 harnesses with the
-    R3 pins),
-  tools/Backups/index_v26.12.27-PT-R2.html (the live build before this
-    push), tools/Docs/v26.12.27-PT-R3_PATCH_NOTES.md,
-  tools/Docs/v26.12.27-PT-R3_Phase_Report.docx (+ _preview.pdf),
+  src/ (20 files with R4 tokens and/or the F1/F2 fixes - including
+    05.3-perks-ventures.js, 07.3-fighters.js and 15-run-services.js,
+    which earlier bundles never carried),
+  tests/ (release_check.py with the BALANCE/LAYOUT gate + 13-case
+    selftest, pt3_harness.py with the four save-fix tests and the
+    page-management fix, phase4_polish_harness.py re-pinned - pt1/pt2
+    carried unchanged so the tests/ tree stays whole),
+  tools/Backups/index_v26.12.27-PT-R3.html (the live build before this
+    push), tools/Docs/v26.12.27-PT-R4_PATCH_NOTES.md,
+  tools/Docs/v26.12.27-PT-R4_Phase_Report.docx (+ _preview.pdf),
   tools/Docs/Html Table Of Contents.txt (refreshed),
-  version/v26.12.27-PT-R3/index.html (the archived release build).
+  version/v26.12.27-PT-R4/index.html (the archived release build).
 
 NEXT
-  Test it (about ten minutes — section 7.4 of the phase report has the
-  checklist), then approve and R4 (balance.yaml + layout.yaml) begins.
+  Test it (about ten minutes: load an R3 save, try one balance edit and
+  one layout edit, run the two commands above), then approve and R5
+  (AI_GUIDE.md + build-time type validation) closes the restructure.

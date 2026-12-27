@@ -15,7 +15,12 @@ function startRun(snapshot) {
                             alive, saveGame would resurrect the old delve from
                             UI._snapshot after this new run ends */
   if (!snapshot) {
-    for (const b of Meta.nextRunBuffs) Run.buffs.push({ ...b, until: now() + b.dur * 1000 });
+    /* R4 (F1): resolve pending tavern buffs from the live definitions —
+       the save carries ids only; old-format objects are matched on id */
+    for (const b of Meta.nextRunBuffs) {
+      const def = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || (typeof b === 'object' && b ? b : null);
+      if (def) Run.buffs.push({ ...def, until: now() + def.dur * 1000 });
+    }
     Meta.nextRunBuffs = [];
     recalcRun();
     logLine(`${gi('swords')} <b>You descend into Floor 1.</b> Click the foes — roll the d20!`, 'text-sky-300');
@@ -33,8 +38,8 @@ function startRun(snapshot) {
 /* ── canvas input ───────────────────────────────────────────────── */
 function canvasPoint(ev) {
   const rect = cv.getBoundingClientRect();
-  const px = (ev.clientX - rect.left) / rect.width * 640;
-  const py = (ev.clientY - rect.top) / rect.height * 360;
+  const px = (ev.clientX - rect.left) / rect.width * {{layout.stage.w}};
+  const py = (ev.clientY - rect.top) / rect.height * {{layout.stage.h}};
   return { x: px, y: py };
 }
 function targetAt(x, y) {   // golden d20 > chest > front-most foe under the cursor
@@ -65,7 +70,7 @@ function handleTap(x, y) {
    Quick taps (<240ms) stay plain attacks; charging widens the crit range and
    multiplies damage up to +200%. Works with mouse AND touch (press & hold). */
 let _press = null;
-const CHARGE_ARM_MS = 240;   /* PT2 fix: hold this long before the wind-up pose
+const CHARGE_ARM_MS = {{balance.charge_attack.arm_ms}};   /* PT2 fix: hold this long before the wind-up pose
                                 begins — the same quick-tap threshold pressEnd
                                 uses, so quick clicks never flash the charge */
 function pressStart(x, y) {
@@ -89,7 +94,7 @@ function pressEnd() {
                                    charge at 0 — the quick-tap branch below
                                    attacks, exactly as before */
   if (Run.hero.dead || Run.endedBy || UI.modalOpen) { Run.hero.charge = 0; return; }
-  if (held < 240 || ch < 0.12) {          // a quick tap = a plain attack
+  if (held < {{balance.charge_attack.arm_ms}} || ch < {{balance.charge_attack.min_charge}}) {          // a quick tap = a plain attack
     const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
     if (front) heroAttack(front);
     Run.hero.charge = 0;
@@ -104,10 +109,10 @@ function chargedAttack(target, ch) {
   r.hero.chargeCd = heroChargeCd(); r.hero.anim = 'attack'; r.hero.animT = 8 / 26;   /* PT3: 90s economy + PT2 swipe from the raised pose */
   r.clickThrottle = 0.3;
   const roll = d20();
-  const critBoost = Math.round(ch * 5);                     /* PT2 balance: full charge widens the crit range by 5 */
+  const critBoost = Math.round(ch * {{balance.charge_attack.crit_range_bonus}});                     /* PT2 balance: full charge widens the crit range by 5 */
   const isCrit = roll >= r.calc.critT - critBoost;
   const dmg = Math.max(1, Math.round(
-    r.calc.clickBase * r.calc.dmgMult * (0.9 + (roll - 1) * 0.033) * (1 + 2 * Math.pow(ch, 0.85)) * (isCrit ? r.calc.critDmgMult : 1)   /* PT2 balance: eased curve — partial charges pay more */
+    r.calc.clickBase * r.calc.dmgMult * (0.9 + (roll - 1) * 0.033) * (1 + {{balance.charge_attack.dmg_bonus_max}} * Math.pow(ch, {{balance.charge_attack.dmg_exponent}})) * (isCrit ? r.calc.critDmgMult : 1)   /* PT2 balance: eased curve — partial charges pay more */
   ));
   dealDamage(target, dmg, isCrit, roll);
   r.hero.dpsWin += dmg;

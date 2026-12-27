@@ -14,7 +14,7 @@ function shopCost(id, run) {
   const s = SHOP[id];
   const lv = run.shop[id] || 0;
   if (s.ally && lv === 0) return Math.round(s.unlock * shopPriceMult(run));
-  return Math.round(s.base * Math.pow(1.4, Math.max(0, lv - (s.ally ? 1 : 0))) * shopPriceMult(run));
+  return Math.round(s.base * Math.pow({{balance.shop.cost_curve}}, Math.max(0, lv - (s.ally ? 1 : 0))) * shopPriceMult(run));
 }
-const shopPriceMult = run => Math.max(0.55, 1 - statMod(run.stats.CHA) * 0.04);
+const shopPriceMult = run => Math.max({{balance.shop.cha_cap}}, 1 - statMod(run.stats.CHA) * {{balance.shop.cha_discount}});
 

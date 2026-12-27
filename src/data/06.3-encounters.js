@@ -32,7 +32,17 @@ const ENCOUNTERS = [
 const RUN_BUFFS = {
   surge:   { name:'Action Surge',   icon:gi('lightning'), desc:'+35% click damage',  dmgMult:1.35, dur:25 },
   insight: { name:'Runic Insight',  icon:gi('crystal'),   desc:'+1 crit range',      critPlus:1,   dur:30 },
-  fervor:  { name:'Battle Fervor',  icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:45 },
+  fervor:  { name:'Battle Fervor',  icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:{{balance.cooldowns.battle_fervor_speed}}, dur:45 },
+};
+/* R4 (F1): the tavern's next-run buffs — Meta.nextRunBuffs stores these
+   IDS only; the town preview and the run start resolve the live definitions
+   here, so editing a magnitude or duration reaches every pending buff
+   (old saves carrying full buff objects are matched on id). */
+const TOWN_BUFFS = {
+  frenzy: { id:'frenzy', name:'Slots Frenzy', icon:gi('flame'), desc:'+50% click damage', dmgMult:1.5, dur:120 },
+  lucky:  { id:'lucky',  name:'Keeper\'s Respect', icon:gi('clover'), desc:'+1 crit range', critPlus:1, dur:180 },
+  hymn:   { id:'hymn',   name:'Battle Hymn', icon:gi('banjo'), desc:'+35% ally attack speed', allySpeed:1.35, dur:150 },
+  fervor: { id:'fervor', name:'Battle Fervor', icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:{{balance.cooldowns.battle_fervor_speed}}, dur:150 },
 };
 const CURSES = {
   wary:   { name:'Wary Foes',   icon:gi('angry'), desc:'foes hit +20% harder', foeDmg:1.2, dur:45 },

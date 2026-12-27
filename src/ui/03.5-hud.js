@@ -95,7 +95,7 @@ function layoutMenuBar() {
   // hidden entirely while the full town screen is up (its rail already navigates)
   const townFull = document.getElementById('town').classList.contains('open') && !document.getElementById('town').classList.contains('peek');
   const inRunOrPeek = (Run && !Run.endedBy) || document.getElementById('hud').style.display !== 'none';
-  if (portrait || townFull || leftSpace < 54 || !inRunOrPeek) { bar.classList.add('hidden'); return; }
+  if (portrait || townFull || leftSpace < {{layout.hud.menu_bar_min_margin_px}} || !inRunOrPeek) { bar.classList.add('hidden'); return; }
   bar.classList.remove('hidden');
 }
 function syncMenuBar() {

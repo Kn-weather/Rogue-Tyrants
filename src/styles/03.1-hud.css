@@ -62,7 +62,7 @@
 
   /* PT4: zone boss / zone cleared banners */
   .banner-boss.zone{color:{{theme.colors.gold_soft}};font-size:26px;text-shadow:0 0 34px {{theme.colors.gold@cc}}, 0 0 60px {{theme.colors.blood@66}}, 0 2px 4px #000;}
-  .banner-zone{position:absolute;top:20%;left:50%;transform:translateX(-50%);z-index:17;text-align:center;
+  .banner-zone{position:absolute;top:{{layout.hud.banners_top}};left:50%;transform:translateX(-50%);z-index:17;text-align:center;
     pointer-events:none;animation:bossin 3.4s ease-out forwards;}
   .banner-zone .bz-name{font-family:'{{theme.fonts.display}}',serif;font-weight:900;letter-spacing:.26em;color:{{theme.colors.gold_soft}};font-size:24px;
     text-shadow:0 0 30px {{theme.colors.gold}}, 0 0 64px {{theme.colors.gold@88}}, 0 2px 4px #000;white-space:nowrap;}

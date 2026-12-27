@@ -30,7 +30,7 @@
 
   tabDescend() {
     const perksOn = Object.entries(Meta.perks).filter(([k, v]) => v).map(([k]) => PERKS.find(p => p.id === k).icon + ' ' + PERKS.find(p => p.id === k).name);
-    const buffs = Meta.nextRunBuffs.map(b => `<span class="buff-chip">${b.icon} ${b.name} — ${b.desc} (first minutes)</span>`).join(' ');
+    const buffs = Meta.nextRunBuffs.map(b => { const d = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || b; return `<span class="buff-chip">${d.icon} ${d.name} — ${d.desc} (first minutes)</span>`; }).join(' ');
     const resume = this._snapshot ? `
       <div class="mt-4 p-3 rounded-lg flex items-center justify-between" style="background:#0c4a6e33;border:1px solid #0284c766;">
         <div class="text-[12px]"><b class="text-sky-300">Delve in progress</b> — resume at <b>Floor ${this._snapshot.floor}</b> with ${fmt(this._snapshot.gold)} gold.</div>
