@@ -36,7 +36,14 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     the builder's R5 schema (BAL_TYPES / LAYOUT_TYPES:
                     num / pct / array / object), every setting is live,
                     every token resolves
-  8. REGRESSIONS    the full pt3_harness suite (33 checks — includes the test-save
+  8. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
+                    Contents.txt is the byte-copy of the release file's ToC
+                    block, tools/Docs/Repo Tree Table Of Contents.txt is the
+                    render of build.py's REPO_TREE registry at this version,
+                    the registry matches the real tree (every declared path
+                    exists; no undeclared file in a mapped folder), and the
+                    two files cross-reference each other
+  9. REGRESSIONS    the full pt3_harness suite (33 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -377,6 +384,64 @@ def check_balance_layout(root, html, quiet=False):
             f'({n_types} R5 schema declarations, {n_ref} token references in src/) · no unresolved tokens')
 
 
+def check_docs_pair(root, html, quiet=False):
+    """R6: the docs ToC pair is in sync. tools/Docs/Html Table Of
+    Contents.txt must be the byte-copy of the release file's ToC block,
+    tools/Docs/Repo Tree Table Of Contents.txt must be the render of
+    build.py's REPO_TREE registry at this version, the registry must match
+    the real tree (every declared path exists; no undeclared file in a
+    mapped folder), and the two files must cross-reference each other."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('DOCS TOC PAIR', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_d', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('DOCS TOC PAIR', f'build.py failed to import: {e}')
+    docs = os.path.join(root, 'tools', 'Docs')
+    html_toc_path = os.path.join(docs, 'Html Table Of Contents.txt')
+    tree_path = os.path.join(docs, 'Repo Tree Table Of Contents.txt')
+    for p in (html_toc_path, tree_path):
+        if not os.path.isfile(p):
+            fail('DOCS TOC PAIR', f'missing docs ToC file: {os.path.relpath(p, root)}')
+    # 1. the Html ToC copy is the byte-copy of the release file's ToC block
+    want_toc = '\n'.join(html.split('\n')[1:1 + build.TOC_HEIGHT]) + '\n'
+    have_toc = open(html_toc_path, encoding='utf-8').read()
+    if have_toc != want_toc:
+        fail('DOCS TOC PAIR', 'tools/Docs/Html Table Of Contents.txt is stale — it does not '
+             'match the ToC block of the release file. Refresh it: '
+             'python build.py --toc-txt "tools/Docs/Html Table Of Contents.txt"')
+    # 2. the repo tree copy is the render of build.py's REPO_TREE registry
+    ver = open(os.path.join(root, 'version.txt')).read().strip()
+    want_tree = build.render_tree_txt(ver)
+    have_tree = open(tree_path, encoding='utf-8').read()
+    if have_tree != want_tree:
+        fail('DOCS TOC PAIR', 'tools/Docs/Repo Tree Table Of Contents.txt is stale — it does '
+             "not match build.py's REPO_TREE registry. Refresh it: "
+             'python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"')
+    # 3. the registry matches the real tree (existence + declare-first walk)
+    try:
+        n_dirs, n_files = build.verify_tree()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('DOCS TOC PAIR', str(e).strip())
+    # 4. the pair cross-reference each other
+    if 'Repo Tree Table Of Contents.txt' not in have_toc:
+        fail('DOCS TOC PAIR', 'the Html ToC copy does not name its pair '
+             '"Repo Tree Table Of Contents.txt"')
+    if 'Html Table Of Contents.txt' not in have_tree:
+        fail('DOCS TOC PAIR', 'the repo tree ToC copy does not name its pair '
+             '"Html Table Of Contents.txt"')
+    if not quiet:
+        ok('DOCS TOC PAIR', 'tools/Docs ToC pair in sync — Html copy == the built ToC block; '
+            f'repo tree copy == REPO_TREE ({n_dirs} folders + {n_files} files declared, '
+            'all present, no undeclared files) · cross-references verified')
+
+
 def check_regressions(idx, quiet=False):
     harn = os.path.join(HERE, 'pt3_harness.py')
     if not os.path.isfile(harn):
@@ -411,6 +476,7 @@ def run_all(idx, quiet_version=False):
     check_theme(root, html, quiet=quiet_version)
     check_characters(root, html, quiet=quiet_version)
     check_balance_layout(root, html, quiet=quiet_version)
+    check_docs_pair(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
     print("Publishing stays a manual step: this command never publishes.")
@@ -426,7 +492,7 @@ def selftest():
     caught = 0
     total = 0
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
-              bal_new=None, lay_new=None):
+              bal_new=None, lay_new=None, html_toc_new=None, tree_new=None):
         d = os.path.join(base, name)
         os.makedirs(os.path.join(d, 'tests'), exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w').write(html_new if html_new is not None else html)
@@ -447,6 +513,31 @@ def selftest():
             open(os.path.join(d, 'settings', 'balance.yaml'), 'w').write(bal_new)
         if lay_new is not None:
             open(os.path.join(d, 'settings', 'layout.yaml'), 'w').write(lay_new)
+        # DOCS TOC PAIR (R6): the gate reads both docs copies and walks the
+        # tree registry — stage the real pair, then placeholder every other
+        # declared REPO_TREE path (the gate existence-checks them; only the
+        # two ToC copies are compared byte-for-byte)
+        import importlib.util as _ilu
+        docs_dir = os.path.join(d, 'tools', 'Docs')
+        os.makedirs(docs_dir, exist_ok=True)
+        html_toc_src = open(os.path.join(root, 'tools', 'Docs', 'Html Table Of Contents.txt')).read()
+        tree_src = open(os.path.join(root, 'tools', 'Docs', 'Repo Tree Table Of Contents.txt')).read()
+        open(os.path.join(docs_dir, 'Html Table Of Contents.txt'), 'w').write(
+            html_toc_new if html_toc_new is not None else html_toc_src)
+        open(os.path.join(docs_dir, 'Repo Tree Table Of Contents.txt'), 'w').write(
+            tree_new if tree_new is not None else tree_src)
+        _spec = _ilu.spec_from_file_location('rt_build_st', os.path.join(d, 'build.py'))
+        _b = _ilu.module_from_spec(_spec)
+        _spec.loader.exec_module(_b)
+        for _p, _k, _desc in _b.REPO_TREE:
+            _full = os.path.join(d, _p)
+            if os.path.exists(_full):
+                continue
+            if _k == 'dir':
+                os.makedirs(_full, exist_ok=True)
+            else:
+                os.makedirs(os.path.dirname(_full), exist_ok=True)
+                open(_full, 'w').close()
         return os.path.join(d, 'tests', 'release_check.py')
 
     def expect_caught(name, script, gate):
@@ -464,9 +555,9 @@ def selftest():
     theme_src = open(os.path.join(root, 'settings', 'theme.yaml')).read()
     expect_caught('B1 truncated build (no </html>)', stage('b1', html_new=html[:half]), 'RELEASE FILE')
     expect_caught('B2 stale in-game version (GAME.version bumped, version.txt not)',
-                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R5',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
+                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R6',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
     expect_caught('B3 changelog missing the release section',
-                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R5\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
+                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R6\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
                                                    open(os.path.join(root, 'CHANGELOG.md')).read(), count=1, flags=re.M)), 'CHANGELOG')
     expect_caught('B4 corrupted [SEC] banner (ToC out of sync)',
                   stage('b4', html_new=html.replace('// [SEC-16] GAME LOOP, INPUT & BOOT', '// [SEC-16X] GAME LOOP, INPUT & BOOT', 1)), 'TOC INTEGRITY')
@@ -504,6 +595,14 @@ def selftest():
                   stage('b17', bal_new=bal_src.replace('  base: 90 ', '  base: 90\n  zzz: 5 ', 1)), 'BALANCE/LAYOUT')
     expect_caught('B18 declared balance setting removed (hero.base_click_dmg gone)',
                   stage('b18', bal_new=bal_src.replace('  base_click_dmg: 2\n', '', 1)), 'BALANCE/LAYOUT')
+    # R6: the docs ToC pair — a stale docs copy fails the gate.
+    html_toc_src = open(os.path.join(root, 'tools', 'Docs', 'Html Table Of Contents.txt')).read()
+    tree_src = open(os.path.join(root, 'tools', 'Docs', 'Repo Tree Table Of Contents.txt')).read()
+    expect_caught('B19 stale Html ToC docs copy (version stamp not refreshed)',
+                  stage('b19', html_toc_new=html_toc_src.replace('v26.12.27-PT-R6', 'v26.12.27-PT-R5', 1)), 'DOCS TOC PAIR')
+    expect_caught('B20 stale repo tree map (a row description hand-edited)',
+                  stage('b20', tree_new=tree_src.replace('THE GAME — generated by build.py, never edit by hand',
+                                                        'THE GAME — hand-edited and stale', 1)), 'DOCS TOC PAIR')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

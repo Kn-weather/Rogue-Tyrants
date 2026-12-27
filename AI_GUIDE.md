@@ -23,6 +23,7 @@ the build details live in `build.py`'s header. This is the map.*
 | Change markup | `src/page/*.html` | wrappers (`<style>`/`<script>`/`<body>`) are injected by the build — don't add them |
 | Change styling | `src/styles/*.css` | file order IS the CSS cascade — never reorder |
 | Change art / audio data | `src/assets/13-assets.js` (+ `ASSETS.md`) | base64 pack — edit keys, not the blobs |
+| Find where something lives in the repo | `tools/Docs/Repo Tree Table Of Contents.txt` | the file-by-file repo map — every path, what lives in it; its pair `Html Table Of Contents.txt` maps the inside of index.html |
 | Bump the version | `version.txt` **and** the T1 pin in `tests/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match |
 | Add a balance / layout setting | `build.py` (`BAL_TYPES` / `LAYOUT_TYPES`) **first**, then the YAML, then a `{{balance.…}}` / `{{layout.…}}` token in `src/` | declare the type (`num` / `pct` / `array` / `object` / `text`) or the build refuses it |
 | Add a theme setting | `settings/theme.yaml` + a token in `src/` | dead settings (no token) fail the build |
@@ -61,12 +62,17 @@ boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
 - Version surfaces out of sync (version.txt, `GAME.version`, ToC header,
   source banner, file-header comment, the pt3 T1 pin).
 
-`python tests/release_check.py --selftest` proves the gate catches 18
+`python tests/release_check.py --selftest` proves the gate catches 20
 deliberately broken builds; `build.py --verify REF` byte-compares a build.
 
 ## Docs & history
 
 - `CHANGELOG.md` — one section per version, newest first.
-- `tools/Docs/` — patch notes, phase reports, the Update Planning doc.
+- `tools/Docs/` — patch notes, phase reports, the Update Planning doc, and the
+  **ToC pair**: `Html Table Of Contents.txt` (the inside of `index.html` —
+  refresh with `python build.py --toc-txt "tools/Docs/Html Table Of Contents.txt"`)
+  and `Repo Tree Table Of Contents.txt` (the repo around it — refresh with
+  `python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"`;
+  new repo files are declared in build.py's `REPO_TREE` first).
 - `tools/Backups/` — the live `index.html` snapshot before each update push.
 - `version/` — archived known-good builds (historical suites pin here).

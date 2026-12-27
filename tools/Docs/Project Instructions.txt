@@ -12,35 +12,75 @@
 ## 2. Before Starting Any Update (Sync Check)
 Because changes are made outside this environment, previous conversations may be out of date. **Always verify the following first** to pick up from the latest state:
 1. Check `version.txt` in the repo root for the current live version.
-2. Check `CHANGELOG.md` and the latest patch notes.
-3. Review update plans at `/tools/Docs/Update Planning.doc`.
+2. Check `CHANGELOG.md` and the latest patch notes (`tools/Docs/v{version}_PATCH_NOTES.md`).
+3. Review update plans at `tools/Docs/Update_Planning.doc`.
+4. Read `AI_GUIDE.md` (repo root) — the one-page task-to-file map — and `AI-EDITOR-STANDING-DIRECTIVE.md` — the standing rule.
 
-## 3. Versioning Scheme (`vYY.MM.DD-PTn`)
+## 3. The Build-First Rule (since the v26.12.27-PT-R# restructure)
+- The game is **generated**: `python build.py` (Windows: `build.cmd`) combines `src/` + `settings/` + `version.txt` into the single self-contained `index.html`. **Never edit `index.html` directly** — the next build throws hand edits away.
+- **`settings/` is the edit surface** — one value, one place, every surface moves:
+  - `theme.yaml` — fonts & colors (R2) · `characters.yaml` — the roster: names, icons, stats, costs, pets (R3) · `balance.yaml` — the shared numbers (R4) · `layout.yaml` — the stage plan: zones, slots, HUD anchors (R4).
+  - IDs are the permanent save keys — rename display names freely, never the ids. A new balance/layout setting must be declared in `build.py`'s `BAL_TYPES` / `LAYOUT_TYPES` schema first (the R5 type check).
+- **The two release gates** (both must pass on the exact release file before any push):
+  - `python build.py --check` — structure, ToC, tokens, settings.
+  - `python tests/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout settings, the docs ToC pair, and the 33-check regression suite. It never publishes.
+
+## 4. Versioning Scheme (`vYY.MM.DD-PTn`)
 - Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`
   - `YY.MM.DD` = date the patch ships (a new day starts a new date).
   - `PTn` = patch number that day (`PT1`, `PT2`, …).
+  - The restructure series shipped as `vYY.MM.DD-PT-Rn` (R = restructure phase; R0–R6, complete).
   - Earlier builds used internal `R#` revision labels (keep those entries in `CHANGELOG.md` for history).
 - The current version must always match in:
   - `version.txt` (repo root)
   - In-game UI (town screen footer, Records snapshot, version badge)
-- Known-good previous live builds are archived in `/version/{version #}`.
+- A version bump touches exactly three places, then rebuild — `version.txt`, the T1 pin in `tests/pt3_harness.py`, and the new `## [version]` section in `CHANGELOG.md`; the gate enforces that every stamped surface matches.
+- Known-good previous live builds are archived in `/version/{version #}`; the pre-update `index.html` is backed up to `/tools/Backups/index_{version}.html`.
 
-## 4. Required Deliverables for Every Update
+## 5. Required Deliverables for Every Update
 - [ ] Update `version.txt` whenever the version changes.
 - [ ] Update `CHANGELOG.md` for all updates.
-- [ ] Update `README.md` whenever new features are added.
-- [ ] Create patch notes for each patch version.
+- [ ] Update `README.md` whenever new features are added (and its current-version line on every version change).
+- [ ] Create patch notes for each patch version (`tools/Docs/v{version}_PATCH_NOTES.md`).
 - [ ] Always provide the updated `index.html`.
+- [ ] Run both gates on the exact release file (`python build.py --check`, `python tests/release_check.py`).
+- [ ] Back up the pre-update `index.html` to `tools/Backups/` and archive the release build to `version/{version}/`.
 
-## 5. Project & Asset Directory Structure (`/tools`)
-- `/tools/Art` — level art and abilities/skills
-- `/tools/Backups` — last `index.html` before an update push
-- `/tools/Charater` — hero, party allies, NPCs, monster & boss models and animations
-- `/tools/Docs` — references, plans, and notes (including `Update Planning.odt`)
-- `/tools/Fonts` — game fonts
-- `/tools/Items` — in-game items (e.g., arrows, coins)
-- `/tools/Levels` — game biome / level backgrounds
-- `/tools/Map` — game maps
-- `/tools/Patches` — game patch storage
-- `/tools/Sounds` — game sounds and music
-- `/tools/Ui` — game frames, bars, icons, VFX, buttons, sliders, tiles, etc.
+## 6. The Tables of Contents Pair (R6)
+Two navigation maps live side by side in `tools/Docs/`, refreshed by the builder and verified together by the release gate's **DOCS TOC PAIR** check:
+- **`Html Table Of Contents.txt`** — the INSIDE of the built `index.html`: its 43 `[SEC-XX]` section rows with exact line ranges (the byte-copy of the ToC block under the DOCTYPE). Refresh: `python build.py --toc-txt "tools/Docs/Html Table Of Contents.txt"`.
+- **`Repo Tree Table Of Contents.txt`** — the REPOSITORY around it: every folder and file that ships in the repo, in tree order, with what lives in each. Refresh: `python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"`.
+- The repo map is **declare-first**: every path is registered in `build.py`'s `REPO_TREE`. Adding a file to the repo means declaring it there first — the refresh and the gate both refuse an undeclared file in a mapped folder, and a declared path missing from the tree.
+
+## 7. Repository & Asset Directory Structure
+```
+rogue-tyrants/
+  index.html      GENERATED — the game, never edit by hand
+  version.txt     the version stamp (single source of truth)
+  build.py / .cmd the one-command builder (--check / --verify / --toc-txt / --tree-txt)
+  AI_GUIDE.md     the one-page task-to-file map — start here
+  AI-EDITOR-STANDING-DIRECTIVE.md   the standing rule
+  CHANGELOG.md · README.md · APPLY-THIS-UPDATE.txt
+  PWA icons · grove-map.webp · index OG.html (the original build)
+  .github/workflows/   the historical PT1 release workflow
+  settings/       theme · characters · balance · layout (the four YAML files)
+  src/            the game source — 42 [SEC] section files in 9 folders
+                  (page, styles, assets, core, data, combat, render, ui, town)
+  tests/          release_check.py + the harnesses + the patch builders (build history)
+  tools/          non-build assets (below)
+  version/        archived known-good builds (the historical suites pin here)
+
+/tools:
+  /Art      — level art and abilities/skills
+  /Backups  — the last index.html before each update push
+  /Character— hero, party allies, NPCs, monster & boss models and animations
+  /Docs     — references, plans, phase reports, patch notes — and the ToC pair
+              (Html Table Of Contents.txt + Repo Tree Table Of Contents.txt)
+  /Fonts    — game fonts
+  /Items    — in-game items (e.g., arrows, coins)
+  /Levels   — game biome / level backgrounds and tilesets
+  /Map      — game maps
+  /Sounds   — game sounds and music
+  /UI       — game frames, bars, icons, VFX, buttons, sliders, tiles, etc.
+```
+The full file-by-file map, with a description of every file, is **`tools/Docs/Repo Tree Table Of Contents.txt`** — kept current by the builder and the gate.

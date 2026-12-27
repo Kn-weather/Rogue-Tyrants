@@ -1,0 +1,41 @@
+Paste-ready status entries for Update_Planning.doc (from the v26.12.27-PT-R6
+closeout). Edit to taste - these record the R-series reading complete and R6
+closing it out. Mirrors the R1 "Update_Planning_entry_drafts" convention.
+
+------------------------------------------------------------------------
+DRAFT 1 - closes R6 (paste under the R5 status block in the 6:46 AM
+12/26/2026 v26.12.27-PT-R# section)
+------------------------------------------------------------------------
+
+Status:  Completed |  v26.12.27-PT-R6
+R6: Restructure closeout - audit and the repo map pair - COMPLETED
+    - A seventh phase added at my request after R5 closed the planned six:
+      full repo audit, after-update summary audit report, the repo tree
+      table of contents paired with the html table of contents, and the
+      project instructions rewritten for the post-restructure repo.
+    - Audit: all six phases re-verified against the live tree (commit
+      ccfaf9e). build.py --verify rebuilt the shipped R5 file
+      byte-identically; release_check passed all 8 checks (33/33
+      regressions) before any change. Report:
+      tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx.
+    - tools/Docs/Repo Tree Table Of Contents.txt: the repository-level ToC
+      (202 paths - 43 folders + 159 files), paired with the Html Table Of
+      Contents.txt (the inside of index.html). Refreshed by build.py
+      (--tree-txt / --toc-txt) from the REPO_TREE registry (declare-first),
+      and checked together by the new DOCS TOC PAIR gate (release_check is
+      now 9 checks; selftest 18/18 -> 20/20).
+    - Project Instructions.txt (tools/Docs) rewritten: build-first rule,
+      settings files, gates, the ToC pair, corrected directory map (the
+      old /tools listing named folders that no longer exist). README,
+      AI_GUIDE and the standing directive updated to match.
+    - No game, balance, layout, art or save changes: the R5 game apart from
+      the version stamps, the header note and the two ToC prose lines that
+      name the repo map.
+    - The restructure series (R0-R6) is complete. Next: v26.12.27-PT1
+      gameplay patch per the 8:51 AM 12/26 planning notes.
+
+------------------------------------------------------------------------
+DRAFT 2 - optional one-liner for the Phase Progress style summary
+------------------------------------------------------------------------
+
+R0-R6 restructure: COMPLETE (audit closed the series; PT1 gameplay next)

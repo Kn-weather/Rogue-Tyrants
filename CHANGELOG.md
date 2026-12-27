@@ -6,6 +6,40 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.27-PT-R6] — 2026-12-27
+
+**Restructure closeout — audit, repo map & the docs ToC pair** (a seventh phase added at the owner's request after R5 completed the planned six of the `v26.12.27-PT-R#` series: "perform repo audit … create an after update summary audit report and a repo tree table of contents file and pair it with the html table of contents … also update project instructions"). **No game, balance, layout, art or save changes** — the shipped R5 build is untouched apart from the version stamps, the rolling header note, and the two ToC prose lines that name the repo map. R6 closes the books: the after-update audit, the repository map, the pair that keeps both tables of contents honest, and the rewritten instructions.
+
+### Added
+- **The repo audit + the After Update Summary Audit Report.** All six phases (R0–R5) were re-reviewed against the live tree at commit `ccfaf9e` — every phase report checked against the deliverables actually in the repo — and the full gate run live on a pristine clone **before any change**: `python build.py --verify index.html` proved the repo's own tree rebuilds the shipped R5 file **byte-identically** (5,023,887 bytes / 4,922 lines), and `python tests/release_check.py` passed all 8 checks with **33/33 regressions**. The verdict table (phase → promised → landed → verified) and the findings ship as `tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx` (+ pdf preview).
+- **`tools/Docs/Repo Tree Table Of Contents.txt` — the repository-level table of contents, the pair of the Html one.** Every folder and file that ships in the repo — **202 paths (43 folders + 159 files)** — in tree order, each with what lives there. Root files, `settings/`, all 43 `src/` files (every row names its `[SEC-xx]` section, cross-linking the Html ToC), `tests/`, `tools/Docs`, `tools/Backups` and the `version/` archives are mapped file-by-file; the eight big asset folders under `tools/` are mapped at folder level.
+- **The `REPO_TREE` registry + `--tree-txt` in `build.py`.** The map is declare-first, like the settings schema: every path lives in build.py's `REPO_TREE` with its description, and `python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"` regenerates the docs copy — **refusing** when the registry and the real tree disagree (a declared path missing from the tree, or a real file in a mapped folder missing from the registry, fails with the path name).
+- **The DOCS TOC PAIR gate** (new check 8 in `tests/release_check.py`, between BALANCE/LAYOUT and the regression suite — the gate is now 9 checks): the Html ToC docs copy must be the byte-copy of the release file's ToC block, the repo tree copy must be the render of `REPO_TREE` at this version, the registry must match the real tree, and the two files must cross-reference each other. Before R6 the docs ToC copy was refreshed by hand and never gated — it had already gone stale once before R1; now neither half of the pair can drift silently.
+- **Two selftest cases** — B19 (a stale Html ToC docs copy) and B20 (a hand-edited repo tree map) — **18/18 → 20/20** caught by the right gate, both failing with the exact refresh command in the message.
+
+### Changed
+- **Nothing in the game.** The complete R5→R6 diff of `index.html` is, exhaustively, 108 changed lines — the 12-line R6 header note in [SEC-01], the two ToC prose lines that name the repo map, the ToC title stamp, the 42 ToC range rows the note shifts, the file-header comment, the JS source banner and `GAME.version` — audited hunk by hunk, nothing else. Final build: 5,024,772 bytes, 4,934 lines, reproducible byte-for-byte.
+- **The ToC pairing is bidirectional:** the built file's ToC prose now ends "…line numbers are verified line-for-line. The repo tree: tools/Docs/'Repo Tree Table Of Contents.txt'" — the game file itself points at its repo map — and the tree map's header names the Html ToC back; both cross-references are gate-checked.
+- **`tools/Docs/Project Instructions.txt` rewritten for the post-restructure repo.** The pre-restructure text predated `src/`, `settings/`, `build.py`, `tests/` and the ToC pair entirely, and its `/tools` listing had drifted (the live folders are `Character` and `UI`, not `Charater`/`Ui`; `tools/Patches` no longer exists — the patch builders live in `tests/` since R1). The rewrite carries the build-first rule and the two gates, the four settings files, the versioning scheme with the R-series, an expanded per-update deliverables checklist (gates + backup + archive), the ToC pair as its own section, and the corrected directory map.
+- **`README.md`** — the current-version line (R5 → R6), the ToC pair in the build section, `--tree-txt` in the build bullet, and the gate description (9 checks, selftest 20/20).
+- **`AI_GUIDE.md`** — the Docs & history section gains the ToC pair and the two refresh commands.
+- **`AI-EDITOR-STANDING-DIRECTIVE.md`** — the R6 line in the header, the ToC pair in "What lives where", and the stale "tools/ — patches" row corrected (the patch builders live in `tests/`).
+- **`tools/Docs/v26.12.27-PT-R6_Planning_Entry_Drafts.txt`** — paste-ready status entries for `Update_Planning.doc`: the R6 closeout (the R-series reads complete) and the pointer that the `v26.12.27-PT1` gameplay patch is next.
+- Test tooling only: `pt3_harness` T1 and `phase4_polish_harness` S0 re-pinned to `v26.12.27-PT-R6` (the designed release-pin rule); `release_check`'s selftest B2/B3 literals follow the release.
+
+### Verified
+- **Pre-change audit (the phase's starting gate):** on the pristine R5 clone — `build.py --verify` VERIFIED (byte-identical); `release_check` PASSED (all 8 checks, REGRESSIONS 33/33).
+- **Done-when (this phase's exit test): a stale docs copy is caught and the map refuses to drift.** A hand-edited repo tree map and an unrefreshed Html ToC copy both fail the DOCS TOC PAIR gate with the exact refresh command in the message (selftest B19/B20 make them permanent); a file dropped into a mapped folder without a `REPO_TREE` row fails `--tree-txt` and the gate with the path name; a declared path removed from the tree fails the same way.
+- Gates on the final build: `python build.py --check` clean; `python tests/release_check.py` PASSED (all 9 checks — REGRESSIONS 33/33 on the exact R6 file); selftest **20/20**; phase4 polish **8/8** (S0 re-pinned to R6).
+- Old saves still load: the 33-check regression suite boots the release file and exercises the test-save fixtures (including the failed-load/import/backup paths); game code is byte-identical to R5 and save keys are untouched.
+
+### Notes
+- Version label: `v26.12.27-PT-R6` — the R-series closeout beyond the planned six, at the owner's request; the post-restructure gameplay patch stays earmarked `v26.12.27-PT1` per the Update Planning status line.
+- Audit findings queued for PT1 (unchanged since R3–R5): floor-1 retreat farming, the DM-screen "Lore" attribute question, biome monster variants + boss models (needs the new models in `tools/Character` first), combat-log buff/boon entries, and the guild/tavern/market removal decision.
+- Builder: `build.py` at the repo root; harness `tests/pt3_harness.py` (33 checks); gate `tests/release_check.py` (9 checks + selftest 20).
+
+---
+
 ## [v26.12.27-PT-R5] — 2026-12-27
 
 **Restructure phase R5 — guide and safeguards** (the final phase, 6 of 6, of the `v26.12.27-PT-R#` plan; R4 tested and approved). **No game code, art or settings changes** — the shipped R4 build is untouched apart from the version stamps. R5 closes the restructure: the AI editor's one-page map and the settings type schema.

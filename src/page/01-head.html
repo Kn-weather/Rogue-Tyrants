@@ -12,6 +12,18 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.27-PT-R6 (restructure closeout — audit and the repo map pair):
+     the six-phase restructure is closed out. Every phase was re-audited
+     against the live tree (the after-update summary audit report ships as
+     tools/Docs/v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx),
+     Project Instructions.txt is rewritten for the post-restructure repo,
+     and this file's TABLE OF CONTENTS gained a paired sibling:
+     tools/Docs/Repo Tree Table Of Contents.txt maps the repository the
+     way the ToC maps this file (build.py --tree-txt / --toc-txt refresh
+     them; the release gate's DOCS TOC PAIR check verifies the pair). No
+     game, balance, layout, art or save changes: the built game is the R5
+     game line-for-line, apart from this header, the two ToC prose lines
+     that name the repo map, and the version stamps.
      v26.12.27-PT-R5 (restructure R5 — guide and safeguards): the settings
      family is complete — every balance.yaml / layout.yaml setting is now
      declared in build.py's BAL_TYPES / LAYOUT_TYPES type schema (num, pct,

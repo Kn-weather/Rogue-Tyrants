@@ -10,7 +10,12 @@ costs and pets now live in `settings/characters.yaml`. R4
 values live in `settings/balance.yaml`, positions in `settings/layout.yaml`.
 R5 (v26.12.27-PT-R5) closed the restructure: every balance/layout setting
 is type-checked against build.py's `BAL_TYPES` / `LAYOUT_TYPES` schema, and
-`AI_GUIDE.md` is the one-page task → file map.*
+`AI_GUIDE.md` is the one-page task → file map. R6 (v26.12.27-PT-R6) closed
+the series out: the repo audit, the rewritten Project Instructions, and the
+docs ToC pair — `tools/Docs/Repo Tree Table Of Contents.txt` (the repo
+around index.html) beside `tools/Docs/Html Table Of Contents.txt` (the
+inside of it), refreshed by `--tree-txt` / `--toc-txt` and verified together
+by the release gate's DOCS TOC PAIR check.*
 
 ## The one rule
 
@@ -76,7 +81,7 @@ thrown away by the next build.
 
 | Path | Contents |
 | --- | --- |
-| `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt`) — owns the `BAL_TYPES` / `LAYOUT_TYPES` type schema (R5) |
+| `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt` / `--tree-txt`) — owns the `BAL_TYPES` / `LAYOUT_TYPES` type schema (R5) and the `REPO_TREE` repo map registry (R6) |
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
@@ -85,8 +90,9 @@ thrown away by the next build.
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
-| `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py`, test saves |
-| `tools/` | Art, docs, patches (build history), sounds, UI — non-build assets |
+| `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py` (9 checks incl. the docs ToC pair), test saves, and the patch builders (build history) |
+| `tools/` | Art, docs, backups, sounds, UI — non-build assets; the patch builders live in `tests/`, not here |
+| `tools/Docs/` | References, plans, phase reports, patch notes — and the **ToC pair**: `Html Table Of Contents.txt` (the inside of `index.html`) + `Repo Tree Table Of Contents.txt` (the repo around it; declare-first in `REPO_TREE`) |
 | `index.html` | **Generated output** — do not touch |
 
 ## Standing rules of the house
@@ -106,4 +112,5 @@ thrown away by the next build.
   code/settings and resolve on load — never bake values into a save.
 
 *(R5 added `AI_GUIDE.md` — the one-page "which file to open for which
-task" map. Start there; this directive remains the standing rule.)*
+task" map. Start there; this directive remains the standing rule. R6 added
+the docs ToC pair and made the release gate 9 checks.)*
