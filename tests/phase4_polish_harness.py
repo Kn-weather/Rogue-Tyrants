@@ -165,7 +165,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.27-PT-R4' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.27-PT-R5' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────
@@ -295,7 +295,7 @@ with sync_playwright() as p:
            len(pacing) > 200,
            f"avg {fps:.1f} FPS · p95 frame {pctl(pacing, .95):.1f} ms · max {max(pacing):.1f} ms · "
            f"{within17:.1f}% of frames <= 17 ms · {len(pacing)} samples")
-    ctx.close()
+    ctx.browser.close()   # R5: close the BROWSER too — a leaked idle Chromium per check starved S6 (and skews its wall-clock measurements)
 
     # ── S4 charged attack baseline (no judgement) ────────────────────
     ctx4, page4, errs4 = fresh_ctx(p)
@@ -325,7 +325,7 @@ with sync_playwright() as p:
     measures['S4'] = {'hold_ms': hold_ms, 'fired': fired,
                       'release_to_dmg_ms': rel_to_dmg,
                       'damage': dmg_after[0]['dmg'] if dmg_after else None}
-    ctx4.close()
+    ctx4.browser.close()
 
     # ── S5 Phase 6 farm loop (real clicks) ────────────────────────────
     ctx5, page5, errs5 = fresh_wide(p)
@@ -364,7 +364,7 @@ with sync_playwright() as p:
     measures['S5'] = {'cycles_s': cycles, 'mean_cycle_s': mean_cyc, 'renown_per_cycle': 3,
                       'farm_renown_per_hour': farm_rph, 'farm_renown_per_hour_mastery': farm_rph_m,
                       'legend_gain': dleg, 'dm_interrupts': dm_hits, 'errors': errs5[:3]}
-    ctx5.close()
+    ctx5.browser.close()
 
     # ── S6 Phase 6 honest shallow run (clear floor 1, descend, retreat) ─
     ctx6, page6, errs6 = fresh_wide(p)
@@ -413,7 +413,7 @@ with sync_playwright() as p:
     print(f"      honest shallow rate: {honest_rph:.0f} Renown/hour vs farm {farm_rph:.0f}/h")
     measures['S6'] = {'wall_s': t_total, 'floor1_clear_s': t_clear1, 'renown': st6['renown'],
                       'honest_renown_per_hour': honest_rph, 'handled': handled, 'errors': errs6[:3]}
-    ctx6.close()
+    ctx6.browser.close()
 
 print('\n' + '=' * 72)
 print(f"{sum(1 for r in results if r['ok'])}/{len(results)} measurement checks recorded")

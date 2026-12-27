@@ -1,0 +1,72 @@
+# AI_GUIDE — which file to open for which task
+
+*One page, no lore. Established by restructure R5 (v26.12.27-PT-R5) per the
+`v26.12.27-PT-R#` plan. The standing rule lives in
+[AI-EDITOR-STANDING-DIRECTIVE.md](AI-EDITOR-STANDING-DIRECTIVE.md);
+the build details live in `build.py`'s header. This is the map.*
+
+## The 30-second version
+
+1. Edit files under `src/`, `settings/`, or `version.txt` — **never `index.html`** (it is generated; the next build throws hand edits away).
+2. `python build.py` (Windows: `build.cmd`).
+3. `python tests/release_check.py` — the full gate. It never publishes.
+
+## Task → file
+
+| You want to… | Open | Watch out for |
+| --- | --- | --- |
+| Change a color or font | `settings/theme.yaml` | `{{theme.colors.gold}}` · `@55` alpha · `\|rgb` triples · `\|url` font links; the PWA manifest regenerates from `ink` / `page_bg` |
+| Rename or re-stat a hero, ally, special or pet | `settings/characters.yaml` | ids are the **permanent save keys** — rename display names, never ids; a NEW field must be declared in `build.py` (`CHAR_STR_FIELDS` / `CHAR_NUM_FIELDS`) first |
+| Tune a number (cooldown, curve, price, rate) | `settings/balance.yaml` | numbers go **bare**; a new setting must be declared in `build.py`'s `BAL_TYPES` first |
+| Move something on screen | `settings/layout.yaml` | stage, zones, world anchors, raid slots, HUD anchors; the same `BAL_TYPES`-style rules apply via `LAYOUT_TYPES` |
+| Change game behavior | the matching `src/` file | find it by its `[SEC-XX]` banner — `python build.py --check` prints the live line map |
+| Change markup | `src/page/*.html` | wrappers (`<style>`/`<script>`/`<body>`) are injected by the build — don't add them |
+| Change styling | `src/styles/*.css` | file order IS the CSS cascade — never reorder |
+| Change art / audio data | `src/assets/13-assets.js` (+ `ASSETS.md`) | base64 pack — edit keys, not the blobs |
+| Bump the version | `version.txt` **and** the T1 pin in `tests/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match |
+| Add a balance / layout setting | `build.py` (`BAL_TYPES` / `LAYOUT_TYPES`) **first**, then the YAML, then a `{{balance.…}}` / `{{layout.…}}` token in `src/` | declare the type (`num` / `pct` / `array` / `object` / `text`) or the build refuses it |
+| Add a theme setting | `settings/theme.yaml` + a token in `src/` | dead settings (no token) fail the build |
+| Add a character field | `build.py` field sets **first**, then the YAML + token | ids are fixed; fields grow freely once declared |
+
+## Where the code lives (`src/`, 42 sections in 9 folders)
+
+| Folder | Sections | Holds |
+| --- | --- | --- |
+| `page/` | 01 · 03.4 · 05.2 · 06.5 | head & PWA, HUD markup, town markup, SVG tail |
+| `styles/` | 02.1–07.2 (ten files) | all CSS, cascade-critical order |
+| `assets/` | 13 | base64 sprite + audio pack |
+| `core/` | 14 · 10 · 11 · 15 · 16 | utilities, audio engine, save/load, run services, game loop & boot |
+| `data/` | 08.1 · 09.1 · 08.2 · 06.3 · 05.3 · 07.3 | shop, foes, boons, encounters, perks/ventures, fighters |
+| `combat/` | 09.2–09.5 | run engine (ZONES/WORLD/slots), spawning, combat core, run end |
+| `render/` | 12 | canvas renderer & biome bands |
+| `ui/` | 04.3 · 03.5 · 04.2 · 08.3 · 07.4 · 06.4 | icons, HUD, modal core, boon draft, merchant, DM modal |
+| `town/` | 05.4 · 06.2 · 07.5 · 05.5 · 05.6 | town shell, tavern, market tab, ventures, records/settings |
+
+Feature shortcuts: cooldowns & charge attack 09.2/09.4/16 · merchant 08.1/07.4 ·
+boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
+07.1/07.2/07.3/07.5/15 · town & guild 05.1–05.6 · saves 11 (key
+`critical_elements_rogue_v1`) · PWA manifest 01.
+
+## What refuses to build (the safeguards)
+
+- A section file missing, or its `[SEC-XX]` banner not matching the manifest.
+- Any `{{token}}` unresolved, misspelled, or pointing at a removed setting.
+- A dead setting — defined but referenced by no token and no `{ref}`.
+- Wrong formats: theme colors must be `#rrggbb`, fonts plain family names.
+- Wrong types: characters fields per `CHAR_STR_FIELDS`/`CHAR_NUM_FIELDS`;
+  **balance and layout per the R5 `BAL_TYPES`/`LAYOUT_TYPES` schema** — `num`
+  bare · `pct` `'NN%'` · `array` `'[n, n, …]'` · `object` `'{ key: n, … }'`.
+  Missing, misspelled or wrongly typed values fail with the file, line and
+  setting name.
+- Version surfaces out of sync (version.txt, `GAME.version`, ToC header,
+  source banner, file-header comment, the pt3 T1 pin).
+
+`python tests/release_check.py --selftest` proves the gate catches 18
+deliberately broken builds; `build.py --verify REF` byte-compares a build.
+
+## Docs & history
+
+- `CHANGELOG.md` — one section per version, newest first.
+- `tools/Docs/` — patch notes, phase reports, the Update Planning doc.
+- `tools/Backups/` — the live `index.html` snapshot before each update push.
+- `version/` — archived known-good builds (historical suites pin here).

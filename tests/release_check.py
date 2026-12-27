@@ -32,7 +32,10 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     setting), every token resolves, and the built file carries
                     no unresolved token
   7. BALANCE/LAYOUT the two R4 settings files parse via the builder's own
-                    loader, every setting is live, every token resolves
+                    loader, every setting is declared and type-checked in
+                    the builder's R5 schema (BAL_TYPES / LAYOUT_TYPES:
+                    num / pct / array / object), every setting is live,
+                    every token resolves
   8. REGRESSIONS    the full pt3_harness suite (33 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
@@ -369,7 +372,9 @@ def check_balance_layout(root, html, quiet=False):
         for fname, data, groups, _prefix in files:
             cnt = sum(len(data[g]) for g in groups)
             parts.append(f'{fname} ({cnt} settings across {len(groups)} groups)')
-        ok('BALANCE/LAYOUT', ' · '.join(parts) + f', all live ({n_ref} token references in src/) · no unresolved tokens')
+        n_types = len(build.BAL_TYPES) + len(build.LAYOUT_TYPES)
+        ok('BALANCE/LAYOUT', ' · '.join(parts) + f', all live and type-checked '
+            f'({n_types} R5 schema declarations, {n_ref} token references in src/) · no unresolved tokens')
 
 
 def check_regressions(idx, quiet=False):
@@ -459,9 +464,9 @@ def selftest():
     theme_src = open(os.path.join(root, 'settings', 'theme.yaml')).read()
     expect_caught('B1 truncated build (no </html>)', stage('b1', html_new=html[:half]), 'RELEASE FILE')
     expect_caught('B2 stale in-game version (GAME.version bumped, version.txt not)',
-                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R4',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
+                  stage('b2', html_new=html.replace("version: 'v26.12.27-PT-R5',", "version: 'v26.12.28-PT9',", 1)), 'VERSION SYNC')
     expect_caught('B3 changelog missing the release section',
-                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R4\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
+                  stage('b3', changelog_new=re.sub(r'^## \[v26\.12\.27-PT-R5\][^\n]*\n', '## [v26.12.24-PT3.3] — filler\n',
                                                    open(os.path.join(root, 'CHANGELOG.md')).read(), count=1, flags=re.M)), 'CHANGELOG')
     expect_caught('B4 corrupted [SEC] banner (ToC out of sync)',
                   stage('b4', html_new=html.replace('// [SEC-16] GAME LOOP, INPUT & BOOT', '// [SEC-16X] GAME LOOP, INPUT & BOOT', 1)), 'TOC INTEGRITY')
@@ -488,6 +493,17 @@ def selftest():
                   stage('b12', lay_new=lay_src.replace('  w: 640', '  w: 640\n  zzz: 1', 1)), 'BALANCE/LAYOUT')
     expect_caught('B13 renamed layout setting (stage.w -> stage.w2, src token dangles)',
                   stage('b13', lay_new=lay_src.replace('  w: 640', '  w2: 640', 1)), 'BALANCE/LAYOUT')
+    # R5: the type schema — wrong type, wrong shape, undeclared, missing.
+    expect_caught('B14 balance value of the wrong type (cooldowns.floor as quoted text)',
+                  stage('b14', bal_new=bal_src.replace('  floor: 12 ', "  floor: 'twelve' ", 1)), 'BALANCE/LAYOUT')
+    expect_caught('B15 layout anchor of the wrong type (hud.banners_top as a bare number)',
+                  stage('b15', lay_new=lay_src.replace("  banners_top: '20%'", '  banners_top: 20', 1)), 'BALANCE/LAYOUT')
+    expect_caught('B16 malformed array literal (raid_slots.x cut short)',
+                  stage('b16', lay_new=lay_src.replace("'[266, 224, 182, 140, 98, 56, 14]'", "'[266, 224, 182'", 1)), 'BALANCE/LAYOUT')
+    expect_caught('B17 undeclared balance setting (cooldowns.zzz absent from BAL_TYPES)',
+                  stage('b17', bal_new=bal_src.replace('  base: 90 ', '  base: 90\n  zzz: 5 ', 1)), 'BALANCE/LAYOUT')
+    expect_caught('B18 declared balance setting removed (hero.base_click_dmg gone)',
+                  stage('b18', bal_new=bal_src.replace('  base_click_dmg: 2\n', '', 1)), 'BALANCE/LAYOUT')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

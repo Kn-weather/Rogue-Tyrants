@@ -1,86 +1,105 @@
-v26.12.27-PT-R4 — Restructure phase R4: balance and layout
+v26.12.27-PT-R5 — Restructure phase R5: guide and safeguards
 ============================================================
 
 WHAT THIS PATCH DOES
-  settings/balance.yaml (38 settings, 13 groups) and settings/layout.yaml
-  (22 settings, 5 groups) are live: the shared numbers (cooldown economy,
-  charge attack, shop curve, hero/crit stats, pet swap cooldowns, golden
-  d20 + DM first timers, offline, renown, market incl. the six fighter
-  base prices, ventures) and the stage plan (640x360 canvas, ZONES, WORLD
-  anchors, raid slots, HUD CSS anchors). src/ references them by name —
-  103 build tokens across 16 files. Every value is the shipped R3 value.
+  The final restructure phase (6 of 6; R4 tested and approved). NO game,
+  balance, layout, art or save changes — the shipped R4 game is untouched
+  apart from the version stamps and the rolling header note. The plan's two
+  R5 deliverables land:
 
-  This patch also lands the two save fixes approved back in R0 (Q6):
-  * F1 — pending tavern buffs persist as IDS and resolve from one
-    TOWN_BUFFS table at run start (old saves matched by id; a save can
-    never carry stale magnitudes).
-  * F2 — the fighter market save stores RUNTIME STATE ONLY (price,
-    history, wins, losses, streak, owned); names, volatility and base
-    prices re-sync from the definitions on every load.
+  * AI_GUIDE.md (new, repo root) — the one-page "which file to open for
+    which task" map: 30-second workflow, task -> file table, the src/
+    folder map, what refuses to build, docs & history pointers.
+  * The settings TYPE SCHEMA in build.py — every balance.yaml /
+    layout.yaml setting is declared in BAL_TYPES / LAYOUT_TYPES
+    (60 declarations: 38 + 22) with the shape its value must have:
+      num    bare number        (53 of the 60)
+      pct    quoted 'NN%'       (the four HUD anchors)
+      array  quoted '[n, n, …]' (raid_slots.x, zones.ceiling)
+      object quoted '{ k: n }'  (market.base_prices, raid_slots.defaults)
+    The build fails with the file, line and setting name if a value is
+    missing (declared but absent), misspelled (present but undeclared) or
+    the wrong type (a number as quoted text, a percent as a bare number,
+    a malformed array/object literal). New settings are declared in the
+    schema FIRST — the same declare-first rule characters.yaml uses.
+
+  Riding along, all disclosed in the phase report:
+  * tests/release_check.py — five new selftest cases (B14-B18): 18/18.
+  * tests/phase4_polish_harness.py — S0 re-pinned to R5 + a browser-leak
+    repair (each check now closes its Chromium; before, five idle browsers
+    starved the S6 timing check on memory-tight machines — it went from a
+    300 s timeout to a 70 s pass here). No assertion touched.
+  * tests/pt3_harness.py — T1 pin re-pinned to R5 (release-pin rule).
+  * build.py docstring — a duplicated R4 bullet removed (docs-only).
+  * README.md — "current version" line was stale at R3; corrected.
+  * AI-EDITOR-STANDING-DIRECTIVE.md — the R5 schema rules + the pointer
+    to AI_GUIDE.md.
 
 HOW TO APPLY
   1. Copy EVERYTHING in this bundle into the repo root (paths mirror the
-     repo). The 20 changed source files, the two new settings files,
-     build.py, the five test files and the docs are all here.
+     repo). The 18 files are all here; nothing else changed.
   2. python build.py --check
-     (regenerates index.html — every balance/layout token resolves, every
-     [SEC] banner verified line-for-line)
+     (regenerates index.html — every token resolves, every [SEC] banner
+     verified line-for-line)
   3. python tests/release_check.py
      (the full gate: version sync, changelog, ToC integrity, theme,
-      characters, balance+layout, the 33-check regression suite — it
-      never publishes)
+      characters, balance+layout incl. the new type check, the 33-check
+      regression suite — it never publishes)
 
 WHAT WAS VERIFIED HERE (the short version — full detail in the phase report)
-  * Token-identity: with version.txt still at R3, the tokenized tree
-    rebuilt the shipped v26.12.27-PT-R3 file with a diff of exactly the
-    F1/F2 blocks, two value-preserving expression rewrites (the d20's
-    25000 ms -> 25 s * 1000; Mastery's 1.5 -> 1 + 0.5) and the ToC ranges
-    they shift — audited hunk by hunk, not one token in the diff.
-    Final build: 5,023,298 bytes, 4,914 lines, reproducible.
-  * Done-when (the plan's exit test), proven live in headless Chromium:
-    10/10 one-edit changes — a single cooldown edit moved every class
-    ability AND the hero charge; one Fervor-speed edit hit BOTH buff
-    definitions; a slot-1 move shifted the front line; banner/tray/
-    menu-bar anchors moved their elements; a base-price edit reached a
-    fresh save. Reverted; the rebuild re-verified byte-identical.
-  * release_check.py PASSED on the exact release file (all 8 checks —
-    the BALANCE/LAYOUT gate is new). Selftest 13/13 (three new broken-
-    settings cases). pt3 33/33 (F1a/F1b/F2a/F2b permanent save-fix
-    tests). pt1 12/12, pt2 21/21 on their pinned archives, phase4
-    polish 8/8 on the new build.
-  * Save keys unchanged (critical_elements_rogue_v1 + _backup); R3/PT3
-    snapshots load as-is — F1/F2 migrate on load, never write-only.
+  * Byte-identity: with version.txt still at R4, the schema-carrying
+    builder rebuilt the shipped R4 file BYTE-IDENTICALLY (verified). The
+    complete R4->R5 diff: the four version stamps (ToC header, file-header
+    comment, source banner, GAME.version), the 8-line R5 header note
+    prepended to [SEC-01]'s rolling note stack, and the ToC ranges the
+    note shifts — nothing else. Final build: 5,023,887 bytes, 4,922 lines,
+    reproducible.
+  * Done-when (the plan's exit test): SEVEN deliberately broken values
+    were planted live (number as quoted text, percent as bare number,
+    malformed array, undeclared setting, declared-but-missing setting,
+    object as bare number, malformed object literal) — all seven failed
+    the build with the file, line and setting name; five are now
+    permanent selftest cases. Old saves still load: the 33-check suite
+    (test-save fixtures, failed-load/import/backup paths) is green on the
+    exact release file; save keys untouched.
+  * Gates on the final build: release_check PASSED (all 8 checks);
+    selftest 18/18; pt3 33/33 on the exact release file; pt1 12/12 and
+    pt2 21/21 on their pinned archives; phase4 polish 8/8 (S6 honest run
+    clears floor 1 in 70.5 s after the leak fix).
+  * One honest environment note: this sandbox threw intermittent Chromium
+    flakes during verification (empty harness output / timing-window
+    misses that passed on retry); every failure mode was "nothing happened
+    in the wait window", never a wrong value, and the suite passed three
+    separate times on the exact release file. Details in phase report
+    section 5.4.
 
-SIX DEVIATIONS FROM THE R0 DRAFT (section 4.1 of the report)
-  1. combo_window_s nests under a new combat: group (token grammar).
-  2. WORLD.groundY reads zones.ground_y (one edit moves the shared
-     ground depth; the draft's world block omitted it).
-  3. raid_slots.spacing dropped — the slot array is authoritative.
-  4. hud.party_card_px dropped — party cards are flex-sized; no fixed
-     width exists in the code.
-  5. combat_log_px covers its one live site (the <=480px tier); base
-     280px and the 132px short tier stay in CSS per the draft's note.
-  6. market.base_prices added — mandated by the R0 F2 fix text.
-  Vetoes welcome — each is a one-line revert folded into R5.
+DEVIATIONS FROM THE PLAN TEXT (each a one-line revert)
+  1. The type schema lives in build.py (BAL_TYPES / LAYOUT_TYPES), not in
+     the YAML files — the characters.yaml declare-in-the-builder pattern
+     the R0 review approved.
+  2. AI_GUIDE.md is exactly one page; the standing directive and README
+     point at it rather than duplicating it.
+  Nothing else deviates. The six R4 deviations received no veto and stand
+  final.
 
-FILES (40)
+FILES (18)
   version.txt, index.html, build.py,
-  settings/balance.yaml (new), settings/layout.yaml (new),
-  CHANGELOG.md, README.md, AI-EDITOR-STANDING-DIRECTIVE.md,
-  src/ (20 files with R4 tokens and/or the F1/F2 fixes - including
-    05.3-perks-ventures.js, 07.3-fighters.js and 15-run-services.js,
-    which earlier bundles never carried),
-  tests/ (release_check.py with the BALANCE/LAYOUT gate + 13-case
-    selftest, pt3_harness.py with the four save-fix tests and the
-    page-management fix, phase4_polish_harness.py re-pinned - pt1/pt2
-    carried unchanged so the tests/ tree stays whole),
-  tools/Backups/index_v26.12.27-PT-R3.html (the live build before this
-    push), tools/Docs/v26.12.27-PT-R4_PATCH_NOTES.md,
-  tools/Docs/v26.12.27-PT-R4_Phase_Report.docx (+ _preview.pdf),
+  AI_GUIDE.md (new), AI-EDITOR-STANDING-DIRECTIVE.md, README.md,
+  CHANGELOG.md,
+  src/page/01-head.html (the R5 header note),
+  tests/release_check.py (gate 7 + selftest B14-B18),
+  tests/pt3_harness.py (T1 pin), tests/phase4_polish_harness.py (S0 pin +
+    browser-leak fix),
+  tools/Backups/index_v26.12.27-PT-R4.html (the live build before this
+    push), tools/Docs/v26.12.27-PT-R5_PATCH_NOTES.md,
+  tools/Docs/v26.12.27-PT-R5_Phase_Report.docx (+ _preview.pdf),
   tools/Docs/Html Table Of Contents.txt (refreshed),
-  version/v26.12.27-PT-R4/index.html (the archived release build).
+  version/v26.12.27-PT-R5/index.html (the archived release build),
+  APPLY-THIS-UPDATE.txt.
 
 NEXT
-  Test it (about ten minutes: load an R3 save, try one balance edit and
-  one layout edit, run the two commands above), then approve and R5
-  (AI_GUIDE.md + build-time type validation) closes the restructure.
+  The restructure is COMPLETE (R0 -> R5). Test it — run the two commands,
+  load an R4 save (it loads untouched), plant one deliberate typo in a
+  settings file and watch the build refuse it — and the next update can
+  return to gameplay work: the ten-things list has been queued behind the
+  restructure since the R0 answers.

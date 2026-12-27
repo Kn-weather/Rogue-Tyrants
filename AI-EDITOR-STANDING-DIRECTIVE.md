@@ -7,7 +7,10 @@ fonts and colors now live in `settings/theme.yaml`. R3
 (v26.12.27-PT-R3) added the roster: names, role labels, icons, stats,
 costs and pets now live in `settings/characters.yaml`. R4
 (v26.12.27-PT-R4) added the numbers and the stage plan: shared balance
-values live in `settings/balance.yaml`, positions in `settings/layout.yaml`.*
+values live in `settings/balance.yaml`, positions in `settings/layout.yaml`.
+R5 (v26.12.27-PT-R5) closed the restructure: every balance/layout setting
+is type-checked against build.py's `BAL_TYPES` / `LAYOUT_TYPES` schema, and
+`AI_GUIDE.md` is the one-page task → file map.*
 
 ## The one rule
 
@@ -50,14 +53,19 @@ thrown away by the next build.
      market block (tick, bouts, purses, drift, the six fighter base prices
      — `{{balance.market.base_prices}}`). Formulas stay in code; numbers go
      bare (a quoted number fails the build), array/object literals stay
-     quoted strings.
+     quoted strings. **R5: every setting is declared in build.py's
+     `BAL_TYPES` with its type (`num` / `pct` / `array` / `object`) — a
+     missing, misspelled or wrongly typed value fails the build with the
+     file, line and setting name, and a NEW setting must be declared there
+     first.**
    - stage positions → **`settings/layout.yaml`** (R4). The canvas space
      (`{{layout.stage.w}}`), the ZONES screen plan, the WORLD actor anchors,
      the raid slot map (`{{layout.raid_slots.x}}`, the foe stop offset,
      default slots) and the HUD CSS anchors (`{{layout.hud.banners_top}}`,
      the party tray, toasts, the menu bar's width and hide margin, the
      phone-tier log width). Responsive tiers that deliberately differ (40 px
-     bar, 132 px log, 28% toasts) stay in the stylesheets.
+     bar, 132 px log, 28% toasts) stay in the stylesheets. The same R5 type
+     rules apply via build.py's `LAYOUT_TYPES`.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
@@ -68,12 +76,13 @@ thrown away by the next build.
 
 | Path | Contents |
 | --- | --- |
-| `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt`) |
+| `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt`) — owns the `BAL_TYPES` / `LAYOUT_TYPES` type schema (R5) |
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
 | `settings/balance.yaml` | Shared numbers (R4) — 38 settings across 13 groups: cooldowns, charge attack, shop, hero, crit, pets, offline, renown, market, ventures |
 | `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
+| `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
 | `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py`, test saves |
@@ -96,5 +105,5 @@ thrown away by the next build.
   the market save stores runtime state only (R4, F1/F2): definitions live in
   code/settings and resolve on load — never bake values into a save.
 
-*(R5 will add `AI_GUIDE.md` — the one-page "which file to open for which
-task" map. This directive remains the standing rule.)*
+*(R5 added `AI_GUIDE.md` — the one-page "which file to open for which
+task" map. Start there; this directive remains the standing rule.)*

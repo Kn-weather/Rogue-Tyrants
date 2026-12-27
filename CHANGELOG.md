@@ -6,6 +6,27 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.27-PT-R5] — 2026-12-27
+
+**Restructure phase R5 — guide and safeguards** (the final phase, 6 of 6, of the `v26.12.27-PT-R#` plan; R4 tested and approved). **No game code, art or settings changes** — the shipped R4 build is untouched apart from the version stamps. R5 closes the restructure: the AI editor's one-page map and the settings type schema.
+
+### Added
+- **`AI_GUIDE.md` — the one-page "which file to open for which task" map** (the plan's R5 deliverable): the 30-second workflow (edit sources, `python build.py`, `python tests/release_check.py` — never `index.html`), a task → file table (colors/fonts → `theme.yaml`, roster → `characters.yaml`, numbers → `balance.yaml`, positions → `layout.yaml`, behavior/markup/styles → `src/` by `[SEC-XX]` banner, version bumps, adding a new setting), the `src/` folder map with every section tag, what refuses to build, and where docs, backups and archived builds live.
+- **The settings TYPE SCHEMA in `build.py`** (the plan's R5 safeguard): every `balance.yaml` / `layout.yaml` setting is now declared in `BAL_TYPES` / `LAYOUT_TYPES` (60 declarations) with the shape its value must have — `num` (bare number), `pct` (`'NN%'`), `array` (`'[n, n, …]'`), `object` (`'{ key: n, … }'`). The build fails with the file, line and setting name if a value is **missing** (declared but absent from the file), **misspelled** (present but undeclared), or **the wrong type** (a number as quoted text, a percent as a bare number, a malformed array/object literal). The same declare-first pattern `characters.yaml` already uses (`CHAR_STR_FIELDS` / `CHAR_NUM_FIELDS`), completing the settings family: theme formats (R2), character fields (R3), balance/layout types (R5).
+- **Five new selftest cases in `tests/release_check.py`** — B14–B18: a number as quoted text, a percent as a bare number, a malformed array literal, an undeclared setting, a declared-but-missing setting — **13/13 → 18/18** caught by the right gate.
+
+### Changed
+- **Nothing in the game.** With version.txt still at R4, the schema-carrying builder rebuilt the shipped R4 file **byte-identically** (verified); the complete R4→R5 diff is the four version stamps (ToC header, file-header comment, source banner, `GAME.version`), the R5 header note prepended to the rolling note stack in [SEC-01], and the ToC line ranges the note shifts — nothing else.
+- `build.py`: the module docstring documents the R5 schema; a duplicated docstring bullet inherited from R4 is fixed (documentation-only, no functional impact).
+- The BALANCE/LAYOUT gate (check 7) now reports the type check too: "all live and type-checked (60 R5 schema declarations, …)".
+- Test tooling only: `pt3_harness` T1 re-pinned to `v26.12.27-PT-R5` (the designed release-pin rule); selftest B2/B3 literals follow the release. `phase4_polish_harness` S0 re-pinned to R5 **and repaired a browser leak**: each check now closes its Chromium (`ctx.browser.close()`), where before only the context closed and one idle browser stayed alive per check — five live browsers starved the final S6 honest-run check on memory-tight machines (this one included: S6 timed out at its 300 s budget with the leak, passes in ~70 s without it) and its idle threads skewed S6's wall-clock measurements. No assertion was touched.
+- `AI-EDITOR-STANDING-DIRECTIVE.md` and `README.md` updated: the R5 schema is part of "how to make a change", the directive's closing note now points at `AI_GUIDE.md`, and the README's stale "current version" line (still saying R3) is corrected.
+
+### Verified
+- **Done-when (the plan's exit test): a deliberately broken setting is caught and old saves still load.** Seven broken values were planted live — a number as quoted text, a percent as a bare number, a malformed array literal, an undeclared setting, a declared-but-missing setting, an object as a bare number, a malformed object literal — and **all seven failed the build with the file, line and setting name** (the exact messages are in the phase report); the selftest makes five of them permanent regressions.
+- **Old saves still load:** the full 33-check regression suite — which boots the release file and loads the test-save fixtures, including the failed-load/import/backup paths — passed on the exact R5 build; game code is byte-identical to R4 and save keys are untouched.
+- Gates on the final build: `python build.py --check` clean; `python tests/release_check.py` PASSED (all 8 checks); selftest **18/18**; pt1 12/12 and pt2 21/21 on their pinned archives; phase4 polish 8/8.
+
 ## [v26.12.27-PT-R4] — 2026-12-27
 
 **Restructure phase R4 — balance and layout** (phase 4 of the 6-phase `v26.12.27-PT-R#` plan; R3 tested and approved). **No balance, layout, art or visual changes — every value is the shipped v26.12.27-PT-R3 value** — apart from the two R0-approved save fixes (F1, F2) that land in this phase per Q6.

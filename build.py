@@ -5,7 +5,11 @@ Restructure R1 of the v26.12.27-PT-R# plan (Update Planning, 6:46 AM 12/26):
 the game now lives as source files under src/ and this script combines them
 into the single self-contained index.html. R2 adds the settings layer: the
 repeated fonts and colors live in settings/theme.yaml and the tokens below
-resolve from it at build time.
+resolve from it at build time. R5 closes the restructure with the settings
+TYPE SCHEMA — every balance.yaml / layout.yaml setting is declared in
+BAL_TYPES / LAYOUT_TYPES with the shape its value must have, and a value
+that is missing, misspelled or the wrong type fails the build with the file
+and setting name (AI_GUIDE.md, the one-page task -> file map, ships with it).
 
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
@@ -50,28 +54,18 @@ resolve from it at build time.
     (array / object literals like ceiling or raid_slots.x are quoted
     strings). A quoted value that is a pure number is refused — numbers
     go bare.
-  * Balance + layout tokens (R4) resolve from settings/balance.yaml and
-    settings/layout.yaml — the shared numbers and the stage plan:
-      {{balance.cooldowns.base}}     90        (every ability cooldown)
-      {{balance.shop.cost_curve}}    1.4       (the merchant price curve)
-      {{balance.market.base_prices}} '{ bosun: 140, ... }'  (F2)
-      {{layout.stage.w}}             640       (the canvas coordinate space)
-      {{layout.zones.floor_line}}    192       (the PT3 screen plan)
-      {{layout.raid_slots.x}}        '[266, 224, ...]'     (slot 1 to 7)
-      {{layout.hud.banners_top}}     '20%'     (the CSS anchors)
-    Numbers substitute as written; quoted strings substitute verbatim
-    (array / object literals like ceiling or raid_slots.x are quoted
-    strings). A quoted value that is a pure number is refused — numbers
-    go bare.
   * The build FAILS LOUDLY, naming the file and the problem, if a section
     file is missing, its [SEC-xx] banner does not match the manifest, a
     token is left unresolved or misspelled, a theme setting is missing,
     wrongly formatted, or dead (referenced by no token), a characters.yaml
     setting is missing, misspelled, wrongly typed, dead or circular
     (references chasing their own tail), a balance.yaml / layout.yaml
-    group is unknown or missing, a value is quoted when it should be a
-    bare number (or vice versa), or a regenerated ToC range does not
-    match the real banner line positions.
+    group is unknown or missing, a setting is not declared in the
+    BAL_TYPES / LAYOUT_TYPES schema, a value is quoted when it should be a
+    bare number (or vice versa) or has the wrong shape for its declared
+    type (a percent where a number belongs, a malformed array / object
+    literal), or a regenerated ToC range does not match the real banner
+    line positions.
 
 AI-EDITOR STANDING DIRECTIVE: index.html is GENERATED. Never edit it by
 hand — edit the source files under src/ (and version.txt / settings), then
@@ -146,6 +140,75 @@ LAYOUT_FILE = 'settings/layout.yaml'
 LAYOUT_GROUPS = ('stage', 'zones', 'world', 'raid_slots', 'hud')
 BGROUP_RX   = re.compile(r'^([a-z0-9_]+):\s*(?:#.*)?$')   # group line, col 0
 BSETTING_RX = re.compile(r"^  ([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)?))\s*(?:#.*)?$")
+
+# R5: the settings TYPE SCHEMA. Every balance.yaml / layout.yaml setting is
+# declared here with the shape its value must have, so a value that is
+# missing, misspelled or the wrong type fails the build with the file and
+# setting name (the plan's R5 rule — the same pattern as
+# CHAR_STR_FIELDS / CHAR_NUM_FIELDS for characters.yaml). Adding a setting
+# means declaring it here FIRST, then writing it in the settings file and
+# referencing it from src/. Declared types:
+#   num    a bare number (integer or decimal, optional minus)
+#   pct    a quoted CSS length: 'NN%'            (the HUD anchors)
+#   array  a quoted numeric JS array literal: '[266, 224, ...]'
+#   object a quoted JS object literal, numeric values: '{ bosun: 140, ... }'
+#   text   any other non-empty quoted string (none today)
+BAL_TYPES = {
+    # cooldowns [SEC-09.2]
+    'cooldowns.base': 'num', 'cooldowns.level_cut': 'num',
+    'cooldowns.level_cut_cap': 'num', 'cooldowns.battle_cadence_mult': 'num',
+    'cooldowns.quickened_mult': 'num', 'cooldowns.floor': 'num',
+    'cooldowns.battle_fervor_speed': 'num',
+    # charge attack [SEC-16] + [SEC-09.4]
+    'charge_attack.arm_ms': 'num', 'charge_attack.windup_s': 'num',
+    'charge_attack.min_charge': 'num', 'charge_attack.dmg_exponent': 'num',
+    'charge_attack.dmg_bonus_max': 'num', 'charge_attack.crit_range_bonus': 'num',
+    # merchant curve [SEC-08.1]
+    'shop.cost_curve': 'num', 'shop.cha_discount': 'num', 'shop.cha_cap': 'num',
+    # hero + crit stats, combo window [SEC-09.2]
+    'hero.base_hp': 'num', 'hero.base_click_dmg': 'num', 'hero.mana_base': 'num',
+    'crit.base_mult': 'num', 'crit.range_min': 'num', 'crit.range_max': 'num',
+    'combat.combo_window_s': 'num',
+    # pet swap / re-summon [SEC-09.2]
+    'pets.swap_cd_s': 'num', 'pets.resummon_cd_s': 'num',
+    # first timers [SEC-09.2]
+    'golden_d20.first_spawn_s': 'num', 'dungeon_master.first_event_s': 'num',
+    # offline + renown [SEC-05.3]
+    'offline.cap_base_h': 'num', 'offline.eff_base': 'num', 'offline.eff_cap': 'num',
+    'renown.legend_per_run': 'num', 'renown.mastery_bonus': 'num',
+    # market (F2 base prices keyed by fighter id) [SEC-07.3] + [SEC-15]
+    'market.tick_s': 'num', 'market.bout_s': 'num', 'market.purse_rate': 'num',
+    'market.drift': 'num', 'market.base_prices': 'object',
+    # ventures [SEC-05.3]
+    'ventures.cost_curve': 'num',
+}
+LAYOUT_TYPES = {
+    # canvas coordinate space [SEC-03.4], [SEC-12], [SEC-16]
+    'stage.w': 'num', 'stage.h': 'num',
+    # ZONES screen plan [SEC-09.2]
+    'zones.floor_line': 'num', 'zones.ground_top': 'num', 'zones.ground_y': 'num',
+    'zones.ceiling': 'array', 'zones.roof': 'num',
+    # WORLD actor anchors [SEC-09.2]
+    'world.enemy_y': 'num', 'world.boss_y': 'num', 'world.chest_y': 'num',
+    'world.spawn_x': 'num', 'world.hero_x_default': 'num',
+    # raid slot map [SEC-09.2]
+    'raid_slots.x': 'array', 'raid_slots.foe_stop_offset': 'num',
+    'raid_slots.defaults': 'object',
+    # HUD CSS anchors [SEC-03.x], [SEC-02.2], [SEC-05.1], [SEC-05.2]
+    'hud.info_cards_top': 'pct', 'hud.party_tray_top': 'pct',
+    'hud.banners_top': 'pct', 'hud.toasts_top': 'pct',
+    'hud.menu_bar_width_px': 'num', 'hud.menu_bar_min_margin_px': 'num',
+    'hud.combat_log_px': 'num',
+}
+TYPE_SHAPES = {                       # quoted-value shapes (num needs none —
+    'pct':    re.compile(r'^-?[0-9]+(?:\.[0-9]+)?%$'),            # the parser
+    'array':  re.compile(r'^\[\s*-?[0-9]+(?:\.[0-9]+)?'          # already typed
+                         r'(?:\s*,\s*-?[0-9]+(?:\.[0-9]+)?)*\s*\]$'),  # it)
+    'object': re.compile(r'^\{\s*[a-z_][a-z0-9_]*\s*:\s*-?[0-9]+(?:\.[0-9]+)?'
+                         r'(?:\s*,\s*[a-z_][a-z0-9_]*\s*:\s*-?[0-9]+(?:\.[0-9]+)?)*\s*\}$'),
+}
+TYPE_EXAMPLES = {'num': '90', 'pct': "'20%'", 'array': "'[266, 224, 182]'",
+                 'object': "'{ bosun: 140, mags: 95 }'", 'text': "'plain text'"}
 
 # One token grammar for every settings file — 3 dotted segments:
 #   theme.<group>.<name>   (theme.yaml: colors/…, fonts/…)
@@ -408,17 +471,24 @@ def load_characters():
     return data
 
 
-def load_two_level(fname, groups):
+def load_two_level(fname, groups, types, types_name):
     """Parse settings/balance.yaml or settings/layout.yaml — the strict
     two-level block-YAML subset (group at column 0, name at two spaces,
     single-quoted strings or bare numbers, # comments). Returns
     {group: {name: (kind, raw)}} with raw exactly as written (numbers
-    substitute byte-exactly). Refuses a quoted value that is a pure
-    number (numbers go bare) and a bare value that is not a number —
-    so a mistyped value fails with the file, line and setting name."""
+    substitute byte-exactly). R5: every setting must be DECLARED in the
+    `types` schema (build.py's BAL_TYPES / LAYOUT_TYPES) with the shape its
+    value must have — a setting that is missing, misspelled or the wrong
+    type fails with the file, line and setting name."""
     path = os.path.join(HERE, fname)
     if not os.path.isfile(path):
         fail(fname, 'missing — the balance/layout tokens under src/ cannot resolve without it')
+    if sorted({k.split('.')[0] for k in types} - set(groups)):
+        raise BuildError(f'{types_name} declares groups the file does not know: '
+                         f'{sorted({k.split(".")[0] for k in types} - set(groups))} — fix build.py')
+    for g in groups:
+        if not any(k.startswith(g + '.') for k in types):
+            raise BuildError(f'{types_name} declares no settings for group {g!r} — fix build.py')
     data, group = {}, None
     for n, raw in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
         if not raw.strip() or raw.lstrip().startswith('#'):
@@ -443,6 +513,23 @@ def load_two_level(fname, groups):
         name, sval, nval = m.group(1), m.group(2), m.group(3)
         if name in data[group]:
             fail(fname, f'line {n}: duplicate setting {group}.{name}')
+        # R5: the type schema — declared first, then shaped.
+        key = f'{group}.{name}'
+        if key not in types:
+            fail(fname, f'line {n}: {key} is not declared in {types_name} — misspelled, '
+                         f'or promoting a new setting? Declare it in build.py '
+                         f'({types_name}) with its type first '
+                         f'(num / pct / array / object / text)')
+        want = types[key]
+        if want == 'num' and sval is not None:
+            fail(fname, f'line {n}: {key}: {sval!r} is quoted text, but this setting '
+                         f'is a bare number — write it bare, e.g. {name}: {TYPE_EXAMPLES["num"]}')
+        if want != 'num' and nval is not None:
+            fail(fname, f'line {n}: {key}: {nval} is a bare number, but this setting '
+                         f'is a quoted {want} — e.g. {name}: {TYPE_EXAMPLES[want]}')
+        if sval is not None and want in TYPE_SHAPES and not TYPE_SHAPES[want].fullmatch(sval):
+            fail(fname, f'line {n}: {key}: {sval!r} is not a valid {want} value — expected '
+                         f'the shape {TYPE_EXAMPLES[want]}')
         if sval is not None and NUM_RX.fullmatch(sval):
             fail(fname, f'{group}.{name}: {sval!r} is a number in quotes — '
                          f'numbers go bare (drop the quotes)')
@@ -452,17 +539,24 @@ def load_two_level(fname, groups):
     for g in groups:
         if not data.get(g):
             fail(fname, f'no {g}: group found — every declared group must be present')
+    missing = [k for k in types
+               if k.split('.')[0] in data and k not in {f'{g}.{n}' for g, ns in data.items() for n in ns}]
+    if missing:
+        fail(fname, f'{", ".join(missing)} declared in build.py\'s {types_name} but missing '
+                     f'from the file — restore the setting or update {types_name}')
     return data
 
 
 def load_balance():
-    """settings/balance.yaml → {group: {name: (kind, raw)}}."""
-    return load_two_level(BAL_FILE, BAL_GROUPS)
+    """settings/balance.yaml → {group: {name: (kind, raw)}}, every setting
+    declared and type-checked against BAL_TYPES (R5)."""
+    return load_two_level(BAL_FILE, BAL_GROUPS, BAL_TYPES, 'BAL_TYPES')
 
 
 def load_layout():
-    """settings/layout.yaml → {group: {name: (kind, raw)}}."""
-    return load_two_level(LAYOUT_FILE, LAYOUT_GROUPS)
+    """settings/layout.yaml → {group: {name: (kind, raw)}}, every setting
+    declared and type-checked against LAYOUT_TYPES (R5)."""
+    return load_two_level(LAYOUT_FILE, LAYOUT_GROUPS, LAYOUT_TYPES, 'LAYOUT_TYPES')
 
 
 def load_settings():
