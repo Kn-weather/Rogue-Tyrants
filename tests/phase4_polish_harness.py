@@ -125,11 +125,17 @@ def tap(page, x, y, press_ms=40):
     page.mouse.up()
 
 def resolve_dm(page):
-    """Resolve a DM intervention modal if one is up (choice -> roll -> continue).
-    State-aware: the choice buttons stay in the DOM (hidden) after picking, so
-    every step is gated on its panel actually being visible."""
+    """Resolve a Dungeon Master boundary modal if one is up: the PT1.6
+    attribute sheet first (confirm as-is — unspent points stay banked),
+    then the d20 check (choice -> roll -> continue). State-aware: the
+    choice buttons stay in the DOM (hidden) after picking, so every step
+    is gated on its panel actually being visible."""
     if not page.evaluate("UI.modalOpen"):
         return False
+    if page.evaluate("(() => !!document.getElementById('attr-rows'))()"):
+        # PT1.6 phase 9.5: the character sheet waits before the check
+        page.evaluate("document.getElementById('attr-ok').click()")
+        page.wait_for_timeout(250)
     if page.evaluate("(() => { const c = document.getElementById('dm-choices'); return c && c.style.display !== 'none'; })()"):
         page.evaluate("document.querySelector('[data-choice]').click()")
         page.wait_for_timeout(1100)
@@ -174,7 +180,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT4' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT5' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────
@@ -395,6 +401,11 @@ with sync_playwright() as p:
         if st['modal']:
             if page6.query_selector('.draft-card'):
                 page6.evaluate("document.querySelector('.draft-card').click()"); handled['draft'] += 1
+            elif page6.evaluate("(() => !!document.getElementById('attr-rows'))()"):
+                # PT1.6: the attribute sheet at the phase-9.5 boundary —
+                # confirm as-is (unspent points stay banked), then the check
+                page6.evaluate("document.getElementById('attr-ok').click()"); handled['dm'] += 1
+                page6.wait_for_timeout(250)
             elif page6.evaluate("(() => { const c = document.getElementById('dm-choices'); return c && c.style.display !== 'none'; })()"):
                 page6.evaluate("document.querySelector('[data-choice]').click()"); handled['dm'] += 1
                 page6.wait_for_timeout(1100)   # let the d20 roll resolve (~10 ticks x 85 ms)

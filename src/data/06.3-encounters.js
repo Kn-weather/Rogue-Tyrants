@@ -14,7 +14,7 @@ const ENCOUNTERS = [
     a:{ label:'Sneak past its lashes', stat:'DEX', dc:13, win:{gold:12}, lose:{curse:'wary'} },
     b:{ label:'Bash the vault lock',   stat:'STR', dc:14, win:{heal:15},  lose:{dmg:8} } },
   { title:'Obelisk of Five Winds', text:'A humming obelisk of elemental rune-work bars the corridor.',
-    a:{ label:'Read the runes',        stat:'INTISH', dc:12, win:{buff:'insight'}, lose:{curse:'wary'} },
+    a:{ label:'Read the runes',        stat:'CHA', dc:12, win:{buff:'insight'}, lose:{curse:'wary'} },   /* PT1.6: was INTISH ("Lore") — now a true attribute; the roll math is unchanged (it always read CHA) */
     b:{ label:'Tough it out',          stat:'CON', dc:12, win:{gold:8, heal:10}, lose:{dmg:6} } },
   { title:'Crossroads Ambush', text:'Bandits spring from the shadows — but their leader hesitates.',
     a:{ label:'Talk your way past',    stat:'CHA', dc:13, win:{gold:15}, lose:{dmg:7} },
@@ -26,7 +26,7 @@ const ENCOUNTERS = [
     a:{ label:'Cup the tears',         stat:'CON', dc:12, win:{heal:22}, lose:{curse:'sapped'} },
     b:{ label:'Pry loose her gems',    stat:'STR', dc:15, win:{gold:20}, lose:{curse:'wary'} } },
   { title:'A Merchant\'s Ghost', text:'The ghost of a dead merchant offers his ledger.',
-    a:{ label:'Study the ledger',      stat:'INTISH', dc:13, win:{gold:14}, lose:{dmg:5} },
+    a:{ label:'Study the ledger',      stat:'CHA', dc:13, win:{gold:14}, lose:{dmg:5} },   /* PT1.6: was INTISH ("Lore") — true attribute, unchanged math */
     b:{ label:'Buy his silence',       stat:'CHA', dc:12, win:{buff:'insight'}, lose:{gold:-8} } },
 ];
 const RUN_BUFFS = {

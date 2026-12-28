@@ -1,5 +1,5 @@
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT4 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT5 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -10,46 +10,46 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0265  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0266-L0318  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0319-L0414  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0415-L0468  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0469-L0601  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0602-L0680  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0681-L0687  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0688-L0701  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0702-L0741  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0742-L0771  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0772-L0902  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0903-L0949  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0950-L0984  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0985-L0988  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0989-L1075  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1076-L1084  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1085-L1104  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1105-L1165  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1166-L1215  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1216-L1275  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1276-L1306  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1307-L1324  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1325-L1374  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1375-L1528  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1529-L2109  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2110-L2178  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2179-L2839  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2840-L3497  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3498-L4018  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4019-L4035  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4036-L4090  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4091-L4201  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4202-L4250  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4251-L4283  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4284-L4377  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4378-L4579  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4580-L4670  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4671-L4698  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4699-L4862  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4863-L5025  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L5026-L5332  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L5333-L5338  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0284  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0285-L0337  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0338-L0433  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0434-L0487  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0488-L0620  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0621-L0699  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0700-L0706  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0707-L0720  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0721-L0760  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0761-L0790  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0791-L0921  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0922-L0968  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0969-L1003  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L1004-L1007  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L1008-L1154  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1155-L1163  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1164-L1183  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1184-L1244  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1245-L1294  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1295-L1354  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1355-L1385  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1386-L1403  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1404-L1453  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1454-L1613  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1614-L2204  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2205-L2273  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2274-L2947  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2948-L3605  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3606-L4126  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4127-L4143  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4144-L4199  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4200-L4310  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4311-L4433  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4434-L4466  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4467-L4560  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4561-L4762  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4763-L4853  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4854-L4881  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4882-L5046  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5047-L5209  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L5210-L5516  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L5517-L5522  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->

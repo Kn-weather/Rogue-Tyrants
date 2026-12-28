@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT4 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT5 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0265  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0266-L0318  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0319-L0414  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0415-L0468  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0469-L0601  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0602-L0680  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0681-L0687  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0688-L0701  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0702-L0741  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0742-L0771  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0772-L0902  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0903-L0949  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0950-L0984  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0985-L0988  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0989-L1075  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1076-L1084  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1085-L1104  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1105-L1165  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1166-L1215  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1216-L1275  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1276-L1306  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1307-L1324  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1325-L1374  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1375-L1528  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1529-L2109  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2110-L2178  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2179-L2839  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2840-L3497  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3498-L4018  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4019-L4035  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4036-L4090  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4091-L4201  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4202-L4250  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4251-L4283  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4284-L4377  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4378-L4579  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4580-L4670  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4671-L4698  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4699-L4862  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4863-L5025  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L5026-L5332  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L5333-L5338  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0284  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0285-L0337  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0338-L0433  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0434-L0487  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0488-L0620  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0621-L0699  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0700-L0706  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0707-L0720  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0721-L0760  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0761-L0790  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0791-L0921  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0922-L0968  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0969-L1003  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L1004-L1007  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L1008-L1154  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1155-L1163  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1164-L1183  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1184-L1244  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1245-L1294  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1295-L1354  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1355-L1385  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1386-L1403  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1404-L1453  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1454-L1613  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1614-L2204  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2205-L2273  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2274-L2947  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2948-L3605  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3606-L4126  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4127-L4143  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4144-L4199  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4200-L4310  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4311-L4433  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4434-L4466  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4467-L4560  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4561-L4762  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4763-L4853  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4854-L4881  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4882-L5046  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5047-L5209  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L5210-L5516  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L5517-L5522  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,26 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.28-PT4 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.28-PT5 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT5 (PT1.6 — the D&D attribute system): the hero is now
+     built, not born. Four true attributes — STR, DEX, CON, CHA, every one
+     living 10-20 — form a persistent build that seeds every delve; the
+     Dungeon Master opens his character sheet at the first meeting (8
+     points), and every even hero level first reached pays +1 more (a
+     lifetime cap of 20 granted points means not every score can be
+     maxed — maxing all four would need 40). The DM no longer wanders in
+     on a 46 s timer: he stands at the phase-9.5 boundary of every floor,
+     between the last wave and the Tyrant — allocation sheet first when
+     points are waiting, then the d20 check, then the boss. Every check
+     rolls the true modifier of the attribute it names; the 'INTISH'
+     ("Lore") pseudo-attribute is gone (its two choices now name CHA —
+     the roll math is unchanged, it always read CHA). The build saves and
+     loads with the profile (clamped on every path — scores 10-20, grants
+     capped, spent never exceeding granted), parked delves re-apply any
+     allocation granted since their snapshot, and in-run boons
+     (multiclass, titan) still stack on top, exactly as before. Six
+     deterministic frozen-clock regressions (A1-A6) join the suite; it is
+     64 checks.
      v26.12.28-PT4 (PT1.5 — combat log improvements): the log speaks in
      canonical entries. Every buff lands with its name, effect, duration
      and source — tavern luck, the Dungeon Master's favor or curse, the
@@ -989,7 +1008,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT4
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT5
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -999,7 +1018,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.28-PT4',
+  version: 'v26.12.28-PT5',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1072,6 +1091,66 @@ const now = () => __nowFn.fn();
 
 /* ── combat math (D&D style) ────────────────────────────────────────── */
 const statMod = score => Math.floor((score - 10) / 2);
+
+/* ── PT1.6: the D&D attribute system ──────────────────────────────────
+   Four true attributes — STR / DEX / CON / CHA — every one living 10-20.
+   The PERSISTENT build lives in Meta.attrs ([SEC-11]); every delve seeds
+   its run stats from it ([SEC-09.2]) and in-run boons (multiclass, titan)
+   stack on top, exactly as before. The Dungeon Master meets the hero at
+   the phase-9.5 boundary of every floor ([SEC-09.4] dmGate) and opens
+   this sheet first whenever points are waiting ([SEC-06.4] attrsModal).
+   Points: 8 at character creation, +1
+   each time the hero FIRST reaches an even level (the high-water ladder
+   below), and never more than 20 granted
+   in a lifetime — all four cannot be maxed (that needs 40). */
+const ATTR_KEYS = ['STR', 'DEX', 'CON', 'CHA'];
+function attrDefaults() {
+  return { STR:10, DEX:10, CON:10, CHA:10, granted:0, nextMilestone:2, built:false };
+}
+/* the defensive clamp — every load path funnels through this, so an edited
+   or foreign save can never smuggle a score past 20, a grant past the
+   lifetime cap, or more spent than granted (excess points are walked off
+   the scores in ATTR_KEYS order, never below 10) */
+function clampAttrs(a) {
+  const d = attrDefaults();
+  for (const k of ATTR_KEYS) a[k] = clamp(Math.round(Number(a[k] != null ? a[k] : d[k])), 10, 20);
+  a.granted = clamp(Math.round(Number(a.granted) || 0), 0, 20);
+  let nm = Math.round(Number(a.nextMilestone) || 2);
+  if (nm < 2 || nm % 2) nm = 2;
+  a.nextMilestone = nm;
+  a.built = !!a.built;
+  let spent = ATTR_KEYS.reduce((s, k) => s + (a[k] - 10), 0);
+  for (const k of ATTR_KEYS) {
+    if (spent <= a.granted) break;
+    const take = Math.min(spent - a.granted, a[k] - 10);
+    a[k] -= take; spent -= take;
+  }
+  return a;
+}
+const attrSpent  = a => ATTR_KEYS.reduce((s, k) => s + (a[k] - 10), 0);
+const attrPool   = () => Math.max(0, Meta.attrs.granted - attrSpent(Meta.attrs));
+/* one level formula, one place — heroLevel() ([SEC-09.2]) delegates here */
+function scoresLevel(st) {
+  return 1 + Math.max(0, Math.floor((st.STR + st.DEX + st.CON + st.CHA - 40) / 4));
+}
+/* the high-water ladder: +1 point each time the hero FIRST reaches an even
+   level (live level — the persistent build plus whatever boons are riding
+   this run). Each even level pays exactly once, ever; the lifetime cap is
+   the hard backstop. Returns the number granted this call. */
+function checkAttrMilestones(liveLevel) {
+  const a = Meta.attrs; let paid = 0, last = 0;
+  while (liveLevel >= a.nextMilestone && a.granted < 20) {
+    last = a.nextMilestone;
+    a.granted += 1; a.nextMilestone += 2; paid += 1;
+  }
+  if (paid > 0) {
+    const msg = `${gi('sparkle')} <b>The Hero reaches Level ${last}</b> — ${paid} attribute point${paid > 1 ? 's' : ''} waiting at the Dungeon Master's next meeting.`;
+    if (Run && !Run.endedBy) logLine(msg, 'text-amber-300');
+    UI.toast(`${gi('sparkle')} Level ${last} — +${paid} attribute point${paid > 1 ? 's' : ''} at the next Dungeon Master meeting`, 'pris');
+    saveGame(true);
+  }
+  return paid;
+}
 
 // [SEC-04.3] ICONS · SHARED UI JS · game-icons registry + gi()
 /* ═══ PT2: GAME-ICONS — the emoji UI icons are replaced with embedded SVGs
@@ -1229,7 +1308,7 @@ const ENCOUNTERS = [
     a:{ label:'Sneak past its lashes', stat:'DEX', dc:13, win:{gold:12}, lose:{curse:'wary'} },
     b:{ label:'Bash the vault lock',   stat:'STR', dc:14, win:{heal:15},  lose:{dmg:8} } },
   { title:'Obelisk of Five Winds', text:'A humming obelisk of elemental rune-work bars the corridor.',
-    a:{ label:'Read the runes',        stat:'INTISH', dc:12, win:{buff:'insight'}, lose:{curse:'wary'} },
+    a:{ label:'Read the runes',        stat:'CHA', dc:12, win:{buff:'insight'}, lose:{curse:'wary'} },   /* PT1.6: was INTISH ("Lore") — now a true attribute; the roll math is unchanged (it always read CHA) */
     b:{ label:'Tough it out',          stat:'CON', dc:12, win:{gold:8, heal:10}, lose:{dmg:6} } },
   { title:'Crossroads Ambush', text:'Bandits spring from the shadows — but their leader hesitates.',
     a:{ label:'Talk your way past',    stat:'CHA', dc:13, win:{gold:15}, lose:{dmg:7} },
@@ -1241,7 +1320,7 @@ const ENCOUNTERS = [
     a:{ label:'Cup the tears',         stat:'CON', dc:12, win:{heal:22}, lose:{curse:'sapped'} },
     b:{ label:'Pry loose her gems',    stat:'STR', dc:15, win:{gold:20}, lose:{curse:'wary'} } },
   { title:'A Merchant\'s Ghost', text:'The ghost of a dead merchant offers his ledger.',
-    a:{ label:'Study the ledger',      stat:'INTISH', dc:13, win:{gold:14}, lose:{dmg:5} },
+    a:{ label:'Study the ledger',      stat:'CHA', dc:13, win:{gold:14}, lose:{dmg:5} },   /* PT1.6: was INTISH ("Lore") — true attribute, unchanged math */
     b:{ label:'Buy his silence',       stat:'CHA', dc:12, win:{buff:'insight'}, lose:{gold:-8} } },
 ];
 const RUN_BUFFS = {
@@ -1378,6 +1457,10 @@ function defaultMeta() {
   return {
     renown: 0, wallet: 0,
     perks: {}, ventures: {}, market: null,
+    /* PT1.6: the persistent D&D build — scores, points granted, the
+       milestone high-water ladder, and whether character creation has
+       happened yet. clampAttrs() (in [SEC-14]) guards every load path. */
+    attrs: attrDefaults(),
     tavernStats: { wagered:0, won:0, biggest:0, spins:0, duels:0, duelWins:0 },
     nextRunBuffs: [],
     history: [],
@@ -1424,6 +1507,7 @@ function loadGame() {
       Meta = Object.assign(defaultMeta(), p.meta || {});
       Meta.settings = Object.assign(defaultMeta().settings, (p.meta && p.meta.settings) || {});
       Meta.stats = Object.assign(defaultMeta().stats, (p.meta && p.meta.stats) || {});
+      Meta.attrs = clampAttrs(Object.assign(attrDefaults(), (p.meta && p.meta.attrs) || {}));   /* PT1.6: old saves adopt the default 10s; edited scores are clamped */
       _lastRunSnap = p.run || null;
       _saveLocked = false;
       return p.run || null;
@@ -1471,6 +1555,7 @@ function importSave(str, opts) {
   Meta = Object.assign(defaultMeta(), p.meta);
   Meta.settings = Object.assign(defaultMeta().settings, p.meta.settings || {});
   Meta.stats = Object.assign(defaultMeta().stats, p.meta.stats || {});
+  Meta.attrs = clampAttrs(Object.assign(attrDefaults(), p.meta.attrs || {}));   /* PT1.6: the imported build rides along, clamped */
   Run = null;
   _lastRunSnap = null;
   _saveLocked = false;   /* PT1: a confirmed import re-enables saving */
@@ -1559,7 +1644,9 @@ function newRun(opts) {
     gold: 0, kills: 0, crits: 0, fumbles: 0, bossKills: 0, bestCombo: 0,
     combo: 0, comboT: 0, clickCount: 0, clickThrottle: 0,
     shop: {}, augments: [],
-    stats: { STR:10, DEX:10, CON:10, CHA:10 },
+    /* PT1.6: every delve seeds from the persistent D&D build — the Dungeon
+       Master's allocation carries across runs; in-run boons stack on top. */
+    stats: { STR:Meta.attrs.STR, DEX:Meta.attrs.DEX, CON:Meta.attrs.CON, CHA:Meta.attrs.CHA },
     hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:0, manaMax:60, dpsWin:0, hpsWin:0,
             dead:false, charging:false, charge:0, chargeCd:0, chargeState:'idle' },   /* PT1.2: the charge state machine — idle/pressed/charging/full (transient, never serialized) */
     allies: {
@@ -1575,7 +1662,7 @@ function newRun(opts) {
     raid: { order: [null, null, 'hero', null, null, null, null], petType: null, petSwapCd: 0, petsUnlocked: {} },   /* PT2: companions are bought, not granted */
     enemies: [], queue: [], coins: [], arrows: [], bombs: [], parts: [], floats: [],
     chest: null, gd20: null, gd20Next: now() + 25 * 1000,
-    buffs: [], dmTimer: 42, dmCooldownUntil: 0,
+    buffs: [],
     bossBar: null, shake: 0, snapshotOk: true, startedAt: now(), endedBy: null,
     phaseKills: 0, phaseTarget: 0, nextBuffQueue: (opts && opts.nextBuffs) || [],
   };
@@ -1627,7 +1714,7 @@ function recalcRun() {
   r.hero.mana = clamp((r.hero.mana === undefined ? r.hero.manaMax : r.hero.mana), 0, r.hero.manaMax);
 }
 function heroLevel(r) {
-  return 1 + Math.max(0, Math.floor((r.stats.STR + r.stats.DEX + r.stats.CON + r.stats.CHA - 40) / 4));
+  return scoresLevel(r.stats);   /* PT1.6: one formula, one place — [SEC-14] */
 }
 
 /* ═══ PT4 RAID PARTY — 7 slots, slot 1 is the front line ═══
@@ -2063,6 +2150,13 @@ function applySnapshot(s) {
   r.floor = s.floor; r.phase = 1; r.gold = s.gold;
   r.shop = s.shop || {}; r.augments = s.augments || [];
   r.stats = Object.assign({ STR:10, DEX:10, CON:10, CHA:10 }, s.stats);
+  /* PT1.6: a delve parked before an allocation resumes with everything
+     granted since — boon gains ride inside s.stats; the allocation delta
+     is Meta.attrs minus the attrBase frozen at snapshot time. Pre-PT1.6
+     snapshots carry no attrBase and take no delta (no build existed). */
+  if (s.attrBase) {
+    for (const k of ATTR_KEYS) r.stats[k] += Meta.attrs[k] - s.attrBase[k];
+  }
   r.kills = s.kills || 0; r.crits = s.crits || 0; r.fumbles = s.fumbles || 0;
   r.bossKills = s.bossKills || 0; r.bestCombo = s.bestCombo || 0;
   for (const a of ['archer','king','cleric','mage','engineer']) r.allies[a].lvl = (s.allies && s.allies[a]) || 0;
@@ -2099,6 +2193,7 @@ function serializeRun() {
   for (const k of ALLY_KEYS) { const m = r.allies[k]; if (m.lvl > 0) allyState[k] = { hp: Math.max(0, m.hp), mana: m.mana || 0, dead: !!m.dead }; }
   return {
     floor:r.floor, gold:r.gold, shop:r.shop, augments:r.augments, stats:r.stats,
+    attrBase: { STR:Meta.attrs.STR, DEX:Meta.attrs.DEX, CON:Meta.attrs.CON, CHA:Meta.attrs.CHA },   /* PT1.6: the build at snapshot time — resume re-applies any later allocation */
     kills:r.kills, crits:r.crits, fumbles:r.fumbles, bossKills:r.bossKills, bestCombo:r.bestCombo,
     allies:{ archer:r.allies.archer.lvl, king:r.allies.king.lvl, cleric:r.allies.cleric.lvl, mage:r.allies.mage.lvl, engineer:r.allies.engineer.lvl },
     raidOrder: r.raid.order.slice(), allyState, heroMana: r.hero.mana || 0, petType: r.raid.petType || null,
@@ -2311,7 +2406,22 @@ function nextPhase() {
      Grenadier/pet auto-crack (PT5) and the player's own clicks keep their
      chance to open them. The anti-softlock in updateRun already waits for
      chest.dead before advancing a chest-only field. */
-  setTimeout(() => { if (Run) { Run.phaseTransition = false; beginPhase(); } }, 650);
+  setTimeout(() => { if (Run) { Run.phaseTransition = false; dmGate(); } }, 650);
+}
+/* ═══ PT1.6 phase 9.5: the Dungeon Master's boundary ═══
+   The plan moves DM interventions off the old 46 s timer and onto the
+   seam between phase 9 and the floor's Tyrant — not a combat wave, a
+   boundary the raid must pass. Phase 9 completes → combat pauses → the
+   DM appears → (first meeting ever, or unspent attribute points: the
+   allocation sheet opens first, [SEC-06.4] attrsModal) → the d20 skill
+   check → the outcome resolves → phase 10's boss encounter begins. */
+function dmGate() {
+  if (!Run || Run.endedBy) return;
+  if (Run.phase !== 10) { beginPhase(); return; }   /* every boundary but the last is a plain wave */
+  const enc = pick(ENCOUNTERS);
+  const proceed = () => UI.dmEvent(enc, beginPhase);
+  if (!Meta.attrs.built || attrPool() > 0) UI.attrsModal(proceed);
+  else proceed();
 }
 function floorCleared(delay) {
   const r = Run;
@@ -2657,19 +2767,17 @@ function clickGD20() {
 }
 
 /* ── DM encounters ─────────────────────────────────────────────── */
-function maybeDMEvent() {
-  const r = Run, t = now();
-  if (r.phase >= 10 || t < r.dmCooldownUntil || UI.modalOpen) return;
-  r.dmTimer -= 1/60;
-  if (r.dmTimer <= 0) {
-    r.dmTimer = 46;
-    UI.dmEvent(pick(ENCOUNTERS));
-  }
-}
+/* PT1.6: the old maybeDMEvent() timer is GONE — the DM no longer ambles
+   in every 46 s during phases 1-9. He stands at the phase 9.5 boundary
+   (dmGate above), once per floor, before the Tyrant. dmResolve keeps
+   its contract: roll + attribute modifier + keen, vs the choice's DC. */
 function dmResolve(enc, which) {
   const ch = which === 'a' ? enc.a : enc.b;
-  const statLabel = ch.stat === 'INTISH' ? 'Lore' : ch.stat;
-  const statVal = ch.stat === 'INTISH' ? statMod(Run.stats.CHA) : statMod(Run.stats[ch.stat]);
+  /* PT1.6: 'INTISH' ("Lore") is gone — every encounter choice now names a
+     true attribute and reads the true modifier from the live run stats
+     (the persistent build + this run's boons). */
+  const statLabel = ch.stat;
+  const statVal = statMod(Run.stats[ch.stat]);
   const keen = 2 * augCount('keen');   // PT4: Keen Mind stacks
   const roll = d20();
   const total = roll + statVal + keen;
@@ -2680,12 +2788,10 @@ function dmResolve(enc, which) {
     if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '#fde68a', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));
     if (w.buff) { const bd = RUN_BUFFS[w.buff]; const ob = { id:w.buff, ...bd, until: now() + bd.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's favor"); }
-    Run.dmCooldownUntil = now() + 3000;
   } else {
     if (l.dmg) damageHero(Math.round(l.dmg * (1 + Run.floor * 0.2)));
     if (l.gold) Run.gold = Math.max(0, Run.gold + l.gold);
     if (l.curse) { const cu = CURSES[l.curse]; const ob = { id:l.curse, ...cu, until: now() + cu.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's curse"); }
-    Run.dmCooldownUntil = now() + 3000;
   }
   UI.hud();
   return out;
@@ -2697,6 +2803,7 @@ function runEnd(reason) {
   if (!r || r.endedBy) return;
   r.endedBy = reason;
   r.snapshotOk = false;
+  checkAttrMilestones(heroLevel(r));   /* PT1.6: the run's final, boon-boosted level pays any even levels not yet banked */
   AudioSys.play(reason === 'death' ? 'boss_die' : 'upgrade', 0.8);
   AudioSys.music('music_menu');
   const floors = r.floor - (reason === 'death' ? 1 : 0);
@@ -2793,7 +2900,8 @@ function updateRun(dt) {
   }
   updateCoins(dt);
   updateGD20(dt);
-  maybeDMEvent();
+  // PT1.6: the DM no longer wanders in on a timer — he waits at dmGate(),
+  // on the seam between phase 9 and the floor's Tyrant.
   // anti-softlock: if a wave leaves nothing to fight (chest-only waves, split-bat
   // edge cases), clear the field after a short beat so the delve always advances
   if (r.queue.length === 0 && !r.enemies.some(e => !e.dead) && (!r.chest || r.chest.dead)) {
@@ -4074,6 +4182,7 @@ const UI = {
       if (a.id === 'multiclass') { r.stats.STR += 2; r.stats.DEX += 2; r.stats.CON += 2; r.stats.CHA += 2; }
       if (a.id === 'titan') r.stats.STR += 4;
       recalcRun();
+      checkAttrMilestones(heroLevel(r));   /* PT1.6: a boon that lifts the hero past an unbanked even level pays attribute points on the spot */
       logBoon(a, r.augments.filter(x => x === a.id).length);   /* PT1.5: canonical boon entry — name, effect, stack count */
       AudioSys.play('upgrade');
       this.closeModal(); this.hud();
@@ -4199,21 +4308,96 @@ const UI = {
     Coach.advance(2);
   },
 
-  // [SEC-06.4] MINIGAMES & DICE · JS DM MODAL · DM intervention modal + roll
+  // [SEC-06.4] MINIGAMES & DICE · JS DM MODAL · attribute sheet + DM intervention modal + roll
+  /* ═══ PT1.6: the Dungeon Master's screen ═══
+     The DM meets the raid once per floor, on the seam between phase 9 and
+     the Tyrant (dmGate, [SEC-09.4]). If character creation has not happened
+     yet — or points are waiting — the attribute sheet below opens FIRST;
+     confirming it chains straight into the d20 skill check. The old 46 s
+     wander-timer and the 'INTISH'/"Lore" pseudo-attribute are gone. */
+
+  /* ---------- PT1.6: ATTRIBUTE ALLOCATION (the DM's character sheet) ---------- */
+  attrsModal(onDone) {
+    const A = Meta.attrs;
+    const first = !A.built;
+    if (first) { A.built = true; A.granted += 8; }   /* character creation: the first points */
+    const wip = { STR:A.STR, DEX:A.DEX, CON:A.CON, CHA:A.CHA };   /* working copy — confirmed only whole */
+    const ROWS = [
+      { k:'STR', icon:'muscle',  name:'Strength',     use:'click damage · strength checks' },
+      { k:'DEX', icon:'fencing', name:'Dexterity',    use:'crit range · reflex checks' },
+      { k:'CON', icon:'shield',  name:'Constitution', use:'max HP · endurance checks' },
+      { k:'CHA', icon:'jester',  name:'Charisma',     use:'shop prices · persuasion checks' },
+    ];
+    const spent = () => ATTR_KEYS.reduce((s, k) => s + (wip[k] - 10), 0);
+    const left = () => A.granted - spent();
+    const render = () => {
+      const l = left();
+      const html = `
+      <div class="p-5" style="width:520px;">
+        <div class="font-display" style="font-size:15px;color:var(--gold);">${gi('d20')} THE DUNGEON MASTER STUDIES YOU</div>
+        <div class="font-display text-[17px] text-stone-100 mt-2">${first ? 'Forge your hero' : 'Spend your points, hero'}</div>
+        <div class="text-[12px] text-stone-300 mt-2 leading-relaxed">${first
+          ? `“Every hero is made, not born. Take these <b>$8 points</b> and shape the adventurer you mean to be — the dice will remember.”`
+          : `“Newly earned strength, I see. Shape it before the check.”`}</div>
+        <div class="flex justify-center mt-3 font-mono2 text-[13px] text-stone-200">Points available: <b class="text-amber-300" id="attr-pts">&nbsp;${l}</b></div>
+        <div class="flex flex-col gap-2 mt-3" id="attr-rows">
+          ${ROWS.map(row => `
+          <div class="flex items-center gap-3" style="border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:8px 12px;">
+            <span class="text-[20px]">${gi(row.icon)}</span>
+            <div style="flex:1;">
+              <div class="font-display text-[13px] text-stone-100">${row.name} <span class="text-[10px] text-stone-400 font-mono2">${row.k}</span></div>
+              <div class="text-[10px] text-stone-400">${row.use}</div>
+            </div>
+            <button class="btn btn-ghost btn-sm" data-am="${row.k}" data-d="-1">−</button>
+            <div class="font-mono2 text-[15px] text-amber-200" style="width:70px;text-align:center;" data-score="${row.k}">${wip[row.k]} (${fmtSigned(statMod(wip[row.k]))})</div>
+            <button class="btn btn-ghost btn-sm" data-am="${row.k}" data-d="1">+</button>
+          </div>`).join('')}
+        </div>
+        <div class="text-[10px] text-stone-500 mt-2 text-center">Scores run 10–$20 · a lifetime of ${A.granted}/$20 points — not every score can be maxed. Unspent points wait for the next meeting.</div>
+        <div class="flex justify-center mt-4"><button class="btn btn-gold btn-sm" id="attr-ok">${first ? 'Confirm the build' : 'Done — to the check'} ${gi('d20')}</button></div>
+      </div>`;
+      this.openModal(html);   /* NOT dismissable — the DM chain must complete (phase 10 waits behind it) */
+      document.querySelectorAll('[data-am]').forEach(b => b.onclick = () => {
+        const k = b.dataset.am, d = +b.dataset.d;
+        if (d > 0 && (left() <= 0 || wip[k] >= 20)) { AudioSys.play('swing', 0.5); return; }
+        if (d < 0 && wip[k] <= 10) { AudioSys.play('swing', 0.5); return; }
+        wip[k] += d;
+        AudioSys.play(d > 0 ? 'upgrade' : 'swing', d > 0 ? 1.1 : 0.6);
+        render();
+      });
+      document.getElementById('attr-ok').onclick = () => {
+        const before = { STR:A.STR, DEX:A.DEX, CON:A.CON, CHA:A.CHA };
+        ATTR_KEYS.forEach(k => A[k] = wip[k]);
+        clampAttrs(A);   /* the same guard as load — the window itself cannot bypass it */
+        if (Run && !Run.endedBy) {   /* the live delve inherits the delta; boon gains already in Run.stats ride on top */
+          ATTR_KEYS.forEach(k => { Run.stats[k] += A[k] - before[k]; });
+          recalcRun(); this.hud();
+        }
+        saveGame(true);
+        checkAttrMilestones(Run && !Run.endedBy ? heroLevel(Run) : scoresLevel(A));
+        AudioSys.play('gold', 1.1);
+        if (onDone) onDone();
+      };
+    };
+    render();
+  },
+
   /* ---------- DM EVENT modal ---------- */
-  dmEvent(enc) {
+  dmEvent(enc, onDone) {
+    const st = (Run && Run.stats) || Meta.attrs;   /* live scores — exactly what the check rolls */
+    const strip = ATTR_KEYS.map(k => `${k} ${st[k]} (${fmtSigned(statMod(st[k]))})`).join(' · ');
     const choiceBtn = (k) => {
       const ch = enc[k];
-      const label = ch.stat === 'INTISH' ? 'Lore' : ch.stat;
       return `<button class="btn btn-ghost" data-choice="${k}" style="flex-direction:column;gap:2px;height:auto;padding:10px 14px;">
         <span class="text-[12px]">${ch.label}</span>
-        <span class="text-[10px] text-amber-300 font-mono2">[${label}] vs DC ${ch.dc}</span></button>`;
+        <span class="text-[10px] text-amber-300 font-mono2">[${ch.stat}] vs DC ${ch.dc}</span></button>`;
     };
     const html = `
       <div class="p-5" style="width:520px;">
         <div class="font-display" style="font-size:15px;color:var(--gold);">${gi('d20')} THE DUNGEON MASTER INTERVENES</div>
         <div class="font-display text-[17px] text-stone-100 mt-2">${enc.title}</div>
         <div class="text-[12px] text-stone-300 mt-2 leading-relaxed">${enc.text}</div>
+        <div class="font-mono2 text-[10px] text-stone-400 mt-2" data-logtip="Your hero's live attributes — the persistent build plus any boon riding this run.">${strip}</div>
         <div class="flex gap-3 mt-4" id="dm-choices">${choiceBtn('a')}${choiceBtn('b')}</div>
         <div id="dm-roll" class="mt-4" style="display:none;">
           <div class="flex items-center justify-center gap-4">
@@ -4244,10 +4428,9 @@ const UI = {
         document.getElementById('dm-result').innerHTML = rw;
         AudioSys.play(out.win ? 'gold' : 'swing', out.win ? 1 : 0.5);
       } }, 85);
-      document.getElementById('dm-continue').onclick = () => this.closeModal();
+      document.getElementById('dm-continue').onclick = () => { this.closeModal(); if (onDone) onDone(); };   /* PT1.6: the chain resumes — phase 10's boss begins */
     });
   },
-
   // [SEC-09.5] MONSTERS & COMBAT · JS RUN END · run end + death screens
   /* ---------- RUN END modal ---------- */
   runEnd(reason, reward) {
@@ -4848,7 +5031,8 @@ const UI = {
           <li><b>Quick taps swing the instant you press.</b> <b>Hold</b> past 500 ms — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage at full charge (the MAX! flare) and a wider crit range. An interrupted hold (stun, tab change) cancels safely.</li>
           <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
           <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff. Those are your <b>active</b> abilities — you press the button. <b>Passives</b> (like the Cleric's oath — she raises the fallen at each floor, then heals again only at full mana) trigger on their own when their condition is met.</li>
-          <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
+          <li><b>Between phase 9 and the Tyrant</b> the <b>Dungeon Master</b> blocks the corridor — his <b>d20 checks</b> pay loot, buffs and heals when you beat the DC.</li>
+          <li><b>Attributes — STR, DEX, CON, CHA</b> (10–20). At your <b>first Dungeon Master meeting</b> you forge the build with <b>8 points</b>; every <b>even hero level</b> first reached pays <b>+1 more</b> (max 20 in a lifetime — not every score can be maxed). STR lifts click damage, DEX the crit range, CON max HP, CHA shop prices — and each check rolls the attribute it names. Spend at the DM's sheet; unspent points wait for his next visit.</li>
           <li>The <b>combat log</b> (bottom-left, with the run clock) narrates the delve: every <b>buff</b> lands with its <b>effect, duration and source</b> and calls out when it <b>wears off</b>; every <b>boon</b> is logged with its <b>effect and stack count</b>. <b>Tap any buff chip or marked log line</b> — desktop or phone — to read exactly what it does.</li>
           <li>A <b>golden d20</b> sometimes drifts by. Click it. Trust me.</li>
           <li><b>The raid fails only if the Hero dies with no living Cleric</b> — Renown and part of your gold persist in the Guild Tavern forever.</li>

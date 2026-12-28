@@ -54,8 +54,8 @@ thrown away by the next build.
      (`{{balance.cooldowns.base}}` — one edit moves every class ability AND
      the hero charge), the charge-attack curve, the merchant curve and CHA
      discount, hero/crit stats, the combo window, pet swap/re-summon
-     cooldowns, the golden d20 and DM first timers, offline, renown and the
-     market block (tick, bouts, purses, drift, the six fighter base prices
+     cooldowns, the golden d20 first timer, the PT1.6 attribute points, offline,
+     renown and the market block (tick, bouts, purses, drift, the six fighter base prices
      — `{{balance.market.base_prices}}`). Formulas stay in code; numbers go
      bare (a quoted number fails the build), array/object literals stay
      quoted strings. **R5: every setting is declared in build.py's
@@ -75,7 +75,7 @@ thrown away by the next build.
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings, the full
-   58-check regression suite).
+   64-check regression suite).
 
 ## What lives where
 
@@ -85,7 +85,7 @@ thrown away by the next build.
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
-| `settings/balance.yaml` | Shared numbers (R4) — 38 settings across 13 groups: cooldowns, charge attack, shop, hero, crit, pets, offline, renown, market, ventures |
+| `settings/balance.yaml` | Shared numbers (R4, grown since) — 42 settings across 14 groups: cooldowns, charge attack, shop, hero, crit, combat, pets, golden d20, attributes (PT1.6), chests, offline, renown, market, ventures |
 | `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |

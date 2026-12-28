@@ -39,6 +39,7 @@
       if (a.id === 'multiclass') { r.stats.STR += 2; r.stats.DEX += 2; r.stats.CON += 2; r.stats.CHA += 2; }
       if (a.id === 'titan') r.stats.STR += 4;
       recalcRun();
+      checkAttrMilestones(heroLevel(r));   /* PT1.6: a boon that lifts the hero past an unbanked even level pays attribute points on the spot */
       logBoon(a, r.augments.filter(x => x === a.id).length);   /* PT1.5: canonical boon entry — name, effect, stack count */
       AudioSys.play('upgrade');
       this.closeModal(); this.hud();

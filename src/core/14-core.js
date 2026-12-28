@@ -84,3 +84,63 @@ const now = () => __nowFn.fn();
 /* ── combat math (D&D style) ────────────────────────────────────────── */
 const statMod = score => Math.floor((score - 10) / 2);
 
+/* ── PT1.6: the D&D attribute system ──────────────────────────────────
+   Four true attributes — STR / DEX / CON / CHA — every one living 10-20.
+   The PERSISTENT build lives in Meta.attrs ([SEC-11]); every delve seeds
+   its run stats from it ([SEC-09.2]) and in-run boons (multiclass, titan)
+   stack on top, exactly as before. The Dungeon Master meets the hero at
+   the phase-9.5 boundary of every floor ([SEC-09.4] dmGate) and opens
+   this sheet first whenever points are waiting ([SEC-06.4] attrsModal).
+   Points: {{balance.attributes.initial_points}} at character creation, +1
+   each time the hero FIRST reaches an even level (the high-water ladder
+   below), and never more than {{balance.attributes.lifetime_cap}} granted
+   in a lifetime — all four cannot be maxed (that needs 40). */
+const ATTR_KEYS = ['STR', 'DEX', 'CON', 'CHA'];
+function attrDefaults() {
+  return { STR:10, DEX:10, CON:10, CHA:10, granted:0, nextMilestone:2, built:false };
+}
+/* the defensive clamp — every load path funnels through this, so an edited
+   or foreign save can never smuggle a score past 20, a grant past the
+   lifetime cap, or more spent than granted (excess points are walked off
+   the scores in ATTR_KEYS order, never below 10) */
+function clampAttrs(a) {
+  const d = attrDefaults();
+  for (const k of ATTR_KEYS) a[k] = clamp(Math.round(Number(a[k] != null ? a[k] : d[k])), 10, {{balance.attributes.max_score}});
+  a.granted = clamp(Math.round(Number(a.granted) || 0), 0, {{balance.attributes.lifetime_cap}});
+  let nm = Math.round(Number(a.nextMilestone) || 2);
+  if (nm < 2 || nm % 2) nm = 2;
+  a.nextMilestone = nm;
+  a.built = !!a.built;
+  let spent = ATTR_KEYS.reduce((s, k) => s + (a[k] - 10), 0);
+  for (const k of ATTR_KEYS) {
+    if (spent <= a.granted) break;
+    const take = Math.min(spent - a.granted, a[k] - 10);
+    a[k] -= take; spent -= take;
+  }
+  return a;
+}
+const attrSpent  = a => ATTR_KEYS.reduce((s, k) => s + (a[k] - 10), 0);
+const attrPool   = () => Math.max(0, Meta.attrs.granted - attrSpent(Meta.attrs));
+/* one level formula, one place — heroLevel() ([SEC-09.2]) delegates here */
+function scoresLevel(st) {
+  return 1 + Math.max(0, Math.floor((st.STR + st.DEX + st.CON + st.CHA - 40) / 4));
+}
+/* the high-water ladder: +1 point each time the hero FIRST reaches an even
+   level (live level — the persistent build plus whatever boons are riding
+   this run). Each even level pays exactly once, ever; the lifetime cap is
+   the hard backstop. Returns the number granted this call. */
+function checkAttrMilestones(liveLevel) {
+  const a = Meta.attrs; let paid = 0, last = 0;
+  while (liveLevel >= a.nextMilestone && a.granted < {{balance.attributes.lifetime_cap}}) {
+    last = a.nextMilestone;
+    a.granted += 1; a.nextMilestone += {{balance.attributes.milestone_levels}}; paid += 1;
+  }
+  if (paid > 0) {
+    const msg = `${gi('sparkle')} <b>The {{characters.hero.name}} reaches Level ${last}</b> — ${paid} attribute point${paid > 1 ? 's' : ''} waiting at the Dungeon Master's next meeting.`;
+    if (Run && !Run.endedBy) logLine(msg, 'text-amber-300');
+    UI.toast(`${gi('sparkle')} Level ${last} — +${paid} attribute point${paid > 1 ? 's' : ''} at the next Dungeon Master meeting`, 'pris');
+    saveGame(true);
+  }
+  return paid;
+}
+

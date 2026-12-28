@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT4 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT5 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -23,6 +23,8 @@ AI_GUIDE.md                                                         the one-page
 AI-EDITOR-STANDING-DIRECTIVE.md                                     the standing rule: edit src/+settings/, rebuild
 CHANGELOG.md                                                        every version documented, newest first
 README.md                                                           the repo front page — game, tech, build, versioning
+PT4_SHIP_INSTRUCTIONS.md                                            how the v26.12.28-PT4 bundle was applied (history)
+PT5_SHIP_INSTRUCTIONS.md                                            how the v26.12.28-PT5 bundle is applied
 grove-map.webp                                                      the Grove Map world-map art (source in tools/Map)
 index OG.html                                                       the original pre-restructure build, kept for reference
 apple-touch-icon.png                                                PWA icon — the iOS home-screen touch icon
@@ -92,7 +94,7 @@ src/                                                                the game sou
     05.6-records-settings.js                                        [SEC-05.6] records, settings, welcome back
 tests/                                                              the release gate, the harnesses, the build history
   release_check.py                                                  the release gate — 9 checks, never publishes
-  pt3_harness.py                                                    the 58-check regression suite (current release)
+  pt3_harness.py                                                    the 64-check regression suite (current release)
   phase4_polish_harness.py                                          the polish harness — S0-S6 checks
   pt1_harness.py                                                    historical 12-check suite (pinned v26.12.26-PT1)
   pt2_harness.py                                                    historical 21-check suite (pinned v26.12.26-PT2)
@@ -143,6 +145,7 @@ tools/                                                              non-build as
     index_v26.12.28-PT1.html                                        the v26.12.28-PT1 build, backed up (PT1.2)
     index_v26.12.28-PT2.html                                        the v26.12.28-PT2 build, backed up (PT1.3)
     index_v26.12.28-PT3.html                                        the v26.12.28-PT3 build, backed up (PT1.5)
+    index_v26.12.28-PT4.html                                        the v26.12.28-PT4 build, backed up (PT1.6)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -174,30 +177,20 @@ tools/                                                              non-build as
     v26.12.27-PT-R1_Phase_Report.docx                               R1 phase report — the split
     v26.12.27-PT-R2_PATCH_NOTES.md                                  R2 patch notes
     v26.12.27-PT-R2_Phase_Report.docx                               R2 phase report — theme settings
-    v26.12.27-PT-R2_Phase_Report_preview.pdf                        R2 phase report, pdf preview
     v26.12.27-PT-R3_PATCH_NOTES.md                                  R3 patch notes
     v26.12.27-PT-R3_Phase_Report.docx                               R3 phase report — characters & pets
-    v26.12.27-PT-R3_Phase_Report_preview.pdf                        R3 phase report, pdf preview
     v26.12.27-PT-R4_PATCH_NOTES.md                                  R4 patch notes
     v26.12.27-PT-R4_Phase_Report.docx                               R4 phase report — balance & layout
-    v26.12.27-PT-R4_Phase_Report_preview.pdf                        R4 phase report, pdf preview
     v26.12.27-PT-R5_PATCH_NOTES.md                                  R5 patch notes
     v26.12.27-PT-R5_Phase_Report.docx                               R5 phase report — guide & safeguards
-    v26.12.27-PT-R5_Phase_Report_preview.pdf                        R5 phase report, pdf preview
     v26.12.27-PT-R6_PATCH_NOTES.md                                  the R6 closeout patch notes
     v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx          the after-update summary audit report
-    v26.12.27-PT-R6_After_Update_Summary_Audit_Report_preview.pdf   the audit report, pdf preview
-    v26.12.27-PT-R6_Planning_Entry_Drafts.txt                       paste-ready Update_Planning.doc entries
     v26.12.28-PT0_PATCH_NOTES.md                                    v26.12.28-PT0 patch notes
-    v26.12.28-PT0_Planning_Entry_Drafts.txt                         paste-ready Update_Planning.doc entries
     v26.12.28-PT1_PATCH_NOTES.md                                    v26.12.28-PT1 patch notes
-    v26.12.28-PT1_Planning_Entry_Drafts.txt                         paste-ready Update_Planning.doc entries
     v26.12.28-PT2_PATCH_NOTES.md                                    v26.12.28-PT2 patch notes
-    v26.12.28-PT2_Planning_Entry_Drafts.txt                         paste-ready Update_Planning.doc entries
     v26.12.28-PT3_PATCH_NOTES.md                                    v26.12.28-PT3 patch notes
-    v26.12.28-PT3_Planning_Entry_Drafts.txt                         paste-ready Update_Planning.doc entries
-    v26.12.28-PT4_PATCH_NOTES.md                                    v26.12.28-PT4 patch notes — this update
-    v26.12.28-PT4_Planning_Entry_Drafts.txt                         paste-ready Update_Planning.doc entries
+    v26.12.28-PT4_PATCH_NOTES.md                                    v26.12.28-PT4 patch notes
+    v26.12.28-PT5_PATCH_NOTES.md                                    v26.12.28-PT5 patch notes — this update
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
     index.html                                                      the original build, archived
@@ -241,6 +234,8 @@ version/                                                            archived kno
     index.html                                                      the v26.12.28-PT3 release, archived
   v26.12.28-PT4/                                                    the v26.12.28-PT4 archive
     index.html                                                      the v26.12.28-PT4 release, archived
+  v26.12.28-PT5/                                                    the v26.12.28-PT5 archive
+    index.html                                                      the v26.12.28-PT5 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     226 paths mapped (48 folders, 178 files) — regenerated from build.py REPO_TREE · v26.12.28-PT4
+     221 paths mapped (49 folders, 172 files) — regenerated from build.py REPO_TREE · v26.12.28-PT5
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

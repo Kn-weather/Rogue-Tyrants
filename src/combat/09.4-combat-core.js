@@ -133,7 +133,22 @@ function nextPhase() {
      Grenadier/pet auto-crack (PT5) and the player's own clicks keep their
      chance to open them. The anti-softlock in updateRun already waits for
      chest.dead before advancing a chest-only field. */
-  setTimeout(() => { if (Run) { Run.phaseTransition = false; beginPhase(); } }, 650);
+  setTimeout(() => { if (Run) { Run.phaseTransition = false; dmGate(); } }, 650);
+}
+/* ═══ PT1.6 phase 9.5: the Dungeon Master's boundary ═══
+   The plan moves DM interventions off the old 46 s timer and onto the
+   seam between phase 9 and the floor's Tyrant — not a combat wave, a
+   boundary the raid must pass. Phase 9 completes → combat pauses → the
+   DM appears → (first meeting ever, or unspent attribute points: the
+   allocation sheet opens first, [SEC-06.4] attrsModal) → the d20 skill
+   check → the outcome resolves → phase 10's boss encounter begins. */
+function dmGate() {
+  if (!Run || Run.endedBy) return;
+  if (Run.phase !== 10) { beginPhase(); return; }   /* every boundary but the last is a plain wave */
+  const enc = pick(ENCOUNTERS);
+  const proceed = () => UI.dmEvent(enc, beginPhase);
+  if (!Meta.attrs.built || attrPool() > 0) UI.attrsModal(proceed);
+  else proceed();
 }
 function floorCleared(delay) {
   const r = Run;
@@ -479,19 +494,17 @@ function clickGD20() {
 }
 
 /* ── DM encounters ─────────────────────────────────────────────── */
-function maybeDMEvent() {
-  const r = Run, t = now();
-  if (r.phase >= 10 || t < r.dmCooldownUntil || UI.modalOpen) return;
-  r.dmTimer -= 1/60;
-  if (r.dmTimer <= 0) {
-    r.dmTimer = 46;
-    UI.dmEvent(pick(ENCOUNTERS));
-  }
-}
+/* PT1.6: the old maybeDMEvent() timer is GONE — the DM no longer ambles
+   in every 46 s during phases 1-9. He stands at the phase 9.5 boundary
+   (dmGate above), once per floor, before the Tyrant. dmResolve keeps
+   its contract: roll + attribute modifier + keen, vs the choice's DC. */
 function dmResolve(enc, which) {
   const ch = which === 'a' ? enc.a : enc.b;
-  const statLabel = ch.stat === 'INTISH' ? 'Lore' : ch.stat;
-  const statVal = ch.stat === 'INTISH' ? statMod(Run.stats.CHA) : statMod(Run.stats[ch.stat]);
+  /* PT1.6: 'INTISH' ("Lore") is gone — every encounter choice now names a
+     true attribute and reads the true modifier from the live run stats
+     (the persistent build + this run's boons). */
+  const statLabel = ch.stat;
+  const statVal = statMod(Run.stats[ch.stat]);
   const keen = 2 * augCount('keen');   // PT4: Keen Mind stacks
   const roll = d20();
   const total = roll + statVal + keen;
@@ -502,12 +515,10 @@ function dmResolve(enc, which) {
     if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '{{theme.colors.gold_glow}}', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));
     if (w.buff) { const bd = RUN_BUFFS[w.buff]; const ob = { id:w.buff, ...bd, until: now() + bd.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's favor"); }
-    Run.dmCooldownUntil = now() + 3000;
   } else {
     if (l.dmg) damageHero(Math.round(l.dmg * (1 + Run.floor * 0.2)));
     if (l.gold) Run.gold = Math.max(0, Run.gold + l.gold);
     if (l.curse) { const cu = CURSES[l.curse]; const ob = { id:l.curse, ...cu, until: now() + cu.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's curse"); }
-    Run.dmCooldownUntil = now() + 3000;
   }
   UI.hud();
   return out;
@@ -519,6 +530,7 @@ function runEnd(reason) {
   if (!r || r.endedBy) return;
   r.endedBy = reason;
   r.snapshotOk = false;
+  checkAttrMilestones(heroLevel(r));   /* PT1.6: the run's final, boon-boosted level pays any even levels not yet banked */
   AudioSys.play(reason === 'death' ? 'boss_die' : 'upgrade', 0.8);
   AudioSys.music('music_menu');
   const floors = r.floor - (reason === 'death' ? 1 : 0);
@@ -615,7 +627,8 @@ function updateRun(dt) {
   }
   updateCoins(dt);
   updateGD20(dt);
-  maybeDMEvent();
+  // PT1.6: the DM no longer wanders in on a timer — he waits at dmGate(),
+  // on the seam between phase 9 and the floor's Tyrant.
   // anti-softlock: if a wave leaves nothing to fight (chest-only waves, split-bat
   // edge cases), clear the field after a short beat so the delve always advances
   if (r.queue.length === 0 && !r.enemies.some(e => !e.dead) && (!r.chest || r.chest.dead)) {

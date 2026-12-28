@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT4) — Chromium
+"""Regression harness for the current release (v26.12.28-PT5) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -91,6 +91,25 @@ regression test).
       monotonic down the tray, merged repeats refresh their stamp
   L6  (PT1.5) tooltips on desktop AND mobile — click/tap a log entry, buff
       chip or boon chip -> the shared tooltip; the boon flyout stays open
+  A1  (PT1.6) allocation works — the first DM meeting opens character
+      creation with 8 points; spending + confirming persists the build,
+      chains straight into the d20 check, and the boss begins on close
+  A2  (PT1.6) point limits cannot be bypassed — + is refused at score 20
+      and when the pool is dry; a refund flows back and re-spends; the
+      confirm persists exactly what the sheet allowed
+  A3  (PT1.6) scores never exceed 20 — a tampered save (25s, granted 99,
+      odd milestone) loads clamped: scores 10-20, grants <= the lifetime
+      cap, spent never above granted
+  A4  (PT1.6) level-up points awarded correctly — the even-level ladder
+      pays once per level through the REAL draft handler (multiclass ->
+      L4 pays), never twice, and run-end banks nothing already paid
+  A5  (PT1.6) attribute state saves and loads — export/import round-trips
+      the build; a wiped profile adopts defaults; an old-format save (no
+      attrs key) boots clean on the default sheet
+  A6  (PT1.6) DM encounters use the correct modifiers — the 46 s timer is
+      gone (no maybeDMEvent, no dmTimer fields), the phase-9.5 boundary
+      goes straight to the check when no points wait, the strip shows the
+      live scores, and the former 'INTISH'/"Lore" choices now name CHA
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -147,7 +166,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT4' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT5' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -1899,6 +1918,208 @@ with sync_playwright() as p:
     record('L6 tooltips on desktop AND mobile: click/tap a log entry, buff chip or boon chip -> the shared tooltip shows the canonical description; dismissed by the next click; the boon flyout stays open',
            l6_ok, f"desktop={l6} touch_chip={touch_chip!r} touch_log={touch_log!r} errors={errsL6[:2]}/{errsL6m[:2]}")
     pageL6.close(); pageL6m.close(); ctxL6.close()
+
+    # ══ PT1.6 — the D&D attribute system (A1-A6) ═════════════════════
+    # The long-lived browser instance is ~30 pages heavy by now and its 5 MB
+    # file:// navigations begin to stall (the PT0 §2 environment class). The
+    # A-suite starts a FRESH instance — same viewport, clean memory.
+    browser.close()
+    browser = p.chromium.launch()
+    ctx = browser.new_context(viewport={'width': 1280, 'height': 720})
+
+    # ── A1 the first DM meeting opens character creation ──────────────
+    pageA1, errsA1 = fresh_page(ctx)
+    a1pre = pageA1.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false; localStorage.clear(); boot();
+        startRun(null);
+        const r = Run; r.enemies = []; r.queue = []; r.chest = null; r.bombs = []; r.bossBar = null;
+        r.phase = 9; nextPhase();          // the phase-9.5 boundary — the gate fires after the 650 ms turn
+        return { built: Meta.attrs.built, granted: Meta.attrs.granted, STR: Meta.attrs.STR };
+    })()""")
+    pageA1.wait_for_timeout(900)           # the 650 ms phase turn + margin
+    a1m = pageA1.evaluate("""(() => ({
+        sheetUp: !!document.getElementById('attr-rows'),
+        pts: (document.getElementById('attr-pts') || {}).textContent || '',
+        checkUp: !!document.getElementById('dm-choices'),
+    }))()""")
+    # JS clicks throughout — late-suite browser load makes Playwright's
+    # two-frame stability check flake on freshly-reopened modals; pointer
+    # behavior itself is covered by the C/N-series on their own pages.
+    pageA1.evaluate("""(() => {
+        for (let i = 0; i < 8; i++) document.querySelector('[data-am="STR"][data-d="1"]').click();
+    })()""")
+    a1s = pageA1.evaluate("() => document.querySelector('[data-score=STR]').textContent")
+    pageA1.evaluate("document.getElementById('attr-ok').click()")
+    a1c = pageA1.evaluate("""(() => ({
+        checkUp: !!document.getElementById('dm-choices'),
+        attrs: { STR: Meta.attrs.STR, DEX: Meta.attrs.DEX, granted: Meta.attrs.granted,
+                 nextMilestone: Meta.attrs.nextMilestone, built: Meta.attrs.built },
+        liveSTR: Run.stats.STR, heroLvl: heroLevel(Run),
+    }))()""")
+    pageA1.evaluate("RT.dice.queue(20)")
+    pageA1.evaluate("document.querySelector('[data-choice=a]').click()")   # JS click — the die's glint animation never settles for a pointer click
+    pageA1.wait_for_timeout(1400)          # 10 ticks x 85 ms + margin
+    a1r = pageA1.evaluate("() => { const el = document.getElementById('dm-result'); return el ? el.textContent.length > 0 : false; }")
+    pageA1.evaluate("document.querySelector('#dm-continue').click()")
+    pageA1.wait_for_timeout(900)           # the boss enters through the spawn queue (0.35 s delay)
+    a1z = pageA1.evaluate("""(() => ({
+        modalClosed: !UI.modalOpen, phase: Run.phase,
+        bossUp: Run.enemies.some(e => !e.dead) || Run.queue.length > 0,
+        savedSTR: JSON.parse(localStorage.getItem(GAME.saveKey)).meta.attrs.STR,
+    }))()""")
+    a1_ok = (not a1pre['built'] and a1pre['granted'] == 0 and a1pre['STR'] == 10
+             and a1m['sheetUp'] and not a1m['checkUp'] and '8' in a1m['pts']
+             and a1s.startswith('18') and a1c['checkUp']
+             and a1c['attrs'] == {'STR': 18, 'DEX': 10, 'granted': 9, 'nextMilestone': 4, 'built': True}
+             and a1c['liveSTR'] == 18 and a1c['heroLvl'] == 3
+             and a1r and a1z['modalClosed'] and a1z['phase'] == 10
+             and a1z['bossUp'] and a1z['savedSTR'] == 18 and not errsA1)
+    record('A1 allocation works: first DM meeting = character creation (8 points), spend+confirm persists, chains into the check, boss begins on close',
+           a1_ok, f"pre={a1pre} sheet={a1m} str={a1s!r} after={a1c} end={a1z} errors={errsA1[:3]}")
+    pageA1.close()
+
+    # ── A2 point limits cannot be bypassed (the sheet's own guards) ───
+    pageA2, errsA2 = fresh_page(ctx)
+    pageA2.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        localStorage.clear();
+        const meta = { attrs: { STR: 20, DEX: 10, CON: 10, CHA: 10, granted: 12, nextMilestone: 4, built: true } };
+        localStorage.setItem(GAME.saveKey, JSON.stringify({ v: 1, savedAt: Date.now(), meta, run: null }));
+        boot(); Meta.settings.tutorial = false;
+        startRun(null);
+        const r = Run; r.enemies = []; r.queue = []; r.chest = null; r.bombs = []; r.bossBar = null;
+        r.phase = 9; nextPhase();          // pool 2 waiting -> the sheet opens at the boundary
+    })()""")
+    pageA2.wait_for_timeout(900)
+    pageA2.evaluate("document.querySelector('[data-am=\"STR\"][data-d=\"1\"]').click()")   # + at the 20 ceiling: refused
+    a2s1 = pageA2.evaluate("() => document.querySelector('[data-score=STR]').textContent")
+    pageA2.evaluate("""(() => {
+        for (let i = 0; i < 3; i++) document.querySelector('[data-am="DEX"][data-d="1"]').click();   // pool 2 accepts two, refuses the third
+    })()""")
+    a2s2 = pageA2.evaluate("() => document.querySelector('[data-score=DEX]').textContent")
+    pageA2.evaluate("document.querySelector('[data-am=\"STR\"][data-d=\"-1\"]').click()")   # refund 20 -> 19, a point returns
+    pageA2.evaluate("document.querySelector('[data-am=\"CON\"][data-d=\"1\"]').click()")    # and re-spends
+    pageA2.evaluate("document.getElementById('attr-ok').click()")
+    a2c = pageA2.evaluate("""(() => ({
+        attrs: { STR: Meta.attrs.STR, DEX: Meta.attrs.DEX, CON: Meta.attrs.CON, CHA: Meta.attrs.CHA },
+        granted: Meta.attrs.granted, nextMilestone: Meta.attrs.nextMilestone, pool: attrPool(),
+        saved: (() => { const p = JSON.parse(localStorage.getItem(GAME.saveKey)); return p.meta.attrs; })(),
+    }))()""")
+    # the confirm itself lifts the live hero to L4 (19+12+11+10 = 52) — the ladder
+    # pays that even level on the spot: granted 12 -> 13, next milestone 6, pool 1
+    a2_ok = (a2s1.startswith('20') and a2s2.startswith('12')
+             and a2c['attrs'] == {'STR': 19, 'DEX': 12, 'CON': 11, 'CHA': 10}
+             and a2c['granted'] == 13 and a2c['nextMilestone'] == 6 and a2c['pool'] == 1
+             and a2c['saved']['STR'] == 19 and a2c['saved']['granted'] == 13
+             and a2c['saved']['nextMilestone'] == 6 and not errsA2)
+    record('A2 point limits cannot be bypassed: + refused at score 20 and at an empty pool, refund re-spends, confirm persists exactly the allowed spend',
+           a2_ok, f"strAfterCeilingTry={a2s1!r} dexAfter3Tries={a2s2!r} after={a2c} errors={errsA2[:3]}")
+    pageA2.close()
+
+    # ── A3 scores never exceed 20 (the defensive load clamp) ──────────
+    pageA3, errsA3 = fresh_page(ctx)
+    a3 = pageA3.evaluate("""(() => {
+        localStorage.clear();
+        const meta = { attrs: { STR: 25, DEX: 7, CON: 20, CHA: 14, granted: 99, nextMilestone: 3, built: true } };
+        localStorage.setItem(GAME.saveKey, JSON.stringify({ v: 1, savedAt: Date.now(), meta, run: null }));
+        boot();
+        const a = Meta.attrs;
+        return { attrs: { STR: a.STR, DEX: a.DEX, CON: a.CON, CHA: a.CHA, granted: a.granted, nextMilestone: a.nextMilestone, built: a.built },
+                 spent: attrSpent(a), pool: attrPool() };
+    })()""")
+    a3_ok = (a3['attrs'] == {'STR': 16, 'DEX': 10, 'CON': 20, 'CHA': 14, 'granted': 20, 'nextMilestone': 2, 'built': True}
+             and a3['spent'] == 20 and a3['pool'] == 0 and not errsA3)
+    record('A3 scores never exceed 20: a tampered save (25s, granted 99, odd milestone) loads clamped — scores 10-20, grants <= the lifetime cap, spent never above granted',
+           a3_ok, f"clamped={a3} errors={errsA3[:3]}")
+    pageA3.close()
+
+    # ── A4 level-up points awarded correctly (the even-level ladder) ──
+    pageA4, errsA4 = fresh_page(ctx)
+    a4 = pageA4.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false; localStorage.clear(); boot();
+        Meta.attrs = clampAttrs({ STR: 18, DEX: 10, CON: 10, CHA: 10, granted: 9, nextMilestone: 4, built: true });
+        startRun(null);
+        const r = Run; r.enemies = []; r.queue = []; r.chest = null; r.bombs = []; r.bossBar = null;
+        const seq = [];
+        seq.push({ lvl: heroLevel(r), granted: Meta.attrs.granted, next: Meta.attrs.nextMilestone });
+        UI.draft([{ id: 'multiclass', name: 'Multiclass', tier: 'gold', desc: 'test' }]);   // the REAL draft handler
+        document.querySelector('[data-draft="0"]').click();                                  // +2 each -> sum 56 -> L5 -> L4 pays
+        seq.push({ lvl: heroLevel(r), granted: Meta.attrs.granted, next: Meta.attrs.nextMilestone, pool: attrPool() });
+        checkAttrMilestones(heroLevel(r)); checkAttrMilestones(heroLevel(r));                // never twice
+        seq.push({ granted: Meta.attrs.granted });
+        runEnd('retreat');                                                                   // run-end banks nothing already paid
+        seq.push({ granted: Meta.attrs.granted, next: Meta.attrs.nextMilestone });
+        return seq;
+    })()""")
+    a4_ok = (a4[0] == {'lvl': 3, 'granted': 9, 'next': 4}
+             and a4[1]['lvl'] == 5 and a4[1]['granted'] == 10 and a4[1]['next'] == 6 and a4[1]['pool'] == 2
+             and a4[2] == {'granted': 10} and a4[3] == {'granted': 10, 'next': 6} and not errsA4)
+    record('A4 level-up points awarded correctly: the REAL draft handler pays each even level once (multiclass -> L4 pays +1), repeat checks pay nothing, run-end banks nothing already paid',
+           a4_ok, f"ladder={a4} errors={errsA4[:3]}")
+    pageA4.close()
+
+    # ── A5 attribute state saves and loads ────────────────────────────
+    pageA5, errsA5 = fresh_page(ctx)
+    a5 = pageA5.evaluate("""(() => {
+        RT.time.freeze();
+        Meta.settings.tutorial = false; localStorage.clear(); boot();
+        Meta.attrs = clampAttrs({ STR: 16, DEX: 12, CON: 11, CHA: 10, granted: 12, nextMilestone: 4, built: true });
+        saveGame(true);
+        const exported = exportSave();
+        hardReset();                                          // the real wipe path — Meta adopts the default sheet
+        const afterWipe = { STR: Meta.attrs.STR, granted: Meta.attrs.granted, built: Meta.attrs.built };
+        importSave(exported);
+        const imported = { STR: Meta.attrs.STR, DEX: Meta.attrs.DEX, CON: Meta.attrs.CON, CHA: Meta.attrs.CHA,
+                           granted: Meta.attrs.granted, nextMilestone: Meta.attrs.nextMilestone, built: Meta.attrs.built };
+        localStorage.clear();                                          // an old-format save: no attrs key at all
+        localStorage.setItem(GAME.saveKey, JSON.stringify({ v: 1, savedAt: Date.now(), meta: { renown: 5 }, run: null }));
+        boot();
+        const legacy = { STR: Meta.attrs.STR, granted: Meta.attrs.granted, nextMilestone: Meta.attrs.nextMilestone, built: Meta.attrs.built };
+        return { afterWipe, imported, legacy };
+    })()""")
+    a5_ok = (a5['afterWipe'] == {'STR': 10, 'granted': 0, 'built': False}
+             and a5['imported'] == {'STR': 16, 'DEX': 12, 'CON': 11, 'CHA': 10, 'granted': 12, 'nextMilestone': 4, 'built': True}
+             and a5['legacy'] == {'STR': 10, 'granted': 0, 'nextMilestone': 2, 'built': False} and not errsA5)
+    record('A5 attribute state saves and loads: export/import round-trips the build, a wiped profile adopts defaults, an old-format save boots clean on the default sheet',
+           a5_ok, f"wipe={a5['afterWipe']} imported={a5['imported']} legacy={a5['legacy']} errors={errsA5[:3]}")
+    pageA5.close()
+
+    # ── A6 DM encounters use the correct modifiers ────────────────────
+    pageA6, errsA6 = fresh_page(ctx)
+    a6 = pageA6.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false; localStorage.clear(); boot();
+        Meta.attrs = clampAttrs({ STR: 18, DEX: 10, CON: 10, CHA: 10, granted: 8, nextMilestone: 4, built: true });  // pool 0
+        startRun(null);
+        const r = Run; r.enemies = []; r.queue = []; r.chest = null; r.bombs = []; r.bossBar = null;
+        const structural = { noTimerFn: typeof maybeDMEvent === 'undefined',
+                             noTimerFields: !('dmTimer' in r) && !('dmCooldownUntil' in r) };
+        RT.dice.queue(10, 11);
+        const outStr = dmResolve(ENCOUNTERS[2], 'b');        // a STR check rolls the true STR modifier
+        const outCha = dmResolve(ENCOUNTERS[1], 'a');        // the former 'INTISH'/"Lore" row — now CHA
+        const T = ['STR', 'DEX', 'CON', 'CHA'];
+        const noIntish = ENCOUNTERS.every(e => T.includes(e.a.stat) && T.includes(e.b.stat));
+        r.phase = 9; nextPhase();                             // pool 0 -> straight to the check, no sheet
+        return { structural, outStr: { label: outStr.statLabel, val: outStr.statVal },
+                 outCha: { label: outCha.statLabel, val: outCha.statVal }, noIntish };
+    })()""")
+    pageA6.wait_for_timeout(900)
+    a6b = pageA6.evaluate("""(() => ({
+        checkUp: !!document.getElementById('dm-choices'),
+        sheetUp: !!document.getElementById('attr-rows'),
+        strip: (document.querySelector('.modal [data-logtip]') || {}).textContent || '',
+        phase: Run.phase,
+    }))()""")
+    a6_ok = (a6['structural']['noTimerFn'] and a6['structural']['noTimerFields']
+             and a6['outStr'] == {'label': 'STR', 'val': 4}
+             and a6['outCha'] == {'label': 'CHA', 'val': 0}
+             and a6['noIntish'] and a6b['checkUp'] and not a6b['sheetUp']
+             and 'STR 18 (+4)' in a6b['strip'] and a6b['phase'] == 10 and not errsA6)
+    record('A6 DM encounters use the correct modifiers: the 46 s timer is gone, the phase-9.5 boundary goes straight to the check when no points wait, the strip shows the live scores, and the former Lore rows name CHA',
+           a6_ok, f"struct={a6['structural']} str={a6['outStr']} cha={a6['outCha']} noIntish={a6['noIntish']} modal={a6b} errors={errsA6[:3]}")
+    pageA6.close()
 
     browser.close()
 

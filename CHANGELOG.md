@@ -6,6 +6,21 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.28-PT5] — 2026-12-28
+
+**PT1.6 — the D&D attribute system** (the seventh phase of the `v26.12.28-PT1` gameplay-quality series per the Master Development Phase Plan in `Update_Planning.doc`; starting baseline `v26.12.28-PT4` at commit `80f6115`). Objective (plan, verbatim): *"Introduce meaningful character-building decisions."*
+
+- **Four true attributes — STR, DEX, CON, CHA (10–20), one persistent build.** The hero's scores live in the profile save (`Meta.attrs`), seed every delve's run stats, and stack with the in-run `multiclass`/`titan` boons exactly as before. STR lifts click damage, DEX the crit range, CON max HP and stun resist, CHA the merchant's discount — the hooks were already in the combat math; the scores were just hardcoded 10.
+- **Character creation at the first Dungeon Master meeting** — his character sheet opens with **8 points**; every **even hero level first reached** pays **+1 more** (a high-water ladder that counts boon-boosted levels, banked through the real draft handler and at run end); the **lifetime cap is 20 granted points** (maxing all four would need 40 — the plan's "set number of allowable attribute upgrades"). The sheet reopens at any later meeting while points wait. In-window respec is allowed down to the floor of 10.
+- **The Dungeon Master moves to the phase-9.5 boundary.** The old 46 s wander-timer is gone: he now stands once per floor between phase 9 and the Tyrant — allocation sheet first when points are waiting, then the d20 check, then the boss spawns as the veil falls. His modal shows the live attribute strip, and every check rolls the **true modifier of the attribute it names**.
+- **The 'INTISH' ("Lore") pseudo-attribute is removed** (the plan's lore investigation: it was never a real stat — two encounter choices displayed "Lore" while secretly rolling CHA). Both now name **CHA**; the roll math is byte-identical.
+- **Save/load**: the build persists with the profile, **clamped on every path** (load, import, restore — scores 10–20, grants ≤ the lifetime cap, spent never above granted); parked delves re-apply any allocation granted since their snapshot via a new `attrBase` snapshot field; old-format saves adopt the default sheet (all 10s, unbuilt).
+- **Balance settings**: new `attributes` group (`max_score`, `initial_points`, `milestone_levels`, `lifetime_cap`, declared in `build.py`'s `BAL_TYPES` first); the obsolete `dungeon_master.first_event_s` is retired. No existing balance value changed.
+- **Regressions**: six permanent checks (A1–A6) join `pt3_harness` — allocation works; point limits cannot be bypassed; scores never exceed 20 (tampered-save clamp); level-up points awarded correctly; attribute state saves and loads; the DM uses the correct modifiers. The suite is **64 checks**.
+- **Repo bookkeeping** (pre-existing failure, recorded at phase start): the owner's PT4 push deleted 5 preview PDFs and 5 consumed planning drafts, but `build.py`'s `REPO_TREE` still declared them — the DOCS TOC PAIR gate failed on the pristine baseline. The 11 stale rows are retired; from this phase on the planning entry drafts ship as bundle-root files (not repo files) to match the owner's consume-and-delete workflow.
+
+---
+
 ## [v26.12.28-PT4] — 2026-12-28
 
 **PT1.5 — combat log improvements** (the sixth phase of the `v26.12.28-PT1` gameplay-quality series per the Master Development Phase Plan in `Update_Planning.doc`; starting baseline `v26.12.28-PT3` at commit `6f872e6` — PT1.4, the wolf-portrait verification, closed owner-side with **no build**, its "reported fixed" confirmed across desktop, both Android orientations, the merchant and the raid HUD, so PT3 is the code baseline). Objective (plan, verbatim): *"Improve player understanding of temporary effects and character progression."* The plan marked the phase "Reported fixed; verification required" — the verification-first probe on the unmodified PT3 build proved the report wrong on five of six surfaces, and the fixes below close every gap against the plan's required-event list.

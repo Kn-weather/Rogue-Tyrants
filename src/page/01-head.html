@@ -12,6 +12,25 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT5 (PT1.6 — the D&D attribute system): the hero is now
+     built, not born. Four true attributes — STR, DEX, CON, CHA, every one
+     living 10-20 — form a persistent build that seeds every delve; the
+     Dungeon Master opens his character sheet at the first meeting (8
+     points), and every even hero level first reached pays +1 more (a
+     lifetime cap of 20 granted points means not every score can be
+     maxed — maxing all four would need 40). The DM no longer wanders in
+     on a 46 s timer: he stands at the phase-9.5 boundary of every floor,
+     between the last wave and the Tyrant — allocation sheet first when
+     points are waiting, then the d20 check, then the boss. Every check
+     rolls the true modifier of the attribute it names; the 'INTISH'
+     ("Lore") pseudo-attribute is gone (its two choices now name CHA —
+     the roll math is unchanged, it always read CHA). The build saves and
+     loads with the profile (clamped on every path — scores 10-20, grants
+     capped, spent never exceeding granted), parked delves re-apply any
+     allocation granted since their snapshot, and in-run boons
+     (multiclass, titan) still stack on top, exactly as before. Six
+     deterministic frozen-clock regressions (A1-A6) join the suite; it is
+     64 checks.
      v26.12.28-PT4 (PT1.5 — combat log improvements): the log speaks in
      canonical entries. Every buff lands with its name, effect, duration
      and source — tavern luck, the Dungeon Master's favor or curse, the

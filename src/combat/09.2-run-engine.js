@@ -31,7 +31,9 @@ function newRun(opts) {
     gold: 0, kills: 0, crits: 0, fumbles: 0, bossKills: 0, bestCombo: 0,
     combo: 0, comboT: 0, clickCount: 0, clickThrottle: 0,
     shop: {}, augments: [],
-    stats: { STR:10, DEX:10, CON:10, CHA:10 },
+    /* PT1.6: every delve seeds from the persistent D&D build — the Dungeon
+       Master's allocation carries across runs; in-run boons stack on top. */
+    stats: { STR:Meta.attrs.STR, DEX:Meta.attrs.DEX, CON:Meta.attrs.CON, CHA:Meta.attrs.CHA },
     hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:0, manaMax:{{balance.hero.mana_base}}, dpsWin:0, hpsWin:0,
             dead:false, charging:false, charge:0, chargeCd:0, chargeState:'idle' },   /* PT1.2: the charge state machine — idle/pressed/charging/full (transient, never serialized) */
     allies: {
@@ -47,7 +49,7 @@ function newRun(opts) {
     raid: { order: [null, null, 'hero', null, null, null, null], petType: null, petSwapCd: 0, petsUnlocked: {} },   /* PT2: companions are bought, not granted */
     enemies: [], queue: [], coins: [], arrows: [], bombs: [], parts: [], floats: [],
     chest: null, gd20: null, gd20Next: now() + {{balance.golden_d20.first_spawn_s}} * 1000,
-    buffs: [], dmTimer: {{balance.dungeon_master.first_event_s}}, dmCooldownUntil: 0,
+    buffs: [],
     bossBar: null, shake: 0, snapshotOk: true, startedAt: now(), endedBy: null,
     phaseKills: 0, phaseTarget: 0, nextBuffQueue: (opts && opts.nextBuffs) || [],
   };
@@ -99,7 +101,7 @@ function recalcRun() {
   r.hero.mana = clamp((r.hero.mana === undefined ? r.hero.manaMax : r.hero.mana), 0, r.hero.manaMax);
 }
 function heroLevel(r) {
-  return 1 + Math.max(0, Math.floor((r.stats.STR + r.stats.DEX + r.stats.CON + r.stats.CHA - 40) / 4));
+  return scoresLevel(r.stats);   /* PT1.6: one formula, one place — [SEC-14] */
 }
 
 /* ═══ PT4 RAID PARTY — 7 slots, slot 1 is the front line ═══
@@ -535,6 +537,13 @@ function applySnapshot(s) {
   r.floor = s.floor; r.phase = 1; r.gold = s.gold;
   r.shop = s.shop || {}; r.augments = s.augments || [];
   r.stats = Object.assign({ STR:10, DEX:10, CON:10, CHA:10 }, s.stats);
+  /* PT1.6: a delve parked before an allocation resumes with everything
+     granted since — boon gains ride inside s.stats; the allocation delta
+     is Meta.attrs minus the attrBase frozen at snapshot time. Pre-PT1.6
+     snapshots carry no attrBase and take no delta (no build existed). */
+  if (s.attrBase) {
+    for (const k of ATTR_KEYS) r.stats[k] += Meta.attrs[k] - s.attrBase[k];
+  }
   r.kills = s.kills || 0; r.crits = s.crits || 0; r.fumbles = s.fumbles || 0;
   r.bossKills = s.bossKills || 0; r.bestCombo = s.bestCombo || 0;
   for (const a of ['archer','king','cleric','mage','engineer']) r.allies[a].lvl = (s.allies && s.allies[a]) || 0;
@@ -571,6 +580,7 @@ function serializeRun() {
   for (const k of ALLY_KEYS) { const m = r.allies[k]; if (m.lvl > 0) allyState[k] = { hp: Math.max(0, m.hp), mana: m.mana || 0, dead: !!m.dead }; }
   return {
     floor:r.floor, gold:r.gold, shop:r.shop, augments:r.augments, stats:r.stats,
+    attrBase: { STR:Meta.attrs.STR, DEX:Meta.attrs.DEX, CON:Meta.attrs.CON, CHA:Meta.attrs.CHA },   /* PT1.6: the build at snapshot time — resume re-applies any later allocation */
     kills:r.kills, crits:r.crits, fumbles:r.fumbles, bossKills:r.bossKills, bestCombo:r.bestCombo,
     allies:{ archer:r.allies.archer.lvl, king:r.allies.king.lvl, cleric:r.allies.cleric.lvl, mage:r.allies.mage.lvl, engineer:r.allies.engineer.lvl },
     raidOrder: r.raid.order.slice(), allyState, heroMana: r.hero.mana || 0, petType: r.raid.petType || null,

@@ -44,8 +44,11 @@ pets:                          # swapPet()/resummonPet() [SEC-09.2]
   resummon_cd_s: 30
 golden_d20:                    # newRun() [SEC-09.2] (the 60-90 s wander cadence stays in code)
   first_spawn_s: 25
-dungeon_master:                # newRun() [SEC-09.2] (the 46 s recurrence stays in code)
-  first_event_s: 42
+attributes:                    # PT1.6 — the D&D attribute system · helpers [SEC-14] · window [SEC-06.4] · persistence [SEC-11]
+  max_score: 20                # hard ceiling per attribute (D&D); the allocation window and the load clamp both enforce it
+  initial_points: 8            # granted at the first Dungeon Master intervention (character creation)
+  milestone_levels: 2          # +1 point each time the hero first reaches an even level (2, 4, 6, …) — the high-water ladder
+  lifetime_cap: 20             # total points ever granted — all four cannot be maxed (that needs 40)
 chests:                        # beginPhase() [SEC-09.3] · hitChest()/killEnemy() [SEC-09.4]
   mimic_share: 0.35            # PT1.3 — of the 1-in-26 chest rolls, the share that is a hostile Mimic instead of a plain chest (0-1; the hoard formula stays in code — a chest and a slain Mimic pay the same bounty)
 offline:                       # [SEC-05.3] (+ 2 h cap / + 0.04 efficiency per tavern level, in code)
