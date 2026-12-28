@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT5) — Chromium
+"""Regression harness for the current release (v26.12.28-PT6) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -110,6 +110,25 @@ regression test).
       gone (no maybeDMEvent, no dmTimer fields), the phase-9.5 boundary
       goes straight to the check when no points wait, the strip shows the
       live scores, and the former 'INTISH'/"Lore" choices now name CHA
+  E1  (PT1.7) base sustainability — hero regen 12/s, ally regen 7/s, every
+      unit (incl. the Seraph at her 14-mana bolt) sustains its full cadence
+      over 300 s with zero mana-starved frames
+  E2  (PT1.7) haste delivers in full — at the max attack-speed stack
+      (Quickdraw 3 + Action Economy x2 + Battle Hymn = 4.725x) the ally
+      regen scales with the speed (33.07/s measured) and every unit
+      sustains its promised cadence with zero starved frames
+  E3  (PT1.7) no infinite mana — Arrow Rain still costs exactly 30 and
+      refills only at the regen pace, the Cleric's resurrection debt still
+      suppresses her heals under max haste, and a 100%-crit fireball window
+      still drains the hero's bar
+  E4  (PT1.7) the settings drive combat — ALLY_MANA_COST (fed by
+      characters.yaml attack_mana) is what the attack loops actually spend;
+      the specials still cost 30
+  E5  (PT1.7) long-run gameplay — a 900-s window at the max stack
+      (level-50 raid) stays mana-healthy: zero starved frames, bars never
+      collapse
+  E6  (PT1.7) the hero's crit-proc economy — at a realistic 20% crit rate
+      with both crit boons drafted, ~all crits proc over a 120-s window
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -166,7 +185,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT5' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT6' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -2120,6 +2139,304 @@ with sync_playwright() as p:
     record('A6 DM encounters use the correct modifiers: the 46 s timer is gone, the phase-9.5 boundary goes straight to the check when no points wait, the strip shows the live scores, and the former Lore rows name CHA',
            a6_ok, f"struct={a6['structural']} str={a6['outStr']} cha={a6['outCha']} noIntish={a6['noIntish']} modal={a6b} errors={errsA6[:3]}")
     pageA6.close()
+
+    # ══ PT1.7 — the mana economy (E1-E6) ═══════════════════════════════
+    # The phase's evidence probe, locked as permanent regressions. All six are
+    # deterministic on the frozen clock: updateRun(dt) is pumped directly, dice
+    # are queued through RT.dice, and the counters watch the real state objects
+    # (an attack "fires" when its cd resets upward; a frame is "starved" when
+    # the cd is ready but the mana is short).
+    def _mana_cell(page, js):
+        return page.evaluate(js)
+
+    # ── E1 base sustainability ─────────────────────────────────────────
+    pageE1, errsE1 = fresh_page(ctx)
+    e1 = _mana_cell(pageE1, """(() => {
+      const dt = 0.05, T = 300, pumps = T / dt, L = 5;
+      RT.time.freeze(); Meta.settings.tutorial = false;
+      startRun();
+      const r = Run;
+      r.queue.length = 0; r.enemies.length = 0; r.chest = null;
+      for (const k of ['king','archer','mage','engineer','cleric']) {
+        r.allies[k].lvl = L; initAllyCombat(k, L); assignSlot(k);
+      }
+      r.raid.petsUnlocked = { wolf: true }; summonPet('wolf', true);
+      r.allies.necro.lvl = L; initAllyCombat('necro', L);
+      // raw regen, no foe: hero 12/s, ally 7/s at base speed
+      r.hero.mana = 0; r.allies.archer.mana = 0;
+      for (let i = 0; i < 80; i++) updateRun(dt);
+      const heroRegen = r.hero.mana / 4, archerRegen = r.allies.archer.mana / 4;
+      // steady-state window with a durable harmless foe
+      spawnEnemy('skeleton');
+      const f = r.enemies[r.enemies.length - 1];
+      f.hp = f.max = 1e12; f.dmg = 0; f.spd = 0.0001; f.x = 300; f.state = 'fight';
+      for (const k of ['king','archer','mage','engineer','cleric','necro']) r.allies[k].mana = r.allies[k].manaMax;
+      const U = ['king','archer','mage','engineer','cleric','necro'];
+      const COST = { king:14, archer:8, mage:14, engineer:22, cleric:24, necro: petDef().mana };
+      const CD = { king:2.6, archer:1.4, mage:2.2, engineer:3.5, cleric:5, necro: petDef().atkCd };
+      const un = {}; for (const k of U) un[k] = { att:0, starved:0, sum:0 };
+      for (let i = 0; i < pumps; i++) {
+        const pre = {}; for (const k of U) pre[k] = { cd: r.allies[k].cd, mana: r.allies[k].mana };
+        updateRun(dt);
+        for (const k of U) {
+          const m = r.allies[k], u = un[k], p = pre[k];
+          if (m.cd > p.cd + 1e-9) u.att++;
+          else if (p.cd <= 0 && m.mana < COST[k]) u.starved++;
+          u.sum += m.mana;
+        }
+        r.allies.king.hp = Math.min(r.allies.king.max - 30, r.allies.king.hp);
+      }
+      const out = { heroRegen, archerRegen, units: {} };
+      for (const k of U) {
+        const promised = T / CD[k];
+        out.units[k] = { att: un[k].att, pct: +(100 * un[k].att / promised).toFixed(1),
+                         starved: un[k].starved, avgPct: +(100 * un[k].sum / pumps / r.allies[k].manaMax).toFixed(1) };
+      }
+      return out;
+    })()""")
+    e1_ok = (11.5 < e1['heroRegen'] < 12.5 and 6.5 < e1['archerRegen'] < 7.5
+             and all(u['starved'] == 0 and u['pct'] >= 95 and u['avgPct'] >= 50
+                     for u in e1['units'].values())
+             and not errsE1)
+    record('E1 base sustainability: hero regen 12/s, ally regen 7/s, every unit (incl. the Seraph at 14 mana) sustains its full cadence over 300 s with zero mana-starved frames',
+           e1_ok, f"heroRegen={e1['heroRegen']:.2f} archerRegen={e1['archerRegen']:.2f} units={json.dumps(e1['units'])} errors={errsE1[:3]}")
+    pageE1.close()
+
+    # ── E2 haste delivers in full (regen scales with the attack speed) ─
+    pageE2, errsE2 = fresh_page(ctx)
+    e2 = _mana_cell(pageE2, """(() => {
+      const dt = 0.05, T = 300, pumps = T / dt, L = 20;
+      RT.time.freeze(); Meta.settings.tutorial = false;
+      startRun();
+      const r = Run;
+      r.queue.length = 0; r.enemies.length = 0; r.chest = null;
+      for (const k of ['king','archer','mage','engineer','cleric']) {
+        r.allies[k].lvl = L; initAllyCombat(k, L); assignSlot(k);
+      }
+      r.raid.petsUnlocked = { wolf: true }; summonPet('wolf', true);
+      r.allies.necro.lvl = L; initAllyCombat('necro', L);
+      // max stack: Quickdraw 3 ranks + Action Economy x2 + Battle Hymn
+      Meta.perks.quickdraw = 3;
+      r.augments.push('economy', 'economy');
+      r.buffs.push({ id:'hymn', name:'Battle Hymn', allySpeed:1.35, until: now() + 1e12 });
+      recalcRun();
+      // scaled regen, no foe: 7 x 4.725 over 2 s
+      r.allies.archer.mana = 0;
+      for (let i = 0; i < 40; i++) updateRun(dt);
+      const scaledRegen = r.allies.archer.mana / 2;
+      spawnEnemy('skeleton');
+      const f = r.enemies[r.enemies.length - 1];
+      f.hp = f.max = 1e12; f.dmg = 0; f.spd = 0.0001; f.x = 300; f.state = 'fight';
+      for (const k of ['king','archer','mage','engineer','cleric','necro']) r.allies[k].mana = r.allies[k].manaMax;
+      const U = ['king','archer','mage','engineer','cleric','necro'];
+      const COST = { king:14, archer:8, mage:14, engineer:22, cleric:24, necro: petDef().mana };
+      const CD = { king:2.6, archer:1.4, mage:2.2, engineer:3.5, cleric:5, necro: petDef().atkCd };
+      const un = {}; for (const k of U) un[k] = { att:0, starved:0, sum:0 };
+      for (let i = 0; i < pumps; i++) {
+        const pre = {}; for (const k of U) pre[k] = { cd: r.allies[k].cd, mana: r.allies[k].mana };
+        updateRun(dt);
+        for (const k of U) {
+          const m = r.allies[k], u = un[k], p = pre[k];
+          const spd = (k === 'cleric') ? 1 : r.calc.allySpeed;
+          if (m.cd > p.cd + 1e-9) u.att++;
+          else if (p.cd <= 0 && m.mana < COST[k]) u.starved++;
+          u.sum += m.mana;
+          u.promised = (u.promised || 0) + (dt * spd / CD[k]);
+        }
+        r.allies.king.hp = Math.min(r.allies.king.max - 30, r.allies.king.hp);
+      }
+      const out = { allySpeed: r.calc.allySpeed, scaledRegen, units: {} };
+      for (const k of U) out.units[k] = {
+        pct: +(100 * un[k].att / Math.max(1, un[k].promised)).toFixed(1),
+        starved: un[k].starved, avgPct: +(100 * un[k].sum / pumps / r.allies[k].manaMax).toFixed(1) };
+      return out;
+    })()""")
+    e2_ok = (abs(e2['allySpeed'] - 4.725) < 1e-6
+             and 32.5 < e2['scaledRegen'] < 33.5   # 7 x 4.725 = 33.075/s (the measured rate)
+             and all(u['starved'] == 0 and u['pct'] >= 80 and u['avgPct'] >= 50
+                     for u in e2['units'].values())
+             and not errsE2)
+    record('E2 haste delivers in full: at the max attack-speed stack (4.725x) the ally regen scales with it (33.07/s measured), and every unit sustains its promised cadence with zero starved frames — was 21-41% delivered / 53-75% starved before the fix',
+           e2_ok, f"speed={e2['allySpeed']} scaledRegen={e2['scaledRegen']:.2f} units={json.dumps(e2['units'])} errors={errsE2[:3]}")
+    pageE2.close()
+
+    # ── E3 no infinite mana: burst costs still bite ────────────────────
+    pageE3, errsE3 = fresh_page(ctx)
+    e3 = _mana_cell(pageE3, """(() => {
+      const dt = 0.05;
+      RT.time.freeze(); Meta.settings.tutorial = false;
+      startRun();
+      const r = Run;
+      r.queue.length = 0; r.enemies.length = 0; r.chest = null;
+      const L = 20;
+      for (const k of ['king','archer','mage','engineer','cleric']) {
+        r.allies[k].lvl = L; initAllyCombat(k, L); assignSlot(k);
+      }
+      Meta.perks.quickdraw = 3;
+      r.augments.push('economy', 'economy');
+      r.buffs.push({ id:'hymn', name:'Battle Hymn', allySpeed:1.35, until: now() + 1e12 });
+      recalcRun();
+      spawnEnemy('skeleton');
+      const f = r.enemies[r.enemies.length - 1];
+      f.hp = f.max = 1e12; f.dmg = 0; f.spd = 0.0001; f.x = 300; f.state = 'fight';
+      // (a) the special still costs its chunk and does not instantly refill
+      r.allies.archer.mana = r.allies.archer.manaMax;
+      const before = r.allies.archer.mana;
+      triggerSpecial('archer');
+      const afterCast = r.allies.archer.mana;
+      updateRun(dt);
+      const afterTick = r.allies.archer.mana;
+      // (b) the Cleric's resurrection debt still gates her heals under haste
+      r.allies.cleric.mana = 10; r.allies.cleric.resLock = true; r.allies.cleric.cd = 0;
+      r.allies.king.hp = r.allies.king.max - 30;
+      let heals = 0;
+      for (let i = 0; i < 40; i++) {
+        const preCd = r.allies.cleric.cd;
+        updateRun(dt);
+        if (r.allies.cleric.cd > preCd + 1e-9) heals++;
+        r.allies.king.hp = Math.min(r.allies.king.max - 30, r.allies.king.hp);
+      }
+      const clericMana2s = r.allies.cleric.mana;   // ~10 + 33.075x2 (scaled regen, still locked)
+      r.allies.cleric.resLock = false;
+      // (c) the hero's all-crit window still drains (no infinite proc machine)
+      r.stats.DEX = 20;   // the run's live scores (statMod reads r.stats, not Meta)
+      r.augments.push('fireball', 'vamp'); recalcRun();
+      r.hero.mana = r.hero.manaMax;
+      const rolls = []; for (let i = 0; i < 4000; i++) rolls.push(15);
+      RT.dice.queue(...rolls);
+      let crits = 0, manaSum = 0, clicks = 0;
+      for (let i = 0; i < 1200; i++) {   // 60 s
+        const pc = r.crits;
+        updateRun(dt);
+        if (r.clickThrottle <= 0 && !r.hero.dead) { heroAttack(f); clicks++; }
+        if (r.crits > pc) crits++;
+        manaSum += r.hero.mana; f.hp = 1e12;
+      }
+      return { before, afterCast, afterTick, specialCost: before - afterCast,
+               healsWhileLocked: heals, clericMana2s, heroManaMax: r.hero.manaMax,
+               heroManaAvg: +(manaSum / 1200).toFixed(1), crits, clicks };
+    })()""")
+    e3_ok = (e3['specialCost'] == 30 and e3['afterTick'] < e3['before']
+             and e3['healsWhileLocked'] == 0 and e3['clericMana2s'] > 10
+             and e3['heroManaAvg'] < 0.5 * e3['heroManaMax']
+             and e3['crits'] > 100 and not errsE3)
+    record('E3 no infinite mana: Arrow Rain still costs exactly 30 and refills only at the regen pace, the Cleric\'s resurrection debt still suppresses her heals under max haste (her recovery quickens, the gate holds), and a 100%-crit fireball window still drains the hero\'s bar',
+           e3_ok, f"cost={e3['specialCost']} tickRefill={e3['afterTick']:.1f}<{e3['before']} healsLocked={e3['healsWhileLocked']} clericMana2s={e3['clericMana2s']:.1f} heroAvg={e3['heroManaAvg']}/{e3['heroManaMax']} crits={e3['crits']} errors={errsE3[:3]}")
+    pageE3.close()
+
+    # ── E4 the settings drive the combat costs ─────────────────────────
+    pageE4, errsE4 = fresh_page(ctx)
+    e4 = _mana_cell(pageE4, """(() => {
+      const dt = 0.05, L = 5;
+      RT.time.freeze(); Meta.settings.tutorial = false;
+      startRun();
+      const r = Run;
+      r.queue.length = 0; r.enemies.length = 0; r.chest = null;
+      for (const k of ['king','archer','mage','engineer','cleric']) {
+        r.allies[k].lvl = L; initAllyCombat(k, L); assignSlot(k);
+      }
+      spawnEnemy('skeleton');
+      const f = r.enemies[r.enemies.length - 1];
+      f.hp = f.max = 1e12; f.dmg = 0; f.spd = 0.0001; f.x = 300; f.state = 'fight';
+      // one Seraph bolt: the mana delta IS the characters.yaml value
+      r.allies.mage.mana = 20; r.allies.mage.cd = 0;
+      updateRun(dt);
+      const mageDelta = 20 - r.allies.mage.mana, mageCd = r.allies.mage.cd;
+      // one Sentinel shard
+      r.allies.archer.mana = 20; r.allies.archer.cd = 0;
+      updateRun(dt);
+      const archerDelta = 20 - r.allies.archer.mana;
+      return { consts: ALLY_MANA_COST, specials: { archer: SPECIALS.archer.mana, mage: SPECIALS.mage.mana },
+               mageDelta, mageCd, archerDelta };
+    })()""")
+    e4_ok = (e4['consts']['mage'] == 14 and abs(e4['mageDelta'] + 7 * 0.05 - 14) < 0.1 and abs(e4['mageCd'] - 2.2) < 1e-9
+             and e4['consts']['archer'] == 8 and abs(e4['archerDelta'] + 7 * 0.05 - 8) < 0.1
+             and e4['consts']['king'] == 14 and e4['consts']['engineer'] == 22
+             and e4['consts']['cleric'] == 24
+             and e4['specials']['archer'] == 30 and e4['specials']['mage'] == 30
+             and not errsE4)
+    record('E4 the settings drive combat: ALLY_MANA_COST (fed by characters.yaml attack_mana) is what the attack loops actually spend — the Seraph bolt costs 14, the Sentinel shard 8 — and the class specials still cost 30',
+           e4_ok, f"consts={e4['consts']} specials={e4['specials']} mageDelta={e4['mageDelta']} cd={e4['mageCd']} archerDelta={e4['archerDelta']} errors={errsE4[:3]}")
+    pageE4.close()
+
+    # ── E5 the long-run window (900 s at the max stack, level 50) ──────
+    pageE5, errsE5 = fresh_page(ctx)
+    e5 = _mana_cell(pageE5, """(() => {
+      const dt = 0.05, T = 900, pumps = T / dt, L = 50;
+      RT.time.freeze(); Meta.settings.tutorial = false;
+      startRun();
+      const r = Run;
+      r.queue.length = 0; r.enemies.length = 0; r.chest = null;
+      for (const k of ['king','archer','mage','engineer','cleric']) {
+        r.allies[k].lvl = L; initAllyCombat(k, L); assignSlot(k);
+      }
+      r.raid.petsUnlocked = { wolf: true }; summonPet('wolf', true);
+      r.allies.necro.lvl = L; initAllyCombat('necro', L);
+      Meta.perks.quickdraw = 3;
+      r.augments.push('economy', 'economy');
+      r.buffs.push({ id:'hymn', name:'Battle Hymn', allySpeed:1.35, until: now() + 1e12 });
+      recalcRun();
+      spawnEnemy('skeleton');
+      const f = r.enemies[r.enemies.length - 1];
+      f.hp = f.max = 1e12; f.dmg = 0; f.spd = 0.0001; f.x = 300; f.state = 'fight';
+      for (const k of ['king','archer','mage','engineer','cleric','necro']) r.allies[k].mana = r.allies[k].manaMax;
+      const U = ['king','archer','mage','engineer','cleric','necro'];
+      const COST = { king:14, archer:8, mage:14, engineer:22, cleric:24, necro: petDef().mana };
+      const un = {}; for (const k of U) un[k] = { starved:0, sum:0, min:Infinity };
+      for (let i = 0; i < pumps; i++) {
+        updateRun(dt);
+        for (const k of U) {
+          const m = r.allies[k], u = un[k];
+          if (m.cd <= 0 && m.mana < COST[k]) u.starved++;
+          u.sum += m.mana; u.min = Math.min(u.min, m.mana);
+        }
+        r.allies.king.hp = Math.min(r.allies.king.max - 30, r.allies.king.hp);
+      }
+      const out = {}; for (const k of U) out[k] = { starved: un[k].starved, avgPct: +(100 * un[k].sum / pumps / r.allies[k].manaMax).toFixed(1) };
+      return out;
+    })()""")
+    e5_ok = (all(u['starved'] == 0 and u['avgPct'] >= 40 for u in e5.values()) and not errsE5)
+    record('E5 long-run gameplay: a 900-second window at the max attack-speed stack (level-50 raid) stays mana-healthy — zero starved frames for every unit, bars never collapse',
+           e5_ok, f"units={json.dumps(e5)} errors={errsE5[:3]}")
+    pageE5.close()
+
+    # ── E6 the hero's crit-proc economy ────────────────────────────────
+    pageE6, errsE6 = fresh_page(ctx)
+    e6 = _mana_cell(pageE6, """(() => {
+      const dt = 0.05, T = 120, pumps = T / dt;
+      RT.time.freeze(); Meta.settings.tutorial = false;
+      startRun();
+      const r = Run;
+      r.queue.length = 0; r.enemies.length = 0; r.chest = null;
+      r.augments.push('fireball', 'vamp');
+      recalcRun();
+      spawnEnemy('skeleton');
+      const f = r.enemies[r.enemies.length - 1];
+      f.hp = f.max = 1e12; f.dmg = 0; f.spd = 0.0001; f.x = 300; f.state = 'fight';
+      r.hero.mana = r.hero.manaMax;
+      // DEX 10: only natural 20s crit. Queue 20% crits, never fumbles.
+      const rolls = []; for (let i = 0; i < 20000; i++) rolls.push(i % 5 === 0 ? 20 : 15);
+      RT.dice.queue(...rolls);
+      let crits = 0, fb = 0, vamp = 0, manaSum = 0;
+      for (let i = 0; i < pumps; i++) {
+        const pc = r.crits, pm = r.hero.mana;
+        updateRun(dt);
+        if (r.clickThrottle <= 0 && !r.hero.dead) heroAttack(f);
+        if (r.crits > pc) {
+          crits++;
+          const spent = pm - r.hero.mana;
+          if (spent >= 15) { fb++; if (spent >= 27) vamp++; }
+          else if (spent >= 12) vamp++;
+        }
+        manaSum += r.hero.mana; f.hp = 1e12;
+      }
+      return { crits, fb, vamp, delivered: +((fb + vamp) / Math.max(1, crits)).toFixed(3),
+               manaAvg: +(manaSum / pumps).toFixed(1), manaMax: r.hero.manaMax, regen: 12 };
+    })()""")
+    e6_ok = (e6['crits'] >= 70 and e6['delivered'] >= 0.9 and e6['manaAvg'] > 0 and not errsE6)
+    record('E6 the hero\'s crit-proc economy: at a realistic 20% crit rate with both crit boons drafted, ~all crits proc (fireball splash or vampiric heal) over a 120-second window — was ~37% delivered at 6/s regen',
+           e6_ok, f"crits={e6['crits']} fb={e6['fb']} vamp={e6['vamp']} delivered={e6['delivered']} manaAvg={e6['manaAvg']}/{e6['manaMax']} errors={errsE6[:3]}")
+    pageE6.close()
 
     browser.close()
 

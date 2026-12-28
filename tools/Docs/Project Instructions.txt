@@ -23,7 +23,7 @@ Because changes are made outside this environment, previous conversations may be
   - IDs are the permanent save keys — rename display names freely, never the ids. A new balance/layout setting must be declared in `build.py`'s `BAL_TYPES` / `LAYOUT_TYPES` schema first (the R5 type check).
 - **The two release gates** (both must pass on the exact release file before any push):
   - `python build.py --check` — structure, ToC, tokens, settings.
-  - `python tests/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout settings, the docs ToC pair, and the 64-check regression suite. It never publishes.
+  - `python tests/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout settings, the docs ToC pair, and the 70-check regression suite. It never publishes.
 
 ## 4. Versioning Scheme (`vYY.MM.DD-PTn`)
 - Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`

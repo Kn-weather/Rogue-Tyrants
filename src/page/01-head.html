@@ -12,6 +12,22 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT6 (PT1.7 — mana economy balancing): the drought is over.
+     Attack speed used to be a broken promise — every ally's attack cadence
+     ticked faster under Quickdraw, Action Economy and Battle Hymn, but the
+     flat 7/s mana regen never moved, so a stacked raid delivered only
+     21-41% of the cadence it paid for (measured live, 53-75% of frames
+     ready-but-mana-short). Ally mana regen now scales with the live attack
+     speed — a hasted unit fights AND breathes faster — so speed
+     investments pay in full at every stack level, while the real mana
+     decisions (30-mana class specials, the Cleric's full-bar resurrection
+     oath, the hero's crit-proc fuel) still bite. The Seraph's bolt drops
+     16 -> 14 mana (the one unit whose base spend outran the regen), the
+     five attack_mana settings now actually drive the combat loops they
+     were wired to, and the hero's regen doubles to 12/s so his crit boons
+     (Crit Fireball, Vampiric Essence) fire on ~all realistic crits
+     instead of ~a third. Six deterministic frozen-clock regressions
+     (E1-E6) join the suite; it is 70 checks.
      v26.12.28-PT5 (PT1.6 — the D&D attribute system): the hero is now
      built, not born. Four true attributes — STR, DEX, CON, CHA, every one
      living 10-20 — form a persistent build that seeds every delve; the

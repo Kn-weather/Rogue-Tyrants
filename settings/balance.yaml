@@ -51,6 +51,9 @@ attributes:                    # PT1.6 — the D&D attribute system · helpers [
   lifetime_cap: 20             # total points ever granted — all four cannot be maxed (that needs 40)
 chests:                        # beginPhase() [SEC-09.3] · hitChest()/killEnemy() [SEC-09.4]
   mimic_share: 0.35            # PT1.3 — of the 1-in-26 chest rolls, the share that is a hostile Mimic instead of a plain chest (0-1; the hoard formula stays in code — a chest and a slain Mimic pay the same bounty)
+mana:                          # PT1.7 — the mana economy · updateRun() regen [SEC-09.4]
+  hero_regen: 12               # the Hero's mana per second (crit-proc fuel: Crit Fireball splashes 15, Vampiric Essence heals 12 per proc) — was 6; 12 restores the original break-even for single-boon builds (nat-20 crit sustained both boons at 4 clicks/s), stacked-crit windows still drain
+  ally_regen: 7                # every ally's mana per second — SCALED by the live attack-speed multiplier (Quickdraw perk, Action Economy boon, Battle Hymn): haste quickens the whole turn, swing and breath, so an attack-speed investment can never collapse into mana starvation (base speed = 1, the shipped rate)
 offline:                       # [SEC-05.3] (+ 2 h cap / + 0.04 efficiency per tavern level, in code)
   cap_base_h: 8
   eff_base: 0.6

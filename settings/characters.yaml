@@ -69,7 +69,7 @@ characters:
     icon: 'wand'
     base_hp: 48
     hp_per_level: 26
-    attack_mana: 16
+    attack_mana: 14
     shop_base: 170
     shop_unlock: 45
   engineer:

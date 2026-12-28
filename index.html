@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT5 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT6 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0284  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0285-L0337  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0338-L0433  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0434-L0487  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0488-L0620  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0621-L0699  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0700-L0706  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0707-L0720  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0721-L0760  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0761-L0790  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0791-L0921  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0922-L0968  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0969-L1003  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L1004-L1007  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L1008-L1154  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1155-L1163  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1164-L1183  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1184-L1244  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1245-L1294  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1295-L1354  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1355-L1385  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1386-L1403  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1404-L1453  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1454-L1613  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1614-L2204  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2205-L2273  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2274-L2947  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2948-L3605  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3606-L4126  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4127-L4143  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4144-L4199  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4200-L4310  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4311-L4433  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4434-L4466  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4467-L4560  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4561-L4762  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4763-L4853  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4854-L4881  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4882-L5046  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5047-L5209  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L5210-L5516  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L5517-L5522  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0300  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0301-L0353  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0354-L0449  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0450-L0503  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0504-L0636  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0637-L0715  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0716-L0722  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0723-L0736  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0737-L0776  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0777-L0806  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0807-L0937  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0938-L0984  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0985-L1019  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L1020-L1023  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L1024-L1170  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1171-L1179  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1180-L1199  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1200-L1260  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1261-L1310  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1311-L1370  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1371-L1401  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1402-L1419  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1420-L1469  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1470-L1629  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1630-L2220  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2221-L2289  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2290-L2971  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2972-L3629  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3630-L4150  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4151-L4167  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4168-L4223  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4224-L4334  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4335-L4457  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4458-L4490  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4491-L4584  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4585-L4786  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4787-L4877  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4878-L4905  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4906-L5071  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5072-L5234  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L5235-L5541  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L5542-L5547  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,23 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.28-PT5 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.28-PT6 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT6 (PT1.7 — mana economy balancing): the drought is over.
+     Attack speed used to be a broken promise — every ally's attack cadence
+     ticked faster under Quickdraw, Action Economy and Battle Hymn, but the
+     flat 7/s mana regen never moved, so a stacked raid delivered only
+     21-41% of the cadence it paid for (measured live, 53-75% of frames
+     ready-but-mana-short). Ally mana regen now scales with the live attack
+     speed — a hasted unit fights AND breathes faster — so speed
+     investments pay in full at every stack level, while the real mana
+     decisions (30-mana class specials, the Cleric's full-bar resurrection
+     oath, the hero's crit-proc fuel) still bite. The Seraph's bolt drops
+     16 -> 14 mana (the one unit whose base spend outran the regen), the
+     five attack_mana settings now actually drive the combat loops they
+     were wired to, and the hero's regen doubles to 12/s so his crit boons
+     (Crit Fireball, Vampiric Essence) fire on ~all realistic crits
+     instead of ~a third. Six deterministic frozen-clock regressions
+     (E1-E6) join the suite; it is 70 checks.
      v26.12.28-PT5 (PT1.6 — the D&D attribute system): the hero is now
      built, not born. Four true attributes — STR, DEX, CON, CHA, every one
      living 10-20 — form a persistent build that seeds every delve; the
@@ -1008,7 +1024,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT5
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT6
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -1018,7 +1034,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.28-PT5',
+  version: 'v26.12.28-PT6',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1960,7 +1976,7 @@ function triggerSpecial(id) {
 }
 const ALLY_BASE_HP  = { king: 110, necro: 45, archer: 55, mage: 48, engineer: 62, cleric: 72 };
 const ALLY_HP_PER   = { king: 70,  necro: 12, archer: 30, mage: 26, engineer: 34, cleric: 40 };
-const ALLY_MANA_COST = { archer: 8, mage: 16, engineer: 22, king: 14, cleric: 24, necro: 10 };
+const ALLY_MANA_COST = { archer: 8, mage: 14, engineer: 22, king: 14, cleric: 24, necro: 10 };
 function syncHeroX() { WORLD.heroX = SLOT_X[Run.raid.order.indexOf('hero')] || 128; }
 function slotXOf(id) { const i = Run.raid.order.indexOf(id); return (i < 0) ? null : SLOT_X[i]; }
 function augCount(id) { return Run ? Run.augments.reduce((s, x) => s + (x === id ? 1 : 0), 0) : 0; }
@@ -2544,8 +2560,8 @@ function updateAllies(dt) {
   // Sentinel — ice shard every 1.4s (8 mana)
   if (ok('archer') && front) {
     a.archer.cd -= dt * c.allySpeed;
-    if (a.archer.cd <= 0 && a.archer.mana >= 8) {
-      a.archer.cd = 1.4; a.archer.animT = 0; a.archer.mana -= 8;
+    if (a.archer.cd <= 0 && a.archer.mana >= ALLY_MANA_COST.archer) {
+      a.archer.cd = 1.4; a.archer.animT = 0; a.archer.mana -= ALLY_MANA_COST.archer;
       const dmg = Math.max(1, Math.round((6 + 3 * (a.archer.lvl - 1)) * c.allyDmg));
       r.arrows.push({ x: slotXOf('archer') || 72, y: WORLD.groundY - 44, tx: front, dmg, speed: 330, src: 'archer', spr: 'shard' });
       AudioSys.play('archer');
@@ -2556,8 +2572,8 @@ function updateAllies(dt) {
     let kx = slotXOf('king'); if (kx == null) kx = 200;
     const near = r.enemies.filter(e => !e.dead && Math.abs(e.x - kx) < 95);
     a.king.cd -= dt * c.allySpeed;
-    if (near.length && a.king.cd <= 0 && a.king.mana >= 14) {
-      a.king.cd = 2.6; a.king.animT = 0; a.king.mana -= 14;
+    if (near.length && a.king.cd <= 0 && a.king.mana >= ALLY_MANA_COST.king) {
+      a.king.cd = 2.6; a.king.animT = 0; a.king.mana -= ALLY_MANA_COST.king;
       const dmg = Math.max(2, Math.round((14 + 8 * (a.king.lvl - 1)) * c.allyDmg));
       r.shake = Math.max(r.shake, 4);
       shockwave(kx, WORLD.groundY - 8);
@@ -2571,21 +2587,24 @@ function updateAllies(dt) {
   // the fallen), the Cleric will NOT heal — triage waits for a full mana bar.
   if (ok('cleric')) {
     a.cleric.cd -= dt;
-    if (a.cleric.cd <= 0 && a.cleric.mana >= 24 && !a.cleric.resLock) {
+    if (a.cleric.cd <= 0 && a.cleric.mana >= ALLY_MANA_COST.cleric && !a.cleric.resLock) {
       const wounded = memberList().filter(m => !m.dead && m.hp < m.max).sort((x, y) => x.hp / x.max - y.hp / y.max)[0];
       if (wounded) {
-        a.cleric.cd = 5; a.cleric.animT = 0; a.cleric.mana -= 24;
+        a.cleric.cd = 5; a.cleric.animT = 0; a.cleric.mana -= ALLY_MANA_COST.cleric;
         const healed = healMember(wounded, Math.round((8 + 2 * (a.cleric.lvl - 1)) * c.clericMult + r.floor));
         a.cleric.hpsWin += healed;
         healOrb(slotXOf('cleric') || 28, WORLD.groundY - 40);
       }
     }
   }
-  // Archmage — arcane bolt every 2.2s, splashes nearby foes (16 mana)
+  // Archmage — arcane bolt every 2.2s, splashes nearby foes (14 mana; PT1.7
+  // efficiency pass — was 16, the one unit whose base spend (7.27/s) outran
+  // the 7/s regen; 14 puts her at +0.64/s net, and the scaled regen keeps
+  // her positive at every haste level)
   if (ok('mage') && front) {
     a.mage.cd -= dt * c.allySpeed;
-    if (a.mage.cd <= 0 && a.mage.mana >= 16) {
-      a.mage.cd = 2.2; a.mage.animT = 0; a.mage.mana -= 16;
+    if (a.mage.cd <= 0 && a.mage.mana >= ALLY_MANA_COST.mage) {
+      a.mage.cd = 2.2; a.mage.animT = 0; a.mage.mana -= ALLY_MANA_COST.mage;
       const dmg = Math.max(2, Math.round((10 + 5 * (a.mage.lvl - 1)) * c.allyDmg));
       r.arrows.push({ x: slotXOf('mage') || 98, y: WORLD.groundY - 52, tx: front, dmg, speed: 400, spr: 'bolt', src: 'mage' });
       AudioSys.play('mage', R(0.95, 1.08));
@@ -2595,8 +2614,8 @@ function updateAllies(dt) {
   // PT5: with no foes left, the Grenadier bombs chests open automatically.
   if (ok('engineer') && (front || chest)) {
     a.engineer.cd -= dt * c.allySpeed;
-    if (a.engineer.cd <= 0 && a.engineer.mana >= 22) {
-      a.engineer.cd = 3.5; a.engineer.animT = 0; a.engineer.mana -= 22;
+    if (a.engineer.cd <= 0 && a.engineer.mana >= ALLY_MANA_COST.engineer) {
+      a.engineer.cd = 3.5; a.engineer.animT = 0; a.engineer.mana -= ALLY_MANA_COST.engineer;
       const dmg = Math.max(3, Math.round((12 + 6 * (a.engineer.lvl - 1)) * c.allyDmg));
       const ex = slotXOf('engineer') || 40;
       r.bombs.push({ x: ex, y: WORLD.groundY - 54, tx: front || chest, dmg, t: 0, dur: 0.9, fromX: ex, fromY: WORLD.groundY - 54, lastX: 560, src: 'engineer', txChest: !front && !!chest, radius: 64 });
@@ -2858,14 +2877,19 @@ function updateRun(dt) {
   }
   r.hero.chargeCd = Math.max(0, r.hero.chargeCd - dt * heroChargeCdSpeed());   /* PT3: 90s economy — Battle Fervor ticks it 2× */
   // PT4: party mana regen + rolling 5s DPS/HPS windows
-  r.hero.mana = Math.min(r.hero.manaMax, r.hero.mana + 6 * dt);
+  // PT1.7: both regen rates are settings (balance.mana) — and the ALLY rate
+  // scales with the live attack-speed multiplier: spend rises with haste
+  // (attack cds tick c.allySpeed faster), so recovery rises with it too —
+  // a hasted unit fights AND breathes faster. Base speed = 1 = the shipped
+  // rate, so the untouched game is byte-identical in behavior.
+  r.hero.mana = Math.min(r.hero.manaMax, r.hero.mana + 12 * dt);
   const winDecay = Math.exp(-dt / 5);
   r.hero.dpsWin = (r.hero.dpsWin || 0) * winDecay;
   r.hero.hpsWin = (r.hero.hpsWin || 0) * winDecay;
   for (const k of ALLY_KEYS) {
     const m = r.allies[k];
     if (m.lvl <= 0 || m.dead) continue;
-    m.mana = Math.min(m.manaMax || 60, (m.mana || 0) + 7 * dt);
+    m.mana = Math.min(m.manaMax || 60, (m.mana || 0) + 7 * (r.calc.allySpeed || 1) * dt);
     m.dpsWin = (m.dpsWin || 0) * winDecay;
     m.hpsWin = (m.hpsWin || 0) * winDecay;
     if (m.hurtT > 0) m.hurtT -= dt;
@@ -5031,6 +5055,7 @@ const UI = {
           <li><b>Quick taps swing the instant you press.</b> <b>Hold</b> past 500 ms — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage at full charge (the MAX! flare) and a wider crit range. An interrupted hold (stun, tab change) cancels safely.</li>
           <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
           <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff. Those are your <b>active</b> abilities — you press the button. <b>Passives</b> (like the Cleric's oath — she raises the fallen at each floor, then heals again only at full mana) trigger on their own when their condition is met.</li>
+          <li><b>Mana is the raid's breath.</b> Every ally attack spends it; the bar refills on its own — and <b>faster while hastened</b> (Quickdraw, <b>Action Economy</b>, <b>Battle Hymn</b>): a sped-up unit swings <i>and</i> recovers faster, so attack-speed boons always pay in full. The real mana decisions are the big spends — each class ability costs a chunk of its wielder's bar, the Cleric's resurrection drains hers to zero, and the Hero's crit boons (<b>Crit Fireball</b> splash, <b>Vampiric Essence</b> heal) drink his.</li>
           <li><b>Between phase 9 and the Tyrant</b> the <b>Dungeon Master</b> blocks the corridor — his <b>d20 checks</b> pay loot, buffs and heals when you beat the DC.</li>
           <li><b>Attributes — STR, DEX, CON, CHA</b> (10–20). At your <b>first Dungeon Master meeting</b> you forge the build with <b>8 points</b>; every <b>even hero level</b> first reached pays <b>+1 more</b> (max 20 in a lifetime — not every score can be maxed). STR lifts click damage, DEX the crit range, CON max HP, CHA shop prices — and each check rolls the attribute it names. Spend at the DM's sheet; unspent points wait for his next visit.</li>
           <li>The <b>combat log</b> (bottom-left, with the run clock) narrates the delve: every <b>buff</b> lands with its <b>effect, duration and source</b> and calls out when it <b>wears off</b>; every <b>boon</b> is logged with its <b>effect and stack count</b>. <b>Tap any buff chip or marked log line</b> — desktop or phone — to read exactly what it does.</li>

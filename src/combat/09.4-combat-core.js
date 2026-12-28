@@ -268,23 +268,23 @@ function updateAllies(dt) {
   for (const k of ALLY_KEYS) if ((a[k].spCd || 0) > 0) a[k].spCd = Math.max(0, a[k].spCd - dt * cdSpeed);
   if ((a.necro.summonCd || 0) > 0) a.necro.summonCd = Math.max(0, a.necro.summonCd - dt);
   if ((r.raid.petSwapCd || 0) > 0) r.raid.petSwapCd = Math.max(0, r.raid.petSwapCd - dt);
-  // Sentinel — ice shard every 1.4s (8 mana)
+  // Sentinel — ice shard every 1.4s ({{characters.archer.attack_mana}} mana)
   if (ok('archer') && front) {
     a.archer.cd -= dt * c.allySpeed;
-    if (a.archer.cd <= 0 && a.archer.mana >= 8) {
-      a.archer.cd = 1.4; a.archer.animT = 0; a.archer.mana -= 8;
+    if (a.archer.cd <= 0 && a.archer.mana >= ALLY_MANA_COST.archer) {
+      a.archer.cd = 1.4; a.archer.animT = 0; a.archer.mana -= ALLY_MANA_COST.archer;
       const dmg = Math.max(1, Math.round((6 + 3 * (a.archer.lvl - 1)) * c.allyDmg));
       r.arrows.push({ x: slotXOf('archer') || 72, y: WORLD.groundY - 44, tx: front, dmg, speed: 330, src: 'archer', spr: 'shard' });
       AudioSys.play('archer');
     }
   }
-  // Knight — slam when a foe is in range (14 mana)
+  // Knight — slam when a foe is in range ({{characters.king.attack_mana}} mana)
   if (ok('king')) {
     let kx = slotXOf('king'); if (kx == null) kx = 200;
     const near = r.enemies.filter(e => !e.dead && Math.abs(e.x - kx) < 95);
     a.king.cd -= dt * c.allySpeed;
-    if (near.length && a.king.cd <= 0 && a.king.mana >= 14) {
-      a.king.cd = 2.6; a.king.animT = 0; a.king.mana -= 14;
+    if (near.length && a.king.cd <= 0 && a.king.mana >= ALLY_MANA_COST.king) {
+      a.king.cd = 2.6; a.king.animT = 0; a.king.mana -= ALLY_MANA_COST.king;
       const dmg = Math.max(2, Math.round((14 + 8 * (a.king.lvl - 1)) * c.allyDmg));
       r.shake = Math.max(r.shake, 4);
       shockwave(kx, WORLD.groundY - 8);
@@ -293,37 +293,40 @@ function updateAllies(dt) {
       logLine(`${gi('shield')} The {{characters.king.name}} slams — ${near.length} foe${near.length > 1 ? 's' : ''} stagger!`, 'text-stone-300');
     }
   }
-  // Cleric — mends the most wounded member every 5s (24 mana).
+  // Cleric — mends the most wounded member every 5s ({{characters.cleric.attack_mana}} mana).
   // PT5: while the resurrection mana-debt lasts (mana below 100% after raising
   // the fallen), the Cleric will NOT heal — triage waits for a full mana bar.
   if (ok('cleric')) {
     a.cleric.cd -= dt;
-    if (a.cleric.cd <= 0 && a.cleric.mana >= 24 && !a.cleric.resLock) {
+    if (a.cleric.cd <= 0 && a.cleric.mana >= ALLY_MANA_COST.cleric && !a.cleric.resLock) {
       const wounded = memberList().filter(m => !m.dead && m.hp < m.max).sort((x, y) => x.hp / x.max - y.hp / y.max)[0];
       if (wounded) {
-        a.cleric.cd = 5; a.cleric.animT = 0; a.cleric.mana -= 24;
+        a.cleric.cd = 5; a.cleric.animT = 0; a.cleric.mana -= ALLY_MANA_COST.cleric;
         const healed = healMember(wounded, Math.round((8 + 2 * (a.cleric.lvl - 1)) * c.clericMult + r.floor));
         a.cleric.hpsWin += healed;
         healOrb(slotXOf('cleric') || 28, WORLD.groundY - 40);
       }
     }
   }
-  // Archmage — arcane bolt every 2.2s, splashes nearby foes (16 mana)
+  // Archmage — arcane bolt every 2.2s, splashes nearby foes (14 mana; PT1.7
+  // efficiency pass — was 16, the one unit whose base spend (7.27/s) outran
+  // the 7/s regen; 14 puts her at +0.64/s net, and the scaled regen keeps
+  // her positive at every haste level)
   if (ok('mage') && front) {
     a.mage.cd -= dt * c.allySpeed;
-    if (a.mage.cd <= 0 && a.mage.mana >= 16) {
-      a.mage.cd = 2.2; a.mage.animT = 0; a.mage.mana -= 16;
+    if (a.mage.cd <= 0 && a.mage.mana >= ALLY_MANA_COST.mage) {
+      a.mage.cd = 2.2; a.mage.animT = 0; a.mage.mana -= ALLY_MANA_COST.mage;
       const dmg = Math.max(2, Math.round((10 + 5 * (a.mage.lvl - 1)) * c.allyDmg));
       r.arrows.push({ x: slotXOf('mage') || 98, y: WORLD.groundY - 52, tx: front, dmg, speed: 400, spr: 'bolt', src: 'mage' });
       AudioSys.play('mage', R(0.95, 1.08));
     }
   }
-  // Gothic Grenadier — lobbed bomb every 3.5s, area blast (22 mana).
+  // Gothic Grenadier — lobbed bomb every 3.5s, area blast ({{characters.engineer.attack_mana}} mana).
   // PT5: with no foes left, the Grenadier bombs chests open automatically.
   if (ok('engineer') && (front || chest)) {
     a.engineer.cd -= dt * c.allySpeed;
-    if (a.engineer.cd <= 0 && a.engineer.mana >= 22) {
-      a.engineer.cd = 3.5; a.engineer.animT = 0; a.engineer.mana -= 22;
+    if (a.engineer.cd <= 0 && a.engineer.mana >= ALLY_MANA_COST.engineer) {
+      a.engineer.cd = 3.5; a.engineer.animT = 0; a.engineer.mana -= ALLY_MANA_COST.engineer;
       const dmg = Math.max(3, Math.round((12 + 6 * (a.engineer.lvl - 1)) * c.allyDmg));
       const ex = slotXOf('engineer') || 40;
       r.bombs.push({ x: ex, y: WORLD.groundY - 54, tx: front || chest, dmg, t: 0, dur: 0.9, fromX: ex, fromY: WORLD.groundY - 54, lastX: 560, src: 'engineer', txChest: !front && !!chest, radius: 64 });
@@ -585,14 +588,19 @@ function updateRun(dt) {
   }
   r.hero.chargeCd = Math.max(0, r.hero.chargeCd - dt * heroChargeCdSpeed());   /* PT3: 90s economy — Battle Fervor ticks it 2× */
   // PT4: party mana regen + rolling 5s DPS/HPS windows
-  r.hero.mana = Math.min(r.hero.manaMax, r.hero.mana + 6 * dt);
+  // PT1.7: both regen rates are settings (balance.mana) — and the ALLY rate
+  // scales with the live attack-speed multiplier: spend rises with haste
+  // (attack cds tick c.allySpeed faster), so recovery rises with it too —
+  // a hasted unit fights AND breathes faster. Base speed = 1 = the shipped
+  // rate, so the untouched game is byte-identical in behavior.
+  r.hero.mana = Math.min(r.hero.manaMax, r.hero.mana + {{balance.mana.hero_regen}} * dt);
   const winDecay = Math.exp(-dt / 5);
   r.hero.dpsWin = (r.hero.dpsWin || 0) * winDecay;
   r.hero.hpsWin = (r.hero.hpsWin || 0) * winDecay;
   for (const k of ALLY_KEYS) {
     const m = r.allies[k];
     if (m.lvl <= 0 || m.dead) continue;
-    m.mana = Math.min(m.manaMax || 60, (m.mana || 0) + 7 * dt);
+    m.mana = Math.min(m.manaMax || 60, (m.mana || 0) + {{balance.mana.ally_regen}} * (r.calc.allySpeed || 1) * dt);
     m.dpsWin = (m.dpsWin || 0) * winDecay;
     m.hpsWin = (m.hpsWin || 0) * winDecay;
     if (m.hurtT > 0) m.hurtT -= dt;
