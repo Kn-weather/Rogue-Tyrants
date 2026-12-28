@@ -27,7 +27,7 @@ import json, sys, time, statistics, os
 
 try:
     import playwright
-    from playwright.sync_api import sync_playwright
+    from playwright.sync_api import sync_playwright, TimeoutError as PWTimeoutError
 except ImportError:
     print('playwright required'); sys.exit(2)
 
@@ -98,7 +98,13 @@ def fresh_ctx(p, w=1280, h=720):
     # PT1.1: DOMContentLoaded, not 'load' — the Google-Fonts @import can stall
     # the load event when the CDN is unreachable (PT0 §2 flake class); the
     # game boots synchronously at script end and no check needs 'load'.
-    page.goto(URL, wait_until='domcontentloaded')
+    # PT1.3: the one-retry from pt3_harness's fresh_page — a 5 MB file://
+    # navigation very occasionally stalls past 30 s in this sandbox (PT0 §2
+    # proved immediate retries always pass); no assertion is touched.
+    try:
+        page.goto(URL, wait_until='domcontentloaded')
+    except PWTimeoutError:
+        page.goto(URL, wait_until='domcontentloaded', timeout=60000)
     page.wait_for_timeout(900)
     page.evaluate("Meta.settings.tutorial = false;")
     return ctx, page, errs
@@ -168,7 +174,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT2' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT3' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────

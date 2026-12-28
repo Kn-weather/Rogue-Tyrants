@@ -82,6 +82,19 @@ function killEnemy(e) {
     }
     return;
   }
+  /* PT1.3: the Mimic pays the CHEST bounty — the hoard it swallowed, the
+     same math a cracked chest pays (chestBounty below) — granted exactly
+     once (dealDamage's dead-guard makes the second lethal hit a no-op). */
+  if (e.type === 'mimic') {
+    const total = chestBounty();
+    spawnCoinsBurst(total, e.x, e.y - 14, true);
+    logLine(`${gi('present')} <b>The Mimic bursts open</b> — its hoard spills! +${fmt(total)} gold.`, 'text-amber-300');
+    if (rnd() < 0.25) healHero(Math.round(r.hero.max * 0.25));
+    AudioSys.play('chest');
+    r.phaseKills++;
+    if (r.phaseKills >= r.phaseTarget && r.phase < 10 && !r.phaseTransition) nextPhase();
+    return;
+  }
   AudioSys.play('die_' + e.type);
   const f = FOES[e.type];
   const total = Math.max(1, Math.round((f.gold + 2 * (r.floor - 1)) * r.calc.goldMult + (r.shop.bounty || 0) * f.tier));
@@ -89,6 +102,29 @@ function killEnemy(e) {
   r.phaseKills++;
   if (r.phaseKills >= r.phaseTarget && r.phase < 10 && !r.phaseTransition) nextPhase();
 }
+
+/* ── PT1.3 Part A: the targeting ladder ───────────────────────────
+   The plan's required priority for every automatic attacker:
+     1. living hostile enemies (the ordinary foes)
+     2. hostile Mimics (the chest monsters — hostiles, not rewards)
+     3. reward chests — only when ordinary combat is complete
+   frontHostile() serves tiers 1→2 (the front-most ordinary foe wins; a
+   Mimic is targeted only when no ordinary foe stands), eligibleChest()
+   is tier 3. The Grenadier, the companion, the auto-bolt shooters and
+   the chest-eligible specials all read these two — one edit, every
+   surface. The hero's own clicks stay positional (front-most hostile
+   under the cursor, which includes Mimics — they are enemies). */
+function hostileFoes(r) { return r.enemies.filter(e => !e.dead && e.type !== 'mimic'); }
+function frontHostile(r) {
+  const foes = hostileFoes(r);
+  if (foes.length) return foes.sort((a, b) => a.x - b.x)[0];
+  const mims = r.enemies.filter(e => !e.dead && e.type === 'mimic');
+  return mims.length ? mims.sort((a, b) => a.x - b.x)[0] : null;
+}
+function eligibleChest(r) { return (r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null; }
+/* the chest bounty — one formula, one place: a cracked chest and a slain
+   Mimic pay the same hoard (the Mimic swallowed it) */
+function chestBounty() { return Math.round((10 + 10 * Run.floor) * 2.2 * Run.calc.goldMult); }
 
 function nextPhase() {
   Run.phase++;
@@ -207,8 +243,8 @@ function updateCoins(dt) {
 /* ── allies ────────────────────────────────────────────────────── */
 function updateAllies(dt) {
   const r = Run, a = r.allies, c = r.calc;
-  const front = r.enemies.filter(e => !e.dead).sort((x, y) => x.x - y.x)[0];
-  const chest = (r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null;   // PT5: auto chest work
+  const front = frontHostile(r);   /* PT1.3: the targeting ladder — ordinary foes before Mimics; every auto-attacker below reads it */
+  const chest = eligibleChest(r);  /* tier 3 — a chest is auto-attacked only when ordinary combat is complete */
   const ok = k => a[k].lvl > 0 && !a[k].dead;   // hired & standing
   // every ally's animation clock ticks with the fight (the PT2 freeze, fixed)
   for (const k of ALLY_KEYS) a[k].animT += dt;
@@ -397,13 +433,13 @@ function updateEnemies(dt) {
 /* ── chest (click to break, template homage) ───────────────────── */
 function hitChest() {
   const ch = Run.chest;
-  if (!ch || ch.dead) return;
+  if (!ch || ch.dead) return;   /* the reward is granted exactly once — every later hit is a no-op */
   ch.hp--; ch.hurtT = 0.12;
   spark(ch.x, ch.y - 24, '{{theme.colors.gold_glow}}', 6);
   if (ch.hp <= 0) {
     ch.dead = true; ch.breaking = 0.4;
     AudioSys.play('chest');
-    const total = Math.round((10 + 10 * Run.floor) * 2.2 * Run.calc.goldMult);
+    const total = chestBounty();   /* PT1.3: the shared hoard formula — a chest and a slain Mimic pay the same */
     spawnCoinsBurst(total, ch.x, ch.y - 10, true);
     logLine(`${gi('present')} <b>Treasure chest!</b> +${fmt(total)} gold bursts out.`, 'text-amber-300');
     if (rnd() < 0.25) healHero(Math.round(Run.hero.max * 0.25));
@@ -547,11 +583,11 @@ function updateRun(dt) {
     m.hpsWin = (m.hpsWin || 0) * winDecay;
     if (m.hurtT > 0) m.hurtT -= dt;
     if (m.lungeT > 0) m.lungeT -= dt;
-    if (m.resLock && m.mana >= m.manaMax) {   // PT5: resurrection mana-debt repaid — healing resumes
-      m.resLock = false;
-        logLine(`${gi('heal')} The {{characters.cleric.role}}'s mana is whole again — healing resumes.`, 'text-emerald-300');
-    }
+    /* PT1.3: the resLock release moved into the passive framework — the
+       cleric_triage passive in [SEC-09.2] (same condition, same effect, same
+       frame; now every passive reads through one reusable registry). */
   }
+  updatePassives(dt);   /* PT1.3 Part B: condition-based auto-abilities tick before the units act */
   // spawns
   for (const q of r.queue) {
     q.delay -= dt;

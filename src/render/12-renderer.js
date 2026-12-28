@@ -356,8 +356,11 @@ function drawCoin(c) {
 }
 function drawEnemy(e) {
   const dying = e.dead;
-  const base = e.type + (dying ? '_death' : (e.hurtT > 0 ? '_hurt' : ((e.state === 'walk' && ANIMS[e.type + '_walk']) ? '_walk' : '_idle')));
-  const img = frameOf(base, dying ? e.deathT : e.animT) || SPR[e.type + '_idle_1'];
+  /* PT1.3: the Mimic wears the chest's own art — idle/hurt/destroyed — a
+     blood-tinted chest that walks; no new asset needed by design. */
+  const img = (e.type === 'mimic')
+    ? (dying ? SPR.chest_destroyed : (e.hurtT > 0 ? SPR.chest_hurt : SPR.chest_idle))
+    : (frameOf(e.type + (dying ? '_death' : (e.hurtT > 0 ? '_hurt' : ((e.state === 'walk' && ANIMS[e.type + '_walk']) ? '_walk' : '_idle'))), dying ? e.deathT : e.animT) || SPR[e.type + '_idle_1']);
   if (!img) return;
   const scale = e.scale || 1;
   const w = img.width * scale, h = img.height * scale;
@@ -367,9 +370,13 @@ function drawEnemy(e) {
   ctx.save();
   if (dying) { ctx.globalAlpha = clamp(1 - e.deathT / 0.85, 0, 1); }
   if (e.hurtT > 0) ctx.filter = 'brightness(2.6) saturate(0.3)';
+  else if (e.type === 'mimic') ctx.filter = 'sepia(0.42) hue-rotate(-28deg) saturate(1.5) brightness(1.06)';   /* PT1.3: a chest gone wrong — the blood-tint tell */
   else if (e.type === 'boss' && e.zone) ctx.filter = 'sepia(0.55) hue-rotate(-38deg) saturate(1.6) brightness(1.12)';   /* PT5: the Zone Boss burns gold-crimson */
   else if (e.type === 'boss' && e.major) ctx.filter = 'sepia(0.3) hue-rotate(160deg) saturate(1.45) brightness(1.05)';  /* PT5: the Major Boss glints cold-iron */
   if (e.type === 'boss' && e.enraged) { ctx.filter = 'brightness(1.35) sepia(0.4) hue-rotate(-40deg)'; }
+  if (e.type === 'mimic' && !dying) {   /* PT1.3: the lumbering rock of a thing that should not move */
+    ctx.translate(e.x, e.y); ctx.rotate(Math.sin(e.animT * 7) * 0.09); ctx.translate(-e.x, -e.y);
+  }
   // anchor shadow for flying foes
   if (e.fly && !dying) {
     ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';

@@ -34,6 +34,15 @@ const RT = {
     sequence(xs) { let i = 0; __rngFn.fn = () => xs[i++ % xs.length]; },
     restore() { __rngFn.fn = Math.random; },
   },
+  /* PT1.3: passive-framework probe — the regression suite registers a
+     synthetic passive to prove the registry's contract (condition gate,
+     internal cooldown, owner gate) without shipping a test-only entry.
+     Gameplay never reads RT; PASSIVES lives in [SEC-09.2]. */
+  passives: {
+    register(def) { PASSIVES[def.id] = def; return def.id; },
+    unregister(id) { delete PASSIVES[id]; return true; },
+    list() { return Object.keys(PASSIVES); },
+  },
   reset() { this.dice.clear(); this.time.restore(); this.rng.restore(); },
 };
 window.RT = RT;   // harness hook — no gameplay code touches this

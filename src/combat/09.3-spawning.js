@@ -22,8 +22,12 @@ function beginPhase() {
     pool = pool.filter(t => (t === 'orc' ? r.floor >= 3 : (t === 'mushroom' ? r.floor >= 2 : true)));
     if (r.floor >= 5) pool = pool.concat(pool.slice(0, 2));
     for (let i = 0; i < n; i++) {
-      // template's chest roll: 1 in 26 spawns is a treasure chest
-      if (RI(1, 26) === 1 && i === 0) comp.push({ type:'chest' });
+      // template's chest roll: 1 in 26 spawns is a treasure chest.
+      // PT1.3: that roll now resolves chest-or-Mimic — the "chest monster"
+      // share is a balance setting (chests.mimic_share); the Mimic joins the
+      // wave as a full hostile (it counts toward phaseTarget below), while the
+      // plain chest stays a reward object that never gates the phase.
+      if (RI(1, 26) === 1 && i === 0) comp.push({ type: (rnd() < {{balance.chests.mimic_share}}) ? 'mimic' : 'chest' });
       else comp.push({ type: pick(pool) });
     }
   }
@@ -40,6 +44,9 @@ function spawnEnemy(type) {
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,
     fly: type === 'bat', wob: R(0, 6.28),
   });
+  /* PT1.3: the Mimic announces itself — a chest that walks is the tell. */
+  if (type === 'mimic')
+    logLine(`${gi('present')} Something lurches in with the wave — a <b>chest with teeth</b>…`, 'text-orange-300');
 }
 
 function spawnBoss() {

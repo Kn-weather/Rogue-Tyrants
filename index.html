@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT2 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT3 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0231  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0232-L0284  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0285-L0365  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0366-L0419  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0420-L0552  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0553-L0631  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0632-L0638  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0639-L0652  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0653-L0692  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0693-L0722  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0723-L0853  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0854-L0900  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0901-L0935  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0936-L0939  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0940-L1017  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1018-L1026  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1027-L1046  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1047-L1100  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1101-L1150  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1151-L1210  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1211-L1241  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1242-L1259  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1260-L1309  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1310-L1463  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1464-L1997  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L1998-L2059  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2060-L2678  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2679-L3329  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3330-L3813  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L3814-L3830  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L3831-L3885  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L3886-L3996  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L3997-L4045  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4046-L4078  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4079-L4172  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4173-L4374  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4375-L4465  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4466-L4493  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4494-L4655  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4656-L4761  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L4762-L5063  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L5064-L5069  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0252  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0253-L0305  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0306-L0386  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0387-L0440  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0441-L0573  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0574-L0652  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0653-L0659  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0660-L0673  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0674-L0713  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0714-L0743  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0744-L0874  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0875-L0921  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0922-L0956  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L0957-L0960  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L0961-L1047  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1048-L1056  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1057-L1076  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1077-L1137  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1138-L1187  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1188-L1247  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1248-L1278  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1279-L1296  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1297-L1346  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1347-L1500  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1501-L2080  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2081-L2149  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2150-L2804  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2805-L3462  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3463-L3946  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L3947-L3963  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L3964-L4018  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4019-L4129  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4130-L4178  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4179-L4211  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4212-L4305  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4306-L4507  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4508-L4598  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4599-L4626  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4627-L4789  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L4790-L4895  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L4896-L5197  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L5198-L5203  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,28 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.28-PT2 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.28-PT3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT3 (PT1.3 — chest targeting and the passive framework):
+     the plan's targeting priority is now one ladder every auto-attacker
+     reads — living hostile enemies first, then hostile Mimics, then reward
+     chests only once ordinary combat is complete. The owner's "chest
+     monster" is real: a share of the wave's 1-in-26 chest rolls (balance
+     chests.mimic_share, 0.35) spawns a Mimic instead — a blood-tinted
+     chest that walks in with the wave, bites the raid line, counts toward
+     the phase, and bursts into the chest's destroyed frame on death,
+     paying the exact chest bounty (the hoard it swallowed — chestBounty()
+     is now the one shared formula). The Grenadier, the companion, the
+     auto-bolt shooters and the chest-eligible specials (Cluster Bomb,
+     Companion Surge) all target through the ladder; a destroyed chest
+     never blocks progression and every reward is granted exactly once.
+     Part B establishes the passive-ability framework the deferred
+     class-passive expansion will plug into: a PASSIVES registry
+     ({ id, owner, when, fire, icd }) ticked by updatePassives() —
+     automatically triggered, condition-based, optional internal cooldown,
+     never manually activated — proven live by the migrated Cleric's oath
+     triage (the resurrection mana-debt release, behavior-identical).
+     Six deterministic frozen-clock regressions (M1-M4, P1-P2) join the
+     suite; it is 52 checks.
      v26.12.28-PT2 (PT1.2 — charged attack responsiveness): the Hero's
      charge is an explicit input state machine (idle, pressed, charging,
      fully charged, released, cooldown) and every press is acknowledged
@@ -940,7 +961,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT2
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT3
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -950,7 +971,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.28-PT2',
+  version: 'v26.12.28-PT3',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -973,6 +994,15 @@ const RT = {
     fixed(x) { __rngFn.fn = () => x; },           // constant in [0,1)
     sequence(xs) { let i = 0; __rngFn.fn = () => xs[i++ % xs.length]; },
     restore() { __rngFn.fn = Math.random; },
+  },
+  /* PT1.3: passive-framework probe — the regression suite registers a
+     synthetic passive to prove the registry's contract (condition gate,
+     internal cooldown, owner gate) without shipping a test-only entry.
+     Gameplay never reads RT; PASSIVES lives in [SEC-09.2]. */
+  passives: {
+    register(def) { PASSIVES[def.id] = def; return def.id; },
+    unregister(id) { delete PASSIVES[id]; return true; },
+    list() { return Object.keys(PASSIVES); },
   },
   reset() { this.dice.clear(); this.time.restore(); this.rng.restore(); },
 };
@@ -1051,6 +1081,13 @@ const FOES = {
   skeleton: { name:'Shadow Phantom',  hp:(f,p)=>16 + 5*f + 3*p, dmg:f=> 4 + f,     spd:55, atk:1.9, gold:1, tier:1 },
   mushroom: { name:'Gothic Warbeast', hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 6 + f,     spd:34, atk:2.4, gold:2, tier:2 },
   orc:      { name:'Mutated Warbrute',hp:(f,p)=>38 + 11*f + 5*p,dmg:f=> 9 + 2*f,   spd:42, atk:2.1, gold:3, tier:2 },
+  /* PT1.3 — the Mimic: the owner's "chest monster". It never rolls from the
+     biome pools; it spawns from the wave's chest roll instead (a share of the
+     1-in-26 chest spawns, balance chests.mimic_chance) and wears the chest's
+     own art. It is a full hostile — walks, bites the raid line, counts toward
+     phaseTarget — and its death pays the CHEST bounty (the hoard it swallowed,
+     same math as hitChest), not the foe gold below. */
+  mimic:    { name:'Mimic',           hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 5 + f,     spd:24, atk:2.0, gold:2, tier:2 },
 };
 /* PT5: biome-specific foe mixes — each depth band fields its own roster and
    flavor-names the shared foe bodies, and every biome has its OWN boss pair. */
@@ -1636,6 +1673,50 @@ function heroChargeCdSpeed() {
   const r = Run; if (!r) return 1;
   return r.buffs.reduce((m, b) => m * (b.cdSpeed || 1), 1);
 }
+/* ── PT1.3 Part B: the passive-ability framework ────────────────────
+   ACTIVE abilities — the six class specials above (SPECIALS) and the hero's
+   charged strike — are player-triggered, sit on an explicit cooldown
+   (abilityCd/heroChargeCd) and land tactical effects: buttons in the party
+   HUD, mana paid on cast. PASSIVE abilities are their mirror image:
+     · automatically triggered — no button, no key, no mana bar
+     · condition-based — a `when(run)` predicate, evaluated every combat tick
+     · optional internal cooldown — `icd` seconds between fires (0 = ungated)
+   A passive is ONE registry entry below: { id, owner, when, fire, icd }.
+     owner: 'hero' | an ALLY_KEYS member | null (the raid itself) — the
+            passive only ticks while its owner stands (hired & not dead).
+     when(r): the trigger condition.      fire(r): the effect.
+   The class-passive EXPANSION is deferred by the plan (its own design and
+   balancing milestone) — this framework is the reusable surface it plugs
+   into; the migrated entry below proves it end-to-end on live behavior. */
+const PASSIVES = {
+  /* The Cleric's oath triage — PT1.3: migrated verbatim from the updateRun
+     ally loop (same condition, same effect, same frame). While the
+     resurrection mana-debt lasts (mana below 100% after raising the fallen),
+     the Cleric will not heal; the lock releases the moment the bar is full. */
+  cleric_triage: {
+    name: "The Cleric's Oath", owner: 'cleric', icd: 0,
+    when(r) { const c = r.allies.cleric; return !!(c.resLock && c.mana >= c.manaMax); },
+    fire(r) {
+      const c = r.allies.cleric; c.resLock = false;
+      logLine(`${gi('heal')} The Cleric's mana is whole again — healing resumes.`, 'text-emerald-300');
+    },
+  },
+};
+function passiveOwnerDown(p) {   // the owner gate: a passive never ticks for the fallen or unhired
+  if (!Run) return true;
+  if (!p.owner) return false;
+  if (p.owner === 'hero') return Run.hero.dead;
+  const m = Run.allies[p.owner];
+  return !m || m.lvl <= 0 || m.dead;
+}
+function updatePassives(dt) {   // called from updateRun — ticks every frame, before the units act
+  if (!Run || Run.endedBy) return;
+  for (const p of Object.values(PASSIVES)) {
+    if ((p._cd || 0) > 0) { p._cd -= dt; continue; }
+    if (passiveOwnerDown(p)) continue;
+    if (p.when(Run)) { p.fire(Run); p._cd = p.icd || 0; }
+  }
+}
 function petDef() { return PETS[(Run && Run.raid && Run.raid.petType)] || PETS.wolf; }
 function petLvlOf() {
   const t = Run.raid.petType;
@@ -1702,7 +1783,7 @@ function triggerSpecial(id) {
   if (id !== 'necro' && m.lvl <= 0) return;
   if ((m.mana || 0) < sp.mana) { UI.toast(`${sp.name} — not enough mana.`, 'info'); return; }
   const c = r.calc;
-  const front = r.enemies.filter(e => !e.dead).sort((x, y) => x.x - y.x)[0];
+  const front = frontHostile(r);   /* PT1.3: the targeting ladder — ordinary foes before Mimics; a plain chest is not a foe */
   const noTarget = () => { m.mana += sp.mana; m.spCd = 0; UI.toast('No foes in sight.', 'info'); return; };
   m.mana -= sp.mana; m.spCd = abilityCd(id, m);   // PT2: 90s base, trimmed by level & cooldown boons
   if (id === 'king') {            // Shield Wall: the party takes half damage for 6s
@@ -1738,8 +1819,10 @@ function triggerSpecial(id) {
     logLine(`${gi('explosion')} <b>ARCANE NOVA!</b> ${hits} foe${hits === 1 ? '' : 's'} caught in crimson fire.`, 'text-fuchsia-300');
   } else if (id === 'engineer') { // Cluster Bomb: double charge, wide blast
     /* PT2 fix: with the field clear of foes a lone chest is a valid target —
-       the Grenadier bombs it open instead of refusing ('No foes in sight'). */
-    const chestOnly = !front && r.chest && !r.chest.dead && !r.chest.breaking ? r.chest : null;
+       the Grenadier bombs it open instead of refusing ('No foes in sight').
+       PT1.3: `front` is now the targeting ladder — a Mimic on the field is a
+       hostile, so the bomb takes it (tier 2) before any chest (tier 3). */
+    const chestOnly = !front && eligibleChest(r);
     if (!front && !chestOnly) return noTarget();
     const dmg = Math.max(4, Math.round((12 + 6 * (m.lvl - 1)) * 2 * c.allyDmg));
     const ex = slotXOf('engineer') || 40;
@@ -1747,7 +1830,7 @@ function triggerSpecial(id) {
     AudioSys.play('engi', 0.88);
     logLine(`${gi('bomb')} <b>CLUSTER BOMB!</b> A double charge arcs toward the horde.`, 'text-amber-300');
   } else if (id === 'necro') {    // Companion Surge: frenzied strike
-    const tgt = front || ((r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null);
+    const tgt = front || eligibleChest(r);   /* PT1.3: ladder — Mimic before chest */
     if (!tgt) return noTarget();
     const d = petDef();
     const dmg = Math.max(2, Math.round((d.dmgB + d.dmgP * (m.lvl - 1)) * 3 * c.allyDmg));
@@ -2019,8 +2102,12 @@ function beginPhase() {
     pool = pool.filter(t => (t === 'orc' ? r.floor >= 3 : (t === 'mushroom' ? r.floor >= 2 : true)));
     if (r.floor >= 5) pool = pool.concat(pool.slice(0, 2));
     for (let i = 0; i < n; i++) {
-      // template's chest roll: 1 in 26 spawns is a treasure chest
-      if (RI(1, 26) === 1 && i === 0) comp.push({ type:'chest' });
+      // template's chest roll: 1 in 26 spawns is a treasure chest.
+      // PT1.3: that roll now resolves chest-or-Mimic — the "chest monster"
+      // share is a balance setting (chests.mimic_share); the Mimic joins the
+      // wave as a full hostile (it counts toward phaseTarget below), while the
+      // plain chest stays a reward object that never gates the phase.
+      if (RI(1, 26) === 1 && i === 0) comp.push({ type: (rnd() < 0.35) ? 'mimic' : 'chest' });
       else comp.push({ type: pick(pool) });
     }
   }
@@ -2037,6 +2124,9 @@ function spawnEnemy(type) {
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,
     fly: type === 'bat', wob: R(0, 6.28),
   });
+  /* PT1.3: the Mimic announces itself — a chest that walks is the tell. */
+  if (type === 'mimic')
+    logLine(`${gi('present')} Something lurches in with the wave — a <b>chest with teeth</b>…`, 'text-orange-300');
 }
 
 function spawnBoss() {
@@ -2141,6 +2231,19 @@ function killEnemy(e) {
     }
     return;
   }
+  /* PT1.3: the Mimic pays the CHEST bounty — the hoard it swallowed, the
+     same math a cracked chest pays (chestBounty below) — granted exactly
+     once (dealDamage's dead-guard makes the second lethal hit a no-op). */
+  if (e.type === 'mimic') {
+    const total = chestBounty();
+    spawnCoinsBurst(total, e.x, e.y - 14, true);
+    logLine(`${gi('present')} <b>The Mimic bursts open</b> — its hoard spills! +${fmt(total)} gold.`, 'text-amber-300');
+    if (rnd() < 0.25) healHero(Math.round(r.hero.max * 0.25));
+    AudioSys.play('chest');
+    r.phaseKills++;
+    if (r.phaseKills >= r.phaseTarget && r.phase < 10 && !r.phaseTransition) nextPhase();
+    return;
+  }
   AudioSys.play('die_' + e.type);
   const f = FOES[e.type];
   const total = Math.max(1, Math.round((f.gold + 2 * (r.floor - 1)) * r.calc.goldMult + (r.shop.bounty || 0) * f.tier));
@@ -2148,6 +2251,29 @@ function killEnemy(e) {
   r.phaseKills++;
   if (r.phaseKills >= r.phaseTarget && r.phase < 10 && !r.phaseTransition) nextPhase();
 }
+
+/* ── PT1.3 Part A: the targeting ladder ───────────────────────────
+   The plan's required priority for every automatic attacker:
+     1. living hostile enemies (the ordinary foes)
+     2. hostile Mimics (the chest monsters — hostiles, not rewards)
+     3. reward chests — only when ordinary combat is complete
+   frontHostile() serves tiers 1→2 (the front-most ordinary foe wins; a
+   Mimic is targeted only when no ordinary foe stands), eligibleChest()
+   is tier 3. The Grenadier, the companion, the auto-bolt shooters and
+   the chest-eligible specials all read these two — one edit, every
+   surface. The hero's own clicks stay positional (front-most hostile
+   under the cursor, which includes Mimics — they are enemies). */
+function hostileFoes(r) { return r.enemies.filter(e => !e.dead && e.type !== 'mimic'); }
+function frontHostile(r) {
+  const foes = hostileFoes(r);
+  if (foes.length) return foes.sort((a, b) => a.x - b.x)[0];
+  const mims = r.enemies.filter(e => !e.dead && e.type === 'mimic');
+  return mims.length ? mims.sort((a, b) => a.x - b.x)[0] : null;
+}
+function eligibleChest(r) { return (r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null; }
+/* the chest bounty — one formula, one place: a cracked chest and a slain
+   Mimic pay the same hoard (the Mimic swallowed it) */
+function chestBounty() { return Math.round((10 + 10 * Run.floor) * 2.2 * Run.calc.goldMult); }
 
 function nextPhase() {
   Run.phase++;
@@ -2266,8 +2392,8 @@ function updateCoins(dt) {
 /* ── allies ────────────────────────────────────────────────────── */
 function updateAllies(dt) {
   const r = Run, a = r.allies, c = r.calc;
-  const front = r.enemies.filter(e => !e.dead).sort((x, y) => x.x - y.x)[0];
-  const chest = (r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null;   // PT5: auto chest work
+  const front = frontHostile(r);   /* PT1.3: the targeting ladder — ordinary foes before Mimics; every auto-attacker below reads it */
+  const chest = eligibleChest(r);  /* tier 3 — a chest is auto-attacked only when ordinary combat is complete */
   const ok = k => a[k].lvl > 0 && !a[k].dead;   // hired & standing
   // every ally's animation clock ticks with the fight (the PT2 freeze, fixed)
   for (const k of ALLY_KEYS) a[k].animT += dt;
@@ -2456,13 +2582,13 @@ function updateEnemies(dt) {
 /* ── chest (click to break, template homage) ───────────────────── */
 function hitChest() {
   const ch = Run.chest;
-  if (!ch || ch.dead) return;
+  if (!ch || ch.dead) return;   /* the reward is granted exactly once — every later hit is a no-op */
   ch.hp--; ch.hurtT = 0.12;
   spark(ch.x, ch.y - 24, '#fde68a', 6);
   if (ch.hp <= 0) {
     ch.dead = true; ch.breaking = 0.4;
     AudioSys.play('chest');
-    const total = Math.round((10 + 10 * Run.floor) * 2.2 * Run.calc.goldMult);
+    const total = chestBounty();   /* PT1.3: the shared hoard formula — a chest and a slain Mimic pay the same */
     spawnCoinsBurst(total, ch.x, ch.y - 10, true);
     logLine(`${gi('present')} <b>Treasure chest!</b> +${fmt(total)} gold bursts out.`, 'text-amber-300');
     if (rnd() < 0.25) healHero(Math.round(Run.hero.max * 0.25));
@@ -2606,11 +2732,11 @@ function updateRun(dt) {
     m.hpsWin = (m.hpsWin || 0) * winDecay;
     if (m.hurtT > 0) m.hurtT -= dt;
     if (m.lungeT > 0) m.lungeT -= dt;
-    if (m.resLock && m.mana >= m.manaMax) {   // PT5: resurrection mana-debt repaid — healing resumes
-      m.resLock = false;
-        logLine(`${gi('heal')} The Cleric's mana is whole again — healing resumes.`, 'text-emerald-300');
-    }
+    /* PT1.3: the resLock release moved into the passive framework — the
+       cleric_triage passive in [SEC-09.2] (same condition, same effect, same
+       frame; now every passive reads through one reusable registry). */
   }
+  updatePassives(dt);   /* PT1.3 Part B: condition-based auto-abilities tick before the units act */
   // spawns
   for (const q of r.queue) {
     q.delay -= dt;
@@ -3034,8 +3160,11 @@ function drawCoin(c) {
 }
 function drawEnemy(e) {
   const dying = e.dead;
-  const base = e.type + (dying ? '_death' : (e.hurtT > 0 ? '_hurt' : ((e.state === 'walk' && ANIMS[e.type + '_walk']) ? '_walk' : '_idle')));
-  const img = frameOf(base, dying ? e.deathT : e.animT) || SPR[e.type + '_idle_1'];
+  /* PT1.3: the Mimic wears the chest's own art — idle/hurt/destroyed — a
+     blood-tinted chest that walks; no new asset needed by design. */
+  const img = (e.type === 'mimic')
+    ? (dying ? SPR.chest_destroyed : (e.hurtT > 0 ? SPR.chest_hurt : SPR.chest_idle))
+    : (frameOf(e.type + (dying ? '_death' : (e.hurtT > 0 ? '_hurt' : ((e.state === 'walk' && ANIMS[e.type + '_walk']) ? '_walk' : '_idle'))), dying ? e.deathT : e.animT) || SPR[e.type + '_idle_1']);
   if (!img) return;
   const scale = e.scale || 1;
   const w = img.width * scale, h = img.height * scale;
@@ -3045,9 +3174,13 @@ function drawEnemy(e) {
   ctx.save();
   if (dying) { ctx.globalAlpha = clamp(1 - e.deathT / 0.85, 0, 1); }
   if (e.hurtT > 0) ctx.filter = 'brightness(2.6) saturate(0.3)';
+  else if (e.type === 'mimic') ctx.filter = 'sepia(0.42) hue-rotate(-28deg) saturate(1.5) brightness(1.06)';   /* PT1.3: a chest gone wrong — the blood-tint tell */
   else if (e.type === 'boss' && e.zone) ctx.filter = 'sepia(0.55) hue-rotate(-38deg) saturate(1.6) brightness(1.12)';   /* PT5: the Zone Boss burns gold-crimson */
   else if (e.type === 'boss' && e.major) ctx.filter = 'sepia(0.3) hue-rotate(160deg) saturate(1.45) brightness(1.05)';  /* PT5: the Major Boss glints cold-iron */
   if (e.type === 'boss' && e.enraged) { ctx.filter = 'brightness(1.35) sepia(0.4) hue-rotate(-40deg)'; }
+  if (e.type === 'mimic' && !dying) {   /* PT1.3: the lumbering rock of a thing that should not move */
+    ctx.translate(e.x, e.y); ctx.rotate(Math.sin(e.animT * 7) * 0.09); ctx.translate(-e.x, -e.y);
+  }
   // anchor shadow for flying foes
   if (e.fly && !dying) {
     ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
@@ -4638,10 +4771,11 @@ const UI = {
           <li><b>10 phases per floor.</b> Phase 10 is the floor's <b>Tyrant</b> — kill it to clear the floor.</li>
           <li>After each Tyrant: take an <b>Eldritch Boon</b> (1 of 3), then shop the <b>Dungeon Merchant</b>.</li>
           <li>Slaying foes scatters <b>gold coins</b> — they bounce, then fly to you. Spend at the merchant.</li>
+          <li>Some "chests" bite: a <b>Mimic</b> — a blood-tinted chest that walks — lumbers in with the wave. Slay it to claim the hoard it swallowed (same gold as a chest). Your Grenadier and companion turn on it automatically once the ordinary foes are down.</li>
           <li>Raid with a party of five plus a <b>companion</b>: the <b>Knight</b> (Shield Wall), <b>Sentinel</b> (Arrow Rain), <b>Cleric</b> (Mass Mend &amp; resurrection), <b>Seraph</b> (Arcane Nova), <b>Grenadier</b> (Cluster Bomb, bombs chests). <b>Companions are bought at the Dungeon Merchant</b> — Dire Wolf (Hero L2), Stone Golem (Grenadier L3), Shadow Phantom (Hero L4 + Necromancy) — then summoned &amp; swapped with the ⇄ on the pet card.</li>
           <li><b>Quick taps swing the instant you press.</b> <b>Hold</b> past 500 ms — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage at full charge (the MAX! flare) and a wider crit range. An interrupted hold (stun, tab change) cancels safely.</li>
           <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
-          <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff.</li>
+          <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff. Those are your <b>active</b> abilities — you press the button. <b>Passives</b> (like the Cleric's oath — she raises the fallen at each floor, then heals again only at full mana) trigger on their own when their condition is met.</li>
           <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
           <li>A <b>golden d20</b> sometimes drifts by. Click it. Trust me.</li>
           <li><b>The raid fails only if the Hero dies with no living Cleric</b> — Renown and part of your gold persist in the Guild Tavern forever.</li>

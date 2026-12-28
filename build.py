@@ -141,8 +141,8 @@ CFIELD_RX = re.compile(r"^    ([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)
 # group are free (a typo'd name dangles its token and dies as dead weight).
 BAL_FILE = 'settings/balance.yaml'
 BAL_GROUPS = ('cooldowns', 'charge_attack', 'shop', 'hero', 'crit', 'combat',
-              'pets', 'golden_d20', 'dungeon_master', 'offline', 'renown',
-              'market', 'ventures')
+              'pets', 'golden_d20', 'dungeon_master', 'chests', 'offline',
+              'renown', 'market', 'ventures')
 LAYOUT_FILE = 'settings/layout.yaml'
 LAYOUT_GROUPS = ('stage', 'zones', 'world', 'raid_slots', 'hud')
 BGROUP_RX   = re.compile(r'^([a-z0-9_]+):\s*(?:#.*)?$')   # group line, col 0
@@ -180,6 +180,8 @@ BAL_TYPES = {
     'pets.swap_cd_s': 'num', 'pets.resummon_cd_s': 'num',
     # first timers [SEC-09.2]
     'golden_d20.first_spawn_s': 'num', 'dungeon_master.first_event_s': 'num',
+    # chests / Mimics (PT1.3) [SEC-09.3] + [SEC-09.4]
+    'chests.mimic_share': 'num',
     # offline + renown [SEC-05.3]
     'offline.cap_base_h': 'num', 'offline.eff_base': 'num', 'offline.eff_cap': 'num',
     'renown.legend_per_run': 'num', 'renown.mastery_bonus': 'num',
@@ -867,7 +869,7 @@ REPO_TREE = [
     # tests/ — the gate, the harnesses, the build history
     ('tests/', 'dir', 'the release gate, the harnesses, the build history'),
     ('tests/release_check.py', 'file', 'the release gate — 9 checks, never publishes'),
-    ('tests/pt3_harness.py', 'file', 'the 46-check regression suite (current release)'),
+    ('tests/pt3_harness.py', 'file', 'the 52-check regression suite (current release)'),
     ('tests/phase4_polish_harness.py', 'file', 'the polish harness — S0-S6 checks'),
     ('tests/pt1_harness.py', 'file', 'historical 12-check suite (pinned v26.12.26-PT1)'),
     ('tests/pt2_harness.py', 'file', 'historical 21-check suite (pinned v26.12.26-PT2)'),
@@ -917,6 +919,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.27-PT-R6.html', 'file', 'the v26.12.27-PT-R6 build, backed up (PT0)'),
     ('tools/Backups/index_v26.12.28-PT0.html', 'file', 'the v26.12.28-PT0 build, backed up (PT1)'),
     ('tools/Backups/index_v26.12.28-PT1.html', 'file', 'the v26.12.28-PT1 build, backed up (PT1.2)'),
+    ('tools/Backups/index_v26.12.28-PT2.html', 'file', 'the v26.12.28-PT2 build, backed up (PT1.3)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -967,8 +970,10 @@ REPO_TREE = [
     ('tools/Docs/v26.12.28-PT0_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
     ('tools/Docs/v26.12.28-PT1_PATCH_NOTES.md', 'file', 'v26.12.28-PT1 patch notes'),
     ('tools/Docs/v26.12.28-PT1_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
-    ('tools/Docs/v26.12.28-PT2_PATCH_NOTES.md', 'file', 'v26.12.28-PT2 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT2_PATCH_NOTES.md', 'file', 'v26.12.28-PT2 patch notes'),
     ('tools/Docs/v26.12.28-PT2_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
+    ('tools/Docs/v26.12.28-PT3_PATCH_NOTES.md', 'file', 'v26.12.28-PT3 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT3_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -1009,6 +1014,8 @@ REPO_TREE = [
     ('version/v26.12.28-PT1/index.html', 'file', 'the v26.12.28-PT1 release, archived'),
     ('version/v26.12.28-PT2/', 'dir', 'the v26.12.28-PT2 archive'),
     ('version/v26.12.28-PT2/index.html', 'file', 'the v26.12.28-PT2 release, archived'),
+    ('version/v26.12.28-PT3/', 'dir', 'the v26.12.28-PT3 archive'),
+    ('version/v26.12.28-PT3/index.html', 'file', 'the v26.12.28-PT3 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

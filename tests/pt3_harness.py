@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT2) — Chromium
+"""Regression harness for the current release (v26.12.28-PT3) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -58,6 +58,27 @@ regression test).
   C8  state machine integrity — a second press during a live hold (two
       finger) is a plain swing that preserves the original clock; presses
       during the 90s cooldown stay quick-only (the cooldown state)
+  M1  the PT1.3 targeting ladder, three consecutive runs — living foes before
+      Mimics before reward chests: with a foe + Mimic + chest up, the
+      Grenadier's bomb and the companion's bite take the FOE; foe gone, both
+      take the MIMIC; mimic gone, the bomb takes the CHEST (txChest)
+  M2  Mimic lifecycle — spawns hostile, walks in, bites the raid line, dies to
+      damage, counts toward phaseTarget, and pays the CHEST bounty (the hoard
+      it swallowed) exactly once
+  M3  rewards granted exactly once — a chest hammered past death (5 hits
+      incl. post-kill) pays ONE bounty; the bomb's double-hit on a 1-hp chest
+      pays ONE bounty; two lethal hits on a Mimic pay ONE bounty
+  M4  no soft-lock, dead units — a DESTROYED chest never blocks the phase; a
+      live chest waits by design (PT2 R3) and the player's click always opens
+      it; a dead Grenadier leaves the companion cracking alone; a fully-fallen
+      party with a live Mimic ends the run (no hang)
+  P1  the PT1.3 passive framework contract — a synthetic probe passive (via
+      RT.passives) proves the condition gate, the internal cooldown, the owner
+      gate and unregistration; the shipped cleric_triage releases at full
+      mana, holds while the debt lasts, and never ticks for a dead Cleric
+  P2  existing ACTIVE abilities remain functional on the ladder — all six
+      class specials cast without error; Cluster Bomb takes the Mimic (never
+      the chest) while it stands; Shield Wall lands; volley/nova hurt the Mimic
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -114,7 +135,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT2' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT3' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -738,11 +759,16 @@ with sync_playwright() as p:
         Run.hero.hp = Run.hero.max;
         Run.enemies = []; Run.queue = [];
         spawnChest();
+        window.__r3bChest = Run.chest;   /* PT1.3 hardening: hold the chest UNDER TEST by
+           identity — a later wave's 1-in-26 chest roll can legitimately spawn a
+           NEW chest inside the 8 s window (the crack itself is deterministic:
+           5/5 evidence runs, gold == exactly one bounty), and the old read
+           (!Run.chest || Run.chest.dead) flaked on that new object */
     })()""")
     page8.wait_for_timeout(8000)
     r3b2 = page8.evaluate("""(() => {
-        const ch = Run.chest;
-        return { chestGone: !ch || ch.dead, gold: Run.gold };
+        const first = window.__r3bChest;
+        return { chestGone: !first || !!first.dead, gold: Run.gold };
     })()""")
     record('R3b pet + Grenadier auto-crack a field-clear chest within 8s',
            r3b2['chestGone'] and r3b2['gold'] > 0 and not errsR3b, str(r3b2))
@@ -1362,6 +1388,282 @@ with sync_playwright() as p:
     record('N5 Android portrait 412x915: bar hidden by design, rail navigates, raid marches unharmed',
            n5_ok, f"railNav={n5['railNav']} barHidden={n5['barHidden']} x0={n5['x0']} x1={n5_x1}")
     pageP.close(); ctxP.close()
+
+    # ══ PT1.3 — chest targeting & the passive framework ═══════════════
+    # The plan's Part A priority ladder: living hostile enemies > hostile
+    # Mimics > reward chests (only when ordinary combat is complete). Every
+    # check runs on the frozen clock with direct updateRun pumps — the same
+    # determinism discipline as the C-series.
+
+    # M1: the targeting ladder, three consecutive runs ("passes repeatedly").
+    pageM, errsM = fresh_page(ctx)
+    m1 = pageM.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run, a = r.allies;
+        const iters = [];
+        for (let it = 0; it < 3; it++) {
+          r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+          r.phaseTarget = 99; r.phaseKills = 0; r.phaseTransition = false; r.fieldClearT = 0;
+          // the auto units: Grenadier + companion, hired, standing, ready
+          a.engineer.lvl = 3; a.engineer.dead = false; a.engineer.hp = a.engineer.max = 200;
+          a.engineer.mana = 500; a.engineer.cd = 0;
+          r.raid.petType = 'wolf'; a.necro.lvl = 1; a.necro.dead = false;
+          a.necro.hp = a.necro.max = 100; a.necro.mana = 500; a.necro.cd = 0;
+          // the field: one ordinary foe + one Mimic + one live chest
+          spawnEnemy('skeleton'); const foe = r.enemies[0];
+          spawnEnemy('mimic');     const mim = r.enemies[1];
+          foe.x = 300; foe.state = 'attack'; foe.tele = -99;
+          mim.x = 400;  mim.state = 'attack';  mim.tele = -99;
+          spawnChest();
+          const foeHp0 = foe.hp;
+          updateRun(1/60);
+          const b1 = r.bombs[r.bombs.length - 1];
+          const t1 = { top: frontHostile(r) === foe, bomb: !!(b1 && b1.tx === foe), bombChest: !!(b1 && b1.txChest),
+                       petOnFoe: foe.hp < foeHp0, chestUntouched: r.chest.hp === 3 };
+          // tier 2: the ordinary foe gone -> the Mimic
+          foe.dead = true; r.bombs = []; a.engineer.cd = 0; a.engineer.mana = 500;
+          a.necro.cd = 0; a.necro.mana = 500;               // the pet re-armed for its tier-2 bite
+          const mimHp0 = mim.hp;
+          updateRun(1/60);
+          const b2 = r.bombs[r.bombs.length - 1];
+          const t2 = { top: frontHostile(r) === mim, bomb: !!(b2 && b2.tx === mim), bombChest: !!(b2 && b2.txChest),
+                       petOnMim: mim.hp < mimHp0, chestUntouched: r.chest.hp === 3 };
+          // tier 3: the Mimic gone -> the chest, only now
+          mim.dead = true; r.bombs = []; a.engineer.cd = 0; a.engineer.mana = 500;
+          updateRun(1/60);
+          const b3 = r.bombs[r.bombs.length - 1];
+          const t3 = { top: frontHostile(r) === null, bomb: !!(b3 && b3.tx === r.chest), bombChest: !!(b3 && b3.txChest) };
+          iters.push({ t1, t2, t3 });
+        }
+        return iters;
+    })()""")
+    m1_ok = all(
+        i['t1']['top'] and i['t1']['bomb'] and i['t1']['bombChest'] is False
+        and i['t1']['petOnFoe'] and i['t1']['chestUntouched']
+        and i['t2']['top'] and i['t2']['bomb'] and i['t2']['bombChest'] is False
+        and i['t2']['petOnMim'] and i['t2']['chestUntouched']
+        and i['t3']['top'] is True and i['t3']['bomb'] and i['t3']['bombChest'] is True
+        for i in m1
+    ) and len(m1) == 3 and not errsM
+    record('M1 targeting ladder x3: foes > Mimics > chest (Grenadier bomb + companion bite, all three tiers)',
+           m1_ok, str(m1[:1]) + f' errors={errsM[:3]}')
+    pageM.close()
+
+    # M2 + M3: the Mimic lifecycle + rewards granted exactly once.
+    pageM2, errsM2 = fresh_page(ctx)
+    m23 = pageM2.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        // -- M2: lifecycle --------------------------------------------------
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        r.phase = 3; r.phaseTarget = 1; r.phaseKills = 0; r.phaseTransition = false;
+        spawnEnemy('mimic');
+        const m = r.enemies[0];
+        const x0 = m.x;
+        for (let i = 0; i < 120; i++) updateRun(1/60);      // 2 s: it walks
+        const walked = m.x < x0;
+        m.x = 180; m.state = 'attack'; m.tele = 99; m.animT = 5;
+        const hp0 = r.hero.hp;
+        for (let i = 0; i < 60; i++) updateRun(1/60);       // 1 s: it bites
+        const bit = r.hero.hp < hp0;
+        const gold0 = r.gold;
+        dealDamage(m, 99999, false, null);                  // the kill
+        dealDamage(m, 99999, false, null);                  // second lethal: no-op
+        collectCoins();
+        const bounty = Math.round((10 + 10 * r.floor) * 2.2 * r.calc.goldMult);
+        const m2 = { walked, bit, dead: m.dead, gain: r.gold - gold0, bounty,
+                     phaseKills: r.phaseKills, countKills: r.kills };
+        // -- M3: rewards exactly once ---------------------------------------
+        r.enemies = []; r.queue = []; r.bombs = []; r.chest = null;
+        spawnChest();
+        const g1 = r.gold;
+        hitChest(); hitChest();                             // hp 3 -> 1
+        hitChest();                                         // kill + bounty
+        hitChest(); hitChest();                             // post-kill: no-ops
+        collectCoins();
+        const chestOnce = r.gold - g1;
+        // the bomb's double-hit path on a 1-hp chest: one bounty
+        r.chest = null; spawnChest(); r.chest.hp = 1;
+        const g2 = r.gold;
+        hitChest(); hitChest();                             // the bomb's hitChest(); hitChest();
+        collectCoins();
+        const bombOnce = r.gold - g2;
+        // two lethal hits on a Mimic: one bounty (re-checked)
+        r.chest = null; r.enemies = [];
+        spawnEnemy('mimic'); const m3f = r.enemies[0];
+        const g3 = r.gold;
+        dealDamage(m3f, 99999, false, null); dealDamage(m3f, 99999, false, null);
+        collectCoins();
+        const mimOnce = r.gold - g3;
+        return { m2, chestOnce, bombOnce, mimOnce, bounty };
+    })()""")
+    m2 = m23['m2']
+    m2_ok = (m2['walked'] and m2['bit'] and m2['dead'] and m2['gain'] == m2['bounty']
+             and m2['phaseKills'] == 1 and m2['countKills'] >= 1 and not errsM2)
+    record('M2 Mimic lifecycle: spawns hostile, walks, bites the line, dies, counts toward the phase, pays the chest bounty',
+           m2_ok, str(m2) + f' errors={errsM2[:3]}')
+    m3_ok = (m23['chestOnce'] == m23['bounty'] and m23['bombOnce'] == m23['bounty']
+             and m23['mimOnce'] == m23['bounty'])
+    record('M3 rewards exactly once: hammered chest, bomb double-hit, double-lethal Mimic — each pays ONE bounty',
+           m3_ok, f"chest={m23['chestOnce']} bomb={m23['bombOnce']} mimic={m23['mimOnce']} bounty={m23['bounty']}")
+    pageM2.close()
+
+    # M4: no soft-lock + dead/unavailable units.
+    pageM4, errsM4 = fresh_page(ctx)
+    m4a = pageM4.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.bombs = [];
+        r.allies.engineer.lvl = 0; r.allies.necro.lvl = 0;   // no auto units
+        spawnChest(); r.chest.dead = true;                    // a DESTROYED chest
+        const phase0 = r.phase;
+        r.phaseTarget = 99; r.phaseKills = 0; r.phaseTransition = false; r.fieldClearT = 0;
+        for (let i = 0; i < 90; i++) updateRun(1/60);        // 1.5 s
+        return { destroyedAdvances: r.phase > phase0 || r.phaseTransition };
+    })()""")
+    # m4b/m4c use the harness's own pattern — synchronous evaluates separated
+    # by real waits (an evaluate that AWAITS across the pending 650 ms
+    # beginPhase timeout intermittently kills its own Playwright execution
+    # context in this sandbox — the game state is provably healthy through
+    # the failure; M2/M3 prove the same flows synchronous, and the waits let
+    # the pending transition settle exactly like the promise did).
+    pageM4.wait_for_timeout(900)                     # let the pending beginPhase settle
+    m4b = pageM4.evaluate("""(() => {
+        const r = Run;
+        r.enemies = []; r.queue = []; r.bombs = [];
+        r.phaseTransition = false; r.fieldClearT = 0; r.phaseTarget = 99; r.phaseKills = 0;
+        r.chest = null; spawnChest();                       // a LIVE chest
+        for (let i = 0; i < 90; i++) updateRun(1/60);       // 1.5 s: waits (PT2 R3 design)
+        const waited = !r.phaseTransition;
+        hitChest(); hitChest(); hitChest();                 // the player's click
+        for (let i = 0; i < 90; i++) updateRun(1/60);       // 1.5 s: advances
+        return { waited, advanced: r.phaseTransition };
+    })()""")
+    pageM4.wait_for_timeout(900)                     # settle the next pending transition
+    m4c = pageM4.evaluate("""(() => {
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        r.phaseTransition = false; r.fieldClearT = 0; r.phaseTarget = 99; r.phaseKills = 0;
+        // dead Grenadier, LIVE companion: the pet cracks alone
+        r.allies.engineer.lvl = 3; r.allies.engineer.dead = true; r.allies.engineer.hp = 0;
+        r.raid.petType = 'wolf'; r.allies.necro.lvl = 1; r.allies.necro.dead = false;
+        r.allies.necro.hp = r.allies.necro.max = 100; r.allies.necro.mana = 200; r.allies.necro.cd = 0;
+        spawnChest(); r.chest.hp = 1;
+        const gold0 = r.gold;
+        for (let i = 0; i < 30; i++) updateRun(1/60);
+        collectCoins();
+        const petAlone = !r.chest || r.chest.dead;
+        // fully-fallen party with a LIVE Mimic: the run ends, no hang
+        spawnEnemy('mimic');
+        r.hero.dead = true; r.hero.hp = 0;
+        for (const k of ALLY_KEYS) { r.allies[k].lvl = 1; r.allies[k].dead = true; r.allies[k].hp = 0; }
+        for (let i = 0; i < 30; i++) updateRun(1/60);
+        return { petAlone, petGold: r.gold > gold0, runEnded: r.endedBy === 'death' };
+    })()""")
+    m4_ok = (m4a['destroyedAdvances'] and m4b['waited'] and m4b['advanced']
+             and m4c['petAlone'] and m4c['petGold'] and m4c['runEnded'] and not errsM4)
+    record('M4 no soft-lock: destroyed chest never blocks; live chest waits for the click; dead Grenadier leaves the pet cracking; fallen party + live Mimic ends the run',
+           m4_ok, f"{m4a} {m4b} {m4c} errors={errsM4[:3]}")
+    pageM4.close()
+
+    # P1: the passive framework contract.
+    pageP1, errsP1 = fresh_page(ctx)
+    p1 = pageP1.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        // stable field: a parked, harmless, immortal skeleton — no transitions
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        r.phaseTarget = 99; r.phaseKills = 0; r.phaseTransition = false; r.fieldClearT = 0;
+        spawnEnemy('skeleton');
+        const park = r.enemies[0];
+        park.x = 180; park.state = 'attack'; park.tele = -9999; park.hp = park.max = 999999;
+        r.hero.hp = r.hero.max = 9999;
+        // the probe passive's owner must be hired & standing
+        r.allies.engineer.lvl = 3; r.allies.engineer.dead = false; r.allies.engineer.hp = 100;
+        // the synthetic probe passive
+        window.__fires = 0;
+        RT.passives.register({ id: 'probe', owner: 'engineer', icd: 2,
+          when: () => window.__cond === true, fire: () => { window.__fires++; } });
+        window.__cond = false;
+        updateRun(1/60);  const condFalse = window.__fires;   // 0
+        window.__cond = true;
+        updateRun(1/60);  const firstFire = window.__fires;  // 1
+        for (let i = 0; i < 20; i++) updateRun(1/60);
+        const icdHeld = window.__fires;                       // still 1
+        for (let i = 0; i < 150; i++) updateRun(1/60);
+        const refired = window.__fires;                       // 2
+        r.allies.engineer.dead = true;
+        for (let i = 0; i < 10; i++) updateRun(1/60);
+        const ownerGated = window.__fires;                    // still 2
+        RT.passives.unregister('probe');
+        for (let i = 0; i < 10; i++) updateRun(1/60);
+        const unregistered = window.__fires;                  // still 2
+        // the shipped cleric_triage passive
+        const cl = r.allies.cleric;
+        cl.lvl = 2; cl.dead = false; cl.hp = cl.max = 200; cl.manaMax = 100;
+        cl.resLock = true; cl.mana = 97;
+        for (let i = 0; i < 60; i++) updateRun(1/60);         // 1 s regen: full
+        const releasedFull = !cl.resLock;
+        cl.resLock = true; cl.mana = 50;
+        for (let i = 0; i < 5; i++) updateRun(1/60);
+        const heldShort = cl.resLock;
+        cl.dead = true; cl.mana = cl.manaMax;
+        for (let i = 0; i < 5; i++) updateRun(1/60);
+        const heldDead = cl.resLock;
+        return { condFalse, firstFire, icdHeld, refired, ownerGated, unregistered,
+                 releasedFull, heldShort, heldDead,
+                 listed: RT.passives.list() };
+    })()""")
+    p1_ok = (p1['condFalse'] == 0 and p1['firstFire'] == 1 and p1['icdHeld'] == 1
+             and p1['refired'] == 2 and p1['ownerGated'] == 2 and p1['unregistered'] == 2
+             and 'cleric_triage' in p1['listed'] and 'probe' not in p1['listed']
+             and p1['releasedFull'] and p1['heldShort'] and p1['heldDead'] and not errsP1)
+    record('P1 passive framework: condition gate, internal cooldown, owner gate, unregister + the shipped cleric_triage release',
+           p1_ok, f"{p1} errors={errsP1[:3]}")
+    pageP1.close()
+
+    # P2: the existing ACTIVE abilities remain functional on the ladder.
+    pageP2, errsP2 = fresh_page(ctx)
+    p2 = pageP2.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        r.phaseTarget = 99; r.phaseKills = 0; r.phaseTransition = false;
+        spawnEnemy('mimic'); const mim = r.enemies[0];
+        mim.x = 300; mim.state = 'attack'; mim.tele = -99;
+        spawnChest();
+        for (const k of ['king','archer','cleric','mage','engineer','necro']) {
+          const m = r.allies[k];
+          m.lvl = m.lvl || 2; m.dead = false; m.hp = m.max = 300;
+          m.mana = m.manaMax = 500; m.spCd = 0;
+        }
+        r.raid.petType = 'wolf';
+        const hp0 = mim.hp;
+        // Cluster Bomb FIRST, on the fresh field: with a Mimic standing it
+        // must take the Mimic (tier 2) — never the chest (tier 3)
+        triggerSpecial('engineer');
+        const bomb = r.bombs[r.bombs.length - 1];
+        const bombTakesMimic = !!(bomb && bomb.tx === mim && bomb.txChest === false);
+        // the other five cast without error
+        for (const k of ['king','archer','cleric','mage','necro']) triggerSpecial(k);
+        return { bombTakesMimic,
+                 shield: r.buffs.some(b => b.id === 'wall'),
+                 mimicHurt: mim.hp < hp0 || mim.dead };
+    })()""")
+    p2_ok = p2['bombTakesMimic'] and p2['shield'] and p2['mimicHurt'] and not errsP2
+    record('P2 actives on the ladder: all six specials cast; Cluster Bomb takes the Mimic (never the chest) while it stands',
+           p2_ok, f"{p2} errors={errsP2[:3]}")
+    pageP2.close()
 
     browser.close()
 

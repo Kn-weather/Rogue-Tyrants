@@ -46,6 +46,8 @@ golden_d20:                    # newRun() [SEC-09.2] (the 60-90 s wander cadence
   first_spawn_s: 25
 dungeon_master:                # newRun() [SEC-09.2] (the 46 s recurrence stays in code)
   first_event_s: 42
+chests:                        # beginPhase() [SEC-09.3] · hitChest()/killEnemy() [SEC-09.4]
+  mimic_share: 0.35            # PT1.3 — of the 1-in-26 chest rolls, the share that is a hostile Mimic instead of a plain chest (0-1; the hoard formula stays in code — a chest and a slain Mimic pay the same bounty)
 offline:                       # [SEC-05.3] (+ 2 h cap / + 0.04 efficiency per tavern level, in code)
   cap_base_h: 8
   eff_base: 0.6

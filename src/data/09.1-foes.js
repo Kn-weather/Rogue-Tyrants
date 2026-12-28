@@ -5,6 +5,13 @@ const FOES = {
   skeleton: { name:'Shadow Phantom',  hp:(f,p)=>16 + 5*f + 3*p, dmg:f=> 4 + f,     spd:55, atk:1.9, gold:1, tier:1 },
   mushroom: { name:'Gothic Warbeast', hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 6 + f,     spd:34, atk:2.4, gold:2, tier:2 },
   orc:      { name:'Mutated Warbrute',hp:(f,p)=>38 + 11*f + 5*p,dmg:f=> 9 + 2*f,   spd:42, atk:2.1, gold:3, tier:2 },
+  /* PT1.3 — the Mimic: the owner's "chest monster". It never rolls from the
+     biome pools; it spawns from the wave's chest roll instead (a share of the
+     1-in-26 chest spawns, balance chests.mimic_chance) and wears the chest's
+     own art. It is a full hostile — walks, bites the raid line, counts toward
+     phaseTarget — and its death pays the CHEST bounty (the hoard it swallowed,
+     same math as hitChest), not the foe gold below. */
+  mimic:    { name:'Mimic',           hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 5 + f,     spd:24, atk:2.0, gold:2, tier:2 },
 };
 /* PT5: biome-specific foe mixes — each depth band fields its own roster and
    flavor-names the shared foe bodies, and every biome has its OWN boss pair. */

@@ -173,6 +173,50 @@ function heroChargeCdSpeed() {
   const r = Run; if (!r) return 1;
   return r.buffs.reduce((m, b) => m * (b.cdSpeed || 1), 1);
 }
+/* ── PT1.3 Part B: the passive-ability framework ────────────────────
+   ACTIVE abilities — the six class specials above (SPECIALS) and the hero's
+   charged strike — are player-triggered, sit on an explicit cooldown
+   (abilityCd/heroChargeCd) and land tactical effects: buttons in the party
+   HUD, mana paid on cast. PASSIVE abilities are their mirror image:
+     · automatically triggered — no button, no key, no mana bar
+     · condition-based — a `when(run)` predicate, evaluated every combat tick
+     · optional internal cooldown — `icd` seconds between fires (0 = ungated)
+   A passive is ONE registry entry below: { id, owner, when, fire, icd }.
+     owner: 'hero' | an ALLY_KEYS member | null (the raid itself) — the
+            passive only ticks while its owner stands (hired & not dead).
+     when(r): the trigger condition.      fire(r): the effect.
+   The class-passive EXPANSION is deferred by the plan (its own design and
+   balancing milestone) — this framework is the reusable surface it plugs
+   into; the migrated entry below proves it end-to-end on live behavior. */
+const PASSIVES = {
+  /* The Cleric's oath triage — PT1.3: migrated verbatim from the updateRun
+     ally loop (same condition, same effect, same frame). While the
+     resurrection mana-debt lasts (mana below 100% after raising the fallen),
+     the Cleric will not heal; the lock releases the moment the bar is full. */
+  cleric_triage: {
+    name: "The Cleric's Oath", owner: 'cleric', icd: 0,
+    when(r) { const c = r.allies.cleric; return !!(c.resLock && c.mana >= c.manaMax); },
+    fire(r) {
+      const c = r.allies.cleric; c.resLock = false;
+      logLine(`${gi('heal')} The {{characters.cleric.role}}'s mana is whole again — healing resumes.`, 'text-emerald-300');
+    },
+  },
+};
+function passiveOwnerDown(p) {   // the owner gate: a passive never ticks for the fallen or unhired
+  if (!Run) return true;
+  if (!p.owner) return false;
+  if (p.owner === 'hero') return Run.hero.dead;
+  const m = Run.allies[p.owner];
+  return !m || m.lvl <= 0 || m.dead;
+}
+function updatePassives(dt) {   // called from updateRun — ticks every frame, before the units act
+  if (!Run || Run.endedBy) return;
+  for (const p of Object.values(PASSIVES)) {
+    if ((p._cd || 0) > 0) { p._cd -= dt; continue; }
+    if (passiveOwnerDown(p)) continue;
+    if (p.when(Run)) { p.fire(Run); p._cd = p.icd || 0; }
+  }
+}
 function petDef() { return PETS[(Run && Run.raid && Run.raid.petType)] || PETS.wolf; }
 function petLvlOf() {
   const t = Run.raid.petType;
@@ -239,7 +283,7 @@ function triggerSpecial(id) {
   if (id !== 'necro' && m.lvl <= 0) return;
   if ((m.mana || 0) < sp.mana) { UI.toast(`${sp.name} — not enough mana.`, 'info'); return; }
   const c = r.calc;
-  const front = r.enemies.filter(e => !e.dead).sort((x, y) => x.x - y.x)[0];
+  const front = frontHostile(r);   /* PT1.3: the targeting ladder — ordinary foes before Mimics; a plain chest is not a foe */
   const noTarget = () => { m.mana += sp.mana; m.spCd = 0; UI.toast('No foes in sight.', 'info'); return; };
   m.mana -= sp.mana; m.spCd = abilityCd(id, m);   // PT2: 90s base, trimmed by level & cooldown boons
   if (id === 'king') {            // Shield Wall: the party takes half damage for 6s
@@ -275,8 +319,10 @@ function triggerSpecial(id) {
     logLine(`${gi('explosion')} <b>{{specials.mage.name|upper}}!</b> ${hits} foe${hits === 1 ? '' : 's'} caught in crimson fire.`, 'text-fuchsia-300');
   } else if (id === 'engineer') { // Cluster Bomb: double charge, wide blast
     /* PT2 fix: with the field clear of foes a lone chest is a valid target —
-       the Grenadier bombs it open instead of refusing ('No foes in sight'). */
-    const chestOnly = !front && r.chest && !r.chest.dead && !r.chest.breaking ? r.chest : null;
+       the Grenadier bombs it open instead of refusing ('No foes in sight').
+       PT1.3: `front` is now the targeting ladder — a Mimic on the field is a
+       hostile, so the bomb takes it (tier 2) before any chest (tier 3). */
+    const chestOnly = !front && eligibleChest(r);
     if (!front && !chestOnly) return noTarget();
     const dmg = Math.max(4, Math.round((12 + 6 * (m.lvl - 1)) * 2 * c.allyDmg));
     const ex = slotXOf('engineer') || 40;
@@ -284,7 +330,7 @@ function triggerSpecial(id) {
     AudioSys.play('engi', 0.88);
     logLine(`${gi('bomb')} <b>{{specials.engineer.name|upper}}!</b> A double charge arcs toward the horde.`, 'text-amber-300');
   } else if (id === 'necro') {    // Companion Surge: frenzied strike
-    const tgt = front || ((r.chest && !r.chest.dead && !r.chest.breaking) ? r.chest : null);
+    const tgt = front || eligibleChest(r);   /* PT1.3: ladder — Mimic before chest */
     if (!tgt) return noTarget();
     const d = petDef();
     const dmg = Math.max(2, Math.round((d.dmgB + d.dmgP * (m.lvl - 1)) * 3 * c.allyDmg));

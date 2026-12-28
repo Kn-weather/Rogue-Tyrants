@@ -12,6 +12,27 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT3 (PT1.3 — chest targeting and the passive framework):
+     the plan's targeting priority is now one ladder every auto-attacker
+     reads — living hostile enemies first, then hostile Mimics, then reward
+     chests only once ordinary combat is complete. The owner's "chest
+     monster" is real: a share of the wave's 1-in-26 chest rolls (balance
+     chests.mimic_share, 0.35) spawns a Mimic instead — a blood-tinted
+     chest that walks in with the wave, bites the raid line, counts toward
+     the phase, and bursts into the chest's destroyed frame on death,
+     paying the exact chest bounty (the hoard it swallowed — chestBounty()
+     is now the one shared formula). The Grenadier, the companion, the
+     auto-bolt shooters and the chest-eligible specials (Cluster Bomb,
+     Companion Surge) all target through the ladder; a destroyed chest
+     never blocks progression and every reward is granted exactly once.
+     Part B establishes the passive-ability framework the deferred
+     class-passive expansion will plug into: a PASSIVES registry
+     ({ id, owner, when, fire, icd }) ticked by updatePassives() —
+     automatically triggered, condition-based, optional internal cooldown,
+     never manually activated — proven live by the migrated Cleric's oath
+     triage (the resurrection mana-debt release, behavior-identical).
+     Six deterministic frozen-clock regressions (M1-M4, P1-P2) join the
+     suite; it is 52 checks.
      v26.12.28-PT2 (PT1.2 — charged attack responsiveness): the Hero's
      charge is an explicit input state machine (idle, pressed, charging,
      fully charged, released, cooldown) and every press is acknowledged
