@@ -109,6 +109,41 @@ function syncMenuBar() {
 }
 
 /* ═════════════════ UI & TOWN ═══════════════ */
+/* ═════════════════ PT1.5 SHARED TAP TOOLTIP ═════════════════
+   The plan requires tooltip interaction on desktop AND mobile — but the
+   native title attribute never fires on touch, so the buff/boon surfaces
+   no longer rely on it. One delegated listener serves every [data-logtip]
+   element (log entries, buff chips, boon chips — the attribute is
+   data-LOGTIP because the menu bar's own data-tip hover hints are a
+   different mechanism and must stay untouched): click or tap shows a
+   small fixed-position card with the canonical description; the next
+   click anywhere (or 5 s of quiet) dismisses it. Capture phase + a stop
+   so, e.g., tapping a boon chip inside the flyout never toggles the
+   pill closed underneath the reader's finger. */
+let _tapTip = null, _tapTipT = 0;
+function hideTapTip() { if (_tapTip) { _tapTip.remove(); _tapTip = null; } }
+function showTapTip(el) {
+  hideTapTip();
+  const tip = document.createElement('div');
+  tip.className = 'tap-tip';
+  tip.innerHTML = el.dataset.logtip;
+  document.body.appendChild(tip);
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2;
+  x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
+  let y = r.top - th - 8;                     /* prefer above the element */
+  if (y < 8) y = Math.min(window.innerHeight - th - 8, r.bottom + 8);
+  tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px';
+  _tapTip = tip;
+  clearTimeout(_tapTipT);
+  _tapTipT = setTimeout(hideTapTip, 5000);
+}
+document.addEventListener('click', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-logtip]') : null;
+  if (el) { e.stopPropagation(); showTapTip(el); }
+  else hideTapTip();
+}, true);
+
 const UI = {
   modalOpen: false, _veil: null, retreatArmed: false, _lastTownTab: 'descend', _paused: false,
   pauseRun(on) { this._paused = !!on; },
@@ -139,10 +174,12 @@ const UI = {
     }
     // buffs row
     const br = document.getElementById('buff-row');
+    /* PT1.5: title → data-logtip — the shared tooltip answers a tap on mobile
+       too, and now names the buff (the chip itself may ellipsize) */
     br.innerHTML = r.buffs.map(b => {
       const left = Math.max(0, Math.ceil((b.until - now()) / 1000));
       const bad = CURSES[b.id];
-      return `<span class="buff-chip ${bad ? 'bad' : ''}" title="${b.desc || ''}">${b.icon || gi('sparkle')} ${b.name}${left ? ' ' + left + 's' : ''}</span>`;
+      return `<span class="buff-chip ${bad ? 'bad' : ''}" data-logtip="${b.name} — ${b.desc || ''}${left ? ` · ${left}s left` : ''}">${b.icon || gi('sparkle')} ${b.name}${left ? ' ' + left + 's' : ''}</span>`;
     }).join('');
     // aug chips — PT4: duplicates stack into one pill with ×N · PT5: pills live in the left sidebar
     const row = document.getElementById('boon-row');
@@ -153,10 +190,10 @@ const UI = {
     const chips = ids.map(id => {
       const a = augById(id);
       const n = augCounts[id];
-      return `<span class="aug-chip aug-${a.tier === 'pris' ? 'pris' : a.tier}" title="${a.desc}${n > 1 ? ` (×${n} stacked)` : ''}">${a.name}${n > 1 ? `<span class="aug-x">×${n}</span>` : ''}</span>`;
+      return `<span class="aug-chip aug-${a.tier === 'pris' ? 'pris' : a.tier}" data-logtip="${a.name} — ${a.desc}${n > 1 ? ` · stacks ×${n}` : ''}">${a.name}${n > 1 ? `<span class="aug-x">×${n}</span>` : ''}</span>`;   /* PT1.5: data-logtip — tappable on mobile */
     }).join('');
     row.innerHTML = ids.length
-      ? `<div id="boon-pill" title="Eldritch Boons — hover to read your drafted powers">${gi('sparkle')} ELDRITCH BOONS <span class="bp-count">×${r.augments.length}</span>
+      ? `<div id="boon-pill" title="Eldritch Boons — open to read your drafted powers">${gi('sparkle')} ELDRITCH BOONS <span class="bp-count">×${r.augments.length}</span>
            <div id="boon-flyout"><div class="bp-title">ELDRITCH BOONS</div>${chips}</div></div>`
       : '';
     const pill = document.getElementById('boon-pill');

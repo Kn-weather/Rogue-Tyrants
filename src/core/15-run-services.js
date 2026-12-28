@@ -66,15 +66,72 @@ function marketTick(dt) {
 }
 
 /* ── combat log ─────────────────────────────────────────────────── */
-function logLine(html, cls) {
+/* PT1.5: the log speaks in canonical entries. Every buff and boon event
+   flows through logBuffApplied / logBuffExpired / logBoon, so name,
+   effect, duration and source read identically no matter which surface
+   granted the effect. logLine itself gained three things: a run-clock
+   timestamp (readable ordering — m:ss since the delve began), a
+   consecutive-duplicate merge (the same entry twice in a row becomes one
+   line with a ×N badge — no spam), and a data-tip hook so every entry
+   answers a tap with its full description (the shared tooltip engine
+   lives in [SEC-03.5]; the native title attribute never fires on touch).
+   The hook attribute is data-LOGTIP — data-tip already belongs to the
+   menu bar's hover hints and must not be hijacked. */
+function logStamp() {
+  if (!Run || !Run.startedAt) return '';
+  const s = Math.max(0, Math.round((now() - Run.startedAt) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function logLine(html, cls, tip) {
   const box = document.getElementById('log-lines');
   if (!box) return;
+  const stamp = logStamp();
+  const key = (cls || '') + '|' + html.replace(/<[^>]*>/g, '');
+  const last = box.lastElementChild;
+  if (last && last.dataset.k === key) {   /* PT1.5: consecutive duplicate — merge, count, refresh the stamp */
+    const n = (parseInt(last.dataset.n, 10) || 1) + 1;
+    last.dataset.n = String(n);
+    const x = last.querySelector('.log-x');
+    if (x) { x.textContent = '×' + n; x.style.display = 'inline'; }
+    const ts = last.querySelector('.log-ts');
+    if (ts && stamp) ts.textContent = stamp;
+    return;
+  }
   const d = document.createElement('div');
   d.className = 'log-line ' + (cls || 'text-stone-300');
-  d.innerHTML = html;
+  if (tip) d.dataset.logtip = tip;
+  d.dataset.k = key; d.dataset.n = '1';
+  d.innerHTML = (stamp ? `<span class="log-ts">${stamp}</span>` : '') + html + '<span class="log-x"></span>';
   box.appendChild(d);
   while (box.children.length > 12) box.firstChild.remove();   /* PT3.1: the log tray is tall now — keep a longer fading history */
   [...box.children].forEach((c, i) => c.style.opacity = 0.45 + 0.55 * (i / Math.max(1, box.children.length - 1)));
+}
+/* PT1.5: the canonical applied entry — name, effect, duration, source
+   (the plan's required fields, one helper for every granting surface). */
+function logBuffApplied(b, source) {
+  if (!b) return;
+  const dur = b.dur != null ? b.dur : (b.until ? Math.max(0, Math.round((b.until - now()) / 1000)) : null);
+  const bad = typeof CURSES !== 'undefined' && !!CURSES[b.id];
+  const src = source ? ` · ${source}` : '';
+  logLine(`${b.icon || gi('sparkle')} <b>${b.name}</b> — ${b.desc}${dur ? ` (${dur}s)` : ''}${src}.`,
+          bad ? 'text-red-300' : 'text-emerald-300',
+          `${b.name} — ${b.desc}${dur ? ` · lasts ${dur}s` : ''}${source ? ` · from ${source}` : ''}`);
+}
+/* PT1.5: the canonical expiry entry — the plan's "expiration notification". */
+function logBuffExpired(b) {
+  if (!b) return;
+  logLine(`${b.icon || gi('sparkle')} <b>${b.name}</b> wears off (${b.desc}).`,
+          'text-stone-400',
+          `${b.name} — ${b.desc} · expired`);
+}
+/* PT1.5: the canonical boon entry — name, effect, stack count. */
+function logBoon(a, n) {
+  if (!a) return;
+  const desc = String(a.desc).replace(/\.\s*$/, '');   /* boon descs end in a period — one period, not two */
+  const stacks = (n || 1) > 1 ? ` · stacks ×${n}` : '';
+  logLine(`${gi('sparkle')} <b>Boon taken: ${a.name}</b> — ${desc}${stacks}.`,
+          'text-fuchsia-300',
+          `${a.name} (${a.tier}) — ${desc}${(n || 1) > 1 ? ` · stacked ×${n}` : ''}`);
 }
 
 /* ── tutorial coach ─────────────────────────────────────────────── */

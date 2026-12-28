@@ -39,7 +39,7 @@
       if (a.id === 'multiclass') { r.stats.STR += 2; r.stats.DEX += 2; r.stats.CON += 2; r.stats.CHA += 2; }
       if (a.id === 'titan') r.stats.STR += 4;
       recalcRun();
-      logLine(`${gi('sparkle')} Boon taken: <b>${a.name}</b>.`, 'text-fuchsia-300');
+      logBoon(a, r.augments.filter(x => x === a.id).length);   /* PT1.5: canonical boon entry — name, effect, stack count */
       AudioSys.play('upgrade');
       this.closeModal(); this.hud();
       Coach.advance(3);

@@ -12,6 +12,19 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT4 (PT1.5 — combat log improvements): the log speaks in
+     canonical entries. Every buff lands with its name, effect, duration
+     and source — tavern luck, the Dungeon Master's favor or curse, the
+     golden d20, the Knight's Shield Wall — every expiration announces
+     itself ("wears off"), and every drafted boon logs its effect and
+     stack count. Each entry carries a run-clock m:ss timestamp,
+     consecutive duplicates merge into one line with a ×N badge, and the
+     12-line cap is unchanged. Buff chips, boon chips and marked log
+     entries answer a click or a tap with the shared data-logtip tooltip
+     (desktop and mobile alike — the native title never fires on touch,
+     and the menu bar's own data-tip hover hints are untouched). Six
+     deterministic frozen-clock regressions (L1-L6) join the suite; it is
+     58 checks.
      v26.12.28-PT3 (PT1.3 — chest targeting and the passive framework):
      the plan's targeting priority is now one ladder every auto-attacker
      reads — living hostile enemies first, then hostile Mimics, then reward

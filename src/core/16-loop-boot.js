@@ -16,14 +16,19 @@ function startRun(snapshot) {
                             UI._snapshot after this new run ends */
   if (!snapshot) {
     /* R4 (F1): resolve pending tavern buffs from the live definitions —
-       the save carries ids only; old-format objects are matched on id */
+       the save carries ids only; old-format objects are matched on id.
+       PT1.5: each granted buff is announced in the log with the canonical
+       entry (name, effect, duration, source) AFTER the descend line, so
+       the run's story reads in order. */
+    const granted = [];
     for (const b of Meta.nextRunBuffs) {
       const def = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || (typeof b === 'object' && b ? b : null);
-      if (def) Run.buffs.push({ ...def, until: now() + def.dur * 1000 });
+      if (def) { Run.buffs.push({ ...def, until: now() + def.dur * 1000 }); granted.push(def); }
     }
     Meta.nextRunBuffs = [];
     recalcRun();
     logLine(`${gi('swords')} <b>You descend into Floor 1.</b> Click the foes — roll the d20!`, 'text-sky-300');
+    for (const def of granted) logBuffApplied(def, 'the Guild Tavern');
   } else {
     logLine(`${gi('swords')} <b>The delve resumes at Floor ${Run.floor}.</b>`, 'text-sky-300');
   }

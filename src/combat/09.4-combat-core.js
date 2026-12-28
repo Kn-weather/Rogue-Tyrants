@@ -465,12 +465,14 @@ function clickGD20() {
   const r = Run;
   const b = weighted(GD20_BUFFS);
   r.gd20 = null;
-  if (b.heal) { healHero(9999); }
-  else {
+  if (b.heal) {
+    healHero(9999);
+    logLine(`${gi('heal')} <b>${b.name}</b> — ${b.desc}.`, 'text-emerald-300', `${b.name} — ${b.desc} · from the golden d20`);
+  } else {
     r.buffs.push({ id:b.id, name:b.name, icon:b.icon, desc:b.desc, ...b, until: now() + b.dur * 1000 });
     recalcRun();
+    logBuffApplied(b, 'the golden d20');   /* PT1.5: the canonical applied entry — name, effect, duration, source */
   }
-  logLine(`${gi('sparkle')} <b>${b.name}!</b> ${b.desc}${b.dur ? ` (${b.dur}s)` : ''}.`, 'text-amber-200');
   UI.toast(`${gi('sparkle')} ${b.name} — ${b.desc}`, 'pris');
   AudioSys.play('gold', 1.25);
   UI.hud();
@@ -499,12 +501,12 @@ function dmResolve(enc, which) {
   if (win) {
     if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '{{theme.colors.gold_glow}}', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));
-    if (w.buff) { Run.buffs.push({ id:w.buff, ...RUN_BUFFS[w.buff], until: now() + RUN_BUFFS[w.buff].dur * 1000 }); recalcRun(); }
+    if (w.buff) { const bd = RUN_BUFFS[w.buff]; const ob = { id:w.buff, ...bd, until: now() + bd.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's favor"); }
     Run.dmCooldownUntil = now() + 3000;
   } else {
     if (l.dmg) damageHero(Math.round(l.dmg * (1 + Run.floor * 0.2)));
     if (l.gold) Run.gold = Math.max(0, Run.gold + l.gold);
-    if (l.curse) { const cu = CURSES[l.curse]; Run.buffs.push({ id:l.curse, ...cu, until: now() + cu.dur * 1000 }); recalcRun(); }
+    if (l.curse) { const cu = CURSES[l.curse]; const ob = { id:l.curse, ...cu, until: now() + cu.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's curse"); }
     Run.dmCooldownUntil = now() + 3000;
   }
   UI.hud();
@@ -622,11 +624,15 @@ function updateRun(dt) {
   } else {
     r.fieldClearT = 0;
   }
-  // buffs expiry
+  // buffs expiry — PT1.5: every expiry now speaks (the plan's expiration
+  // notification): name + effect, one canonical entry per fallen buff
   const t = now();
-  const had = r.buffs.length;
-  r.buffs = r.buffs.filter(b => b.until > t);
-  if (r.buffs.length !== had) { recalcRun(); UI.hud(); }
+  const expired = r.buffs.filter(b => b.until <= t);
+  if (expired.length) {
+    r.buffs = r.buffs.filter(b => b.until > t);
+    recalcRun(); UI.hud();
+    for (const b of expired) logBuffExpired(b);
+  }
   // camera shake decay
   if (r.shake > 0) r.shake = Math.max(0, r.shake - dt * 14);
   // floats & particles

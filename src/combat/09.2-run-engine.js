@@ -287,9 +287,10 @@ function triggerSpecial(id) {
   const noTarget = () => { m.mana += sp.mana; m.spCd = 0; UI.toast('No foes in sight.', 'info'); return; };
   m.mana -= sp.mana; m.spCd = abilityCd(id, m);   // PT2: 90s base, trimmed by level & cooldown boons
   if (id === 'king') {            // Shield Wall: the party takes half damage for 6s
-    r.buffs.push({ id:'wall', name:'{{specials.king.name}}', icon:gi('shield'), desc:'party takes −50% damage', foeDmg:0.5, until: now() + 6000 });
+    const wall = { id:'wall', name:'{{specials.king.name}}', icon:gi('shield'), desc:'party takes −50% damage', foeDmg:0.5, until: now() + 6000 };
+    r.buffs.push(wall);
     recalcRun();
-    logLine(`${gi('shield')} <b>{{specials.king.name|upper}}!</b> The {{characters.king.role}} plants his oath — the party takes half damage.`, 'text-sky-300');
+    logBuffApplied(wall, `the {{characters.king.role}}'s oath`);   /* PT1.5: the canonical applied entry (name, effect, duration, source) replaces the ad-hoc line */
     r.shake = 5;
   } else if (id === 'archer') {   // Arrow Rain: every foe on the field
     if (!front) return noTarget();

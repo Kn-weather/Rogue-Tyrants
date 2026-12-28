@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT3) — Chromium
+"""Regression harness for the current release (v26.12.28-PT4) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -79,6 +79,18 @@ regression test).
   P2  existing ACTIVE abilities remain functional on the ladder — all six
       class specials cast without error; Cluster Bomb takes the Mimic (never
       the chest) while it stands; Shield Wall lands; volley/nova hurt the Mimic
+  L1  (PT1.5) buff applied — name, effect, duration AND source on every
+      granting surface (tavern, DM favor, DM curse, golden d20, Shield Wall)
+  L2  (PT1.5) buff expired — each expiration logs its own notification with
+      per-buff timing on the frozen clock
+  L3  (PT1.5) boon acquired — name, effect, stack count; re-drafts of the
+      same boon read as distinct stack-counted entries
+  L4  (PT1.5) no duplicate spam — consecutive identical entries merge into
+      one ×N line; the 12-line cap holds under a 200-line flood
+  L5  (PT1.5) readable ordering — run-clock m:ss stamps on every entry,
+      monotonic down the tray, merged repeats refresh their stamp
+  L6  (PT1.5) tooltips on desktop AND mobile — click/tap a log entry, buff
+      chip or boon chip -> the shared tooltip; the boon flyout stays open
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -135,7 +147,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT3' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT4' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -1664,6 +1676,229 @@ with sync_playwright() as p:
     record('P2 actives on the ladder: all six specials cast; Cluster Bomb takes the Mimic (never the chest) while it stands',
            p2_ok, f"{p2} errors={errsP2[:3]}")
     pageP2.close()
+
+    # ── L-suite (PT1.5): the combat log speaks in canonical entries ────
+    # The plan's required events — buff applied (name, effect, duration,
+    # source), buff expired (name + notification), boon acquired (name,
+    # effect, stack count) — every granting surface, deterministic on the
+    # frozen clock. Closes PT0's recorded coverage gap ("no dedicated
+    # combat-log buff/boon-entry check yet").
+
+    # L1: buff-applied entries — all four required fields on all five
+    # granting surfaces (tavern, DM favor, DM curse, golden d20, the
+    # Knight's Shield Wall), curse classed red, data-tip canonical.
+    pageL1, errsL1 = fresh_page(ctx)
+    l1 = pageL1.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear();
+        Meta.nextRunBuffs = ['frenzy'];
+        startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // win -> Action Surge
+        RT.dice.queue(1);  dmResolve(ENCOUNTERS[0], 'a');   // lose -> Wary Foes curse
+        RT.rng.fixed(0.02); clickGD20();                    // -> Click Frenzy
+        const k = r.allies.king;                            // Shield Wall via the real special
+        k.lvl = 2; k.dead = false; k.hp = k.max = 300; k.mana = k.manaMax = 500; k.spCd = 0;
+        triggerSpecial('king');
+        const els = [...document.querySelectorAll('#log-lines .log-line')];
+        const line = (frag, not) => els.find(e => e.textContent.includes(frag) && (!not || !e.textContent.includes(not)));
+        const fields = (el, name, desc, dur, src) => el && [name, desc, dur, src]
+            .every(f => el.textContent.includes(f)) && el.dataset.logtip && el.dataset.logtip.includes(desc);
+        return {
+          tavern: fields(line('Slots Frenzy'), 'Slots Frenzy', '+50% click damage', '(120s)', 'the Guild Tavern'),
+          dmBuff: fields(line('Action Surge'), 'Action Surge', '+35% click damage', '(25s)', "the Dungeon Master's favor"),
+          curse:  fields(line('Wary Foes'), 'Wary Foes', 'foes hit +20% harder', '(45s)', "the Dungeon Master's curse"),
+          curseRed: line('Wary Foes') && line('Wary Foes').className.includes('text-red-300'),
+          gd20:   fields(line('Click Frenzy'), 'Click Frenzy', '7\\u00d7 click damage', '(13s)', 'the golden d20'),
+          wall:   fields(line('Shield Wall'), 'Shield Wall', 'party takes \\u221250% damage', '(6s)', "the Knight's oath"),
+          allStamped: els.every(e => e.querySelector('.log-ts')),
+        };
+    })()""")
+    l1_ok = all(l1[k] for k in ('tavern', 'dmBuff', 'curse', 'curseRed', 'gd20', 'wall', 'allStamped')) and not errsL1
+    record('L1 buff applied: name, effect, duration AND source on all five granting surfaces (tavern, DM favor, DM curse, golden d20, Shield Wall) — curse red, canonical data-logtip',
+           l1_ok, f"{l1} errors={errsL1[:3]}")
+    pageL1.close()
+
+    # L2: buff-expiry entries — per-buff timing on the frozen clock: the
+    # 6s wall expires first (its own line), the 25s surge outlives it,
+    # then expires with its line; the buff list empties.
+    pageL2, errsL2 = fresh_page(ctx)
+    l2 = pageL2.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // Action Surge, 25s
+        const k = r.allies.king;
+        k.lvl = 2; k.dead = false; k.hp = k.max = 300; k.mana = k.manaMax = 500; k.spCd = 0;
+        triggerSpecial('king');                              // Shield Wall, 6s
+        RT.time.travel(7000);
+        for (let i = 0; i < 10; i++) updateRun(1/60);        // wall expires, surge lives
+        const wallGone = [...document.querySelectorAll('#log-lines .log-line')]
+          .some(e => e.textContent.includes('Shield Wall wears off (party takes \\u221250% damage)'));
+        const surgeStillUp = Run.buffs.some(b => b.id === 'surge');
+        const surgeNotYet = ![...document.querySelectorAll('#log-lines .log-line')]
+          .some(e => e.textContent.includes('Action Surge wears off'));
+        RT.time.travel(20000);                               // t = 27s > 25s
+        for (let i = 0; i < 10; i++) updateRun(1/60);
+        const surgeGone = [...document.querySelectorAll('#log-lines .log-line')]
+          .some(e => e.textContent.includes('Action Surge wears off (+35% click damage)'));
+        return { wallGone, surgeStillUp, surgeNotYet, surgeGone, empty: Run.buffs.length === 0 };
+    })()""")
+    l2_ok = all(l2[k] for k in ('wallGone', 'surgeStillUp', 'surgeNotYet', 'surgeGone', 'empty')) and not errsL2
+    record('L2 buff expired: each expiration logs its own notification (wall at 6s while the 25s surge lives, surge at 25s) — the plan\'s expiration events',
+           l2_ok, f"{l2} errors={errsL2[:3]}")
+    pageL2.close()
+
+    # L3: boon-acquired entries — name, effect, stack count; the same boon
+    # drafted three times reads as three DISTINCT entries (the stack count
+    # grows), never a bare duplicate, single trailing period.
+    pageL3, errsL3 = fresh_page(ctx)
+    l3 = pageL3.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        for (let i = 0; i < 3; i++) {
+          UI.draft([augById('dual'), augById('dual'), augById('dual')]);
+          document.querySelector('[data-draft="0"]').click();
+        }
+        const els = [...document.querySelectorAll('#log-lines .log-line')]
+          .filter(e => e.textContent.includes('Dual Wielder'));
+        const txts = els.map(e => e.textContent);
+        return {
+          n: els.length,
+          allHaveDesc: txts.every(t => t.includes('A blade in each hand. +25% click damage')),
+          hasX2: txts.some(t => t.includes('\\u00b7 stacks \\u00d72')),
+          hasX3: txts.some(t => t.includes('\\u00b7 stacks \\u00d73')),
+          distinct: new Set(txts).size === txts.length,
+          singlePeriod: txts.every(t => !t.includes('..')),
+          allTipped: els.every(e => e.dataset.logtip && e.dataset.logtip.includes('A blade in each hand')),
+        };
+    })()""")
+    l3_ok = (l3['n'] == 3 and l3['allHaveDesc'] and l3['hasX2'] and l3['hasX3']
+             and l3['distinct'] and l3['singlePeriod'] and l3['allTipped'] and not errsL3)
+    record('L3 boon acquired: name, effect and stack count (×2, ×3 as the same boon re-drafts) — distinct entries, canonical descriptions',
+           l3_ok, f"{l3} errors={errsL3[:3]}")
+    pageL3.close()
+
+    # L4: duplicate protection + the 12-line cap — consecutive identical
+    # grants merge into ONE line with a ×N badge; a different entry between
+    # two grants keeps them separate (no false merge); a 200-line flood
+    # still leaves exactly 12 lines.
+    pageL4, errsL4 = fresh_page(ctx)
+    l4 = pageL4.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // surge A
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // consecutive -> merges into A ×2
+        RT.rng.fixed(0.02); clickGD20();                    // Click Frenzy between
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // surge B — must NOT merge with A
+        const surge = [...document.querySelectorAll('#log-lines .log-line')]
+          .filter(e => e.textContent.includes('Action Surge'));
+        const merged = surge.find(e => e.textContent.includes('\\u00d72'));
+        const separate = surge.filter(e => !e.textContent.includes('\\u00d72')).length;
+        for (let i = 0; i < 200; i++) logLine('filler ' + i, 'text-stone-300');
+        return { surgeLines: surge.length, merged: !!merged, separate,
+                 cap: document.querySelectorAll('#log-lines .log-line').length };
+    })()""")
+    l4_ok = (l4['surgeLines'] == 2 and l4['merged'] and l4['separate'] == 1
+             and l4['cap'] == 12 and not errsL4)
+    record('L4 no duplicate spam: consecutive identical entries merge (×N badge), interleaved ones stay separate, and the 12-line performance cap holds under a 200-line flood',
+           l4_ok, f"{l4} errors={errsL4[:3]}")
+    pageL4.close()
+
+    # L5: readable run-clock timestamps — every line stamped m:ss, order
+    # monotonic down the tray, and a later event after a time travel
+    # carries the later stamp.
+    pageL5, errsL5 = fresh_page(ctx)
+    l5 = pageL5.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear();
+        Meta.nextRunBuffs = ['frenzy']; startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');
+        RT.time.travel(65000);                              // 1:05 into the delve
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // merges — stamp must refresh to 1:05
+        const els = [...document.querySelectorAll('#log-lines .log-line')];
+        const stamps = els.map(e => { const t = e.querySelector('.log-ts'); return t ? t.textContent : ''; });
+        const valid = stamps.every(t => /^\\d+:\\d\\d$/.test(t));
+        let mono = true, prev = -1;
+        for (const t of stamps) { const m = t.match(/^(\\d+):(\\d\\d)$/); const v = (+m[1]) * 60 + (+m[2]);
+                                  if (v < prev) mono = false; prev = v; }
+        const surge = els.find(e => e.textContent.includes('Action Surge'));
+        const last = surge ? surge.querySelector('.log-ts').textContent : '';
+        return { valid, mono, allStamped: stamps.length === els.length && els.length > 0,
+                 lateStamp: /^1:0/.test(last) };
+    })()""")
+    l5_ok = all(l5[k] for k in ('valid', 'mono', 'allStamped', 'lateStamp')) and not errsL5
+    record('L5 readable ordering: every entry carries a run-clock m:ss stamp, stamps never run backwards, and a merged repeat refreshes its stamp',
+           l5_ok, f"{l5} errors={errsL5[:3]}")
+    pageL5.close()
+
+    # L6: tooltip interaction on desktop AND mobile — a click/tap on any
+    # marked entry (log line, buff chip, boon chip) shows the shared
+    # tooltip with the canonical description; the next click dismisses it;
+    # tapping a boon chip inside the flyout keeps the flyout open.
+    pageL6, errsL6 = fresh_page(ctx)
+    l6 = pageL6.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear(); startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');
+        UI.hud();
+        // desktop: click the buff chip
+        document.querySelector('#buff-row .buff-chip').click();
+        const chipTip = document.querySelector('.tap-tip');
+        const chipTxt = chipTip ? chipTip.textContent : null;
+        document.body.click();
+        const dismissed = !document.querySelector('.tap-tip');
+        // boon chip inside the flyout: tip shows AND the flyout stays open
+        UI.draft([augById('dual'), augById('dual'), augById('dual')]);
+        document.querySelector('[data-draft="0"]').click();
+        UI.hud();
+        const pill = document.getElementById('boon-pill');
+        pill.classList.add('open'); document.getElementById('boon-flyout').style.display = 'flex';
+        document.querySelector('.aug-chip[data-logtip]').click();
+        const augTip = document.querySelector('.tap-tip');
+        const augTxt = augTip ? augTip.textContent : null;
+        const flyoutOpen = document.getElementById('boon-flyout').style.display === 'flex';
+        return { chipTxt, dismissed, augTxt, flyoutOpen };
+    })()""")
+    # mobile: real touch taps on the phone viewport
+    ctxL6 = browser.new_context(viewport={'width': 412, 'height': 915}, has_touch=True)
+    pageL6m, errsL6m = fresh_page(ctxL6)
+    pageL6m.evaluate("""(() => {
+        RT.time.freeze(); RT.rng.fixed(0.5);
+        Meta.settings.tutorial = false;
+        localStorage.clear();
+        Meta.nextRunBuffs = ['frenzy']; startRun(null);
+        const r = Run;
+        r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
+        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');
+        UI.hud();
+    })()""")
+    pageL6m.tap('#buff-row .buff-chip')
+    touch_chip = pageL6m.evaluate("() => { const t = document.querySelector('.tap-tip'); return t ? t.textContent : null; }")
+    pageL6m.evaluate("document.body.click();")
+    pageL6m.tap('#log-lines .log-line[data-logtip]')
+    touch_log = pageL6m.evaluate("() => { const t = document.querySelector('.tap-tip'); return t ? t.textContent : null; }")
+    l6_ok = (l6['chipTxt'] and 'Action Surge' in l6['chipTxt'] and l6['dismissed']
+             and l6['augTxt'] and 'Dual Wielder' in l6['augTxt'] and l6['flyoutOpen']
+             and touch_chip and 'Slots Frenzy' in touch_chip
+             and touch_log and not errsL6 and not errsL6m)
+    record('L6 tooltips on desktop AND mobile: click/tap a log entry, buff chip or boon chip -> the shared tooltip shows the canonical description; dismissed by the next click; the boon flyout stays open',
+           l6_ok, f"desktop={l6} touch_chip={touch_chip!r} touch_log={touch_log!r} errors={errsL6[:2]}/{errsL6m[:2]}")
+    pageL6.close(); pageL6m.close(); ctxL6.close()
 
     browser.close()
 

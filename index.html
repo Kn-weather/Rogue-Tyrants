@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT3 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT4 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0252  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0253-L0305  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0306-L0386  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0387-L0440  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0441-L0573  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0574-L0652  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0653-L0659  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0660-L0673  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0674-L0713  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0714-L0743  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0744-L0874  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0875-L0921  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0922-L0956  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0957-L0960  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0961-L1047  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1048-L1056  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1057-L1076  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1077-L1137  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1138-L1187  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1188-L1247  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1248-L1278  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1279-L1296  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1297-L1346  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1347-L1500  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1501-L2080  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2081-L2149  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2150-L2804  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2805-L3462  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3463-L3946  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L3947-L3963  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L3964-L4018  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4019-L4129  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4130-L4178  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4179-L4211  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4212-L4305  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4306-L4507  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4508-L4598  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4599-L4626  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4627-L4789  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4790-L4895  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L4896-L5197  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L5198-L5203  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0265  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0266-L0318  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0319-L0414  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0415-L0468  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0469-L0601  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0602-L0680  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0681-L0687  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0688-L0701  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0702-L0741  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0742-L0771  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0772-L0902  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0903-L0949  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0950-L0984  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L0985-L0988  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L0989-L1075  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1076-L1084  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1085-L1104  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1105-L1165  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1166-L1215  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1216-L1275  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1276-L1306  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1307-L1324  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1325-L1374  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1375-L1528  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1529-L2109  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2110-L2178  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2179-L2839  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2840-L3497  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3498-L4018  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4019-L4035  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4036-L4090  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4091-L4201  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4202-L4250  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4251-L4283  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4284-L4377  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4378-L4579  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4580-L4670  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4671-L4698  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4699-L4862  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L4863-L5025  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L5026-L5332  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L5333-L5338  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.28-PT3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.28-PT4 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT4 (PT1.5 — combat log improvements): the log speaks in
+     canonical entries. Every buff lands with its name, effect, duration
+     and source — tavern luck, the Dungeon Master's favor or curse, the
+     golden d20, the Knight's Shield Wall — every expiration announces
+     itself ("wears off"), and every drafted boon logs its effect and
+     stack count. Each entry carries a run-clock m:ss timestamp,
+     consecutive duplicates merge into one line with a ×N badge, and the
+     12-line cap is unchanged. Buff chips, boon chips and marked log
+     entries answer a click or a tap with the shared data-logtip tooltip
+     (desktop and mobile alike — the native title never fires on touch,
+     and the menu bar's own data-tip hover hints are untouched). Six
+     deterministic frozen-clock regressions (L1-L6) join the suite; it is
+     58 checks.
      v26.12.28-PT3 (PT1.3 — chest targeting and the passive framework):
      the plan's targeting priority is now one ladder every auto-attacker
      reads — living hostile enemies first, then hostile Mimics, then reward
@@ -376,6 +389,21 @@
   .aug-chip .aug-x{font-family:'JetBrains Mono',monospace;font-weight:700;color:#fbbf24;margin-left:3px;font-size:9px;}
   @media (max-height:640px){ .raid-card{padding:3px 6px 2px;} .raid-bars{gap:1px;} .rb{height:5px;} .raid-meta{margin-top:1px;} }
   .log-line{font-size:10px;line-height:1.35;opacity:.92;text-shadow:0 1px 2px #000;}
+  /* PT1.5: the run-clock timestamp and the ×N duplicate-merge badge on every
+     log line; entries that carry a description answer a tap (data-logtip) */
+  .log-ts{font-family:'JetBrains Mono',monospace;font-size:.82em;color:#c9a13b;opacity:.85;margin-right:5px;letter-spacing:.03em;}
+  .log-x{font-family:'JetBrains Mono',monospace;font-size:.85em;font-weight:700;color:#f0d68a;margin-left:4px;}
+  .log-line[data-logtip]{cursor:pointer;}
+  .log-line[data-logtip]:hover{filter:brightness(1.3);}
+  /* PT1.5: the shared tap/click tooltip — the native title never fires on
+     touch, so [data-logtip] elements (log entries, buff/boon chips) show this
+     fixed-position card instead; pointer-events none so the dismissing
+     click never lands on the tip itself */
+  .tap-tip{position:fixed;z-index:9999;max-width:250px;padding:6px 10px;border-radius:6px;font-size:11px;line-height:1.5;
+    font-family:'JetBrains Mono',monospace;color:#e7dabe;text-align:left;
+    background:linear-gradient(180deg,#241a0c,#171008);border:1px solid #c9a13b88;
+    box-shadow:0 4px 16px #000c, inset 0 1px 0 #d4a94218;pointer-events:none;}
+  .buff-chip[data-logtip],.aug-chip[data-logtip]{cursor:pointer;}   /* PT1.5: tappable descriptions */
   .aug-chip{font-size:9.5px;padding:2px 7px;border-radius:999px;border:1px solid;background:#1c150ecc;
     cursor:default;position:relative;}
   .aug-iron{border-color:#6b6156;color:#cfc7b8;}
@@ -961,7 +989,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT3
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT4
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -971,7 +999,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.28-PT3',
+  version: 'v26.12.28-PT4',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1787,9 +1815,10 @@ function triggerSpecial(id) {
   const noTarget = () => { m.mana += sp.mana; m.spCd = 0; UI.toast('No foes in sight.', 'info'); return; };
   m.mana -= sp.mana; m.spCd = abilityCd(id, m);   // PT2: 90s base, trimmed by level & cooldown boons
   if (id === 'king') {            // Shield Wall: the party takes half damage for 6s
-    r.buffs.push({ id:'wall', name:'Shield Wall', icon:gi('shield'), desc:'party takes −50% damage', foeDmg:0.5, until: now() + 6000 });
+    const wall = { id:'wall', name:'Shield Wall', icon:gi('shield'), desc:'party takes −50% damage', foeDmg:0.5, until: now() + 6000 };
+    r.buffs.push(wall);
     recalcRun();
-    logLine(`${gi('shield')} <b>SHIELD WALL!</b> The Knight plants his oath — the party takes half damage.`, 'text-sky-300');
+    logBuffApplied(wall, `the Knight's oath`);   /* PT1.5: the canonical applied entry (name, effect, duration, source) replaces the ad-hoc line */
     r.shake = 5;
   } else if (id === 'archer') {   // Arrow Rain: every foe on the field
     if (!front) return noTarget();
@@ -2614,12 +2643,14 @@ function clickGD20() {
   const r = Run;
   const b = weighted(GD20_BUFFS);
   r.gd20 = null;
-  if (b.heal) { healHero(9999); }
-  else {
+  if (b.heal) {
+    healHero(9999);
+    logLine(`${gi('heal')} <b>${b.name}</b> — ${b.desc}.`, 'text-emerald-300', `${b.name} — ${b.desc} · from the golden d20`);
+  } else {
     r.buffs.push({ id:b.id, name:b.name, icon:b.icon, desc:b.desc, ...b, until: now() + b.dur * 1000 });
     recalcRun();
+    logBuffApplied(b, 'the golden d20');   /* PT1.5: the canonical applied entry — name, effect, duration, source */
   }
-  logLine(`${gi('sparkle')} <b>${b.name}!</b> ${b.desc}${b.dur ? ` (${b.dur}s)` : ''}.`, 'text-amber-200');
   UI.toast(`${gi('sparkle')} ${b.name} — ${b.desc}`, 'pris');
   AudioSys.play('gold', 1.25);
   UI.hud();
@@ -2648,12 +2679,12 @@ function dmResolve(enc, which) {
   if (win) {
     if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '#fde68a', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));
-    if (w.buff) { Run.buffs.push({ id:w.buff, ...RUN_BUFFS[w.buff], until: now() + RUN_BUFFS[w.buff].dur * 1000 }); recalcRun(); }
+    if (w.buff) { const bd = RUN_BUFFS[w.buff]; const ob = { id:w.buff, ...bd, until: now() + bd.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's favor"); }
     Run.dmCooldownUntil = now() + 3000;
   } else {
     if (l.dmg) damageHero(Math.round(l.dmg * (1 + Run.floor * 0.2)));
     if (l.gold) Run.gold = Math.max(0, Run.gold + l.gold);
-    if (l.curse) { const cu = CURSES[l.curse]; Run.buffs.push({ id:l.curse, ...cu, until: now() + cu.dur * 1000 }); recalcRun(); }
+    if (l.curse) { const cu = CURSES[l.curse]; const ob = { id:l.curse, ...cu, until: now() + cu.dur * 1000 }; Run.buffs.push(ob); recalcRun(); logBuffApplied(ob, "the Dungeon Master's curse"); }
     Run.dmCooldownUntil = now() + 3000;
   }
   UI.hud();
@@ -2771,11 +2802,15 @@ function updateRun(dt) {
   } else {
     r.fieldClearT = 0;
   }
-  // buffs expiry
+  // buffs expiry — PT1.5: every expiry now speaks (the plan's expiration
+  // notification): name + effect, one canonical entry per fallen buff
   const t = now();
-  const had = r.buffs.length;
-  r.buffs = r.buffs.filter(b => b.until > t);
-  if (r.buffs.length !== had) { recalcRun(); UI.hud(); }
+  const expired = r.buffs.filter(b => b.until <= t);
+  if (expired.length) {
+    r.buffs = r.buffs.filter(b => b.until > t);
+    recalcRun(); UI.hud();
+    for (const b of expired) logBuffExpired(b);
+  }
   // camera shake decay
   if (r.shake > 0) r.shake = Math.max(0, r.shake - dt * 14);
   // floats & particles
@@ -3571,6 +3606,41 @@ function syncMenuBar() {
 }
 
 /* ═════════════════ UI & TOWN ═══════════════ */
+/* ═════════════════ PT1.5 SHARED TAP TOOLTIP ═════════════════
+   The plan requires tooltip interaction on desktop AND mobile — but the
+   native title attribute never fires on touch, so the buff/boon surfaces
+   no longer rely on it. One delegated listener serves every [data-logtip]
+   element (log entries, buff chips, boon chips — the attribute is
+   data-LOGTIP because the menu bar's own data-tip hover hints are a
+   different mechanism and must stay untouched): click or tap shows a
+   small fixed-position card with the canonical description; the next
+   click anywhere (or 5 s of quiet) dismisses it. Capture phase + a stop
+   so, e.g., tapping a boon chip inside the flyout never toggles the
+   pill closed underneath the reader's finger. */
+let _tapTip = null, _tapTipT = 0;
+function hideTapTip() { if (_tapTip) { _tapTip.remove(); _tapTip = null; } }
+function showTapTip(el) {
+  hideTapTip();
+  const tip = document.createElement('div');
+  tip.className = 'tap-tip';
+  tip.innerHTML = el.dataset.logtip;
+  document.body.appendChild(tip);
+  const r = el.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2;
+  x = Math.max(8, Math.min(window.innerWidth - tw - 8, x));
+  let y = r.top - th - 8;                     /* prefer above the element */
+  if (y < 8) y = Math.min(window.innerHeight - th - 8, r.bottom + 8);
+  tip.style.left = Math.round(x) + 'px'; tip.style.top = Math.round(y) + 'px';
+  _tapTip = tip;
+  clearTimeout(_tapTipT);
+  _tapTipT = setTimeout(hideTapTip, 5000);
+}
+document.addEventListener('click', e => {
+  const el = e.target && e.target.closest ? e.target.closest('[data-logtip]') : null;
+  if (el) { e.stopPropagation(); showTapTip(el); }
+  else hideTapTip();
+}, true);
+
 const UI = {
   modalOpen: false, _veil: null, retreatArmed: false, _lastTownTab: 'descend', _paused: false,
   pauseRun(on) { this._paused = !!on; },
@@ -3601,10 +3671,12 @@ const UI = {
     }
     // buffs row
     const br = document.getElementById('buff-row');
+    /* PT1.5: title → data-logtip — the shared tooltip answers a tap on mobile
+       too, and now names the buff (the chip itself may ellipsize) */
     br.innerHTML = r.buffs.map(b => {
       const left = Math.max(0, Math.ceil((b.until - now()) / 1000));
       const bad = CURSES[b.id];
-      return `<span class="buff-chip ${bad ? 'bad' : ''}" title="${b.desc || ''}">${b.icon || gi('sparkle')} ${b.name}${left ? ' ' + left + 's' : ''}</span>`;
+      return `<span class="buff-chip ${bad ? 'bad' : ''}" data-logtip="${b.name} — ${b.desc || ''}${left ? ` · ${left}s left` : ''}">${b.icon || gi('sparkle')} ${b.name}${left ? ' ' + left + 's' : ''}</span>`;
     }).join('');
     // aug chips — PT4: duplicates stack into one pill with ×N · PT5: pills live in the left sidebar
     const row = document.getElementById('boon-row');
@@ -3615,10 +3687,10 @@ const UI = {
     const chips = ids.map(id => {
       const a = augById(id);
       const n = augCounts[id];
-      return `<span class="aug-chip aug-${a.tier === 'pris' ? 'pris' : a.tier}" title="${a.desc}${n > 1 ? ` (×${n} stacked)` : ''}">${a.name}${n > 1 ? `<span class="aug-x">×${n}</span>` : ''}</span>`;
+      return `<span class="aug-chip aug-${a.tier === 'pris' ? 'pris' : a.tier}" data-logtip="${a.name} — ${a.desc}${n > 1 ? ` · stacks ×${n}` : ''}">${a.name}${n > 1 ? `<span class="aug-x">×${n}</span>` : ''}</span>`;   /* PT1.5: data-logtip — tappable on mobile */
     }).join('');
     row.innerHTML = ids.length
-      ? `<div id="boon-pill" title="Eldritch Boons — hover to read your drafted powers">${gi('sparkle')} ELDRITCH BOONS <span class="bp-count">×${r.augments.length}</span>
+      ? `<div id="boon-pill" title="Eldritch Boons — open to read your drafted powers">${gi('sparkle')} ELDRITCH BOONS <span class="bp-count">×${r.augments.length}</span>
            <div id="boon-flyout"><div class="bp-title">ELDRITCH BOONS</div>${chips}</div></div>`
       : '';
     const pill = document.getElementById('boon-pill');
@@ -4002,7 +4074,7 @@ const UI = {
       if (a.id === 'multiclass') { r.stats.STR += 2; r.stats.DEX += 2; r.stats.CON += 2; r.stats.CHA += 2; }
       if (a.id === 'titan') r.stats.STR += 4;
       recalcRun();
-      logLine(`${gi('sparkle')} Boon taken: <b>${a.name}</b>.`, 'text-fuchsia-300');
+      logBoon(a, r.augments.filter(x => x === a.id).length);   /* PT1.5: canonical boon entry — name, effect, stack count */
       AudioSys.play('upgrade');
       this.closeModal(); this.hud();
       Coach.advance(3);
@@ -4777,6 +4849,7 @@ const UI = {
           <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
           <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff. Those are your <b>active</b> abilities — you press the button. <b>Passives</b> (like the Cleric's oath — she raises the fallen at each floor, then heals again only at full mana) trigger on their own when their condition is met.</li>
           <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
+          <li>The <b>combat log</b> (bottom-left, with the run clock) narrates the delve: every <b>buff</b> lands with its <b>effect, duration and source</b> and calls out when it <b>wears off</b>; every <b>boon</b> is logged with its <b>effect and stack count</b>. <b>Tap any buff chip or marked log line</b> — desktop or phone — to read exactly what it does.</li>
           <li>A <b>golden d20</b> sometimes drifts by. Click it. Trust me.</li>
           <li><b>The raid fails only if the Hero dies with no living Cleric</b> — Renown and part of your gold persist in the Guild Tavern forever.</li>
         </ol>
@@ -4855,15 +4928,72 @@ function marketTick(dt) {
 }
 
 /* ── combat log ─────────────────────────────────────────────────── */
-function logLine(html, cls) {
+/* PT1.5: the log speaks in canonical entries. Every buff and boon event
+   flows through logBuffApplied / logBuffExpired / logBoon, so name,
+   effect, duration and source read identically no matter which surface
+   granted the effect. logLine itself gained three things: a run-clock
+   timestamp (readable ordering — m:ss since the delve began), a
+   consecutive-duplicate merge (the same entry twice in a row becomes one
+   line with a ×N badge — no spam), and a data-tip hook so every entry
+   answers a tap with its full description (the shared tooltip engine
+   lives in [SEC-03.5]; the native title attribute never fires on touch).
+   The hook attribute is data-LOGTIP — data-tip already belongs to the
+   menu bar's hover hints and must not be hijacked. */
+function logStamp() {
+  if (!Run || !Run.startedAt) return '';
+  const s = Math.max(0, Math.round((now() - Run.startedAt) / 1000));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+function logLine(html, cls, tip) {
   const box = document.getElementById('log-lines');
   if (!box) return;
+  const stamp = logStamp();
+  const key = (cls || '') + '|' + html.replace(/<[^>]*>/g, '');
+  const last = box.lastElementChild;
+  if (last && last.dataset.k === key) {   /* PT1.5: consecutive duplicate — merge, count, refresh the stamp */
+    const n = (parseInt(last.dataset.n, 10) || 1) + 1;
+    last.dataset.n = String(n);
+    const x = last.querySelector('.log-x');
+    if (x) { x.textContent = '×' + n; x.style.display = 'inline'; }
+    const ts = last.querySelector('.log-ts');
+    if (ts && stamp) ts.textContent = stamp;
+    return;
+  }
   const d = document.createElement('div');
   d.className = 'log-line ' + (cls || 'text-stone-300');
-  d.innerHTML = html;
+  if (tip) d.dataset.logtip = tip;
+  d.dataset.k = key; d.dataset.n = '1';
+  d.innerHTML = (stamp ? `<span class="log-ts">${stamp}</span>` : '') + html + '<span class="log-x"></span>';
   box.appendChild(d);
   while (box.children.length > 12) box.firstChild.remove();   /* PT3.1: the log tray is tall now — keep a longer fading history */
   [...box.children].forEach((c, i) => c.style.opacity = 0.45 + 0.55 * (i / Math.max(1, box.children.length - 1)));
+}
+/* PT1.5: the canonical applied entry — name, effect, duration, source
+   (the plan's required fields, one helper for every granting surface). */
+function logBuffApplied(b, source) {
+  if (!b) return;
+  const dur = b.dur != null ? b.dur : (b.until ? Math.max(0, Math.round((b.until - now()) / 1000)) : null);
+  const bad = typeof CURSES !== 'undefined' && !!CURSES[b.id];
+  const src = source ? ` · ${source}` : '';
+  logLine(`${b.icon || gi('sparkle')} <b>${b.name}</b> — ${b.desc}${dur ? ` (${dur}s)` : ''}${src}.`,
+          bad ? 'text-red-300' : 'text-emerald-300',
+          `${b.name} — ${b.desc}${dur ? ` · lasts ${dur}s` : ''}${source ? ` · from ${source}` : ''}`);
+}
+/* PT1.5: the canonical expiry entry — the plan's "expiration notification". */
+function logBuffExpired(b) {
+  if (!b) return;
+  logLine(`${b.icon || gi('sparkle')} <b>${b.name}</b> wears off (${b.desc}).`,
+          'text-stone-400',
+          `${b.name} — ${b.desc} · expired`);
+}
+/* PT1.5: the canonical boon entry — name, effect, stack count. */
+function logBoon(a, n) {
+  if (!a) return;
+  const desc = String(a.desc).replace(/\.\s*$/, '');   /* boon descs end in a period — one period, not two */
+  const stacks = (n || 1) > 1 ? ` · stacks ×${n}` : '';
+  logLine(`${gi('sparkle')} <b>Boon taken: ${a.name}</b> — ${desc}${stacks}.`,
+          'text-fuchsia-300',
+          `${a.name} (${a.tier}) — ${desc}${(n || 1) > 1 ? ` · stacked ×${n}` : ''}`);
 }
 
 /* ── tutorial coach ─────────────────────────────────────────────── */
@@ -4911,14 +5041,19 @@ function startRun(snapshot) {
                             UI._snapshot after this new run ends */
   if (!snapshot) {
     /* R4 (F1): resolve pending tavern buffs from the live definitions —
-       the save carries ids only; old-format objects are matched on id */
+       the save carries ids only; old-format objects are matched on id.
+       PT1.5: each granted buff is announced in the log with the canonical
+       entry (name, effect, duration, source) AFTER the descend line, so
+       the run's story reads in order. */
+    const granted = [];
     for (const b of Meta.nextRunBuffs) {
       const def = TOWN_BUFFS[typeof b === 'string' ? b : b.id] || (typeof b === 'object' && b ? b : null);
-      if (def) Run.buffs.push({ ...def, until: now() + def.dur * 1000 });
+      if (def) { Run.buffs.push({ ...def, until: now() + def.dur * 1000 }); granted.push(def); }
     }
     Meta.nextRunBuffs = [];
     recalcRun();
     logLine(`${gi('swords')} <b>You descend into Floor 1.</b> Click the foes — roll the d20!`, 'text-sky-300');
+    for (const def of granted) logBuffApplied(def, 'the Guild Tavern');
   } else {
     logLine(`${gi('swords')} <b>The delve resumes at Floor ${Run.floor}.</b>`, 'text-sky-300');
   }

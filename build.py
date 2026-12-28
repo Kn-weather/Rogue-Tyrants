@@ -869,7 +869,7 @@ REPO_TREE = [
     # tests/ — the gate, the harnesses, the build history
     ('tests/', 'dir', 'the release gate, the harnesses, the build history'),
     ('tests/release_check.py', 'file', 'the release gate — 9 checks, never publishes'),
-    ('tests/pt3_harness.py', 'file', 'the 52-check regression suite (current release)'),
+    ('tests/pt3_harness.py', 'file', 'the 58-check regression suite (current release)'),
     ('tests/phase4_polish_harness.py', 'file', 'the polish harness — S0-S6 checks'),
     ('tests/pt1_harness.py', 'file', 'historical 12-check suite (pinned v26.12.26-PT1)'),
     ('tests/pt2_harness.py', 'file', 'historical 21-check suite (pinned v26.12.26-PT2)'),
@@ -920,6 +920,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.28-PT0.html', 'file', 'the v26.12.28-PT0 build, backed up (PT1)'),
     ('tools/Backups/index_v26.12.28-PT1.html', 'file', 'the v26.12.28-PT1 build, backed up (PT1.2)'),
     ('tools/Backups/index_v26.12.28-PT2.html', 'file', 'the v26.12.28-PT2 build, backed up (PT1.3)'),
+    ('tools/Backups/index_v26.12.28-PT3.html', 'file', 'the v26.12.28-PT3 build, backed up (PT1.5)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -972,8 +973,10 @@ REPO_TREE = [
     ('tools/Docs/v26.12.28-PT1_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
     ('tools/Docs/v26.12.28-PT2_PATCH_NOTES.md', 'file', 'v26.12.28-PT2 patch notes'),
     ('tools/Docs/v26.12.28-PT2_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
-    ('tools/Docs/v26.12.28-PT3_PATCH_NOTES.md', 'file', 'v26.12.28-PT3 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT3_PATCH_NOTES.md', 'file', 'v26.12.28-PT3 patch notes'),
     ('tools/Docs/v26.12.28-PT3_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
+    ('tools/Docs/v26.12.28-PT4_PATCH_NOTES.md', 'file', 'v26.12.28-PT4 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT4_Planning_Entry_Drafts.txt', 'file', 'paste-ready Update_Planning.doc entries'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -1016,6 +1019,8 @@ REPO_TREE = [
     ('version/v26.12.28-PT2/index.html', 'file', 'the v26.12.28-PT2 release, archived'),
     ('version/v26.12.28-PT3/', 'dir', 'the v26.12.28-PT3 archive'),
     ('version/v26.12.28-PT3/index.html', 'file', 'the v26.12.28-PT3 release, archived'),
+    ('version/v26.12.28-PT4/', 'dir', 'the v26.12.28-PT4 archive'),
+    ('version/v26.12.28-PT4/index.html', 'file', 'the v26.12.28-PT4 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
