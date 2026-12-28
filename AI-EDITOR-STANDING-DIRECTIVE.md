@@ -75,7 +75,7 @@ thrown away by the next build.
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python tests/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings, the full
-   70-check regression suite).
+   76-check regression suite).
 
 ## What lives where
 
@@ -85,7 +85,7 @@ thrown away by the next build.
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
-| `settings/balance.yaml` | Shared numbers (R4, grown since) — 42 settings across 14 groups: cooldowns, charge attack, shop, hero, crit, combat, pets, golden d20, attributes (PT1.6), chests, offline, renown, market, ventures |
+| `settings/balance.yaml` | Shared numbers (R4, grown since) — 48 settings across 16 groups: cooldowns, charge attack, shop, hero, crit, combat, pets, golden d20, attributes (PT1.6), chests, mana (PT1.7), elites (PT1.8), offline, renown, market, ventures |
 | `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |

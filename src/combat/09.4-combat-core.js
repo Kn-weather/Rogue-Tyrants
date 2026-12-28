@@ -97,7 +97,8 @@ function killEnemy(e) {
   }
   AudioSys.play('die_' + e.type);
   const f = FOES[e.type];
-  const total = Math.max(1, Math.round((f.gold + 2 * (r.floor - 1)) * r.calc.goldMult + (r.shop.bounty || 0) * f.tier));
+  /* PT1.8: the elite champion pays through the declared gold multiplier */
+  const total = Math.max(1, Math.round((f.gold + 2 * (r.floor - 1)) * r.calc.goldMult * (e.elite ? {{balance.elites.gold_mult}} : 1) + (r.shop.bounty || 0) * f.tier));
   spawnCoinsBurst(total, e.x, e.y - 14, false);
   r.phaseKills++;
   if (r.phaseKills >= r.phaseTarget && r.phase < 10 && !r.phaseTransition) nextPhase();
@@ -429,7 +430,7 @@ function updateEnemies(dt) {
         if (e.summonT <= 0) {
           e.summonT = 8;
           for (let i = 0; i < 2; i++) { spawnEnemy('bat'); Run.enemies[Run.enemies.length - 1].x = e.x + 30 + i * 20; }
-          logLine(`${gi('eye')} The Tyrant shrieks — abyssal creeps pour from the dark!`, 'text-red-300');
+          logLine(`${gi('eye')} The Tyrant shrieks — ${foeNameOf('bat')}s pour from the dark!`, 'text-red-300');
           r.phaseTarget += 0; // bats don't gate the phase; they die eventually or you leave
         }
       }
@@ -438,8 +439,9 @@ function updateEnemies(dt) {
       }
       if (e.tele >= rate) {
         e.tele = 0; e.lungeT = 0.18;
-        const dmg = e.type === 'boss' ? 14 + 3 * r.floor : (f ? f.dmg(r.floor) : 4);
-        damageMember(e.targetM, dmg);   // PT4: the foe fights whoever holds this slot
+        /* PT1.8: the elite champion hits harder through the declared multiplier */
+        const dmg = e.type === 'boss' ? 14 + 3 * r.floor : (f ? f.dmg(r.floor) * (e.elite ? {{balance.elites.dmg_mult}} : 1) : 4);
+        damageMember(e.targetM, Math.max(1, Math.round(dmg)));   // PT4: the foe fights whoever holds this slot
       }
       }
     }
@@ -616,7 +618,7 @@ function updateRun(dt) {
     if (q.delay <= 0) {
       if (q.type === 'chest') spawnChest();
       else if (q.type === 'boss') spawnBoss();
-      else spawnEnemy(q.type);
+      else spawnEnemy(q.type, q.elite);   /* PT1.8: the elite flag rides the wave entry */
       q.delay = Infinity;
     }
   }

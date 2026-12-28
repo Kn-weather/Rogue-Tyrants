@@ -28,7 +28,19 @@ function beginPhase() {
       // wave as a full hostile (it counts toward phaseTarget below), while the
       // plain chest stays a reward object that never gates the phase.
       if (RI(1, 26) === 1 && i === 0) comp.push({ type: (rnd() < {{balance.chests.mimic_share}}) ? 'mimic' : 'chest' });
-      else comp.push({ type: pick(pool) });
+      else {
+        const t = pick(pool);
+        /* PT1.8: the elite roll — the first true foe of a wave may rise as
+           the biome's champion. Gated like the pools are: phase 2 on (a
+           floor's opening wave is always clean) AND floor 5 up — the early
+           floors soften the roster on purpose (mushrooms ≥ 2, orcs ≥ 3), and
+           a champion is orc-chassised, so it waits until the wave itself
+           grows (floor 5). Elites ride the orc chassis through the declared
+           multipliers (balance.elites.*) and count toward phaseTarget. */
+        if (i === 0 && r.phase >= 2 && r.floor >= 5 && rnd() < {{balance.elites.spawn_chance}})
+          comp.push({ type: t, elite: true });
+        else comp.push({ type: t });
+      }
     }
   }
   r.phaseTarget = comp.filter(c => c.type !== 'chest').length || 1;
@@ -36,23 +48,35 @@ function beginPhase() {
   logLine(isBoss ? `${gi('skull')} <b>Floor ${r.floor} Tyrant approaches…</b>` : `Wave of foes shuffles in…`, 'text-red-300');
 }
 
-function spawnEnemy(type) {
-  const f = FOES[type], r = Run;
-  const hp = f.hp(r.floor, r.phase - 1);
+function spawnEnemy(type, elite) {
+  const r = Run;
+  /* PT1.8: elites ride the orc chassis (the standard top tier) through the
+     declared multipliers; their art is the biome's champion model. */
+  const chassis = elite ? 'orc' : type;
+  const cf = FOES[chassis];
+  const bi = Bg.biomeOf(r.floor);
+  const bmap = (BIOME_FOES[bi] && BIOME_FOES[bi].sprites) || {};
+  const hp = Math.round(cf.hp(r.floor, r.phase - 1) * (elite ? {{balance.elites.hp_mult}} : 1));
   r.enemies.push({
-    type, x: WORLD.spawnX, y: WORLD.enemyY, hp, max: hp,
+    type: chassis, x: WORLD.spawnX, y: WORLD.enemyY, hp, max: hp,
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,
-    fly: type === 'bat', wob: R(0, 6.28),
+    fly: type === 'bat' && !elite, wob: R(0, 6.28),
+    sprite: elite ? ((BIOME_ELITES[bi] || {}).art || 'orc') : (bmap[type] || type),
+    elite: !!elite,
   });
   /* PT1.3: the Mimic announces itself — a chest that walks is the tell. */
   if (type === 'mimic')
     logLine(`${gi('present')} Something lurches in with the wave — a <b>chest with teeth</b>…`, 'text-orange-300');
+  /* PT1.8: the champion announces itself — gold-trim bar, fx-colored aura. */
+  if (elite)
+    logLine(`${gi('crown')} An elite prowls this wave — <b>${eliteNameOf(r.floor)}</b>!`, 'text-amber-200');
 }
 
 function spawnBoss() {
   const r = Run;
   const zone = r.floor % 20 === 0;            // PT4: zone-final boss — bigger, meaner, double gold
   const major = r.floor % 20 === 10;          // PT5: mid-zone Major Boss — a distinct menace
+  const bb = BIOME_BOSSES[Bg.biomeOf(r.floor)] || {};
   const hp = Math.round((130 + 55 * (r.floor - 1)) * (1 + 0.12 * (r.floor - 1)) * (zone ? 1.75 : (major ? 1.4 : 1)));
   r.enemies.push({
     type:'boss', x: WORLD.spawnX, y: WORLD.bossY, hp, max: hp,
@@ -60,6 +84,9 @@ function spawnBoss() {
     summonT: major ? 6 : 8, enraged: false,
     scale: zone ? 1.75 : (major ? 1.35 : 1.0),   /* PT3: boss art is embedded at final size */
     zone, major, bname: bossNameOf(r.floor),
+    /* PT1.8: dedicated per-biome models — the milestone identity tints are
+       gone; everyday Tyrants wear the biome's zone model at scale 1.0. */
+    sprite: major ? (bb.majorArt || 'boss') : (bb.zoneArt || 'boss'),
   });
 }
 

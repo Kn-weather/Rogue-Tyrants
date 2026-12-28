@@ -14,23 +14,61 @@ const FOES = {
   mimic:    { name:'Mimic',           hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 5 + f,     spd:24, atk:2.0, gold:2, tier:2 },
 };
 /* PT5: biome-specific foe mixes — each depth band fields its own roster and
-   flavor-names the shared foe bodies, and every biome has its OWN boss pair. */
+   flavor-names the shared foe bodies, and every biome has its OWN boss pair.
+   PT1.8: the mix is now a full VISUAL roster too — `sprites` maps each chassis
+   to that biome's dedicated model (the tools/Character art library; chassis
+   stats, pools and floor gates are untouched — the plan's "preserve existing
+   combat statistics"). The Sunless Gate keeps the original 3D bodies (no
+   `sprites` map = the chassis keys), so the depths change face from floor 21. */
 const BIOME_FOES = [
   { pool:['skeleton','bat','skeleton','orc','mushroom'], names:{} },
-  { pool:['mushroom','mushroom','skeleton','bat'],       names:{ mushroom:'Sporeback Brute', skeleton:'Rotshambler', bat:'Sporebat' } },
-  { pool:['bat','skeleton','orc','bat'],                 names:{ bat:'Frost Bat', skeleton:'Rime Phantom', orc:'Jotunn Brute' } },
-  { pool:['orc','mushroom','bat','orc'],                 names:{ orc:'Forgeborn Brute', mushroom:'Cinder Warbeast', bat:'Ember Wisp' } },
-  { pool:['skeleton','bat','orc','skeleton'],            names:{ skeleton:'Void Echo', bat:'Null Wisp', orc:'Rift Warbrute' } },
-  { pool:['skeleton','skeleton','orc','mushroom'],       names:{ skeleton:'Bone Courtier', orc:'Abyss Warden', mushroom:'Deep Warbeast' } },
+  { pool:['mushroom','mushroom','skeleton','bat'],
+    names:{ mushroom:'Sporeback Brute', skeleton:'Rotshambler', bat:'Sporebat' },
+    sprites:{ mushroom:'myc', skeleton:'cadaver', bat:'sporebat' } },
+  { pool:['bat','skeleton','orc','bat'],
+    names:{ bat:'Rime Watcher', skeleton:'Rime Phantom', orc:'Jotunn Brute' },
+    sprites:{ bat:'rimeye', skeleton:'frosts', orc:'icegolem' } },
+  { pool:['orc','mushroom','bat','orc'],
+    names:{ orc:'Forgeborn Brute', mushroom:'Cinder Imp', bat:'Ember Wisp' },
+    sprites:{ orc:'balor', mushroom:'cimp', bat:'felem' } },
+  { pool:['skeleton','bat','orc','skeleton'],
+    names:{ skeleton:'Void Echo', bat:'Null Wisp', orc:'Rift Warbrute' },
+    sprites:{ skeleton:'wskull', bat:'nwisp', orc:'dspawn' } },
+  { pool:['skeleton','skeleton','orc','mushroom'],
+    names:{ skeleton:'Bone Courtier', orc:'Abyss Warden', mushroom:'Deep Warbeast' },
+    sprites:{ skeleton:'dbones', orc:'stroll', mushroom:'thound' } },
 ];
+/* PT1.8: every biome's milestone bosses are DEDICATED models (the plan's
+   "do not substitute generic recolored bosses" — the old sepia/hue identity
+   tints are gone). `majorArt` rides the mid-biome milestone (floor %20 == 10,
+   scale 1.35), `zoneArt` the biome finale (floor %20 == 0, scale 1.75) AND the
+   biome's everyday floor Tyrants (scale 1.0) — the zone model is the apex of
+   the tyrant you fight all biome long. The Sunless Gate's zone boss keeps the
+   Minotaur Chieftain art (`boss`), now dedicated to that biome. */
 const BIOME_BOSSES = [
-  { major:'The Gate Warden',   zone:'Tyrant of the Sunless Gate' },
-  { major:'The Spore Monarch', zone:'Fungal Colossus' },
-  { major:'The Rimeward',      zone:'Hoarfrost Tyrant' },
-  { major:'The Kiln Marshal',  zone:'Forge Tyrant' },
-  { major:'The Null Herald',   zone:'Void Tyrant' },
-  { major:'The First Tyrant',  zone:'Abyssal Sovereign' },
+  { major:'The Gate Warden',   zone:'Tyrant of the Sunless Gate', majorArt:'bmaj1', zoneArt:'boss' },
+  { major:'The Spore Monarch', zone:'Fungal Colossus',            majorArt:'bmaj2', zoneArt:'bzone2' },
+  { major:'The Rimeward',      zone:'Hoarfrost Tyrant',           majorArt:'bmaj3', zoneArt:'bzone3' },
+  { major:'The Kiln Marshal',  zone:'Forge Tyrant',               majorArt:'bmaj4', zoneArt:'bzone4' },
+  { major:'The Null Herald',   zone:'Void Tyrant',                majorArt:'bmaj5', zoneArt:'bzone5' },
+  { major:'The First Tyrant',  zone:'Abyssal Sovereign',          majorArt:'bmaj6', zoneArt:'bzone6' },
 ];
+/* PT1.8: the elite champions — one rare model per biome (the plan's "elite
+   variants"), spawned from the wave's first foe slot (balance.elites.*).
+   Elites ride the orc chassis (the standard top tier) through the declared
+   multipliers; they count toward the phase and die like any hostile. */
+const BIOME_ELITES = [
+  { name:'Nightstalker',       art:'vamp' },
+  { name:'Shrieker Matriarch', art:'shriek' },
+  { name:'Hoarfrost Cyclops',  art:'cyclops' },
+  { name:'Kiln Pyromancer',    art:'pyro' },
+  { name:'Null Watcher',       art:'owatcher' },
+  { name:'Abyssal Ettin',      art:'ettin' },
+];
+function eliteNameOf(floor) {
+  const bi = Math.min(Math.floor((floor - 1) / 20), BIOME_ELITES.length - 1);
+  return (BIOME_ELITES[Math.max(0, bi)] || {}).name || 'Elite';
+}
 function foeNameOf(type) {
   const bi = (typeof Bg !== 'undefined' && Bg.idx >= 0) ? Bg.idx : 0;
   const bf = BIOME_FOES[Math.min(bi, BIOME_FOES.length - 1)] || {};

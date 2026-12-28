@@ -31,6 +31,29 @@ for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('boss_idle_' + i);
 for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('boss_walk_' + i);
 for (let i = 1; i <= 3;  i++) SPRITE_KEYS.push('boss_hurt_' + i);
 for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('boss_death_' + i);
+/* PT1.8 — the per-biome foe sets (16px pixel rosters: idle 4 / hurt 3 / death 4),
+   the full-strip sets (idle 6 / walk 6 / hurt 3 / death 6) and the eleven new
+   dedicated boss models (idle 4 / walk 6 / hurt 3 / death 6, the boss shape). */
+for (const p of ['myc','cadaver','sporebat','rimeye','icegolem','balor','cimp','felem',
+                 'wskull','nwisp','dspawn','stroll','thound',
+                 'shriek','cyclops','pyro','owatcher','ettin']) {
+  for (let i = 1; i <= 4; i++) SPRITE_KEYS.push(p + '_idle_' + i);
+  for (let i = 1; i <= 3; i++) SPRITE_KEYS.push(p + '_hurt_' + i);
+  for (let i = 1; i <= 4; i++) SPRITE_KEYS.push(p + '_death_' + i);
+}
+for (const p of ['frosts','dbones','vamp']) {
+  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_idle_' + i);
+  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_walk_' + i);
+  for (let i = 1; i <= 3; i++) SPRITE_KEYS.push(p + '_hurt_' + i);
+  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_death_' + i);
+}
+for (const p of ['bmaj1','bmaj2','bmaj3','bmaj4','bmaj5','bmaj6',
+                 'bzone2','bzone3','bzone4','bzone5','bzone6']) {
+  for (let i = 1; i <= 4; i++) SPRITE_KEYS.push(p + '_idle_' + i);
+  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_walk_' + i);
+  for (let i = 1; i <= 3; i++) SPRITE_KEYS.push(p + '_hurt_' + i);
+  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_death_' + i);
+}
 for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('archer_idle_' + i);
 for (let i = 1; i <= 10; i++) SPRITE_KEYS.push('archer_attack_' + i);
 for (let i = 1; i <= 12; i++) SPRITE_KEYS.push('king_idle_' + i);
@@ -104,6 +127,32 @@ const ANIMS = {
   flame:         ['flame', 6, 11],
   candle:        ['candle', 6, 8],
 };
+/* PT1.8 — the biome rosters, the elite champions and the dedicated boss
+   models, built in place (same shapes as the families above):
+     pixel rosters .... idle 4 / hurt 3 / death 4   (walk falls back to idle,
+                        exactly like the skeleton/bat chassis always has)
+     full-strip sets .. idle 6 / walk 6 / hurt 3 / death 6 (real frames)
+     boss models ...... idle 4 / walk 6 / hurt 3 / death 6 (the boss shape) */
+for (const p of ['myc','cadaver','sporebat','rimeye','icegolem','balor','cimp','felem',
+                 'wskull','nwisp','dspawn','stroll','thound',
+                 'shriek','cyclops','pyro','owatcher','ettin']) {
+  ANIMS[p + '_idle'] = [p + '_idle', 4, 6];
+  ANIMS[p + '_hurt'] = [p + '_hurt', 3, 12];
+  ANIMS[p + '_death'] = [p + '_death', 4, 7];
+}
+for (const p of ['frosts','dbones','vamp']) {
+  ANIMS[p + '_idle'] = [p + '_idle', 6, 6];
+  ANIMS[p + '_walk'] = [p + '_walk', 6, 10];
+  ANIMS[p + '_hurt'] = [p + '_hurt', 3, 12];
+  ANIMS[p + '_death'] = [p + '_death', 6, 7];
+}
+for (const p of ['bmaj1','bmaj2','bmaj3','bmaj4','bmaj5','bmaj6',
+                 'bzone2','bzone3','bzone4','bzone5','bzone6']) {
+  ANIMS[p + '_idle'] = [p + '_idle', 4, 6];
+  ANIMS[p + '_walk'] = [p + '_walk', 6, 10];
+  ANIMS[p + '_hurt'] = [p + '_hurt', 3, 10];
+  ANIMS[p + '_death'] = [p + '_death', 6, 6];
+}
 function frameOf(animName, t) {
   const a = ANIMS[animName];
   const frameCount = a[1], fps = a[2], off = a[3] || 1;
@@ -356,11 +405,15 @@ function drawCoin(c) {
 }
 function drawEnemy(e) {
   const dying = e.dead;
+  /* PT1.8: the biome's dedicated model — `sprite` overrides the chassis
+     prefix (per-biome foes, elite champions, dedicated boss models); the
+     chassis keys remain the fallback (the Sunless Gate's original bodies). */
+  const sk = e.sprite || e.type;
   /* PT1.3: the Mimic wears the chest's own art — idle/hurt/destroyed — a
      blood-tinted chest that walks; no new asset needed by design. */
   const img = (e.type === 'mimic')
     ? (dying ? SPR.chest_destroyed : (e.hurtT > 0 ? SPR.chest_hurt : SPR.chest_idle))
-    : (frameOf(e.type + (dying ? '_death' : (e.hurtT > 0 ? '_hurt' : ((e.state === 'walk' && ANIMS[e.type + '_walk']) ? '_walk' : '_idle'))), dying ? e.deathT : e.animT) || SPR[e.type + '_idle_1']);
+    : (frameOf(sk + (dying ? '_death' : (e.hurtT > 0 ? '_hurt' : ((e.state === 'walk' && ANIMS[sk + '_walk']) ? '_walk' : '_idle'))), dying ? e.deathT : e.animT) || SPR[sk + '_idle_1']);
   if (!img) return;
   const scale = e.scale || 1;
   const w = img.width * scale, h = img.height * scale;
@@ -371,9 +424,11 @@ function drawEnemy(e) {
   if (dying) { ctx.globalAlpha = clamp(1 - e.deathT / 0.85, 0, 1); }
   if (e.hurtT > 0) ctx.filter = 'brightness(2.6) saturate(0.3)';
   else if (e.type === 'mimic') ctx.filter = 'sepia(0.42) hue-rotate(-28deg) saturate(1.5) brightness(1.06)';   /* PT1.3: a chest gone wrong — the blood-tint tell */
-  else if (e.type === 'boss' && e.zone) ctx.filter = 'sepia(0.55) hue-rotate(-38deg) saturate(1.6) brightness(1.12)';   /* PT5: the Zone Boss burns gold-crimson */
-  else if (e.type === 'boss' && e.major) ctx.filter = 'sepia(0.3) hue-rotate(160deg) saturate(1.45) brightness(1.05)';  /* PT5: the Major Boss glints cold-iron */
-  if (e.type === 'boss' && e.enraged) { ctx.filter = 'brightness(1.35) sepia(0.4) hue-rotate(-40deg)'; }
+  /* PT1.8: the milestone bosses wear DEDICATED per-biome models — the PT5
+     identity tints (gold-crimson Zone, cold-iron Major) are retired with the
+     recoloring they stood in for. Only the enrage flash remains: a state
+     cue, not an identity. */
+  if (e.type === 'boss' && e.enraged) ctx.filter = 'brightness(1.3)';
   if (e.type === 'mimic' && !dying) {   /* PT1.3: the lumbering rock of a thing that should not move */
     ctx.translate(e.x, e.y); ctx.rotate(Math.sin(e.animT * 7) * 0.09); ctx.translate(-e.x, -e.y);
   }
@@ -381,6 +436,15 @@ function drawEnemy(e) {
   if (e.fly && !dying) {
     ctx.save(); ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
     ctx.beginPath(); ctx.ellipse(e.x, WORLD.enemyY + 2, 16, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  }
+  /* PT1.8: the elite champion's aura — the biome's own fx color pooling at
+     its feet (the per-biome effects palette), breathing with a slow pulse. */
+  if (e.elite && !dying) {
+    ctx.save();
+    ctx.globalAlpha = 0.28 + 0.14 * Math.abs(Math.sin(bgT * 3));
+    ctx.fillStyle = Bg.cur().fxColor || '{{theme.colors.gold}}';
+    ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, Math.max(18, Math.round(w * 0.55)), 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
   }
   /* every foe is embedded in its native west-facing rotation (the 3D-style
      packs ship 8 directions), so no runtime mirroring is needed anymore */
@@ -401,7 +465,8 @@ function drawEnemy(e) {
     const bw = Math.round(56 * scale), bh = 5;
     const bx = e.x - bw / 2, by = y - 13;
     // dark plate + frame so the bar reads against torch glow
-    ctx.fillStyle = '{{theme.colors.black@b0}}'; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+    // PT1.8: the elite champion's bar wears the gold trim
+    ctx.fillStyle = e.elite ? '{{theme.colors.gold@cc}}' : '{{theme.colors.black@b0}}'; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
     ctx.fillStyle = '{{theme.colors.slate}}'; ctx.fillRect(bx, by, bw, bh);
     const pctv = clamp(e.hp / e.max, 0, 1);
     if (pctv > 0) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT6) — Chromium
+"""Regression harness for the current release (v26.12.28-PT7) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -129,6 +129,24 @@ regression test).
       collapse
   E6  (PT1.7) the hero's crit-proc economy — at a realistic 20% crit rate
       with both crit boons drafted, ~all crits proc over a 120-s window
+  V1  (PT1.8) the per-biome rosters — every biome dispatches its own foe
+      models over the untouched chassis (the Gate keeps the 3D bodies), and
+      all 32 new sprite sets load as real images
+  V2  (PT1.8) the elite contract — orc chassis x the declared multipliers
+      (HP 2.0 / dmg 1.25 / gold 4.0 from balance.elites.*), the champion art,
+      gold-trim bar, never flies, announces in the log, pays exactly x4
+  V3  (PT1.8) the dedicated boss models — all six biomes x (everyday Tyrant
+      at 1.0 = the zone model, Major 1.35, Zone 1.75), the zone/major flags
+      still ride the milestones
+  V4  (PT1.8) the identity tints are retired — no PT5 sepia/hue milestone
+      recoloring in the build (dedicated models replaced it), the enrage
+      flash stays, drawEnemy dispatches on the per-biome sprite key
+  V5  (PT1.8) the elite roll gate — phase 1 and the early floors (to 4)
+      open clean, a forced low roll at floor 25 fields the champion as the
+      wave's first foe (counting toward phaseTarget), a high roll fields none
+  V6  (PT1.8) the new fields are transient — serializeRun never persists
+      sprite/elite (the save stays PT6-shaped), and a fresh floor-25 wave
+      re-derives its biome sprites from the floor alone
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -185,7 +203,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT6' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT7' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -2437,6 +2455,207 @@ with sync_playwright() as p:
     record('E6 the hero\'s crit-proc economy: at a realistic 20% crit rate with both crit boons drafted, ~all crits proc (fireball splash or vampiric heal) over a 120-second window — was ~37% delivered at 6/s regen',
            e6_ok, f"crits={e6['crits']} fb={e6['fb']} vamp={e6['vamp']} delivered={e6['delivered']} manaAvg={e6['manaAvg']}/{e6['manaMax']} errors={errsE6[:3]}")
     pageE6.close()
+
+    # ══ PT1.8 — the biome rosters, elites and dedicated bosses (V1-V6) ══
+    # All through the real code paths: real spawnEnemy/beginPhase/spawnBoss,
+    # the frozen clock, and the live sprite table. The chassis stats, pools
+    # and floor gates are untouched — every check below proves the VISUAL
+    # layer rides them without changing them.
+
+    # ── V1 the per-biome standard-foe rosters ──────────────────────────
+    pageV1, errsV1 = fresh_page(ctx)
+    v1 = pageV1.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const floors = [5, 25, 45, 65, 85, 105];
+        const out = [];
+        for (const fl of floors) {
+            Run.floor = fl; Bg.enter(fl, true); Run.phase = 3;
+            const bi = Bg.biomeOf(fl);
+            const bf = BIOME_FOES[bi];
+            for (const t of Object.keys((bf && bf.sprites) || { skeleton: null, bat: null, orc: null, mushroom: null })) {
+                Run.enemies = []; Run.queue = [];
+                spawnEnemy(t);
+                const e = Run.enemies[0];
+                const want = (bf && bf.sprites && bf.sprites[t]) || t;
+                out.push({ fl, bi, t, sprite: e.sprite, want, ok: e.sprite === want && e.type === t });
+            }
+        }
+        // every PT1.8 sprite prefix resolves to a real loaded image
+        const keys = ['myc','cadaver','sporebat','rimeye','frosts','icegolem','balor','cimp',
+                      'felem','wskull','nwisp','dspawn','dbones','stroll','thound',
+                      'vamp','shriek','cyclops','pyro','owatcher','ettin',
+                      'bmaj1','bmaj2','bmaj3','bmaj4','bmaj5','bmaj6',
+                      'bzone2','bzone3','bzone4','bzone5','bzone6'];
+        const missing = keys.filter(k => !(SPR[k + '_idle_1'] && SPR[k + '_idle_1'].naturalWidth > 0));
+        return { out, missing };
+    })()""")
+    v1_rows_ok = all(r['ok'] for r in v1['out'])
+    v1_ok = v1_rows_ok and not v1['missing'] and not errsV1
+    record('V1 the per-biome rosters: every biome dispatches its own foe models over the untouched chassis (floor 5 keeps the 3D bodies; 25/45/65/85/105 field myc/cadaver/sporebat, rimeye/frosts/icegolem, balor/cimp/felem, wskull/nwisp/dspawn, dbones/stroll/thound) and all 32 PT1.8 sprite sets load',
+           v1_ok, f"rows={sum(1 for r in v1['out'] if r['ok'])}/{len(v1['out'])} missing={v1['missing']} errors={errsV1[:3]}")
+    pageV1.close()
+
+    # ── V2 the elite contract ──────────────────────────────────────────
+    pageV2, errsV2 = fresh_page(ctx)
+    v2 = pageV2.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        Run.floor = 25; Bg.enter(25, true); Run.phase = 3;
+        // forced elite through the REAL spawnEnemy
+        const goldBefore = Run.gold;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('bat', true);
+        const e = Run.enemies[0];
+        const wantHp = Math.round(FOES.orc.hp(25, 2) * 2.0);
+        const stat = { type: e.type, sprite: e.sprite, elite: !!e.elite, fly: !!e.fly,
+                       hp: e.hp, wantHp, atk: FOES.orc.atk };
+        // the elite's strike: the passed damage IS round(orc dmg x 1.25) —
+        // intercept damageMember at the call boundary (damageHero/ally defense
+        // then applies on top, which is not this check's subject)
+        let struckDmg = null;
+        const origDM = damageMember;
+        damageMember = function (m, d) { struckDmg = d; return origDM(m, d); };
+        const m = raidFrontMember().m;
+        Run.hero.hp = Run.hero.max = 99999;   // the strike must not end the run
+        e.x = 200; e.state = 'attack'; e.tele = 999; e.targetM = m;
+        updateRun(0.05);
+        damageMember = origDM;
+        const dmgTaken = struckDmg;
+        const wantDmg = Math.max(1, Math.round(FOES.orc.dmg(25) * 1.25));
+        // kill it -> the x4 bounty (coins fly to the hero on pumped updates;
+        // phaseTarget pinned so the phase cannot advance and sweep them)
+        e.dead = false; e.state = 'walk'; e.hp = 1;
+        Run.phaseTarget = 99; Run.phaseTransition = false;
+        dealDamage(e, 999, false, null);
+        for (let i = 0; i < 90; i++) updateRun(0.05);
+        const gain = Run.gold - goldBefore;
+        const wantGold = Math.max(1, Math.round((FOES.orc.gold + 2 * 24) * Run.calc.goldMult * 4 + (Run.shop.bounty || 0) * FOES.orc.tier));
+        const logTxt = document.getElementById('log-lines').textContent;
+        return { stat, dmgTaken, wantDmg, gain, wantGold,
+                 announced: logTxt.includes('elite prowls this wave') && logTxt.includes('Shrieker Matriarch') };
+    })()""")
+    v2s = v2['stat']
+    v2_ok = (v2s['type'] == 'orc' and v2s['sprite'] == 'shriek' and v2s['elite'] and not v2s['fly']
+             and v2s['hp'] == v2s['wantHp'] and v2['dmgTaken'] == v2['wantDmg']
+             and v2['gain'] == v2['wantGold'] and v2['announced'] and not errsV2)
+    record('V2 the elite contract: orc chassis x the declared multipliers (HP 2.0, dmg 1.25, gold 4.0 — all from balance.elites.*), the biome champion art + gold-trim bar, never flies, announces in the log, and pays exactly the multiplied bounty',
+           v2_ok, f"stat={json.dumps(v2s)} dmg={v2['dmgTaken']}/{v2['wantDmg']} gold={v2['gain']}/{v2['wantGold']} announced={v2['announced']} errors={errsV2[:3]}")
+    pageV2.close()
+
+    # ── V3 the dedicated boss models ───────────────────────────────────
+    pageV3, errsV3 = fresh_page(ctx)
+    v3 = pageV3.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const slots = [ [9,'boss',1.0], [10,'bmaj1',1.35], [20,'boss',1.75],
+                        [22,'bzone2',1.0], [30,'bmaj2',1.35], [40,'bzone2',1.75],
+                        [50,'bmaj3',1.35], [60,'bzone3',1.75],
+                        [70,'bmaj4',1.35], [80,'bzone4',1.75],
+                        [90,'bmaj5',1.35], [100,'bzone5',1.75],
+                        [110,'bmaj6',1.35], [120,'bzone6',1.75] ];
+        const out = [];
+        for (const [fl, want, wscale] of slots) {
+            Run.floor = fl; Bg.enter(fl, true); Run.phase = 10;
+            Run.enemies = []; Run.queue = [];
+            spawnBoss();
+            const e = Run.enemies[0];
+            out.push({ fl, want, sprite: e.sprite, scale: e.scale, wscale,
+                       zone: !!e.zone, major: !!e.major,
+                       ok: e.sprite === want && Math.abs(e.scale - wscale) < 0.001
+                           && e.zone === (fl % 20 === 0) && e.major === (fl % 20 === 10) });
+        }
+        return out;
+    })()""")
+    v3_ok = all(r['ok'] for r in v3) and not errsV3
+    record('V3 the dedicated boss models: all six biomes x (everyday Tyrant = the zone model at 1.0, Major Boss = its own model at 1.35, Zone Boss at 1.75) — the Gate keeps the Minotaur Chieftain, the depths field Crimsoncrest/Alchemist/Parasitic, Golem/Runeguard, Wraith/Bloodforge, Necromancer/Guardian, Warbeast/Templar — and the zone/major flags still ride the milestones',
+           v3_ok, f"slots={sum(1 for r in v3 if r['ok'])}/{len(v3)} bad={[r for r in v3 if not r['ok']][:3]} errors={errsV3[:3]}")
+    pageV3.close()
+
+    # ── V4 the identity tints are retired ──────────────────────────────
+    with open(BUILD, encoding='utf-8') as fh:
+        built_src = fh.read()
+    v4_ok = ('hue-rotate(160deg)' not in built_src        # PT5 cold-iron Major tint
+             and 'hue-rotate(-38deg)' not in built_src    # PT5 gold-crimson Zone tint
+             and 'brightness(1.3)' in built_src           # the enrage flash stays
+             and 'data-logtip' in built_src               # PT1.5's namespace untouched
+             and "e.sprite || e.type" in built_src)       # the dispatch is live
+    record('V4 the identity tints are retired: the built file carries no PT5 sepia/hue milestone recoloring (dedicated models replaced it), keeps the enrage flash, and drawEnemy dispatches on the per-biome sprite key',
+           v4_ok, 'source-level checks on the exact release file')
+    # (no browser needed — a deterministic source check)
+
+    # ── V5 the elite roll gate ─────────────────────────────────────────
+    pageV5, errsV5 = fresh_page(ctx)
+    v5 = pageV5.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const out = {};
+        // phase 1 never rolls an elite, even with rnd() forced low
+        Run.floor = 25; Bg.enter(25, true); Run.phase = 1; Run.enemies = []; Run.queue = [];
+        RT.rng.sequence([0.0]); beginPhase();
+        out.phase1Clean = Run.queue.every(q => !q.elite);
+        // the early floors are gated too — floor 4 stays clean even on a
+        // forced low roll (the pools soften the early roster on purpose)
+        Run.floor = 4; Bg.enter(4, true); Run.phase = 3; Run.enemies = []; Run.queue = [];
+        RT.reset(); RT.rng.sequence([0.999, 0.5, 0.0]); beginPhase();
+        out.floor4Clean = Run.queue.every(q => !q.elite);
+        // phase 3 at floor 25: consumption order is RI(1,26) [chest roll] ->
+        // pick(pool) -> the elite roll — 0.999 misses the chest, 0.5 picks,
+        // 0.0 hits
+        RT.reset(); RT.rng.sequence([0.999, 0.5, 0.0]);
+        Run.floor = 25; Bg.enter(25, true);
+        Run.phase = 3; Run.phaseTransition = false; Run.enemies = []; Run.queue = [];
+        beginPhase();
+        const first = Run.queue[0];
+        out.forced = { elite: !!first.elite, type: first.type,
+                       target: Run.phaseTarget, queueLen: Run.queue.length };
+        out.countsTowardTarget = Run.phaseTarget >= 1 && !!first.elite;
+        // phase 3 with rnd() forced high -> no elite anywhere in the wave
+        RT.reset(); RT.rng.sequence([0.999, 0.999, 0.999]);
+        Run.phase = 4; Run.phaseTransition = false; Run.enemies = []; Run.queue = [];
+        beginPhase();
+        out.noneWhenHigh = Run.queue.every(q => !q.elite);
+        RT.reset();
+        return out;
+    })()""")
+    v5_ok = (v5['phase1Clean'] and v5['floor4Clean'] and v5['forced']['elite']
+             and v5['countsTowardTarget'] and v5['noneWhenHigh'] and not errsV5)
+    record("V5 the elite roll gate: phase 1 never rolls a champion (a floor opens clean), the early floors are gated too (floor 4 stays clean — the pools soften the early roster on purpose), phase 3 at floor 25 with rnd() below balance.elites.spawn_chance fields the elite as the wave's first foe and counts it toward phaseTarget, and a high roll fields none — the settings drive the gate",
+           v5_ok, f"v5={json.dumps(v5)[:400]} errors={errsV5[:3]}")
+    pageV5.close()
+
+    # ── V6 the new fields are transient — saves stay PT6-shaped ────────
+    pageV6, errsV6 = fresh_page(ctx)
+    v6 = pageV6.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        Run.floor = 25; Bg.enter(25, true); Run.phase = 3;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('mushroom'); spawnEnemy('bat', true);   // a biome foe + a live elite
+        const snap = serializeRun();
+        const persistedEnemyFields = Object.keys(snap).filter(k => /sprite|elite/i.test(k));
+        // save -> wipe -> restore the exact save bytes -> load: the delve is
+        // back, and a fresh wave re-derives its per-biome sprites from the floor
+        saveGame();
+        const saved = localStorage.getItem('critical_elements_rogue_v1');
+        localStorage.clear();
+        localStorage.setItem('critical_elements_rogue_v1', saved);
+        loadGame();
+        const metaOk = !!(Meta && Meta.attrs && Meta.attrs.STR !== undefined);
+        startRun();
+        Run.floor = 25; Bg.enter(25, true); Run.phase = 3;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('mushroom'); spawnEnemy('skeleton'); spawnEnemy('bat');
+        const rederived = Run.enemies.map(e => e.sprite);
+        return { persistedEnemyFields, metaOk, rederived,
+                 roundTrip: !!exportSave(),
+                 clean: persistedEnemyFields.length === 0 };
+    })()""")
+    v6_ok = (v6['clean'] and v6['roundTrip'] and v6['metaOk']
+             and v6['rederived'] == ['myc', 'cadaver', 'sporebat'] and not errsV6)
+    record('V6 the new fields are transient: serializeRun never persists sprite/elite (the save stays PT6-shaped), the save bytes reload clean, and a fresh floor-25 wave re-derives its biome sprites (myc/cadaver/sporebat) from the floor alone',
+           v6_ok, f"persisted={v6['persistedEnemyFields']} rederived={v6['rederived']} errors={errsV6[:3]}")
+    pageV6.close()
 
     browser.close()
 
