@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT1) — Chromium
+"""Regression harness for the current release (v26.12.28-PT2) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -38,6 +38,26 @@ regression test).
   N4  Android landscape 915x412: menu bar visible in-run, five cycles green
   N5  Android portrait 412x915: bar hidden by design, rail navigates,
       raid marches unharmed
+  R2  (rewritten PT1.2) charge debounce with real mouse events: 120/350ms
+      holds = plain press-fired attacks; an 800ms hold = charged strike + cd
+  C1  the PT1.2 quick table on the FROZEN clock — 100/200/450ms holds stay
+      plain attacks ('pressed', one press-fired swing, no charge, no cd)
+  C2  the PT1.2 charge table on the frozen clock — 500ms arms at the
+      threshold (below the charge floor, still a plain attack); 900ms is a
+      charged strike; 1500ms reaches FULL charge (state 'full', the
+      one-time FULL CHARGE cue, a 100% strike)
+  C3  rapid clicking — 10 fast real taps: plain attacks only, zero
+      accidental charges, exactly one damage event per accepted tap
+  C4  pointer interruption — touchcancel + pointercancel mid-charge = safe
+      cancel (no attack, no cooldown); the next tap starts fresh
+  C5  release OUTSIDE the canvas — the hold charges, the off-field release
+      resolves through the window listener (strike fires), nothing sticks
+  C6  window blur mid-charge — the release the page never sees cancels safely
+  C7  stun interruption mid-charge — cancels on the next tick, the release
+      is a no-op, no cooldown
+  C8  state machine integrity — a second press during a live hold (two
+      finger) is a plain swing that preserves the original clock; presses
+      during the 90s cooldown stay quick-only (the cooldown state)
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -94,7 +114,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT1' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT2' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -407,43 +427,255 @@ with sync_playwright() as p:
     record('R1b waves march after resume (no frozen second delve)', moved,
            f"x0={x0[:4]} x1={x1[:4]}")
 
-    # ── R2 charge debounce: real mouse events ───────────────────────────
+    # ── R2 charge debounce: real mouse events (the PT1.2 machine) ──────
     page6, errsR2 = fresh_page(ctx)
     page6.evaluate("""(() => {
-        RT.time.restore();
+        RT.time.restore(); RT.dice.clear();
         Meta.settings.tutorial = false;
         localStorage.clear(); boot();
         startRun();
         Run.enemies = []; Run.queue = [];
         spawnEnemy('skeleton');
-        Run.enemies[0].x = 320;
+        Run.enemies[0].x = 320; Run.enemies[0].hp = 99999; Run.enemies[0].max = 99999;
         Run.hero.chargeCd = 0; Run.hero.stunUntil = 0; Run.hero.dead = false;
         Run.clickThrottle = 0;
+        for (let i = 0; i < 80; i++) RT.dice.queue(10);   /* PT1.2: no fumbles, no crits — the dice cannot poison the input test */
     })()""")
     rect = page6.evaluate("""(() => {
         const r = cv.getBoundingClientRect();
         return { x: r.left + r.width * (320/640), y: r.top + r.height * (180/360) };
     })()""")
-    # (a) quick click 120ms: pose must NOT appear, cooldown NOT consumed
+    # (a) quick click 120ms: no pose, no cd — and the swing fires ON the press
+    #     (immediate input acknowledgment, the PT1.2 state machine)
     page6.mouse.move(rect['x'], rect['y'])
     page6.mouse.down()
+    press_swing = page6.evaluate("Run.clickCount > 0")
     page6.wait_for_timeout(120)
-    pose_quick = page6.evaluate("[Run.hero.charging, +Run.hero.charge.toFixed(2)]")
+    pose_quick = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, +Run.hero.charge.toFixed(2)]")
     page6.mouse.up()
     page6.wait_for_timeout(60)
-    after_quick = page6.evaluate("[Run.hero.charging, +Run.hero.charge.toFixed(2), Run.hero.chargeCd > 0, Run.clickCount > 0]")
-    # (b) hold 450ms: pose must appear, charged strike on release, cd consumed
+    after_quick = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, Run.clickCount]")
+    # (b) hold 350ms: still a plain attack — the PT1.2 threshold is 500ms, and
+    #     real-time margins here are generous (the exact 100/200/450ms table
+    #     rows are the frozen-clock C-suite below, where overshoot is impossible)
+    page6.evaluate("Run.clickThrottle = 0; Run.clickCount = 0; Run.hero.chargeCd = 0; Run.hero.stunUntil = 0;")
     page6.mouse.down()
-    page6.wait_for_timeout(450)
-    pose_hold = page6.evaluate("[Run.hero.charging, +Run.hero.charge.toFixed(2)]")
+    page6.wait_for_timeout(350)
+    pose_hold = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, +Run.hero.charge.toFixed(2)]")
     page6.mouse.up()
     page6.wait_for_timeout(60)
-    after_hold = page6.evaluate("[Run.hero.charging, +Run.hero.chargeCd.toFixed(1) > 0]")
-    okr2 = (not pose_quick[0] and not after_quick[0] and not after_quick[2] and after_quick[3]
-            and pose_hold[0] and pose_hold[1] > 0 and not after_hold[0] and after_hold[1]
+    after_hold = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, Run.clickCount]")
+    # (c) hold 800ms: the wind-up pose is up, release fires the charged strike
+    #     and consumes the 90s cooldown
+    page6.evaluate("Run.clickThrottle = 0; Run.clickCount = 0; Run.hero.chargeCd = 0; Run.hero.stunUntil = 0;")
+    page6.mouse.down()
+    page6.wait_for_timeout(800)
+    pose_charged = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, +Run.hero.charge.toFixed(2)]")
+    page6.mouse.up()
+    page6.wait_for_timeout(120)
+    after_charged = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, document.getElementById('log-lines').textContent.includes('Charged strike')]")
+    okr2 = (press_swing
+            and pose_quick[0] == 'pressed' and not pose_quick[1]
+            and after_quick[0] == 'idle' and not after_quick[2] and after_quick[3] == 1
+            and pose_hold[0] == 'pressed' and not pose_hold[1] and pose_hold[2] == 0
+            and after_hold[0] == 'idle' and not after_hold[2] and after_hold[3] == 1
+            and pose_charged[0] == 'charging' and pose_charged[1] and 0.1 < pose_charged[2] < 0.6
+            and after_charged[0] == 'idle' and not after_charged[1] and after_charged[2] and after_charged[3]
             and not errsR2)
-    record('R2 charge debounce: 120ms click = plain attack (no pose/cd); 450ms hold = charged strike + cd',
-           okr2, f"quickPose={pose_quick} afterQuick={after_quick} holdPose={pose_hold} afterHold={after_hold}")
+    record('R2 charge debounce (PT1.2): 120/350ms = plain press-fired attacks; 800ms hold = charged strike + cd',
+           okr2, f"pressSwing={press_swing} quick={pose_quick}/{after_quick} hold350={pose_hold}/{after_hold} hold800={pose_charged}/{after_charged}")
+
+    # ── C-suite (PT1.2): the charge state machine, deterministic ───────
+    # The exact timing table (100/200/450/500/900/1500 ms) runs on the FROZEN
+    # clock: RT.time.freeze() pins now() — the state machine's only time source
+    # (arm, boundary, cooldown) — travel() advances it in exact steps, and a
+    # manual updateRun(dt) pump builds the charge deterministically. Wall-clock
+    # sleeps (the old R2 flake class — a 450ms sleep oversleeping past the
+    # threshold under load) cannot occur: only the machine's clock matters and
+    # it is pinned. Real mouse events still drive every gesture.
+    pageC, errsC = fresh_page(ctx)
+    pageC.evaluate("""(() => {
+        RT.reset(); Meta.settings.tutorial = false;
+        localStorage.clear(); boot(); startRun();
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        Run.enemies[0].x = 520; Run.enemies[0].hp = 999999; Run.enemies[0].max = 999999;
+        Run.hero.hp = Run.hero.max;
+        window.__evts = 0;
+        const _dd = window.dealDamage;
+        window.dealDamage = function(){ window.__evts++; return _dd.apply(this, arguments); };
+        return true;
+    })()""")
+    rectC = pageC.evaluate("""(() => {
+        const r = cv.getBoundingClientRect();
+        return { x: r.left + r.width * (320/640), y: r.top + r.height * (180/360) };
+    })()""")
+    def c_reset(p):
+        p.evaluate("""(() => {
+            RT.time.restore(); RT.dice.clear();
+            for (let i = 0; i < 80; i++) RT.dice.queue(10);
+            Run.hero.chargeCd = 0; Run.hero.stunUntil = 0; Run.hero.dead = false;
+            Run.hero.charge = 0; Run.hero.charging = false; Run.hero.chargeState = 'idle';
+            Run.clickThrottle = 0; Run.clickCount = 0; window.__evts = 0;
+            Run.enemies.filter(e => !e.dead).forEach(e => { e.x = 520; e.hp = 999999; });
+            document.getElementById('log-lines').textContent = '';   /* the log is cumulative — a negative assertion must start from a clean log */
+            _press = null;
+            return true;
+        })()""")
+    def c_frozen_hold(p, ms, pump_s):
+        """One frozen-clock hold of exactly `ms`, charge pumped by `pump_s`.
+        The pump runs in ten small steps (a real hold ticks many small dt's) —
+        updateRun decays damage floats by dt AFTER the charge block, so one
+        big 1.0s pump would expire the 0.9s FULL CHARGE cue it just fired; and
+        the cue is asserted at MID-HOLD for the same reason."""
+        p.evaluate("RT.time.freeze();")
+        p.mouse.down()
+        p.evaluate("RT.time.travel(%d); for (let i = 0; i < 4; i++) updateRun(%s / 4);" % (ms, pump_s))
+        mid = p.evaluate("[Run.hero.chargeState, Run.hero.charging, +Run.hero.charge.toFixed(3), _press !== null, Run.floats.filter(f => f.text === 'FULL CHARGE').length]")
+        p.mouse.up()
+        after = p.evaluate("[Run.hero.chargeState, Run.hero.chargeCd > 0, Run.clickCount, window.__evts, document.getElementById('log-lines').textContent.includes('Charged strike')]")
+        p.evaluate("RT.time.restore();")
+        return mid, after
+
+    # C1: the quick rows of the PT1.2 table — 100/200/450ms holds are plain
+    #     attacks: 'pressed' throughout, one press-fired swing, no charge, no cd
+    c1_rows = {}
+    for ms in (100, 200, 450):
+        c_reset(pageC)
+        mid, after = c_frozen_hold(pageC, ms, ms / 1000.0)
+        c1_rows[ms] = (mid, after)
+    c1_ok = all(mid[0] == 'pressed' and not mid[1] and mid[2] == 0.0
+                and after[0] == 'idle' and after[1] is False and after[2] == 1
+                and after[3] == 1 and after[4] is False
+                for mid, after in c1_rows.values())
+    record('C1 frozen-clock quick table: 100/200/450ms holds = plain attacks (pressed, press-fired swing, no cd)',
+           c1_ok and not errsC, '; '.join(f'{ms}ms={mid}/{a}' for ms, (mid, a) in c1_rows.items()))
+
+    # C2: the charge rows — 500ms arms at the threshold (still below the
+    #     charge floor), 900ms is a charged strike, 1500ms reaches FULL charge
+    #     (state 'full', the one-time cue, a 100% strike)
+    c_reset(pageC)
+    mid500, after500 = c_frozen_hold(pageC, 500, 0)
+    c_reset(pageC)
+    mid900, after900 = c_frozen_hold(pageC, 900, 0.4)
+    c_reset(pageC)
+    mid1500, after1500 = c_frozen_hold(pageC, 1500, 1.0)
+    full_cue = mid1500[4]
+    pct100 = pageC.evaluate("document.getElementById('log-lines').textContent.includes('(charge 100%)')")
+    c2_ok = (mid500[0] == 'charging' and mid500[2] < 0.12
+             and after500[0] == 'idle' and after500[1] is False and after500[4] is False
+             and mid900[0] == 'charging' and mid900[1] and 0.35 <= mid900[2] <= 0.55
+             and after900[0] == 'idle' and after900[1] and after900[4]
+             and mid1500[0] == 'full' and mid1500[2] == 1.0 and full_cue == 1
+             and after1500[0] == 'idle' and after1500[1] and after1500[4] and pct100)
+    record('C2 frozen-clock charge table: 500ms arms (below floor, still plain); 900ms charged; 1500ms FULL charge + cue',
+           c2_ok and not errsC,
+           f"500={mid500}/{after500} 900={mid900}/{after900} 1500={mid1500}/{after1500} fullCue={full_cue} pct100={pct100}")
+
+    # C3: rapid clicking — 10 real taps at ~130ms intervals: every tap a plain
+    #     press-fired attack (throttling silent), ZERO accidental charges
+    c_reset(pageC)
+    pageC.evaluate("document.getElementById('log-lines').textContent = '';")
+    for _ in range(10):
+        pageC.mouse.down(); pageC.wait_for_timeout(40); pageC.mouse.up()
+        pageC.wait_for_timeout(90)
+    c3 = pageC.evaluate("[Run.hero.chargeCd > 0, Run.hero.charging, Run.clickCount, window.__evts, document.getElementById('log-lines').textContent.includes('Charged strike'), Run.hero.chargeState]")
+    c3_ok = (c3[0] is False and not c3[1] and c3[2] >= 5 and c3[2] == c3[3]
+             and not c3[4] and c3[5] == 'idle')
+    record('C3 rapid clicking: 10 fast taps = plain attacks only, no accidental charges, 1 damage per accepted tap',
+           c3_ok, f"cd={c3[0]} clicks={c3[2]} dmg={c3[3]} chargedLog={c3[4]}")
+
+    # C4: pointer interruption — touchcancel and pointercancel mid-charge
+    #     cancel safely (no attack, no cooldown), and the next tap is fresh
+    c_reset(pageC)
+    pageC.mouse.down(); pageC.wait_for_timeout(700)
+    pageC.evaluate("window.dispatchEvent(new Event('touchcancel'));")
+    c4a = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, _press === null]")
+    pageC.mouse.up(); pageC.wait_for_timeout(60)
+    n0 = pageC.evaluate("Run.clickCount")
+    pageC.mouse.down(); pageC.wait_for_timeout(80); pageC.mouse.up(); pageC.wait_for_timeout(80)
+    c4b = pageC.evaluate("[Run.hero.chargeState, Run.clickCount > %d, _press === null]" % n0)
+    pageC.mouse.down(); pageC.wait_for_timeout(700)
+    pageC.evaluate("window.dispatchEvent(new Event('pointercancel'));")
+    c4c = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, _press === null]")
+    pageC.mouse.up(); pageC.wait_for_timeout(60)
+    c4_ok = (c4a == ['idle', False, False, True] and c4b[0] == 'idle' and c4b[1] and c4b[2]
+             and c4c == ['idle', False, False, True])
+    record('C4 pointer interruption: touchcancel + pointercancel mid-charge = safe cancel; next tap fresh',
+           c4_ok and not errsC, f"touchcancel={c4a} nextTap={c4b} pointercancel={c4c}")
+
+    # C5: release OUTSIDE the canvas — the hold charges, the release off-field
+    #     resolves through the window listener (strike fires), nothing sticks
+    c_reset(pageC)
+    pageC.mouse.down(); pageC.wait_for_timeout(300)
+    pageC.mouse.move(8, 8)   # page corner, outside the canvas
+    pageC.wait_for_timeout(500)
+    c5mid = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging]")
+    pageC.mouse.up(); pageC.wait_for_timeout(100)
+    c5a = pageC.evaluate("[Run.hero.chargeState, Run.hero.chargeCd > 0, _press === null, document.getElementById('log-lines').textContent.includes('Charged strike')]")
+    n0 = pageC.evaluate("Run.clickCount")
+    pageC.wait_for_timeout(400)   # the charged strike's 0.3s click throttle must lapse — the follow-up is a real tap
+    pageC.mouse.move(rectC['x'], rectC['y']); pageC.mouse.down(); pageC.wait_for_timeout(80); pageC.mouse.up()
+    pageC.wait_for_timeout(80)
+    c5b = pageC.evaluate("[Run.hero.chargeState, Run.clickCount > %d]" % n0)
+    c5_ok = (c5mid[1] and c5a[0] == 'idle' and c5a[1] and c5a[2] and c5a[3]
+             and c5b == ['idle', True])
+    record('C5 release outside canvas: resolves via the window listener (charged strike fires), no stuck input',
+           c5_ok and not errsC, f"mid={c5mid} after={c5a} nextTap={c5b}")
+
+    # C6: window blur mid-charge — the release the page never sees cancels
+    #     safely (no attack, no cooldown, nothing stuck)
+    c_reset(pageC)
+    pageC.mouse.down(); pageC.wait_for_timeout(700)
+    pageC.evaluate("window.dispatchEvent(new Event('blur'));")
+    c6a = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging, _press === null]")
+    pageC.mouse.up(); pageC.wait_for_timeout(60)
+    c6b = pageC.evaluate("[Run.hero.chargeState, Run.hero.chargeCd > 0]")
+    c6_ok = (c6a == ['idle', False, True] and c6b == ['idle', False])
+    record('C6 window blur mid-charge: safe cancel, no cooldown, nothing stuck',
+           c6_ok and not errsC, f"blur={c6a} after={c6b}")
+
+    # C7: stun interruption mid-charge — the state machine cancels on the next
+    #     tick; the later release is a no-op (no attack, no cooldown)
+    c_reset(pageC)
+    pageC.mouse.down(); pageC.wait_for_timeout(700)
+    pageC.evaluate("Run.hero.stunUntil = now() + 5000; updateRun(0.016);")
+    c7a = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging, _press === null]")
+    pageC.mouse.up(); pageC.wait_for_timeout(80)
+    c7b = pageC.evaluate("[Run.hero.chargeState, Run.hero.chargeCd > 0, document.getElementById('log-lines').textContent.includes('Charged strike')]")
+    pageC.evaluate("Run.hero.stunUntil = 0;")
+    c7_ok = (c7a == ['idle', False, True] and c7b[0] == 'idle' and not c7b[1] and not c7b[2])
+    record('C7 stun interruption mid-charge: cancels on the tick, release is a no-op, no cooldown',
+           c7_ok and not errsC, f"stunned={c7a} after={c7b}")
+
+    # C8: the state machine never stacks — a second press during a live hold
+    #     (two-finger) is a plain swing that preserves the original hold's
+    #     clock; and during the strike's cooldown a press stays 'idle' (quick
+    #     attacks only — the cooldown state of the plan's machine)
+    c_reset(pageC)
+    pageC.evaluate("RT.time.freeze();")
+    pageC.mouse.down()
+    t0 = pageC.evaluate("_press.t0")
+    pageC.evaluate("Run.clickThrottle = 0; pressStart(320, 180);")   # the opening swing's throttle must not eat the second press
+    c8a = pageC.evaluate("[Run.hero.chargeState, _press.t0 === %d, Run.clickCount]" % t0)
+    pageC.evaluate("RT.time.travel(900); updateRun(0.4);")
+    c8b = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging]")
+    pageC.mouse.up(); pageC.wait_for_timeout(120)
+    c8c = pageC.evaluate("[Run.hero.chargeState, Run.hero.chargeCd > 0, document.getElementById('log-lines').textContent.includes('Charged strike')]")
+    pageC.evaluate("RT.time.restore();")
+    pageC.wait_for_timeout(400)   # let the charged strike's click throttle lapse
+    pageC.evaluate("Run.clickThrottle = 0;")
+    n0 = pageC.evaluate("Run.clickCount")
+    pageC.mouse.down()
+    c8d = pageC.evaluate("[Run.hero.chargeState, _press === null, Run.clickCount > %d]" % n0)
+    pageC.mouse.up(); pageC.wait_for_timeout(60)
+    c8_ok = (c8a[0] == 'pressed' and c8a[1] and c8a[2] == 2
+             and c8b[0] == 'charging' and c8b[1]
+             and c8c[0] == 'idle' and c8c[1] and c8c[2]
+             and c8d[0] == 'idle' and c8d[1] and c8d[2])
+    record('C8 state machine integrity: second press = plain swing (clock preserved); cooldown presses stay quick',
+           c8_ok and not errsC, f"second={c8a} armed={c8b} released={c8c} cdPress={c8d}")
+    pageC.close()
 
     # ── R3 chest: survives phase turn + cracked open + manual bomb ─────
     page7, errsR3 = fresh_page(ctx)

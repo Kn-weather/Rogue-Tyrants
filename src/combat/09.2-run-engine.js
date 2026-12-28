@@ -33,7 +33,7 @@ function newRun(opts) {
     shop: {}, augments: [],
     stats: { STR:10, DEX:10, CON:10, CHA:10 },
     hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:0, manaMax:{{balance.hero.mana_base}}, dpsWin:0, hpsWin:0,
-            dead:false, charging:false, charge:0, chargeCd:0 },
+            dead:false, charging:false, charge:0, chargeCd:0, chargeState:'idle' },   /* PT1.2: the charge state machine — idle/pressed/charging/full (transient, never serialized) */
     allies: {
       king:     { id:'king',     lvl:0, cd:0, hp:0, max:0, mana:0, manaMax:0, dead:false, hurtT:0, dpsWin:0, hpsWin:0 },
       necro:    { id:'necro',    lvl:0, cd:0, hp:0, max:0, mana:0, manaMax:0, dead:false, hurtT:0, dpsWin:0, hpsWin:0 },

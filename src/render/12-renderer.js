@@ -425,20 +425,49 @@ function drawHero() {
   ctx.filter = 'none';
   ctx.restore();
   if (stunned) hintPulse(WORLD.heroX, y - 16, 'dizzy');
-  /* PT5: charged-attack ring — grows and goldens as the hold charges */
+  /* PT1.2: the hold telegraph — from 200 ms into a hold (charge ready) a
+     faint ring grows toward the charge threshold, so the press is
+     acknowledged and the player can see the charge approaching; taps quicker
+     than 200 ms see nothing at all (rapid clicking stays visually clean). */
+  if (_press && !r.hero.charging && r.hero.chargeCd <= 0 && !stunned && !r.hero.dead
+      && r.hero.chargeState === 'pressed') {
+    const held = now() - _press.t0;
+    const p = Math.max(0, Math.min(1, (held - 200) / (CHARGE_ARM_MS - 200)));
+    if (p > 0) {
+      ctx.save();
+      ctx.strokeStyle = '{{theme.colors.coin}}';
+      ctx.globalAlpha = 0.28 * p;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(WORLD.heroX, WORLD.groundY - 30, 12 + 8 * p, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  /* PT5: charged-attack ring — grows and goldens as the hold charges.
+     PT1.2: at full charge a second pulsing halo ring and the MAX! flare —
+     the clear full-charge indicator the plan requires. */
   if (r.hero.charging && r.hero.charge > 0.04) {
     const ch = r.hero.charge;
+    const full = ch >= 1;
     ctx.save();
-    ctx.strokeStyle = ch >= 1 ? '{{theme.colors.gold_glow}}' : '{{theme.colors.coin}}';
+    ctx.strokeStyle = full ? '{{theme.colors.gold_glow}}' : '{{theme.colors.coin}}';
     ctx.globalAlpha = 0.5 + 0.3 * Math.abs(Math.sin(bgT * 6));
     ctx.lineWidth = 2 + ch * 2;
     ctx.beginPath();
     ctx.arc(WORLD.heroX, WORLD.groundY - 30, 18 + ch * 16, -Math.PI / 2, -Math.PI / 2 + ch * Math.PI * 2);
     ctx.stroke();
+    if (full) {   /* the full-charge halo — unmistakable */
+      ctx.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(bgT * 9));
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(WORLD.heroX, WORLD.groundY - 30, 40 + Math.sin(bgT * 10) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
     ctx.font = `700 ${Math.round(9 + ch * 4)}px '{{theme.fonts.mono}}', monospace`;
     ctx.textAlign = 'center'; ctx.fillStyle = '{{theme.colors.gold_glow}}';
-    ctx.fillText(Math.round(ch * 100) + '%', WORLD.heroX, WORLD.groundY - 62 - ch * 6);
+    ctx.fillText(full ? 'MAX!' : Math.round(ch * 100) + '%', WORLD.heroX, WORLD.groundY - 62 - ch * 6);
     ctx.restore();
   }
   // attack slash arc — PT2: tracks the actual swipe-down (attack frames 8–10) for taps AND charged releases

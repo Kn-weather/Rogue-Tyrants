@@ -168,7 +168,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT1' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.28-PT2' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────
@@ -193,19 +193,19 @@ with sync_playwright() as p:
     accepted = [a for a in atks if a['accepted']]
     rejected = [a for a in atks if not a['accepted']]
 
-    # per-gesture pipeline: each mousedown -> its mouseup -> its attack call,
-    # classifying taps that were throttled / stunned / modal-blocked OUT of the
-    # latency stats (they legitimately produce no attack feedback).
+    # per-gesture pipeline (PT1.2: quick attacks fire ON THE PRESS — the
+    # opening swing of a tap lands between mousedown and mouseup): each
+    # mousedown -> its attack call -> its mouseup, classifying taps that were
+    # throttled / stunned / modal-blocked OUT of the latency stats (they
+    # legitimately produce no attack feedback).
     ups = [x for x in s1['press'] if x['k'] == 'up']
     atk_evs = [x for x in s1['press'] if x['k'] == 'atk']
     downs = [x for x in s1['press'] if x['k'] == 'down']
     gestures = []
     for idx, e in enumerate(evs):
         nxt = evs[idx + 1]['t'] if idx + 1 < len(evs) else float('inf')
+        atk = next((a for a in atk_evs if e['t'] - 1 <= a['t'] <= min(e['t'] + 400, nxt)), None)
         up = next((u for u in ups if e['t'] <= u['t'] <= min(e['t'] + 600, nxt)), None)
-        if up is None:
-            gestures.append({'status': 'no-up'}); continue
-        atk = next((a for a in atk_evs if up['t'] <= a['t'] <= min(up['t'] + 400, nxt)), None)
         if atk is None:
             gestures.append({'status': 'throttled-or-stunned'}); continue
         if atk['modal']:
@@ -218,7 +218,7 @@ with sync_playwright() as p:
         fl = next((f for f in floats if acc - 1 <= f <= post + 150), None)
         snd = next((s for s in s1['audio'] if acc - 1 <= s['t'] <= post + 150 and s['key'] in ('swing', 'gold')), None)
         pres = next((f for f in frames if f >= post), None)
-        gestures.append({'status': 'accepted', 'md': e['t'], 'up': up['t'], 'acc': acc,
+        gestures.append({'status': 'accepted', 'md': e['t'], 'up': up['t'] if up else None, 'acc': acc,
                          'dmg': d['t'] if d else None, 'float': fl,
                          'snd': snd['t'] if snd else None, 'present': pres})
 
@@ -229,35 +229,35 @@ with sync_playwright() as p:
     fumb_s1 = fumb1 - fumb0
     tap_to_visible = [g['present'] - g['md'] for g in acc_g if g['present'] is not None]
     ev_to_game = [dd['t'] - e['t'] for dd, e in zip(downs, evs[:len(downs)])]  # mousedown -> game entry
-    up_to_acc = [g['acc'] - g['up'] for g in acc_g]                            # release -> accepted
+    down_to_acc = [g['acc'] - g['md'] for g in acc_g]                          # press -> accepted (PT1.2: the immediate ack)
     acc_to_float = [g['float'] - g['acc'] for g in acc_g if g['float'] is not None]
     acc_to_hp = [g['dmg'] - g['acc'] for g in acc_g if g['dmg'] is not None]
     acc_to_snd = [g['snd'] - g['acc'] for g in acc_g if g['snd'] is not None]
-    up_to_present = [g['present'] - g['up'] for g in acc_g if g['present'] is not None]
+    down_to_present = [g['present'] - g['md'] for g in acc_g if g['present'] is not None]
 
     def mean(xs): return statistics.mean(xs) if xs else 9999.0
     m2v_mean = mean(tap_to_visible)
     m2v_p95 = pctl(tap_to_visible, .95) if tap_to_visible else 9999.0
     m2v_max = max(tap_to_visible) if tap_to_visible else 9999.0
-    s1_ok = (len(acc_g) >= 20 and mean(up_to_acc) < 50 and m2v_max < 400)
-    record('S1 tap-to-visible latency (30 real taps, per-gesture pipeline)', s1_ok,
+    s1_ok = (len(acc_g) >= 20 and mean(down_to_acc) < 50 and m2v_max < 400)
+    record('S1 tap-to-visible latency (30 real taps, per-gesture pipeline, PT1.2 press-fired)', s1_ok,
            f'accepted {len(acc_g)}/{len(gestures)} (throttled/stunned {counts["throttled-or-stunned"]}, '
            f'modal {counts["modal-blocked"]}, fumbles {fumb_s1}) · tap-to-visible mean {m2v_mean:.1f} ms · '
            f'p95 {m2v_p95:.1f} ms · max {m2v_max:.1f} ms · '
-           f'mousedown->game-entry mean {mean(ev_to_game):.2f} ms · release->accepted mean {mean(up_to_acc):.2f} ms · '
+           f'mousedown->game-entry mean {mean(ev_to_game):.2f} ms · press->accepted mean {mean(down_to_acc):.2f} ms · '
            f'accepted->float mean {mean(acc_to_float):.2f} ms · accepted->HP mean {mean(acc_to_hp):.2f} ms · '
            f'accepted->audio-call mean {mean(acc_to_snd):.2f} ms · '
-           f'release->presented-frame mean {mean(up_to_present):.2f} ms (p95 {pctl(up_to_present, .95):.1f} ms — the game-side ack, '
-           f'excluding the harness press-hold)')
+           f'press->presented-frame mean {mean(down_to_present):.2f} ms (p95 {pctl(down_to_present, .95):.1f} ms — the game-side ack: '
+           f'the swing fires on the press now, not the release)')
     measures['S1'] = {'accepted': len(acc_g), 'counts': counts, 'fumbles': fumb_s1,
                       'tap_to_visible_mean_ms': m2v_mean, 'p95_ms': m2v_p95, 'max_ms': m2v_max,
                       'mousedown_to_game_entry_mean_ms': mean(ev_to_game),
-                      'release_to_accepted_mean_ms': mean(up_to_acc),
+                      'press_to_accepted_mean_ms': mean(down_to_acc),
                       'accepted_to_float_mean_ms': mean(acc_to_float),
                       'accepted_to_hp_mean_ms': mean(acc_to_hp),
                       'accepted_to_audio_mean_ms': mean(acc_to_snd),
-                      'release_to_presented_mean_ms': mean(up_to_present),
-                      'release_to_presented_p95_ms': pctl(up_to_present, .95)}
+                      'press_to_presented_mean_ms': mean(down_to_present),
+                      'press_to_presented_p95_ms': pctl(down_to_present, .95)}
     target_50 = m2v_p95 <= 50.0
     print(f"      provisional target (tap ack <= 50 ms): {'MET on desktop headless' if target_50 else 'NOT met on desktop headless — p95 ' + format(m2v_p95, '.1f') + ' ms'}")
 
@@ -307,7 +307,6 @@ with sync_playwright() as p:
     page4.evaluate(INSTRUMENT)
     cx4, cy4 = cv_center(page4)
     page4.wait_for_function("Run && !Run.endedBy && Run.enemies.some(e => !e.dead)", timeout=15000)
-    dmg_before = len(json.loads(page4.evaluate("JSON.stringify(window.__P4.dmg)")))
     page4.mouse.move(cx4, cy4); page4.mouse.down()
     page4.wait_for_timeout(1500)
     page4.mouse.up()
@@ -316,18 +315,24 @@ with sync_playwright() as p:
     downs4 = [x for x in s4['press'] if x['k'] == 'down']
     ups4 = [x for x in s4['press'] if x['k'] == 'up']
     hold_ms = (ups4[0]['t'] - downs4[0]['t']) if downs4 and ups4 else 0
-    dmg_after = [d for d in s4['dmg'] if not d['silent']]
-    rel_to_dmg = (dmg_after[0]['t'] - ups4[0]['t']) if ups4 and dmg_after else None
+    alld = [d for d in s4['dmg'] if not d['silent']]
+    # PT1.2: the hold opens with a press-fired swing (immediate ack — lands
+    # between down and up); the release fires the charged strike, whose
+    # damage lands after the up. A fumbled opening swing legitimately deals
+    # no damage, so the judgement only requires the strike itself.
+    open_swings = [d for d in alld if ups4 and d['t'] <= ups4[0]['t']]
+    strike_dmg = [d for d in alld if ups4 and d['t'] > ups4[0]['t']]
+    rel_to_dmg = (strike_dmg[0]['t'] - ups4[0]['t']) if ups4 and strike_dmg else None
     charged_logged = page4.evaluate("document.getElementById('log-lines').textContent.includes('Charged strike')")
     cd_set = page4.evaluate("Run && Run.hero ? Run.hero.chargeCd > 0 : false")
-    fired = charged_logged and cd_set and len(dmg_after) >= 1
-    record('S4 charged strike baseline (1.5 s hold): fires once on release, damage applied',
+    fired = charged_logged and cd_set and len(strike_dmg) >= 1
+    record('S4 charged strike (1.5 s hold, PT1.2): press swing opens, full-charge strike fires on release',
            fired and not errs4,
-           f"hold {hold_ms:.0f} ms · release->damage {rel_to_dmg if rel_to_dmg is not None else -1:.1f} ms · "
-           f"damage {dmg_after[0]['dmg'] if dmg_after else 0} · 90 s cooldown set: {cd_set} · log line: {charged_logged}")
-    measures['S4'] = {'hold_ms': hold_ms, 'fired': fired,
+           f"hold {hold_ms:.0f} ms · opening swings {len(open_swings)} · release->strike-damage {rel_to_dmg if rel_to_dmg is not None else -1:.1f} ms · "
+           f"strike damage {strike_dmg[0]['dmg'] if strike_dmg else 0} · 90 s cooldown set: {cd_set} · log line: {charged_logged}")
+    measures['S4'] = {'hold_ms': hold_ms, 'fired': fired, 'opening_swings': len(open_swings),
                       'release_to_dmg_ms': rel_to_dmg,
-                      'damage': dmg_after[0]['dmg'] if dmg_after else None}
+                      'damage': strike_dmg[0]['dmg'] if strike_dmg else None}
     ctx4.browser.close()
 
     # ── S5 Phase 6 farm loop (real clicks) ────────────────────────────

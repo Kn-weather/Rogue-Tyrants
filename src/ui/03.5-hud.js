@@ -223,7 +223,7 @@ const UI = {
     const manaLow = sp && (m.mana || 0) < sp.mana;
     let abBtn = '';
     if (id === 'hero') {   // the Hero's charged attack: hold & release, no button
-      abBtn = `<div class="ph-ab hero" title="Hold click/touch — the {{characters.hero.name}} raises his blade; release to swipe. Up to +200% damage — then a ${heroChargeCd()}s cooldown (base 90s; level & boons trim it, Battle Fervor ticks it 2×).">${r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY'}</div>`;
+      abBtn = `<div class="ph-ab hero" title="Quick taps swing on the press; hold past {{balance.charge_attack.arm_ms}} ms and the {{characters.hero.name}} raises his blade — release to unleash up to +200% damage at full charge, then a ${heroChargeCd()}s cooldown (base 90s; level &amp; boons trim it, Battle Fervor ticks it 2×).">${r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY'}</div>`;
     } else if (id === 'necro') {
       abBtn = m.dead
         ? `<div class="ph-ab${(m.summonCd || 0) > 0 ? ' off' : ''}" data-psumm="1" title="Re-summon the fallen companion (30s cooldown)">${(m.summonCd || 0) > 0 ? Math.ceil(m.summonCd) + 's' : gi('paw') + ' SUMMON'}</div>`

@@ -147,7 +147,7 @@ function damageHero(d) {
   }
   UI.hud();
   if (r.hero.hp <= 0 && !r.hero.dead) {   // PT5: the Hero falls — but the raid may yet carry on
-    r.hero.hp = 0; r.hero.dead = true; r.hero.charging = false; r.hero.charge = 0;
+    r.hero.hp = 0; r.hero.dead = true; chargeCancel();   /* PT1.2: a dead hero cancels any live hold — no pose on a corpse, nothing stuck */
     const cleric = r.allies.cleric;
     const saved = cleric && cleric.lvl > 0 && !cleric.dead && cleric.hp > 0;
     logLine(saved
@@ -513,15 +513,25 @@ function updateRun(dt) {
   r.hero.animT += dt;
   if (r.hero.anim === 'attack' && r.hero.animT > 0.55) { r.hero.anim = 'idle'; r.hero.animT = 0; }
   if (r.hero.hurtT > 0) r.hero.hurtT -= dt;
-  // PT5: charged attack — hold to charge (1.2s to full), release to strike
-  if (_press && !r.hero.charging && now() - _press.t0 >= CHARGE_ARM_MS
-      && r.hero.chargeCd <= 0 && r.hero.stunUntil <= now()) {
-    r.hero.charging = true; r.hero.charge = 0;   /* PT2 fix: the wind-up only
-        begins once the hold outlasts a quick tap — the debounce */
+  // PT5: charged attack — hold to charge, release to strike. PT1.2: the
+  // explicit state machine ticks here — pressed arms into charging at the
+  // threshold, charging fills to full, and any interruption cancels cleanly.
+  if (_press && !r.hero.charging && r.hero.chargeState === 'pressed'
+      && now() - _press.t0 >= CHARGE_ARM_MS
+      && r.hero.chargeCd <= 0 && r.hero.stunUntil <= now() && !r.hero.dead) {
+    r.hero.charging = true; r.hero.charge = 0; r.hero.chargeState = 'charging';   /* PT1.2: the wind-up arms
+        only past the threshold — 100/200/450 ms holds never pose */
   }
   if (r.hero.charging) {
-    if (r.hero.stunUntil > now()) { r.hero.charging = false; r.hero.charge = 0; _press = null; }
-    else r.hero.charge = Math.min(1, r.hero.charge + dt / {{balance.charge_attack.windup_s}});   /* PT2 balance: a slower, heavier wind-up */
+    if (r.hero.stunUntil > now() || r.hero.dead) { chargeCancel(); }
+    else {
+      r.hero.charge = Math.min(1, r.hero.charge + dt / {{balance.charge_attack.windup_s}});
+      if (r.hero.charge >= 1 && r.hero.chargeState !== 'full') {   /* PT1.2: the clear full-charge cue — fires exactly once per hold */
+        r.hero.chargeState = 'full';
+        addFloat(WORLD.heroX, WORLD.groundY - 110, 'FULL CHARGE', '{{theme.colors.gold_glow}}', false, 0.9, 12, 'lightning');
+        AudioSys.play('gold', 1.0);
+      }
+    }
   }
   r.hero.chargeCd = Math.max(0, r.hero.chargeCd - dt * heroChargeCdSpeed());   /* PT3: 90s economy — Battle Fervor ticks it 2× */
   // PT4: party mana regen + rolling 5s DPS/HPS windows

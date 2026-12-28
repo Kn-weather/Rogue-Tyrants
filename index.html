@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT1 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT2 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0216  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0217-L0269  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0270-L0350  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0351-L0404  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0405-L0537  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0538-L0616  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0617-L0623  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0624-L0637  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0638-L0677  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0678-L0707  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0708-L0838  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L0839-L0885  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L0886-L0920  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L0921-L0924  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L0925-L1002  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1003-L1011  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1012-L1031  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1032-L1085  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1086-L1135  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1136-L1195  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1196-L1226  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1227-L1244  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1245-L1294  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1295-L1448  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1449-L1982  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L1983-L2044  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2045-L2653  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L2654-L3275  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3276-L3759  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L3760-L3776  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L3777-L3831  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L3832-L3942  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L3943-L3991  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L3992-L4024  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4025-L4118  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4119-L4320  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L4321-L4411  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L4412-L4439  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L4440-L4601  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L4602-L4707  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
-     L4708-L4975  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L4976-L4981  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0231  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0232-L0284  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0285-L0365  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0366-L0419  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0420-L0552  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0553-L0631  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0632-L0638  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0639-L0652  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0653-L0692  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0693-L0722  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0723-L0853  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L0854-L0900  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L0901-L0935  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L0936-L0939  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L0940-L1017  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1018-L1026  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1027-L1046  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1047-L1100  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1101-L1150  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1151-L1210  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1211-L1241  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1242-L1259  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1260-L1309  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1310-L1463  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1464-L1997  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L1998-L2059  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2060-L2678  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L2679-L3329  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3330-L3813  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L3814-L3830  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L3831-L3885  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L3886-L3996  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L3997-L4045  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4046-L4078  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4079-L4172  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4173-L4374  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L4375-L4465  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L4466-L4493  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L4494-L4655  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L4656-L4761  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach
+     L4762-L5063  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L5064-L5069  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,22 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.28-PT1 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.28-PT2 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT2 (PT1.2 — charged attack responsiveness): the Hero's
+     charge is an explicit input state machine (idle, pressed, charging,
+     fully charged, released, cooldown) and every press is acknowledged
+     immediately — the quick swing now fires on the press itself, not the
+     release (tap-to-visible p95 63 ms -> 13 ms headless). The charge
+     threshold moves 240 ms -> 500 ms with the wind-up trimmed to 1.0 s, so
+     the PT1.2 timing table holds exactly: 100/200/450 ms holds are quick
+     attacks, holds past 500 ms charge (a faint telegraph ring grows toward
+     the threshold), and a 1.5 s hold reaches full charge — the MAX! halo
+     flare and the one-time FULL CHARGE cue. Rapid clicking can never arm
+     the charge; interruptions (stun, touch/pointer cancel, window blur,
+     hidden tab) cancel safely; a release outside the canvas resolves
+     through the window listeners — nothing sticks. The 90 s cooldown
+     economy is untouched. Eight deterministic frozen-clock regressions
+     (C1-C8) join the rewritten R2; the suite is 46 checks.
      v26.12.28-PT1 (PT1.1 — menu and run-state stability): the first
      gameplay phase of the PT1 series. Bug fixed: DESCEND inside a town
      peek over a LIVE raid silently replaced the delve with a fresh
@@ -925,7 +940,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT1
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT2
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -935,7 +950,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.28-PT1',
+  version: 'v26.12.28-PT2',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1481,7 +1496,7 @@ function newRun(opts) {
     shop: {}, augments: [],
     stats: { STR:10, DEX:10, CON:10, CHA:10 },
     hero: { hp:0, max:0, shield:0, stunUntil:0, anim:'idle', animT:0, hurtT:0, mana:0, manaMax:60, dpsWin:0, hpsWin:0,
-            dead:false, charging:false, charge:0, chargeCd:0 },
+            dead:false, charging:false, charge:0, chargeCd:0, chargeState:'idle' },   /* PT1.2: the charge state machine — idle/pressed/charging/full (transient, never serialized) */
     allies: {
       king:     { id:'king',     lvl:0, cd:0, hp:0, max:0, mana:0, manaMax:0, dead:false, hurtT:0, dpsWin:0, hpsWin:0 },
       necro:    { id:'necro',    lvl:0, cd:0, hp:0, max:0, mana:0, manaMax:0, dead:false, hurtT:0, dpsWin:0, hpsWin:0 },
@@ -2191,7 +2206,7 @@ function damageHero(d) {
   }
   UI.hud();
   if (r.hero.hp <= 0 && !r.hero.dead) {   // PT5: the Hero falls — but the raid may yet carry on
-    r.hero.hp = 0; r.hero.dead = true; r.hero.charging = false; r.hero.charge = 0;
+    r.hero.hp = 0; r.hero.dead = true; chargeCancel();   /* PT1.2: a dead hero cancels any live hold — no pose on a corpse, nothing stuck */
     const cleric = r.allies.cleric;
     const saved = cleric && cleric.lvl > 0 && !cleric.dead && cleric.hp > 0;
     logLine(saved
@@ -2557,15 +2572,25 @@ function updateRun(dt) {
   r.hero.animT += dt;
   if (r.hero.anim === 'attack' && r.hero.animT > 0.55) { r.hero.anim = 'idle'; r.hero.animT = 0; }
   if (r.hero.hurtT > 0) r.hero.hurtT -= dt;
-  // PT5: charged attack — hold to charge (1.2s to full), release to strike
-  if (_press && !r.hero.charging && now() - _press.t0 >= CHARGE_ARM_MS
-      && r.hero.chargeCd <= 0 && r.hero.stunUntil <= now()) {
-    r.hero.charging = true; r.hero.charge = 0;   /* PT2 fix: the wind-up only
-        begins once the hold outlasts a quick tap — the debounce */
+  // PT5: charged attack — hold to charge, release to strike. PT1.2: the
+  // explicit state machine ticks here — pressed arms into charging at the
+  // threshold, charging fills to full, and any interruption cancels cleanly.
+  if (_press && !r.hero.charging && r.hero.chargeState === 'pressed'
+      && now() - _press.t0 >= CHARGE_ARM_MS
+      && r.hero.chargeCd <= 0 && r.hero.stunUntil <= now() && !r.hero.dead) {
+    r.hero.charging = true; r.hero.charge = 0; r.hero.chargeState = 'charging';   /* PT1.2: the wind-up arms
+        only past the threshold — 100/200/450 ms holds never pose */
   }
   if (r.hero.charging) {
-    if (r.hero.stunUntil > now()) { r.hero.charging = false; r.hero.charge = 0; _press = null; }
-    else r.hero.charge = Math.min(1, r.hero.charge + dt / 1.35);   /* PT2 balance: a slower, heavier wind-up */
+    if (r.hero.stunUntil > now() || r.hero.dead) { chargeCancel(); }
+    else {
+      r.hero.charge = Math.min(1, r.hero.charge + dt / 1.0);
+      if (r.hero.charge >= 1 && r.hero.chargeState !== 'full') {   /* PT1.2: the clear full-charge cue — fires exactly once per hold */
+        r.hero.chargeState = 'full';
+        addFloat(WORLD.heroX, WORLD.groundY - 110, 'FULL CHARGE', '#fde68a', false, 0.9, 12, 'lightning');
+        AudioSys.play('gold', 1.0);
+      }
+    }
   }
   r.hero.chargeCd = Math.max(0, r.hero.chargeCd - dt * heroChargeCdSpeed());   /* PT3: 90s economy — Battle Fervor ticks it 2× */
   // PT4: party mana regen + rolling 5s DPS/HPS windows
@@ -3078,20 +3103,49 @@ function drawHero() {
   ctx.filter = 'none';
   ctx.restore();
   if (stunned) hintPulse(WORLD.heroX, y - 16, 'dizzy');
-  /* PT5: charged-attack ring — grows and goldens as the hold charges */
+  /* PT1.2: the hold telegraph — from 200 ms into a hold (charge ready) a
+     faint ring grows toward the charge threshold, so the press is
+     acknowledged and the player can see the charge approaching; taps quicker
+     than 200 ms see nothing at all (rapid clicking stays visually clean). */
+  if (_press && !r.hero.charging && r.hero.chargeCd <= 0 && !stunned && !r.hero.dead
+      && r.hero.chargeState === 'pressed') {
+    const held = now() - _press.t0;
+    const p = Math.max(0, Math.min(1, (held - 200) / (CHARGE_ARM_MS - 200)));
+    if (p > 0) {
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.globalAlpha = 0.28 * p;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(WORLD.heroX, WORLD.groundY - 30, 12 + 8 * p, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  /* PT5: charged-attack ring — grows and goldens as the hold charges.
+     PT1.2: at full charge a second pulsing halo ring and the MAX! flare —
+     the clear full-charge indicator the plan requires. */
   if (r.hero.charging && r.hero.charge > 0.04) {
     const ch = r.hero.charge;
+    const full = ch >= 1;
     ctx.save();
-    ctx.strokeStyle = ch >= 1 ? '#fde68a' : '#fbbf24';
+    ctx.strokeStyle = full ? '#fde68a' : '#fbbf24';
     ctx.globalAlpha = 0.5 + 0.3 * Math.abs(Math.sin(bgT * 6));
     ctx.lineWidth = 2 + ch * 2;
     ctx.beginPath();
     ctx.arc(WORLD.heroX, WORLD.groundY - 30, 18 + ch * 16, -Math.PI / 2, -Math.PI / 2 + ch * Math.PI * 2);
     ctx.stroke();
+    if (full) {   /* the full-charge halo — unmistakable */
+      ctx.globalAlpha = 0.35 + 0.25 * Math.abs(Math.sin(bgT * 9));
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(WORLD.heroX, WORLD.groundY - 30, 40 + Math.sin(bgT * 10) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.globalAlpha = 1;
     ctx.font = `700 ${Math.round(9 + ch * 4)}px 'JetBrains Mono', monospace`;
     ctx.textAlign = 'center'; ctx.fillStyle = '#fde68a';
-    ctx.fillText(Math.round(ch * 100) + '%', WORLD.heroX, WORLD.groundY - 62 - ch * 6);
+    ctx.fillText(full ? 'MAX!' : Math.round(ch * 100) + '%', WORLD.heroX, WORLD.groundY - 62 - ch * 6);
     ctx.restore();
   }
   // attack slash arc — PT2: tracks the actual swipe-down (attack frames 8–10) for taps AND charged releases
@@ -3498,7 +3552,7 @@ const UI = {
     const manaLow = sp && (m.mana || 0) < sp.mana;
     let abBtn = '';
     if (id === 'hero') {   // the Hero's charged attack: hold & release, no button
-      abBtn = `<div class="ph-ab hero" title="Hold click/touch — the Hero raises his blade; release to swipe. Up to +200% damage — then a ${heroChargeCd()}s cooldown (base 90s; level & boons trim it, Battle Fervor ticks it 2×).">${r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY'}</div>`;
+      abBtn = `<div class="ph-ab hero" title="Quick taps swing on the press; hold past 500 ms and the Hero raises his blade — release to unleash up to +200% damage at full charge, then a ${heroChargeCd()}s cooldown (base 90s; level &amp; boons trim it, Battle Fervor ticks it 2×).">${r.hero.chargeCd > 0 ? Math.ceil(r.hero.chargeCd) + 's' : gi('lightning') + ' READY'}</div>`;
     } else if (id === 'necro') {
       abBtn = m.dead
         ? `<div class="ph-ab${(m.summonCd || 0) > 0 ? ' off' : ''}" data-psumm="1" title="Re-summon the fallen companion (30s cooldown)">${(m.summonCd || 0) > 0 ? Math.ceil(m.summonCd) + 's' : gi('paw') + ' SUMMON'}</div>`
@@ -4585,7 +4639,7 @@ const UI = {
           <li>After each Tyrant: take an <b>Eldritch Boon</b> (1 of 3), then shop the <b>Dungeon Merchant</b>.</li>
           <li>Slaying foes scatters <b>gold coins</b> — they bounce, then fly to you. Spend at the merchant.</li>
           <li>Raid with a party of five plus a <b>companion</b>: the <b>Knight</b> (Shield Wall), <b>Sentinel</b> (Arrow Rain), <b>Cleric</b> (Mass Mend &amp; resurrection), <b>Seraph</b> (Arcane Nova), <b>Grenadier</b> (Cluster Bomb, bombs chests). <b>Companions are bought at the Dungeon Merchant</b> — Dire Wolf (Hero L2), Stone Golem (Grenadier L3), Shadow Phantom (Hero L4 + Necromancy) — then summoned &amp; swapped with the ⇄ on the pet card.</li>
-          <li><b>Hold</b> your click or touch — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage and a wider crit range. Taps stay quick attacks.</li>
+          <li><b>Quick taps swing the instant you press.</b> <b>Hold</b> past 500 ms — <b>the Hero raises his blade and holds</b> — then release to swipe: up to +200% damage at full charge (the MAX! flare) and a wider crit range. An interrupted hold (stun, tab change) cancels safely.</li>
           <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the Hero falls, the party fights on: a living <b>Cleric raises the fallen at the next floor</b> for 100% of their mana. No Cleric standing? The raid is lost.</li>
           <li>Class abilities share a <b>90s base cooldown</b>, trimmed by the wielder's level, the <b>Battle Cadence</b> / <b>Quickened Sigils</b> boons and the <b>Battle Fervor</b> tavern buff.</li>
           <li>The <b>Dungeon Master</b> intervenes now and then — pass his checks for loot, buffs and heals.</li>
@@ -4774,41 +4828,68 @@ function handleTap(x, y) {
   else if (front) heroAttack(front);   // fallback: strike the front-most foe
 }
 /* PT5: charged attack — press & hold to charge, release to unleash.
-   Quick taps (<240ms) stay plain attacks; charging widens the crit range and
-   multiplies damage up to +200%. Works with mouse AND touch (press & hold). */
+   PT1.2: the charge is an explicit state machine — idle → pressed → charging
+   → fully charged → released (a quick attack or the charged strike), with
+   the 90s cooldown economy unchanged. Every press is acknowledged
+   immediately: the quick swing now fires on the press itself (it always did
+   while the strike recharged); a hold simply continues from that opening
+   swing into the wind-up, which arms only past the charge threshold
+   (balance charge_attack.arm_ms — the PT1.2 timing table: 100/200/450 ms
+   holds stay plain attacks, a 1.5 s hold reaches full charge). Nothing can
+   stick: interruptions cancel safely, and a release outside the canvas
+   resolves through the window listeners. Works with mouse AND touch. */
 let _press = null;
-const CHARGE_ARM_MS = 240;   /* PT2 fix: hold this long before the wind-up pose
-                                begins — the same quick-tap threshold pressEnd
-                                uses, so quick clicks never flash the charge */
+const CHARGE_ARM_MS = 500;   /* PT1.2: the charge threshold — hold this
+                                long before the wind-up pose arms. Candidates
+                                500/800/1500 ms were evaluated; 500 ms ships
+                                (with windup_s 1.0, full charge lands at a
+                                1.5 s total hold) — one edit in balance.yaml
+                                switches the timing, every surface follows */
 function pressStart(x, y) {
   if (!Run || Run.endedBy || UI.modalOpen) return;
   if (Run.hero.dead) return;
+  if (_press) { handleTap(x, y); return; }   /* PT1.2: a press during a live hold (a second finger) is a plain swing — the original hold keeps its clock */
   const t = targetAt(x, y);
   if (t && (t.gd || t.chest)) { handleTap(x, y); return; }   // interactives fire instantly
+  /* PT1.2: the press swing — immediate input acknowledgment. The quick
+     attack fires on the press; a hold continues from that opening swing
+     into the wind-up (a charged release adds its strike on top). */
+  const before = Run.clickCount;
+  handleTap(x, y);
   /* PT3: the charged attack starts on a 90s base cooldown (like every class
      ability), trimmed by the wielder's level, Battle Cadence / Quickened
      Sigils and ticking 2× under Battle Fervor. Taps still swing normally. */
-  if (Run.hero.chargeCd > 0 || Run.hero.stunUntil > now()) { handleTap(x, y); return; }
-  _press = { t0: now(), x, y, foe: (t && t.foe) || null, armed: false };
-  Run.hero.charge = 0;   /* PT2: no pose until the hold arms below */
+  if (Run.hero.chargeCd > 0 || Run.hero.stunUntil > now()) { Run.hero.chargeState = 'idle'; return; }
+  _press = { t0: now(), x, y, foe: (t && t.foe) || null, swung: Run.clickCount > before };
+  Run.hero.charge = 0;      /* no pose until the hold arms at the threshold */
+  Run.hero.charging = false;
+  Run.hero.chargeState = 'pressed';
 }
 function pressEnd() {
   if (!Run || !_press) return;
-  const held = now() - _press.t0, ch = Run.hero.charge;
+  const ch = Run.hero.charge;
   const foe = _press.foe && !_press.foe.dead ? _press.foe : null;
+  const swung = _press.swung;
   _press = null;
-  Run.hero.charging = false;   /* PT2: a release before the 240ms arm leaves
-                                   charge at 0 — the quick-tap branch below
-                                   attacks, exactly as before */
-  if (Run.hero.dead || Run.endedBy || UI.modalOpen) { Run.hero.charge = 0; return; }
-  if (held < 240 || ch < 0.12) {          // a quick tap = a plain attack
-    const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
-    if (front) heroAttack(front);
-    Run.hero.charge = 0;
-    return;
+  Run.hero.charging = false;
+  const settle = () => { Run.hero.charge = 0; Run.hero.chargeState = 'idle'; };
+  if (Run.hero.dead || Run.endedBy || UI.modalOpen) { settle(); return; }   /* a safe, silent cancel */
+  if (ch < 0.12) {          // below the charge floor: a quick attack
+    /* the press already swung; this release path fires only when that swing
+       was throttled away, so a deliberate tap never lands nothing — and a
+       quick tap can never fire twice */
+    if (!swung) {
+      const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
+      if (front) heroAttack(front);
+    }
+    settle(); return;
   }
   chargedAttack(foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0], ch);
-  Run.hero.charge = 0;
+  settle();
+}
+function chargeCancel() {   /* PT1.2: interruption = safe cancellation — no attack, no cooldown, nothing stuck */
+  if (Run && Run.hero) { Run.hero.charging = false; Run.hero.charge = 0; Run.hero.chargeState = 'idle'; }
+  _press = null;
 }
 function chargedAttack(target, ch) {
   const r = Run;
@@ -4833,13 +4914,20 @@ function chargedAttack(target, ch) {
   UI.hud();
 }
 cv.addEventListener('mousedown', ev => { const p = canvasPoint(ev); pressStart(p.x, p.y); });
-window.addEventListener('mouseup', () => pressEnd());
+window.addEventListener('mouseup', () => pressEnd());   /* PT1.2: a release outside the canvas resolves here — never a stuck press */
 cv.addEventListener('touchstart', ev => {
   ev.preventDefault();
   const t = ev.touches[0]; const p = canvasPoint(t); pressStart(p.x, p.y);
 }, { passive: false });
 window.addEventListener('touchend', () => pressEnd());
-window.addEventListener('touchcancel', () => { if (Run) { Run.hero.charging = false; Run.hero.charge = 0; } _press = null; });
+/* PT1.2: every interruption path cancels the charge safely — a taken-over
+   touch/pointer gesture, the window losing focus (a release the page never
+   sees), the tab hiding. Cancels are idempotent and cost nothing: no
+   attack, no cooldown, nothing stuck. */
+window.addEventListener('touchcancel', chargeCancel);
+window.addEventListener('pointercancel', chargeCancel);
+window.addEventListener('blur', chargeCancel);
+document.addEventListener('visibilitychange', () => { if (document.hidden) chargeCancel(); });
 /* taps in the portrait letterbox bands still swing at the front-most foe */
 const frameEl = document.getElementById('frame');
 frameEl.addEventListener('pointerdown', ev => {

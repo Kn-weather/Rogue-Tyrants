@@ -67,41 +67,68 @@ function handleTap(x, y) {
   else if (front) heroAttack(front);   // fallback: strike the front-most foe
 }
 /* PT5: charged attack — press & hold to charge, release to unleash.
-   Quick taps (<240ms) stay plain attacks; charging widens the crit range and
-   multiplies damage up to +200%. Works with mouse AND touch (press & hold). */
+   PT1.2: the charge is an explicit state machine — idle → pressed → charging
+   → fully charged → released (a quick attack or the charged strike), with
+   the 90s cooldown economy unchanged. Every press is acknowledged
+   immediately: the quick swing now fires on the press itself (it always did
+   while the strike recharged); a hold simply continues from that opening
+   swing into the wind-up, which arms only past the charge threshold
+   (balance charge_attack.arm_ms — the PT1.2 timing table: 100/200/450 ms
+   holds stay plain attacks, a 1.5 s hold reaches full charge). Nothing can
+   stick: interruptions cancel safely, and a release outside the canvas
+   resolves through the window listeners. Works with mouse AND touch. */
 let _press = null;
-const CHARGE_ARM_MS = {{balance.charge_attack.arm_ms}};   /* PT2 fix: hold this long before the wind-up pose
-                                begins — the same quick-tap threshold pressEnd
-                                uses, so quick clicks never flash the charge */
+const CHARGE_ARM_MS = {{balance.charge_attack.arm_ms}};   /* PT1.2: the charge threshold — hold this
+                                long before the wind-up pose arms. Candidates
+                                500/800/1500 ms were evaluated; 500 ms ships
+                                (with windup_s 1.0, full charge lands at a
+                                1.5 s total hold) — one edit in balance.yaml
+                                switches the timing, every surface follows */
 function pressStart(x, y) {
   if (!Run || Run.endedBy || UI.modalOpen) return;
   if (Run.hero.dead) return;
+  if (_press) { handleTap(x, y); return; }   /* PT1.2: a press during a live hold (a second finger) is a plain swing — the original hold keeps its clock */
   const t = targetAt(x, y);
   if (t && (t.gd || t.chest)) { handleTap(x, y); return; }   // interactives fire instantly
+  /* PT1.2: the press swing — immediate input acknowledgment. The quick
+     attack fires on the press; a hold continues from that opening swing
+     into the wind-up (a charged release adds its strike on top). */
+  const before = Run.clickCount;
+  handleTap(x, y);
   /* PT3: the charged attack starts on a 90s base cooldown (like every class
      ability), trimmed by the wielder's level, Battle Cadence / Quickened
      Sigils and ticking 2× under Battle Fervor. Taps still swing normally. */
-  if (Run.hero.chargeCd > 0 || Run.hero.stunUntil > now()) { handleTap(x, y); return; }
-  _press = { t0: now(), x, y, foe: (t && t.foe) || null, armed: false };
-  Run.hero.charge = 0;   /* PT2: no pose until the hold arms below */
+  if (Run.hero.chargeCd > 0 || Run.hero.stunUntil > now()) { Run.hero.chargeState = 'idle'; return; }
+  _press = { t0: now(), x, y, foe: (t && t.foe) || null, swung: Run.clickCount > before };
+  Run.hero.charge = 0;      /* no pose until the hold arms at the threshold */
+  Run.hero.charging = false;
+  Run.hero.chargeState = 'pressed';
 }
 function pressEnd() {
   if (!Run || !_press) return;
-  const held = now() - _press.t0, ch = Run.hero.charge;
+  const ch = Run.hero.charge;
   const foe = _press.foe && !_press.foe.dead ? _press.foe : null;
+  const swung = _press.swung;
   _press = null;
-  Run.hero.charging = false;   /* PT2: a release before the 240ms arm leaves
-                                   charge at 0 — the quick-tap branch below
-                                   attacks, exactly as before */
-  if (Run.hero.dead || Run.endedBy || UI.modalOpen) { Run.hero.charge = 0; return; }
-  if (held < {{balance.charge_attack.arm_ms}} || ch < {{balance.charge_attack.min_charge}}) {          // a quick tap = a plain attack
-    const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
-    if (front) heroAttack(front);
-    Run.hero.charge = 0;
-    return;
+  Run.hero.charging = false;
+  const settle = () => { Run.hero.charge = 0; Run.hero.chargeState = 'idle'; };
+  if (Run.hero.dead || Run.endedBy || UI.modalOpen) { settle(); return; }   /* a safe, silent cancel */
+  if (ch < {{balance.charge_attack.min_charge}}) {          // below the charge floor: a quick attack
+    /* the press already swung; this release path fires only when that swing
+       was throttled away, so a deliberate tap never lands nothing — and a
+       quick tap can never fire twice */
+    if (!swung) {
+      const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
+      if (front) heroAttack(front);
+    }
+    settle(); return;
   }
   chargedAttack(foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0], ch);
-  Run.hero.charge = 0;
+  settle();
+}
+function chargeCancel() {   /* PT1.2: interruption = safe cancellation — no attack, no cooldown, nothing stuck */
+  if (Run && Run.hero) { Run.hero.charging = false; Run.hero.charge = 0; Run.hero.chargeState = 'idle'; }
+  _press = null;
 }
 function chargedAttack(target, ch) {
   const r = Run;
@@ -126,13 +153,20 @@ function chargedAttack(target, ch) {
   UI.hud();
 }
 cv.addEventListener('mousedown', ev => { const p = canvasPoint(ev); pressStart(p.x, p.y); });
-window.addEventListener('mouseup', () => pressEnd());
+window.addEventListener('mouseup', () => pressEnd());   /* PT1.2: a release outside the canvas resolves here — never a stuck press */
 cv.addEventListener('touchstart', ev => {
   ev.preventDefault();
   const t = ev.touches[0]; const p = canvasPoint(t); pressStart(p.x, p.y);
 }, { passive: false });
 window.addEventListener('touchend', () => pressEnd());
-window.addEventListener('touchcancel', () => { if (Run) { Run.hero.charging = false; Run.hero.charge = 0; } _press = null; });
+/* PT1.2: every interruption path cancels the charge safely — a taken-over
+   touch/pointer gesture, the window losing focus (a release the page never
+   sees), the tab hiding. Cancels are idempotent and cost nothing: no
+   attack, no cooldown, nothing stuck. */
+window.addEventListener('touchcancel', chargeCancel);
+window.addEventListener('pointercancel', chargeCancel);
+window.addEventListener('blur', chargeCancel);
+document.addEventListener('visibilitychange', () => { if (document.hidden) chargeCancel(); });
 /* taps in the portrait letterbox bands still swing at the front-most foe */
 const frameEl = document.getElementById('frame');
 frameEl.addEventListener('pointerdown', ev => {

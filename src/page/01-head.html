@@ -12,6 +12,21 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.28-PT2 (PT1.2 — charged attack responsiveness): the Hero's
+     charge is an explicit input state machine (idle, pressed, charging,
+     fully charged, released, cooldown) and every press is acknowledged
+     immediately — the quick swing now fires on the press itself, not the
+     release (tap-to-visible p95 63 ms -> 13 ms headless). The charge
+     threshold moves 240 ms -> 500 ms with the wind-up trimmed to 1.0 s, so
+     the PT1.2 timing table holds exactly: 100/200/450 ms holds are quick
+     attacks, holds past 500 ms charge (a faint telegraph ring grows toward
+     the threshold), and a 1.5 s hold reaches full charge — the MAX! halo
+     flare and the one-time FULL CHARGE cue. Rapid clicking can never arm
+     the charge; interruptions (stun, touch/pointer cancel, window blur,
+     hidden tab) cancel safely; a release outside the canvas resolves
+     through the window listeners — nothing sticks. The 90 s cooldown
+     economy is untouched. Eight deterministic frozen-clock regressions
+     (C1-C8) join the rewritten R2; the suite is 46 checks.
      v26.12.28-PT1 (PT1.1 — menu and run-state stability): the first
      gameplay phase of the PT1 series. Bug fixed: DESCEND inside a town
      peek over a LIVE raid silently replaced the delve with a fresh
