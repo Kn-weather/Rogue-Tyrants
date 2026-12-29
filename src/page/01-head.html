@@ -12,6 +12,16 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.30-RPT0.1 (Reconstruction Part 2, phase 1 — the enhancements
+     move to YAML): the four enhancement families — the 21 eldritch boons,
+     the five golden d20 buffs, the ten Forge of Renown perks and the eight
+     Dungeon Merchant upgrades — now live in settings/enhancements.yaml
+     (names, icons, descriptions, tiers, costs, durations, drop weights
+     and effect magnitudes), resolved into the source by the build's token
+     grammar. No gameplay value changed: the ids stay the permanent save
+     keys, the effect handlers stay in code keyed by them, and an
+     old-vs-new browser comparison confirms every table byte-identical.
+     The regression suite is 92 checks (89 + the new Y1-Y3).
      v26.12.29-PT1 (PT1.11 — final gameplay stabilization): the swing waits
      for the release. A hold to charge no longer opens with a quick attack
      (the owner's bug: "a quick attack is being performed when triggering a

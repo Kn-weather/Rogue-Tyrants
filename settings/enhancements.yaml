@@ -1,0 +1,256 @@
+# settings/enhancements.yaml — the enhancements settings file
+# (Reconstruction Part 2, phase RPT0.1 of the v26.12.29-RPT0 plan:
+# "Move enhancement definitions out of JavaScript and into YAML" — the
+# eldritch boons, the golden d20 buffs, the Forge of Renown perks and the
+# Dungeon Merchant upgrades. Behavior stays in code.)
+#
+# WHO LIVES HERE: the four enhancement families a player drafts, rolls,
+# banks and buys — every name, icon, description, tier, cost, duration,
+# drop weight and effect magnitude. Every value is the shipped
+# v26.12.29-PT1 value, untouched.
+#
+# THE RULES
+#   * IDs are the PERMANENT SAVE KEYS — never rename them. A boon id is
+#     what Run.augments stores, a perk id what Meta.perks keys, a
+#     merchant id what run.shop levels, a golden-d20 id what the applied
+#     buff carries. Display names and descriptions may change freely.
+#   * Behavior stays in code: what an effect DOES (the combat switches in
+#     [SEC-09.2] recalc, the draft-tier ramp in [SEC-08.2], the merchant
+#     price curve and the "(now +N)" level text in [SEC-08.1], the perk
+#     rank curve ×1.6 in [SEC-16]) reads these values but stays in src/.
+#   * Text values may embed {references} to other settings by name — the
+#     Heart Surge boon says '{characters.cleric.role} healing …', so a
+#     role rename flows into the boon text automatically.
+#   * A single quote inside a value is written twice ('Titan''s Might') —
+#     the standard YAML escape; the build unescapes it.
+#   * Change a value, run `python build.py`, reload. The build fails
+#     with the file, line and setting name on anything misspelled,
+#     wrongly typed, dead (referenced by nothing), missing its required
+#     fields, or carrying an unknown tier.
+#
+# WHERE EACH FIELD FLOWS (all player-facing, all by name)
+#   boons.<id>.name / tier / desc      → the draft cards + boon chips +
+#                                        tooltips + the combat log
+#   golden_d20.<id>.name / icon / desc → the golden d20's applied-buff
+#     chip, toast and log lines (the buff is picked by `weight`, lives
+#     `dur` seconds, and does its one effect: dmg_mult / all_crit /
+#     ally_mult / gold_mult / heal — at least one effect per buff)
+#   forge.<id>.name / icon / desc       → the Forge of Renown cards
+#     cost / ranks                     → renown price (×1.6 per rank, in
+#                                        code) and the rank-dot pips
+#   merchant.<id>.name / icon / base /  → the Dungeon Merchant cards
+#     per                              → the ally hires keep their roster
+#                                        identity in characters.yaml and
+#                                        take only `per` here
+
+boons:                          # the 21 eldritch boons [SEC-08.2]
+  dual:
+    name: 'Dual Wielder'
+    tier: 'iron'
+    desc: 'A blade in each hand. +25% click damage.'
+  tongue:
+    name: 'Silver Tongue'
+    tier: 'iron'
+    desc: '+20% gold from all kills.'
+  steady:
+    name: 'Steady Hands'
+    tier: 'iron'
+    desc: 'Combo window doubled (3s).'
+  savage:
+    name: 'Savage Attacker'
+    tier: 'iron'
+    desc: '+20% critical hit damage.'
+  pierce:
+    name: 'Elemental Piercer'
+    tier: 'iron'
+    desc: 'Allies deal +25% damage.'
+  keen:
+    name: 'Keen Mind'
+    tier: 'iron'
+    desc: '+2 to every d20 save & check.'
+  tempo:
+    name: 'Battle Cadence'
+    tier: 'iron'
+    desc: 'Class ability cooldowns −15% (stacks).'
+  luck:
+    name: 'Halfling Luck'
+    tier: 'gold'
+    desc: '50% chance to ignore fumbles.'
+  loaded:
+    name: 'Loaded d20'
+    tier: 'gold'
+    desc: 'Critical range widened by 1.'
+  fireball:
+    name: 'Crit Fireball'
+    tier: 'gold'
+    desc: 'Crits splash 50% damage to all foes.'
+  vamp:
+    name: 'Vampiric Essence'
+    tier: 'gold'
+    desc: 'Crits heal 5% of your max HP.'
+  economy:
+    name: 'Action Economy'
+    tier: 'gold'
+    desc: 'Allies attack 50% faster.'
+  heartsurg:
+    name: 'Heart Surge'
+    tier: 'gold'
+    desc: '{characters.cleric.role} healing +100%, +10 shield each floor.'
+  quickened:
+    name: 'Quickened Sigils'
+    tier: 'gold'
+    desc: 'Class ability cooldowns −25% (stacks).'
+  necro:
+    name: 'Necromancy 101'
+    tier: 'gold'
+    desc: 'Wakes the {pets.phantom.name} — buy it at the Dungeon Merchant (needs {characters.hero.name} L4). Its power grows with every copy drafted.'
+  titan:
+    name: 'Titan''s Might'
+    tier: 'gold'
+    desc: '+4 STR (clicks hit harder).'
+  archfiend:
+    name: 'Pact of the Archfiend'
+    tier: 'pris'
+    desc: 'Critical multiplier +3×.'
+  deck:
+    name: 'Deck of Many Things'
+    tier: 'pris'
+    desc: 'A gold bag (45×floor) drops each floor.'
+  chrono:
+    name: 'Chronomancer'
+    tier: 'pris'
+    desc: 'Merchant prices −25%.'
+  resolve:
+    name: 'Champion''s Resolve'
+    tier: 'pris'
+    desc: '+60 max HP and a full heal.'
+  multiclass:
+    name: 'Multiclass Madness'
+    tier: 'pris'
+    desc: '+2 STR, DEX, CON and CHA.'
+
+golden_d20:                     # the wanderer's five buffs [SEC-06.3]
+  frenzy:
+    name: 'Click Frenzy'
+    icon: 'flame'
+    desc: '7× click damage'
+    dmg_mult: 7
+    dur: 13
+    weight: 5
+  storm:
+    name: 'Crit Storm'
+    icon: 'lightning'
+    desc: 'every click crits'
+    all_crit: 1
+    dur: 10
+    weight: 4
+  rally:
+    name: 'Party Rally'
+    icon: 'flag'
+    desc: '3× ally damage'
+    ally_mult: 3
+    dur: 15
+    weight: 4
+  fever:
+    name: 'Gold Fever'
+    icon: 'coin'
+    desc: '2× gold drops'
+    gold_mult: 2
+    dur: 20
+    weight: 4
+  burst:
+    name: 'Healing Light'
+    icon: 'heal'
+    desc: 'full heal'
+    heal: 1
+    dur: 0
+    weight: 2
+
+forge:                          # the ten Forge of Renown perks [SEC-05.3]
+  quickdraw:
+    name: 'Quickdraw Strike'
+    icon: 'fencing'
+    cost: 2
+    ranks: 3
+    desc: '+25% ally attack speed per rank'
+  owner:
+    name: 'Tavern Owner'
+    icon: 'beer'
+    cost: 3
+    ranks: 1
+    desc: 'Every run starts with +60 gold & 1 free Blade level'
+  hardened:
+    name: 'Battle Hardened'
+    icon: 'muscle'
+    cost: 5
+    ranks: 1
+    desc: '+15% all damage, permanently'
+  magnet:
+    name: 'Golden Magnet'
+    icon: 'magnet'
+    cost: 3
+    ranks: 2
+    desc: 'Golden d20 spawns 25% faster per rank'
+  overclock:
+    name: 'Overclocked d20'
+    icon: 'stopwatch'
+    cost: 6
+    ranks: 1
+    desc: '+1 crit range; every 10th click is a guaranteed crit'
+  lucky:
+    name: 'Lucky Soul'
+    icon: 'clover'
+    cost: 8
+    ranks: 1
+    desc: '50% chance to ignore combat fumbles'
+  commander:
+    name: 'Veteran Commander'
+    icon: 'medal'
+    cost: 8
+    ranks: 1
+    desc: '+25% ally damage, permanently'
+  ascendant:
+    name: 'Critical Ascendant'
+    icon: 'sparkle'
+    cost: 12
+    ranks: 1
+    desc: '+1× critical multiplier'
+  vault:
+    name: 'Vault of the High Roller'
+    icon: 'bank'
+    cost: 10
+    ranks: 1
+    desc: 'Fallen runs keep 100% of leftover gold (instead of 40%)'
+  mastery:
+    name: 'Renown Mastery'
+    icon: 'trophy'
+    cost: 15
+    ranks: 1
+    desc: '+50% Renown from every run'
+
+merchant:                       # the Dungeon Merchant upgrades [SEC-08.1]
+  blade:
+    name: 'Blade Training'
+    icon: 'swords'
+    base: 12
+    per: '+1 click damage'
+  bounty:
+    name: 'Bounty Contracts'
+    icon: 'scroll'
+    base: 15
+    per: '+2 gold per kill'
+  guard:
+    name: 'Guard Stance'
+    icon: 'shield'
+    base: 20
+    per: '+15 max HP, heal 15'
+  archer:
+    per: '+3 shard damage'
+  cleric:
+    per: '+2 healing'
+  mage:
+    per: '+5 bolt damage'
+  engineer:
+    per: '+6 bomb damage'
+  king:
+    per: '+8 slam damage'

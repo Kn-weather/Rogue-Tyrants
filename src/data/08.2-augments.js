@@ -1,30 +1,34 @@
 // [SEC-08.2] UPGRADES & BOONS · JS DATA · eldritch augment defs
 /* ── AUGMENTS (draft 1-of-3 after each Tyrant) ─────────────────────── */
+/* RPT0.1: the 21 boon definitions (names, tiers, descriptions) live in
+   settings/enhancements.yaml — the ids are the permanent save keys and
+   the effect handlers stay in code, keyed by these ids. The draft-tier
+   ramp and pool logic below are gameplay formulas and stay here. */
 const AUGMENTS = [
   // IRON
-  { id:'dual',     tier:'iron', name:'Dual Wielder',        desc:'A blade in each hand. +25% click damage.' },
-  { id:'tongue',   tier:'iron', name:'Silver Tongue',       desc:'+20% gold from all kills.' },
-  { id:'steady',   tier:'iron', name:'Steady Hands',        desc:'Combo window doubled (3s).' },
-  { id:'savage',   tier:'iron', name:'Savage Attacker',     desc:'+20% critical hit damage.' },
-  { id:'pierce',   tier:'iron', name:'Elemental Piercer',   desc:'Allies deal +25% damage.' },
-  { id:'keen',     tier:'iron', name:'Keen Mind',           desc:'+2 to every d20 save & check.' },
-  { id:'tempo',    tier:'iron', name:'Battle Cadence',   desc:'Class ability cooldowns −15% (stacks).' },
+  { id:'dual',     tier:"{{boons.dual.tier}}",     name:"{{boons.dual.name}}",     desc:"{{boons.dual.desc}}" },
+  { id:'tongue',   tier:"{{boons.tongue.tier}}",   name:"{{boons.tongue.name}}",   desc:"{{boons.tongue.desc}}" },
+  { id:'steady',   tier:"{{boons.steady.tier}}",   name:"{{boons.steady.name}}",   desc:"{{boons.steady.desc}}" },
+  { id:'savage',   tier:"{{boons.savage.tier}}",   name:"{{boons.savage.name}}",   desc:"{{boons.savage.desc}}" },
+  { id:'pierce',   tier:"{{boons.pierce.tier}}",   name:"{{boons.pierce.name}}",   desc:"{{boons.pierce.desc}}" },
+  { id:'keen',     tier:"{{boons.keen.tier}}",     name:"{{boons.keen.name}}",     desc:"{{boons.keen.desc}}" },
+  { id:'tempo',    tier:"{{boons.tempo.tier}}",    name:"{{boons.tempo.name}}",    desc:"{{boons.tempo.desc}}" },
   // GOLD
-  { id:'luck',     tier:'gold', name:'Halfling Luck',       desc:'50% chance to ignore fumbles.' },
-  { id:'loaded',   tier:'gold', name:'Loaded d20',          desc:'Critical range widened by 1.' },
-  { id:'fireball', tier:'gold', name:'Crit Fireball',       desc:'Crits splash 50% damage to all foes.' },
-  { id:'vamp',     tier:'gold', name:'Vampiric Essence',    desc:'Crits heal 5% of your max HP.' },
-  { id:'economy',  tier:'gold', name:'Action Economy',      desc:'Allies attack 50% faster.' },
-  { id:'heartsurg',tier:'gold', name:'Heart Surge',         desc:'{{characters.cleric.role}} healing +100%, +10 shield each floor.' },
-  { id:'quickened',tier:'gold', name:'Quickened Sigils',    desc:'Class ability cooldowns −25% (stacks).' },
-  { id:'necro',    tier:'gold', name:'Necromancy 101',      desc:'Wakes the {{pets.phantom.name}} — buy it at the Dungeon Merchant (needs {{characters.hero.name}} L4). Its power grows with every copy drafted.' },
-  { id:'titan',    tier:'gold', name:'Titan\'s Might',      desc:'+4 STR (clicks hit harder).' },
+  { id:'luck',     tier:"{{boons.luck.tier}}",     name:"{{boons.luck.name}}",     desc:"{{boons.luck.desc}}" },
+  { id:'loaded',   tier:"{{boons.loaded.tier}}",   name:"{{boons.loaded.name}}",   desc:"{{boons.loaded.desc}}" },
+  { id:'fireball', tier:"{{boons.fireball.tier}}", name:"{{boons.fireball.name}}", desc:"{{boons.fireball.desc}}" },
+  { id:'vamp',     tier:"{{boons.vamp.tier}}",     name:"{{boons.vamp.name}}",     desc:"{{boons.vamp.desc}}" },
+  { id:'economy',  tier:"{{boons.economy.tier}}",  name:"{{boons.economy.name}}",  desc:"{{boons.economy.desc}}" },
+  { id:'heartsurg',tier:"{{boons.heartsurg.tier}}",name:"{{boons.heartsurg.name}}", desc:"{{boons.heartsurg.desc}}" },
+  { id:'quickened',tier:"{{boons.quickened.tier}}",name:"{{boons.quickened.name}}", desc:"{{boons.quickened.desc}}" },
+  { id:'necro',    tier:"{{boons.necro.tier}}",    name:"{{boons.necro.name}}",    desc:"{{boons.necro.desc}}" },
+  { id:'titan',    tier:"{{boons.titan.tier}}",    name:"{{boons.titan.name}}",    desc:"{{boons.titan.desc}}" },
   // PRISMATIC
-  { id:'archfiend',tier:'pris', name:'Pact of the Archfiend',desc:'Critical multiplier +3×.' },
-  { id:'deck',     tier:'pris', name:'Deck of Many Things',  desc:'A gold bag (45×floor) drops each floor.' },
-  { id:'chrono',   tier:'pris', name:'Chronomancer',         desc:'Merchant prices −25%.' },
-  { id:'resolve',  tier:'pris', name:'Champion\'s Resolve',  desc:'+60 max HP and a full heal.' },
-  { id:'multiclass',tier:'pris',name:'Multiclass Madness',   desc:'+2 STR, DEX, CON and CHA.' },
+  { id:'archfiend',tier:"{{boons.archfiend.tier}}",name:"{{boons.archfiend.name}}", desc:"{{boons.archfiend.desc}}" },
+  { id:'deck',     tier:"{{boons.deck.tier}}",     name:"{{boons.deck.name}}",     desc:"{{boons.deck.desc}}" },
+  { id:'chrono',   tier:"{{boons.chrono.tier}}",   name:"{{boons.chrono.name}}",   desc:"{{boons.chrono.desc}}" },
+  { id:'resolve',  tier:"{{boons.resolve.tier}}",  name:"{{boons.resolve.name}}",  desc:"{{boons.resolve.desc}}" },
+  { id:'multiclass',tier:"{{boons.multiclass.tier}}",name:"{{boons.multiclass.name}}", desc:"{{boons.multiclass.desc}}" },
 ];
 const augById = id => AUGMENTS.find(a => a.id === id);
 function draftTierWeights(floor) { // ramps toward gold/prismatic with depth

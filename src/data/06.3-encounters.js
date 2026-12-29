@@ -50,11 +50,16 @@ const CURSES = {
 };
 
 /* ── GOLDEN d20 WANDERER (template homage) ─────────────────────────── */
+/* RPT0.1: the five wanderer buffs (names, icons, descriptions, effect
+   magnitudes, durations, drop weights) live in settings/enhancements.yaml
+   — the ids are the registered effect keys the combat engine reads
+   (dmgMult / allCrit / allyMult / goldMult / heal); the pick stays a
+   weighted roll in code. */
 const GD20_BUFFS = [
-  { id:'frenzy', name:'Click Frenzy', icon:gi('flame'), desc:'7× click damage',  dmgMult:7, dur:13, w:5 },
-  { id:'storm',  name:'Crit Storm',   icon:gi('lightning'), desc:'every click crits', allCrit:1, dur:10, w:4 },
-  { id:'rally',  name:'Party Rally',  icon:gi('flag'), desc:'3× ally damage',   allyMult:3, dur:15, w:4 },
-  { id:'fever',  name:'Gold Fever',   icon:gi('coin'), desc:'2× gold drops',    goldMult:2, dur:20, w:4 },
-  { id:'burst',  name:'Healing Light',icon:gi('heal'), desc:'full heal',        heal:1, dur:0, w:2 },
+  { id:'frenzy', name:"{{golden_d20.frenzy.name}}", icon:gi('{{golden_d20.frenzy.icon}}'), desc:"{{golden_d20.frenzy.desc}}", dmgMult:{{golden_d20.frenzy.dmg_mult}}, dur:{{golden_d20.frenzy.dur}}, w:{{golden_d20.frenzy.weight}} },
+  { id:'storm',  name:"{{golden_d20.storm.name}}",  icon:gi('{{golden_d20.storm.icon}}'),  desc:"{{golden_d20.storm.desc}}",  allCrit:{{golden_d20.storm.all_crit}}, dur:{{golden_d20.storm.dur}}, w:{{golden_d20.storm.weight}} },
+  { id:'rally',  name:"{{golden_d20.rally.name}}",  icon:gi('{{golden_d20.rally.icon}}'),  desc:"{{golden_d20.rally.desc}}",  allyMult:{{golden_d20.rally.ally_mult}}, dur:{{golden_d20.rally.dur}}, w:{{golden_d20.rally.weight}} },
+  { id:'fever',  name:"{{golden_d20.fever.name}}",  icon:gi('{{golden_d20.fever.icon}}'),  desc:"{{golden_d20.fever.desc}}",  goldMult:{{golden_d20.fever.gold_mult}}, dur:{{golden_d20.fever.dur}}, w:{{golden_d20.fever.weight}} },
+  { id:'burst',  name:"{{golden_d20.burst.name}}",  icon:gi('{{golden_d20.burst.icon}}'),  desc:"{{golden_d20.burst.desc}}",  heal:{{golden_d20.burst.heal}}, dur:{{golden_d20.burst.dur}}, w:{{golden_d20.burst.weight}} },
 ];
 

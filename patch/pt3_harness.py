@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.29-PT1) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.1) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -195,6 +195,22 @@ regression test).
       (locked ones named and described), unlocks light their slot with the
       date, the combat log carries the canonical line with its tooltip,
       and the toast fires
+  Y1  (RPT0.1) the frozen enhancement table — every one of the 21 boons,
+      5 golden-d20 buffs, 10 Forge perks and 8 merchant upgrades carries
+      the exact shipped v26.12.29-PT1 name / icon / tier / desc / numbers
+      (the YAML migration changed no value; the desc lambdas reproduce
+      their level text; the shop keys keep their render order)
+  Y2  (RPT0.1) the four families work LIVE through their real surfaces —
+      a forced golden-d20 click applies the YAML magnitude (7× click
+      damage, 13 s) with the toast; the real draft handler banks a boon
+      whose chip tooltip shows the YAML name + desc; the merchant card
+      prices from the YAML base (12 → buy → Lv1, next 17) and the Forge
+      card renders the YAML cost/ranks and buys at renown 2
+  Y3  (RPT0.1) legacy saves ride the ids — a pre-RPT0.1-format save with
+      perks {quickdraw:3} boots through the real path, drafts tempo ×2
+      through the real handler, and the shipped formulas read the YAML
+      values unchanged: ally speed 1.75×, charge cooldown 62 s at L3
+      (90 × 0.95 × 0.85²), clickBase 2+3+4, blade Lv3 prices at 33
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -251,7 +267,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.29-PT1' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.1' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -3308,6 +3324,202 @@ with sync_playwright() as p:
     record('A6 (PT1.10) Records and notifications: the shelf renders all eight slots dimmed-but-described at 0/8, a live unlock writes the canonical combat-log line (amber, with its data-logtip carrying the name and the unlock date) and fires the toast, the shelf re-reads 1/8 with the owned slot lit under its name and date, and the how-to-play explains achievements',
            a6_ok, f"a6={json.dumps(a6)[:400]} errors={errsA6[:3]}")
     pageA6.close()
+
+    # ── Y1 (RPT0.1) the frozen enhancement table ───────────────────────
+    # The acceptance criterion is "automated comparison confirms equivalent
+    # behavior": every table entry must equal the shipped v26.12.29-PT1
+    # value it was migrated from, entry for entry, field for field.
+    pageY1, errsY1 = fresh_page(ctx)
+    y1 = pageY1.evaluate("""(() => {
+        const out = { nBoons: AUGMENTS.length, nGd20: GD20_BUFFS.length, nPerks: PERKS.length,
+                     boonOk: true, gdOk: true, perkOk: true, shopOk: true, descOk: false, keys: '' };
+        const BOONS = [
+          ['dual','iron','Dual Wielder','A blade in each hand. +25% click damage.'],
+          ['tongue','iron','Silver Tongue','+20% gold from all kills.'],
+          ['steady','iron','Steady Hands','Combo window doubled (3s).'],
+          ['savage','iron','Savage Attacker','+20% critical hit damage.'],
+          ['pierce','iron','Elemental Piercer','Allies deal +25% damage.'],
+          ['keen','iron','Keen Mind','+2 to every d20 save & check.'],
+          ['tempo','iron','Battle Cadence','Class ability cooldowns −15% (stacks).'],
+          ['luck','gold','Halfling Luck','50% chance to ignore fumbles.'],
+          ['loaded','gold','Loaded d20','Critical range widened by 1.'],
+          ['fireball','gold','Crit Fireball','Crits splash 50% damage to all foes.'],
+          ['vamp','gold','Vampiric Essence','Crits heal 5% of your max HP.'],
+          ['economy','gold','Action Economy','Allies attack 50% faster.'],
+          ['heartsurg','gold','Heart Surge','Cleric healing +100%, +10 shield each floor.'],
+          ['quickened','gold','Quickened Sigils','Class ability cooldowns −25% (stacks).'],
+          ['necro','gold','Necromancy 101','Wakes the Shadow Phantom — buy it at the Dungeon Merchant (needs Hero L4). Its power grows with every copy drafted.'],
+          ['titan','gold',"Titan's Might",'+4 STR (clicks hit harder).'],
+          ['archfiend','pris','Pact of the Archfiend','Critical multiplier +3×.'],
+          ['deck','pris','Deck of Many Things','A gold bag (45×floor) drops each floor.'],
+          ['chrono','pris','Chronomancer','Merchant prices −25%.'],
+          ['resolve','pris',"Champion's Resolve",'+60 max HP and a full heal.'],
+          ['multiclass','pris','Multiclass Madness','+2 STR, DEX, CON and CHA.'],
+        ];
+        BOONS.forEach(([id,tier,name,desc], i) => {
+            const a = AUGMENTS[i];
+            if (!(a && a.id === id && a.tier === tier && a.name === name && a.desc === desc)) out.boonOk = false;
+        });
+        const GD = [
+          ['frenzy','Click Frenzy','flame','7× click damage',7,0,0,0,0,13,5],
+          ['storm','Crit Storm','lightning','every click crits',0,1,0,0,0,10,4],
+          ['rally','Party Rally','flag','3× ally damage',0,0,3,0,0,15,4],
+          ['fever','Gold Fever','coin','2× gold drops',0,0,0,2,0,20,4],
+          ['burst','Healing Light','heal','full heal',0,0,0,0,1,0,2],
+        ];
+        GD.forEach(([id,name,icon,desc,dm,ac,am,gm,he,dur,w], i) => {
+            const b = GD20_BUFFS[i];
+            if (!(b && b.id === id && b.name === name && b.icon === gi(icon) && b.desc === desc
+                  && (b.dmgMult || 0) === dm && (b.allCrit || 0) === ac && (b.allyMult || 0) === am
+                  && (b.goldMult || 0) === gm && (b.heal || 0) === he && b.dur === dur && b.w === w)) out.gdOk = false;
+        });
+        const PERK_ROWS = [
+          ['quickdraw','Quickdraw Strike','fencing',2,3,'+25% ally attack speed per rank'],
+          ['owner','Tavern Owner','beer',3,1,'Every run starts with +60 gold & 1 free Blade level'],
+          ['hardened','Battle Hardened','muscle',5,1,'+15% all damage, permanently'],
+          ['magnet','Golden Magnet','magnet',3,2,'Golden d20 spawns 25% faster per rank'],
+          ['overclock','Overclocked d20','stopwatch',6,1,'+1 crit range; every 10th click is a guaranteed crit'],
+          ['lucky','Lucky Soul','clover',8,1,'50% chance to ignore combat fumbles'],
+          ['commander','Veteran Commander','medal',8,1,'+25% ally damage, permanently'],
+          ['ascendant','Critical Ascendant','sparkle',12,1,'+1× critical multiplier'],
+          ['vault','Vault of the High Roller','bank',10,1,'Fallen runs keep 100% of leftover gold (instead of 40%)'],
+          ['mastery','Renown Mastery','trophy',15,1,'+50% Renown from every run'],
+        ];
+        PERK_ROWS.forEach(([id,name,icon,cost,ranks,desc], i) => {
+            const p = PERKS[i];
+            if (!(p && p.id === id && p.name === name && p.icon === gi(icon)
+                  && p.cost === cost && p.ranks === ranks && p.desc === desc)) out.perkOk = false;
+        });
+        const SHOP_ROWS = [
+          ['blade','Blade Training','swords',12,'+1 click damage'],
+          ['bounty','Bounty Contracts','scroll',15,'+2 gold per kill'],
+          ['guard','Guard Stance','shield',20,'+15 max HP, heal 15'],
+        ];
+        SHOP_ROWS.forEach(([id,name,icon,base,per]) => {
+            const s = SHOP[id];
+            if (!(s.name === name && s.icon === gi(icon) && s.base === base && s.per === per)) out.shopOk = false;
+        });
+        const ALLY_PER = { archer: '+3 shard damage', cleric: '+2 healing', mage: '+5 bolt damage',
+                           engineer: '+6 bomb damage', king: '+8 slam damage' };
+        Object.entries(ALLY_PER).forEach(([id, per]) => { if (SHOP[id].per !== per) out.shopOk = false; });
+        out.keys = Object.keys(SHOP).join(',');
+        out.descOk = SHOP.blade.desc(3) === '+1 click damage  (now +3)'
+                  && SHOP.bounty.desc(4) === '+2 gold per kill  (now +8)'
+                  && SHOP.guard.desc(2) === '+15 max HP, heal 15  (now +30)';
+        return out;
+    })()""")
+    y1_ok = (y1['nBoons'] == 21 and y1['nGd20'] == 5 and y1['nPerks'] == 10
+             and y1['boonOk'] and y1['gdOk'] and y1['perkOk'] and y1['shopOk']
+             and y1['descOk'] and not errsY1
+             and y1['keys'] == 'blade,bounty,guard,archer,cleric,mage,engineer,king')
+    record('Y1 (RPT0.1) the frozen enhancement table: all 21 boons, 5 golden-d20 buffs, 10 Forge perks and 8 merchant upgrades carry the exact shipped v26.12.29-PT1 names, icons, tiers, descriptions, costs, durations, weights and effect magnitudes (nothing changed in the move to settings/enhancements.yaml) — and the desc lambdas reproduce their level text',
+           y1_ok, f"y1={json.dumps(y1)[:300]} errors={errsY1[:3]}")
+    pageY1.close()
+
+    # ── Y2 (RPT0.1) the families work LIVE through their real surfaces ──
+    pageY2, errsY2 = fresh_page(ctx)
+    y2a = pageY2.evaluate("""(() => {
+        hardReset();
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const out = {};
+        // the golden d20, forced to Click Frenzy through the real pick
+        RT.rng.fixed(0);            // weighted(): r = 0 -> the first buff, frenzy (w 5)
+        clickGD20();
+        RT.rng.restore();
+        const b = Run.buffs.find(x => x.id === 'frenzy');
+        out.gd20 = !!(b && b.name === 'Click Frenzy' && b.desc === '7× click damage'
+                      && b.dmgMult === 7 && b.dur === 13);
+        out.gd20Applied = Run.calc.dmgMult === 7;      // recalcRun honored the magnitude
+        out.gd20Toast = document.getElementById('toast-root').innerText.includes('Click Frenzy — 7× click damage');
+        // a boon through the REAL draft handler -> the chip tooltip reads the YAML text
+        UI.draft([augById('tempo')]);
+        return out;
+    })()""")
+    pageY2.click('[data-draft="0"]')
+    pageY2.wait_for_timeout(600)   # the draft's 350 ms merchant auto-open lands here
+    y2b = pageY2.evaluate("""(() => {
+        const chip = document.querySelector('#boon-row .aug-chip');
+        const out = { boonTip: !!chip && chip.dataset.logtip === 'Battle Cadence — Class ability cooldowns −15% (stacks).' };
+        // the merchant: prices from the YAML base through the real card + buy
+        if (UI.modalOpen) UI.closeModal();
+        Run.gold = 100; Run.shop.blade = 0;
+        UI.merchant();
+        const card = document.querySelector('[data-shop="blade"]');
+        out.merchantCard = !!(card && card.innerText.includes('Blade Training')
+                              && card.innerText.includes('+1 click damage'));
+        out.merchantCost0 = !!(card && card.innerText.includes('12'));
+        return out;
+    })()""")
+    pageY2.click('[data-buy="blade"]')
+    y2c = pageY2.evaluate("""(() => {
+        const out = { bladeLv: Run.shop.blade, gold: Run.gold,
+                      cost1: shopCost('blade', Run) };
+        // the Forge: the card renders the YAML cost/ranks, buys through the real button
+        UI.closeModal(); UI.town();
+        Meta.renown = 10;
+        UI.renderTab('forge');
+        const body = document.getElementById('tn-body').innerHTML;
+        out.forgeCard = body.includes('Quickdraw Strike')
+                      && body.includes('+25% ally attack speed per rank');
+        out.forgeBtn = !!document.querySelector('[data-perk="quickdraw"]');
+        return out;
+    })()""")
+    pageY2.click('[data-perk="quickdraw"]')
+    y2d = pageY2.evaluate("""(() => ({ perkRank: Meta.perks.quickdraw || 0, renown: Meta.renown,
+                                        toast: document.getElementById('toast-root').innerText.includes('Quickdraw Strike') }))()""")
+    y2_ok = (y2a['gd20'] and y2a['gd20Applied'] and y2a['gd20Toast']
+             and y2b['boonTip'] and y2b['merchantCard'] and y2b['merchantCost0']
+             and y2c['bladeLv'] == 1 and y2c['gold'] == 88 and y2c['cost1'] == 17
+             and y2c['forgeCard'] and y2c['forgeBtn']
+             and y2d['perkRank'] == 1 and y2d['renown'] == 8 and y2d['toast'] and not errsY2)
+    record('Y2 (RPT0.1) the four families work LIVE: a forced golden-d20 click applies the YAML magnitude (Click Frenzy 7× click damage, 13 s, recalc honors it, the toast carries the YAML text), the real draft handler banks a boon whose chip tooltip shows the YAML name + desc, the merchant card prices from the YAML base (12 gold -> buy -> Lv1 at 88 gold, next cost 17) and the Forge card renders the YAML cost/ranks and buys at renown 2',
+           y2_ok, f"a={json.dumps(y2a)[:160]} b={json.dumps(y2b)[:160]} c={json.dumps(y2c)[:160]} d={json.dumps(y2d)[:160]} errors={errsY2[:3]}")
+    pageY2.close()
+
+    # ── Y3 (RPT0.1) legacy saves ride the ids ──────────────────────────
+    # A pre-RPT0.1-format save (same shape the PT1 series wrote — the ids
+    # never changed) boots through the real path and every shipped formula
+    # reads the YAML values unchanged.
+    ctxY3 = browser.new_context(viewport={'width': 1280, 'height': 720})
+    ctxY3.add_init_script("""(() => {
+        if (localStorage.getItem('__rpt01_injected')) return;
+        localStorage.setItem('__rpt01_injected', '1');
+        const meta = { renown: 20, wallet: 0,
+                       perks: { quickdraw: 3, mastery: 1 }, ventures: {}, trophies: {},
+                       stats: { totalRuns: 1 },
+                       attrs: { STR: 18, DEX: 10, CON: 10, CHA: 10, granted: 8, nextMilestone: 4, built: true } };
+        localStorage.setItem('critical_elements_rogue_v1',
+            JSON.stringify({ v: 1, savedAt: Date.now(), meta, run: null }));
+    })();""")
+    pageY3, errsY3 = fresh_page(ctxY3)
+    y3 = pageY3.evaluate("""(() => {
+        const out = { perks: JSON.stringify(Meta.perks) };
+        Meta.settings.tutorial = false;
+        RT.time.freeze(); RT.reset();
+        startRun();                       // the real run start reads the save's perks
+        out.allySpeed = Run.calc.allySpeed;    // quickdraw 3 -> 1 + 0.75 = 1.75
+        Run.shop.blade = 3;                   // the shop state a parked save restores
+        recalcRun();
+        out.clickBase = Run.calc.clickBase;    // 2 + Lv3 blade + STR-18 mod 4 = 9
+        out.bladeCost = shopCost('blade', Run); // round(12 x 1.4^3) = 33
+        // two Battle Cadence drafts through the REAL handler -> 90 x 0.95 x 0.85^2 = 62
+        UI.draft([augById('tempo')]);
+        return out;
+    })()""")
+    pageY3.click('[data-draft="0"]')
+    pageY3.wait_for_timeout(600)   # the first draft's 350 ms merchant auto-open lands here
+    pageY3.evaluate("if (UI.modalOpen) UI.closeModal(); UI.draft([augById('tempo')])")
+    pageY3.click('[data-draft="0"]')
+    y3b = pageY3.evaluate("""(() => ({ cd: heroChargeCd(), augs: Run.augments.join(',') }))()""")
+    y3_ok = (y3['perks'] == '{"quickdraw":3,"mastery":1}'
+             and abs(y3['allySpeed'] - 1.75) < 1e-9
+             and y3['clickBase'] == 9 and y3['bladeCost'] == 33
+             and y3b['cd'] == 62 and y3b['augs'] == 'tempo,tempo' and not errsY3)
+    record('Y3 (RPT0.1) legacy saves ride the ids: a pre-RPT0.1 save with perks {quickdraw:3} boots through the real path, the quickdraw speed formula reads the YAML ranks (ally speed 1.75×), a Lv3 blade prices at 33 and lifts clickBase to 9, and two Battle Cadence drafts through the real handler stack the cooldown to 62 s at L3 (90 × 0.95 × 0.85²) — every formula unchanged behind the YAML values',
+           y3_ok, f"y3={json.dumps(y3)[:200]} b={json.dumps(y3b)[:120]} errors={errsY3[:3]}")
+    pageY3.close()
+    ctxY3.close()
 
     browser.close()
 

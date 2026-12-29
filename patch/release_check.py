@@ -15,8 +15,10 @@ Checks, fast-to-slow — stops at the FIRST failure:
   2. VERSION SYNC   version.txt == in-game GAME.version == ToC header stamp ==
                     source banner == file-header comment == pt3_harness's
                     expected version (so the suite cannot lag a release).
-                    Accepts both PTn and the restructure series PT-Rn
-                    (v26.12.27-PT-R# plan) — every sync rule is unchanged
+                    Accepts PTn, the restructure series PT-Rn
+                    (v26.12.27-PT-R# plan) and the Reconstruction Part 2
+                    series RPTn.m (v26.12.29-RPT0 plan) — every sync rule
+                    is unchanged
   3. CHANGELOG      a '## [<version>] — date' section exists for exactly this version
   4. TOC INTEGRITY  43 table rows; 42 real [SEC-xx] banners; every banner sits
                     inside its row's line range; ranges tile the file with no gaps
@@ -36,14 +38,23 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     the builder's R5 schema (BAL_TYPES / LAYOUT_TYPES:
                     num / pct / array / object), every setting is live,
                     every token resolves
-  8. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
+  8. ENHANCEMENTS   settings/enhancements.yaml parses via the builder's own
+     (RPT0.1)       loader, the ID sets are exactly the permanent save keys
+                    (the 21 boon ids, the 5 golden-d20 buffs, the 10 Forge
+                    perks, the 10 merchant upgrades), the field schema holds
+                    (string/number typing, the three-tier whitelist, the
+                    required fields per family, at least one registered
+                    effect field per golden-d20 buff), every setting is
+                    live, every token resolves, and the built file
+                    carries no unresolved token
+  9. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
                     Contents.txt is the byte-copy of the release file's ToC
                     block, tools/Docs/Repo Tree Table Of Contents.txt is the
                     render of build.py's REPO_TREE registry at this version,
                     the registry matches the real tree (every declared path
                     exists; no undeclared file in a mapped folder), and the
                     two files cross-reference each other
-  9. REGRESSIONS    the full pt3_harness suite (89 checks — includes the test-save
+ 10. REGRESSIONS    the full pt3_harness suite (92 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -52,7 +63,7 @@ Never publishes. Exit 0 only when every check passes.
 import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-PT(?:-R)?\d+(?:\.\d+)?')  # PTn and PT-Rn (restructure)
+VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT)\d+(?:\.\d+)?')  # PTn · PT-Rn · RPTn.m
 
 def find_root():
     """patch/release_check.py -> repo root (dir with version.txt)."""
@@ -336,8 +347,13 @@ def check_balance_layout(root, html, quiet=False):
     srcdir = os.path.join(root, 'src')
     if not os.path.isdir(srcdir):
         fail('BALANCE/LAYOUT', f'no src/ tree at {srcdir}')
+    # publish only the settings this gate owns + the earlier files its
+    # values may {ref} (theme, characters) — a broken enhancements.yaml
+    # belongs to the ENHANCEMENTS gate below, not this one (the same
+    # scoping rule check_characters applies to balance/layout)
     try:
-        build.load_settings()          # publishes SETTINGS for token_value()
+        build.SETTINGS = {'theme': build.load_theme(), **build.load_characters(),
+                          'balance': build.load_balance(), 'layout': build.load_layout()}
     except SystemExit:
         raise
     except Exception as e:
@@ -382,6 +398,89 @@ def check_balance_layout(root, html, quiet=False):
         n_types = len(build.BAL_TYPES) + len(build.LAYOUT_TYPES)
         ok('BALANCE/LAYOUT', ' · '.join(parts) + f', all live and type-checked '
             f'({n_types} R5 schema declarations, {n_ref} token references in src/) · no unresolved tokens')
+
+
+def check_enhancements(root, html, quiet=False):
+    """RPT0.1: settings/enhancements.yaml parses via the builder's own
+    loader, the ID sets are exactly the permanent save keys (the 21 boon
+    ids, the 5 golden-d20 buffs, the 10 Forge perks, the 10 merchant
+    upgrades), the field schema holds (string/number typing, the three-
+    tier whitelist, the required fields per family, at least one
+    registered effect field per golden-d20 buff), every setting is live
+    (referenced by a token in src/ or a {ref} inside another setting),
+    every enhancement token resolves, and the release file carries no
+    unresolved token."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('ENHANCEMENTS', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_e', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('ENHANCEMENTS', f'build.py failed to import: {e}')
+    try:
+        enh = build.load_enhancements()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('ENHANCEMENTS', str(e).strip())
+    for g, ids in build.ENH_IDS.items():
+        found = set(enh.get(g, {}))
+        if found != set(ids):
+            fail('ENHANCEMENTS', f'{g}: the ids are the permanent save keys {sorted(ids)} — found {sorted(found)}')
+    srcdir = os.path.join(root, 'src')
+    if not os.path.isdir(srcdir):
+        fail('ENHANCEMENTS', f'no src/ tree at {srcdir}')
+    # publish the FULL settings tree — an enhancement value may embed a
+    # {ref} to any other settings file (heartsurg's desc references
+    # {characters.cleric.role}) — but scope the token check to the
+    # enhancement roots only (the other files belong to their own gates)
+    try:
+        build.load_settings()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('ENHANCEMENTS', str(e).strip())
+    used, n_ref = set(), 0
+    for base, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if fn == 'ASSETS.md':
+                continue
+            try:
+                text = open(os.path.join(base, fn), encoding='utf-8').read()
+            except Exception:
+                continue
+            for m in build.TOKEN_RX.finditer(text):
+                path, alpha, mod = m.group(1), m.group(2), m.group(3)
+                if path.split('.')[0] not in build.ENH_GROUPS:
+                    continue      # theme/characters/balance/layout belong to their gates
+                n_ref += 1
+                try:
+                    build.token_value(path, alpha=alpha, mod=mod, used=used,
+                                      where=os.path.relpath(os.path.join(base, fn), root))
+                except SystemExit:
+                    raise
+                except Exception as e:
+                    fail('ENHANCEMENTS', str(e).strip())
+    leaves = set()
+    for g in build.ENH_GROUPS:
+        for iid, fields in enh[g].items():
+            for f in fields:
+                leaves.add((g, iid, f))
+    dead = sorted('.'.join(p) for p in leaves if p not in used)
+    if dead:
+        fail('ENHANCEMENTS', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
+    for tok in ('{{boons', '{{golden_d20', '{{forge', '{{merchant'):
+        if tok in html:
+            fail('ENHANCEMENTS', f'the built index.html still contains an unresolved {tok[2:]} token')
+    if not quiet:
+        n = sum(len(f) for g in build.ENH_GROUPS for f in enh[g].values())
+        n_ids = sum(len(enh[g]) for g in build.ENH_GROUPS)
+        ok('ENHANCEMENTS', f'settings/enhancements.yaml · {n} settings across {n_ids} enhancement ids '
+            f'({", ".join(build.ENH_GROUPS)}), all live ({n_ref} token references in src/) · '
+            f'save-key ID sets + tier/effect/required-field schema verified · no unresolved tokens')
 
 
 def check_docs_pair(root, html, quiet=False):
@@ -476,6 +575,7 @@ def run_all(idx, quiet_version=False):
     check_theme(root, html, quiet=quiet_version)
     check_characters(root, html, quiet=quiet_version)
     check_balance_layout(root, html, quiet=quiet_version)
+    check_enhancements(root, html, quiet=quiet_version)
     check_docs_pair(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
@@ -492,7 +592,7 @@ def selftest():
     caught = 0
     total = 0
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
-              bal_new=None, lay_new=None, html_toc_new=None, tree_new=None):
+              bal_new=None, lay_new=None, enh_new=None, html_toc_new=None, tree_new=None):
         d = os.path.join(base, name)
         # PT1.11: stage the gate + harness into patch/ — the owner's reorganize
         # moved them out of tests/, and the staged DOCS TOC PAIR refuses
@@ -516,6 +616,8 @@ def selftest():
             open(os.path.join(d, 'settings', 'balance.yaml'), 'w').write(bal_new)
         if lay_new is not None:
             open(os.path.join(d, 'settings', 'layout.yaml'), 'w').write(lay_new)
+        if enh_new is not None:
+            open(os.path.join(d, 'settings', 'enhancements.yaml'), 'w').write(enh_new)
         # DOCS TOC PAIR (R6): the gate reads both docs copies and walks the
         # tree registry — stage the real pair, then placeholder every other
         # declared REPO_TREE path (the gate existence-checks them; only the
@@ -611,6 +713,16 @@ def selftest():
     expect_caught('B20 stale repo tree map (a row description hand-edited)',
                   stage('b20', tree_new=tree_src.replace('THE GAME — generated by build.py, never edit by hand',
                                                         'THE GAME — hand-edited and stale', 1)), 'DOCS TOC PAIR')
+    # RPT0.1: the enhancements gate — mistyped field, dead setting, bad tier.
+    enh_src = open(os.path.join(root, 'settings', 'enhancements.yaml')).read()
+    expect_caught('B21 mistyped enhancement setting (forge.quickdraw.cost quoted as text)',
+                  stage('b21', enh_new=enh_src.replace("    cost: 2\n", "    cost: '2'\n", 1)), 'ENHANCEMENTS')
+    expect_caught('B22 dead enhancement setting (boons.dual.per referenced by no token)',
+                  stage('b22', enh_new=enh_src.replace("    tier: 'iron'\n    desc: 'A blade in each hand",
+                                                      "    tier: 'iron'\n    per: '+0 test'\n    desc: 'A blade in each hand", 1)), 'ENHANCEMENTS')
+    expect_caught('B23 unknown boon tier (Battle Cadence moved to the silver tier)',
+                  stage('b23', enh_new=enh_src.replace("    name: 'Battle Cadence'\n    tier: 'iron'",
+                                                      "    name: 'Battle Cadence'\n    tier: 'silver'", 1)), 'ENHANCEMENTS')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

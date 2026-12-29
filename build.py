@@ -16,6 +16,19 @@ contents — regenerated from the REPO_TREE registry below by --tree-txt and
 refusing to write when the registry and the real tree disagree (declare-first,
 the same rule as the settings schema; the release gate checks the pair).
 
+RPT0.1 (Reconstruction Part 2 of the v26.12.29-RPT0 plan) adds the
+fifth settings file, settings/enhancements.yaml: the eldritch boons, the
+golden d20 buffs, the Forge of Renown perks and the Dungeon Merchant
+upgrades — names, icons, descriptions, tiers, costs, durations, drop
+weights and effect magnitudes — resolved by the same token grammar
+({{boons.dual.name}}, {{golden_d20.frenzy.dmg_mult}},
+{{forge.quickdraw.cost}}, {{merchant.blade.base}}). The ids are the
+permanent save keys and are declared in build.py's ENH_IDS; fields are
+declared in ENH_STR_FIELDS / ENH_NUM_FIELDS; a boon tier must be one of
+the three draft tiers; every golden-d20 buff declares at least one
+registered effect field; and a single quote inside a value writes the
+quote twice ('Titan''s').
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -99,7 +112,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DOCTYPE = '<!DOCTYPE html>'
 TOC_HEIGHT = 55          # the ToC block occupies L2-L56 — fixed height (PT3.3 rule)
 VERSION_TOKEN = '{{VERSION}}'
-VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-PT(?:-R)?\d+(?:\.\d+)?')  # PTn and PT-Rn
+# PTn, the restructure series PT-Rn, and the Reconstruction Part 2 series
+# RPTn(.m) (the v26.12.29-RPT0 plan: phases RPT0.1 … RPT0.6)
+VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT)\d+(?:\.\d+)?')
 
 # ── Settings layer (R2+R3+R4): theme + characters + balance + layout ─────
 THEME_FILE = 'settings/theme.yaml'
@@ -239,11 +254,13 @@ TYPE_EXAMPLES = {'num': '90', 'pct': "'20%'", 'array': "'[266, 224, 182]'",
 #   theme.<group>.<name>   (theme.yaml: colors/…, fonts/…)
 #   <group>.<id>.<field>   (characters.yaml: characters/specials/pets)
 #   balance.<group>.<name> (balance.yaml)  ·  layout.<group>.<name> (layout.yaml)
+#   <group>.<id>.<field>   (enhancements.yaml: boons/golden_d20/forge/merchant)
 # Modifiers: @aa (hex colors only), |rgb (hex colors), |url (fonts),
-# |upper (character text — log headlines).
-TOKEN_RX = re.compile(r'\{\{([a-z_]+(?:\.[a-z0-9_]+){2})'          # path
+# |upper (character text — log headlines). RPT0.1: roots may carry digits
+# (the golden_d20 group) — inner segments always could.
+TOKEN_RX = re.compile(r'\{\{([a-z0-9_]+(?:\.[a-z0-9_]+){2})'       # path
                       r'(?:@([0-9a-fA-F]{2})|\|(rgb|url|upper))?\}\}')   # @aa | mod
-REF_RX = re.compile(r'\{([a-z_]+(?:\.[a-z0-9_]+){2})\}')          # {ref} in values
+REF_RX = re.compile(r'\{([a-z0-9_]+(?:\.[a-z0-9_]+){2})\}')        # {ref} in values
 MANIFEST_DATA_RX = re.compile(r'(data:application/manifest\+json;base64,)([A-Za-z0-9+/=]+)')
 
 # ── ToC frame lines (byte-exact, verified against the v26.12.26-PT3 build) ──
@@ -584,16 +601,165 @@ def load_layout():
     return load_two_level(LAYOUT_FILE, LAYOUT_GROUPS, LAYOUT_TYPES, 'LAYOUT_TYPES')
 
 
+# enhancements.yaml (RPT0.1, the v26.12.29-RPT0 plan): four groups, each
+# id → field → value — the same 3-level shape as characters.yaml, so the
+# same token grammar applies ({{boons.dual.name}} etc.). The ids are the
+# PERMANENT SAVE KEYS (Run.augments entries, the applied golden-d20 buff
+# ids, Meta.perks keys, run.shop levels) — the parser refuses anything
+# else. Fields are free to grow, but every field name must be declared in
+# ENH_STR_FIELDS or ENH_NUM_FIELDS here so typos fail loudly; a value
+# with a single quote in it writes the quote twice ('Titan''s Might') —
+# the standard YAML escape, unescaped on load.
+ENH_FILE = 'settings/enhancements.yaml'
+ENH_GROUPS = ('boons', 'golden_d20', 'forge', 'merchant')
+ENH_IDS = {
+    'boons': ('dual', 'tongue', 'steady', 'savage', 'pierce', 'keen', 'tempo',
+              'luck', 'loaded', 'fireball', 'vamp', 'economy', 'heartsurg',
+              'quickened', 'necro', 'titan', 'archfiend', 'deck', 'chrono',
+              'resolve', 'multiclass'),
+    'golden_d20': ('frenzy', 'storm', 'rally', 'fever', 'burst'),
+    'forge': ('quickdraw', 'owner', 'hardened', 'magnet', 'overclock', 'lucky',
+              'commander', 'ascendant', 'vault', 'mastery'),
+    'merchant': ('blade', 'bounty', 'guard', 'archer', 'cleric', 'mage',
+                 'engineer', 'king'),
+}
+ENH_STR_FIELDS = frozenset((
+    'name', 'icon', 'desc', 'tier', 'per',            # identity & flavor text
+))
+ENH_NUM_FIELDS = frozenset((
+    'dmg_mult', 'all_crit', 'ally_mult', 'gold_mult',  # golden-d20 effects
+    'heal', 'dur', 'weight',                           # …and duration/weight
+    'base',                                             # merchant base price
+    'cost', 'ranks',                                    # forge renown price
+))                                                     # + rank pips
+ENH_TIERS = frozenset(('iron', 'gold', 'pris'))       # the draft-tier whitelist
+ENH_EFFECT_FIELDS = frozenset(('dmg_mult', 'all_crit', 'ally_mult',
+                               'gold_mult', 'heal'))   # >= 1 per gd20 buff
+ENH_REQUIRED = {                 # every id in the group carries these fields
+    'boons': ('name', 'tier', 'desc'),
+    'golden_d20': ('name', 'icon', 'desc', 'dur', 'weight'),
+    'forge': ('name', 'icon', 'cost', 'ranks', 'desc'),
+    'merchant': ('per',),        # + name/icon/base on the stat upgrades
+}
+# the merchant's three stat upgrades carry the full card here; the five
+# ally hires keep their roster identity (name/icon/base/unlock) in
+# characters.yaml (R3) and take only their per-level text here
+ENH_MERCHANT_FULL = frozenset(('blade', 'bounty', 'guard'))
+EFIELD_RX = re.compile(r"^    ([a-z0-9_]+):\s*(?:'((?:[^']|'')*)'|(-?[0-9]+(?:\.[0-9]+)?))\s*(?:#.*)?$")
+EGROUP_RX = re.compile(r'^([a-z0-9_]+):\s*(?:#.*)?$')  # group line, col 0
+EID_RX = re.compile(r'^  ([a-z0-9_]+):\s*(?:#.*)?$')   # id line, 2 spaces
+
+
+def load_enhancements():
+    """Parse settings/enhancements.yaml — the strict 3-level block-YAML
+    subset the characters loader uses (group / id / field at two-space
+    steps, single-quoted strings or bare numbers, # comments), plus the
+    RPT0.1 safeguards: a doubled single quote inside a value is one quote
+    ('Titan''s'), a boon tier must be one of the three draft tiers, every
+    id carries its family's required fields, and every golden-d20 buff
+    declares at least one registered effect field. Returns
+    {'boons': {...}, 'golden_d20': {...}, 'forge': {...}, 'merchant': {...}}
+    with every value stored as (kind, raw); fails loudly with the file,
+    line and setting name on anything unknown, misplaced or mistyped."""
+    path = os.path.join(HERE, ENH_FILE)
+    if not os.path.isfile(path):
+        fail(ENH_FILE, 'missing — the enhancement tokens under src/ cannot resolve without it')
+    data, group, cid = {}, None, None
+    for n, raw in enumerate(open(path, encoding='utf-8').read().split('\n'), 1):
+        if not raw.strip() or raw.lstrip().startswith('#'):
+            continue
+        if raw.startswith('      ') or raw.startswith('\t'):
+            fail(ENH_FILE, f'line {n}: unexpected deep indent {raw.strip()!r} — fields sit at exactly four spaces')
+        if not raw.startswith(' '):
+            m = EGROUP_RX.match(raw)
+            if not m or m.group(1) not in ENH_GROUPS:
+                fail(ENH_FILE, f'line {n}: expected one of the groups '
+                                 f'{", ".join(ENH_GROUPS)}:, got {raw.strip()!r}')
+            if m.group(1) in data:
+                fail(ENH_FILE, f'line {n}: group {m.group(1)} appears twice')
+            group, cid = m.group(1), None
+            data[group] = {}
+            continue
+        if raw.startswith('    '):
+            m = EFIELD_RX.match(raw)
+            if not m:
+                fail(ENH_FILE, f'line {n}: expected "    field: \'value\'" or "    field: number" '
+                                 f'at four spaces, got {raw.strip()!r}')
+            if cid is None:
+                fail(ENH_FILE, f'line {n}: field before any id under {group}:')
+            fname, sval, nval = m.group(1), m.group(2), m.group(3)
+            if fname in data[group][cid]:
+                fail(ENH_FILE, f'line {n}: duplicate field {group}.{cid}.{fname}')
+            if fname not in ENH_STR_FIELDS and fname not in ENH_NUM_FIELDS:
+                hint = 'string' if fname in ('name', 'icon', 'desc', 'tier', 'per') else 'number'
+                fail(ENH_FILE, f'line {n}: {group}.{cid}.{fname} is not a known field — misspelled, '
+                                 f'or promoting a new setting? Declare it in build.py '
+                                 f'(ENH_STR_FIELDS/ENH_NUM_FIELDS) as a {hint} field first')
+            if sval is not None and fname not in ENH_STR_FIELDS:
+                fail(ENH_FILE, f'{group}.{cid}.{fname}: {sval!r} is quoted text, but this field is a number')
+            if nval is not None and fname not in ENH_NUM_FIELDS:
+                fail(ENH_FILE, f'{group}.{cid}.{fname}: {nval!r} is a bare number, but this field is text — quote it')
+            if sval is not None:
+                sval = sval.replace("''", "'")       # the YAML '' escape
+                if fname == 'tier' and sval not in ENH_TIERS:
+                    fail(ENH_FILE, f'{group}.{cid}.{fname}: {sval!r} is not one of the three draft '
+                                   f'tiers {sorted(ENH_TIERS)} — the draft pools and card ribbons '
+                                   f'read exactly these')
+                if not sval:
+                    fail(ENH_FILE, f'{group}.{cid}.{fname}: empty string value')
+                data[group][cid][fname] = ('str', sval)
+            else:
+                data[group][cid][fname] = ('num', nval)
+            continue
+        m = EID_RX.match(raw)
+        if not m:
+            fail(ENH_FILE, f'line {n}: expected "  id:" at two spaces, got {raw.strip()!r}')
+        iid = m.group(1)
+        if group is None:
+            fail(ENH_FILE, f'line {n}: id before any group header')
+        if iid not in ENH_IDS[group]:
+            fail(ENH_FILE, f'line {n}: {iid!r} is not a {group} id — the ids are the permanent '
+                                 f'save keys {ENH_IDS[group]} and never change')
+        if iid in data[group]:
+            fail(ENH_FILE, f'line {n}: {group}.{iid} appears twice')
+        cid = iid
+        data[group][cid] = {}
+    for g in ENH_GROUPS:
+        if g not in data:
+            fail(ENH_FILE, f'no {g}: group found')
+        for iid in ENH_IDS[g]:
+            if not data[g].get(iid):
+                fail(ENH_FILE, f'{g}.{iid} has no fields — every id must be present '
+                                 f'(the ids are the permanent save keys)')
+            required = ENH_REQUIRED[g]
+            if g == 'merchant' and iid in ENH_MERCHANT_FULL:
+                required = ('name', 'icon', 'base', 'per')
+            missing = [f for f in required if f not in data[g][iid]]
+            if missing:
+                fail(ENH_FILE, f'{g}.{iid} is missing its required field(s) '
+                                 f'{", ".join(missing)} — every {g} id carries '
+                                 f'{", ".join(required)}')
+            if g == 'golden_d20' and not (ENH_EFFECT_FIELDS & set(data[g][iid])):
+                fail(ENH_FILE, f'golden_d20.{iid} declares no effect field — a buff needs at '
+                                 f'least one of {sorted(ENH_EFFECT_FIELDS)} (the registered '
+                                 f'effect ids the combat engine reads)')
+    return data
+
+
 def load_settings():
-    """theme.yaml + characters.yaml → the combined settings tree the token
-    resolver walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
-    'pets': …}. theme leaves are plain strings (their group carries the
-    kind); characters leaves are (kind, raw) tuples. Also publishes the
-    tree as the module-global SETTINGS that token_value() resolves against
-    (patch/release_check.py's CHARACTERS gate uses the same entry point)."""
+    """theme.yaml + characters.yaml + balance.yaml + layout.yaml +
+    enhancements.yaml → the combined settings tree the token resolver
+    walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
+    'pets': …, 'balance': …, 'layout': …, 'boons': …, 'golden_d20': …,
+    'forge': …, 'merchant': …}. theme leaves are plain strings (their
+    group carries the kind); every other leaf is a (kind, raw) tuple.
+    Also publishes the tree as the module-global SETTINGS that
+    token_value() resolves against (patch/release_check.py's settings
+    gates use the same entry point)."""
     global SETTINGS
     SETTINGS = {'theme': load_theme(), **load_characters(),
-                'balance': load_balance(), 'layout': load_layout()}
+                'balance': load_balance(), 'layout': load_layout(),
+                **load_enhancements()}
     return SETTINGS
 
 
@@ -845,12 +1011,13 @@ REPO_TREE = [
     ('.github/workflows/v26.12.26-PT1_patch.py', 'file', 'v26.12.26-PT1 patch builder twin'),
     ('.github/workflows/v26.12.26-PT2_patch.py', 'file', 'v26.12.26-PT2 patch builder twin'),
     ('.github/workflows/v26.12.26-PT3_patch.py', 'file', 'v26.12.26-PT3 patch builder twin'),
-    # settings/ — the four YAML files (R2-R4)
-    ('settings/', 'dir', 'the four YAML settings files (R2-R4)'),
+    # settings/ — the five YAML files (R2-R4 + RPT0.1)
+    ('settings/', 'dir', 'the five YAML settings files (R2-R4, RPT0.1)'),
     ('settings/theme.yaml', 'file', 'fonts & colors — every repeated value (R2)'),
     ('settings/characters.yaml', 'file', 'the roster — names, icons, stats, costs, pets (R3)'),
     ('settings/balance.yaml', 'file', 'the shared numbers — cooldowns, curves, economy (R4)'),
     ('settings/layout.yaml', 'file', 'the stage plan — zones, slots, HUD anchors (R4)'),
+    ('settings/enhancements.yaml', 'file', 'boons, golden d20 buffs, Forge perks, merchant (RPT0.1)'),
     # src/ — the game source, one file per [SEC] section
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
     ('src/page/', 'dir', 'markup: document head, HUD, town, SVG tail'),
@@ -910,6 +1077,7 @@ REPO_TREE = [
     ('tests/', 'dir', 'the untouched test-save fixtures'),
     ('tests/test_saves/', 'dir', 'the untouched test-save fixtures'),
     ('tests/test_saves/oldest_legacy.txt', 'file', 'the oldest legacy save fixture'),
+    ('tests/test_saves/rogue-tyrants-save-2026-12-29.txt', 'file', 'the v26.12.29-PT1 save export fixture'),
     # patch/ — the gate, the harnesses, the patch builders (build history):
     # the tests/ successor; an identical twin lives in .github/workflows/
     ('patch/', 'dir', 'the release gate, the harnesses, the patch builders'),
@@ -971,6 +1139,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.28-PT7.html', 'file', 'the v26.12.28-PT7 build, backed up (PT1.9)'),
     ('tools/Backups/index_v26.12.28-PT8.html', 'file', 'the v26.12.28-PT8 build, backed up (PT1.10)'),
     ('tools/Backups/index_v26.12.28-PT9.html', 'file', 'the v26.12.28-PT9 build, backed up (PT1.11)'),
+    ('tools/Backups/index_v26.12.29-PT1.html', 'file', 'the v26.12.29-PT1 build, backed up (RPT0.1)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -979,6 +1148,7 @@ REPO_TREE = [
     ('tools/Docs/Repo Tree Table Of Contents.txt', 'file', 'PAIR 2/2 — the repo around index.html'),
     ('tools/Docs/Project Instructions.txt', 'file', 'the project instructions (rewritten for R6)'),
     ('tools/Docs/Update_Planning.doc', 'file', 'the rolling update plan + status log'),
+    ('tools/Docs/Update_Plans v26.12.24-PT2 - v26.12.29-PT1 archived.doc', 'file', 'the archived pre-RPT0 plans (reference)'),
     ('tools/Docs/Yaml Game file structure template.doc', 'file', 'the YAML file-structure template'),
     ('tools/Docs/New Game Library Templete Diagram.svg', 'file', 'new-game library template diagram'),
     ('tools/Docs/Tavern And Tyrants Referance Index.html', 'file', 'the T&T reference index (art reference)'),
@@ -1022,7 +1192,9 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.28-PT7_PATCH_NOTES.md', 'file', 'v26.12.28-PT7 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.28-PT8_PATCH_NOTES.md', 'file', 'v26.12.28-PT8 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.28-PT9_PATCH_NOTES.md', 'file', 'v26.12.28-PT9 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.29-PT1_PATCH_NOTES.md', 'file', 'v26.12.29-PT1 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.29-PT1_PATCH_NOTES.md', 'file', 'v26.12.29-PT1 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.1 patch notes — this update'),
+    ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -1079,6 +1251,8 @@ REPO_TREE = [
     ('version/v26.12.28-PT9/index.html', 'file', 'the v26.12.28-PT9 release, archived'),
     ('version/v26.12.29-PT1/', 'dir', 'the v26.12.29-PT1 archive'),
     ('version/v26.12.29-PT1/index.html', 'file', 'the v26.12.29-PT1 release, archived'),
+    ('version/v26.12.30-RPT0.1/', 'dir', 'the v26.12.30-RPT0.1 archive'),
+    ('version/v26.12.30-RPT0.1/index.html', 'file', 'the v26.12.30-RPT0.1 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
@@ -1222,6 +1396,10 @@ def main():
         for g in groups:
             for name in settings[prefix][g]:
                 leaves.add((prefix, g, name))
+    for g in ENH_GROUPS:
+        for iid, fields in settings[g].items():
+            for f in fields:
+                leaves.add((g, iid, f))
     dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
         raise BuildError(f'settings: {", ".join(dead)} referenced by no token in src/ '
@@ -1274,8 +1452,9 @@ def main():
     n_chars = sum(len(f) for g in CHAR_GROUPS for f in settings[g].values())
     n_bal = sum(len(settings['balance'][g]) for g in BAL_GROUPS)
     n_lay = sum(len(settings['layout'][g]) for g in LAYOUT_GROUPS)
+    n_enh = sum(len(f) for g in ENH_GROUPS for f in settings[g].values())
     print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}) + '
-          f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}), '
+          f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}) + {ENH_FILE} ({n_enh}), '
           f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:

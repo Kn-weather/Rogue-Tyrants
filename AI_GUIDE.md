@@ -9,7 +9,7 @@ the build details live in `build.py`'s header. This is the map.*
 
 1. Edit files under `src/`, `settings/`, or `version.txt` — **never `index.html`** (it is generated; the next build throws hand edits away).
 2. `python build.py` (Windows: `build.cmd`).
-3. `python patch/release_check.py` — the full gate. It never publishes.
+3. `python patch/release_check.py` — the full gate (10 checks). It never publishes.
 
 ## Task → file
 
@@ -18,13 +18,14 @@ the build details live in `build.py`'s header. This is the map.*
 | Change a color or font | `settings/theme.yaml` | `{{theme.colors.gold}}` · `@55` alpha · `\|rgb` triples · `\|url` font links; the PWA manifest regenerates from `ink` / `page_bg` |
 | Rename or re-stat a hero, ally, special or pet | `settings/characters.yaml` | ids are the **permanent save keys** — rename display names, never ids; a NEW field must be declared in `build.py` (`CHAR_STR_FIELDS` / `CHAR_NUM_FIELDS`) first |
 | Tune a number (cooldown, curve, price, rate) | `settings/balance.yaml` | numbers go **bare**; a new setting must be declared in `build.py`'s `BAL_TYPES` first |
+| Re-word / re-tier a boon, re-tune a golden d20 buff, re-price a perk or merchant upgrade | `settings/enhancements.yaml` | ids are the **permanent save keys** (declared in `build.py`'s `ENH_IDS`); a boon tier must be `iron`/`gold`/`pris`; every golden-d20 buff needs ≥ 1 effect field; a single quote writes twice (`'Titan''s Might'`); the effect formulas stay in code |
 | Move something on screen | `settings/layout.yaml` | stage, zones, world anchors, raid slots, HUD anchors; the same `BAL_TYPES`-style rules apply via `LAYOUT_TYPES` |
 | Change game behavior | the matching `src/` file | find it by its `[SEC-XX]` banner — `python build.py --check` prints the live line map |
 | Change markup | `src/page/*.html` | wrappers (`<style>`/`<script>`/`<body>`) are injected by the build — don't add them |
 | Change styling | `src/styles/*.css` | file order IS the CSS cascade — never reorder |
 | Change art / audio data | `src/assets/13-assets.js` (+ `ASSETS.md`) | base64 pack — edit keys, not the blobs |
 | Find where something lives in the repo | `tools/Docs/Repo Tree Table Of Contents.txt` | the file-by-file repo map — every path, what lives in it; its pair `Html Table Of Contents.txt` maps the inside of index.html |
-| Bump the version | `version.txt` **and** the T1 pin in `patch/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match |
+| Bump the version | `version.txt` **and** the T1 pin in `patch/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match (`PTn`, `PT-Rn`, `RPTn.m` labels all accepted) |
 | Add a balance / layout setting | `build.py` (`BAL_TYPES` / `LAYOUT_TYPES`) **first**, then the YAML, then a `{{balance.…}}` / `{{layout.…}}` token in `src/` | declare the type (`num` / `pct` / `array` / `object` / `text`) or the build refuses it |
 | Add a theme setting | `settings/theme.yaml` + a token in `src/` | dead settings (no token) fail the build |
 | Add a character field | `build.py` field sets **first**, then the YAML + token | ids are fixed; fields grow freely once declared |
@@ -56,7 +57,10 @@ boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
 - Wrong formats: theme colors must be `#rrggbb`, fonts plain family names.
 - Wrong types: characters fields per `CHAR_STR_FIELDS`/`CHAR_NUM_FIELDS`;
   **balance and layout per the R5 `BAL_TYPES`/`LAYOUT_TYPES` schema** — `num`
-  bare · `pct` `'NN%'` · `array` `'[n, n, …]'` · `object` `'{ key: n, … }'`.
+  bare · `pct` `'NN%'` · `array` `'[n, n, …]'` · `object` `'{ key: n, … }'`;
+  **enhancements per the RPT0.1 `ENH_IDS`/`ENH_STR_FIELDS`/`ENH_NUM_FIELDS`
+  schema** — the 44 save-key ids, the tier whitelist, the required fields
+  per family, ≥ 1 registered effect field per golden-d20 buff.
   Missing, misspelled or wrongly typed values fail with the file, line and
   setting name.
 - Version surfaces out of sync (version.txt, `GAME.version`, ToC header,

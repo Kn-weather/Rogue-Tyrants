@@ -1,16 +1,21 @@
 // [SEC-05.3] TOWN & GUILD · JS DATA · renown perks, ventures data
 /* ── RENOWN PERKS (meta, from the Tavern & Tyrants tree) ───────────── */
+/* RPT0.1: the ten perk cards (names, icons, renown costs, rank counts,
+   descriptions) live in settings/enhancements.yaml — the ids are the
+   permanent Meta.perks save keys and the perk effects stay in code,
+   keyed by these ids. The ×1.6 rank curve is a gameplay formula and
+   stays in [SEC-16]. */
 const PERKS = [
-  { id:'quickdraw', name:'Quickdraw Strike',    icon:gi('fencing'), cost:2,  ranks:3, desc:'+25% ally attack speed per rank' },
-  { id:'owner',     name:'Tavern Owner',        icon:gi('beer'), cost:3,  ranks:1, desc:'Every run starts with +60 gold & 1 free Blade level' },
-  { id:'hardened',  name:'Battle Hardened',     icon:gi('muscle'), cost:5,  ranks:1, desc:'+15% all damage, permanently' },
-  { id:'magnet',    name:'Golden Magnet',       icon:gi('magnet'), cost:3,  ranks:2, desc:'Golden d20 spawns 25% faster per rank' },
-  { id:'overclock', name:'Overclocked d20',     icon:gi('stopwatch'), cost:6,  ranks:1, desc:'+1 crit range; every 10th click is a guaranteed crit' },
-  { id:'lucky',     name:'Lucky Soul',          icon:gi('clover'), cost:8,  ranks:1, desc:'50% chance to ignore combat fumbles' },
-  { id:'commander', name:'Veteran Commander',   icon:gi('medal'), cost:8,  ranks:1, desc:'+25% ally damage, permanently' },
-  { id:'ascendant', name:'Critical Ascendant',  icon:gi('sparkle'), cost:12, ranks:1, desc:'+1× critical multiplier' },
-  { id:'vault',     name:'Vault of the High Roller', icon:gi('bank'), cost:10, ranks:1, desc:'Fallen runs keep 100% of leftover gold (instead of 40%)' },
-  { id:'mastery',   name:'Renown Mastery',      icon:gi('trophy'), cost:15, ranks:1, desc:'+50% Renown from every run' },
+  { id:'quickdraw', name:"{{forge.quickdraw.name}}", icon:gi('{{forge.quickdraw.icon}}'), cost:{{forge.quickdraw.cost}}, ranks:{{forge.quickdraw.ranks}}, desc:"{{forge.quickdraw.desc}}" },
+  { id:'owner',     name:"{{forge.owner.name}}",     icon:gi('{{forge.owner.icon}}'),     cost:{{forge.owner.cost}},     ranks:{{forge.owner.ranks}},     desc:"{{forge.owner.desc}}" },
+  { id:'hardened',  name:"{{forge.hardened.name}}",  icon:gi('{{forge.hardened.icon}}'),  cost:{{forge.hardened.cost}},  ranks:{{forge.hardened.ranks}},  desc:"{{forge.hardened.desc}}" },
+  { id:'magnet',    name:"{{forge.magnet.name}}",    icon:gi('{{forge.magnet.icon}}'),    cost:{{forge.magnet.cost}},    ranks:{{forge.magnet.ranks}},    desc:"{{forge.magnet.desc}}" },
+  { id:'overclock', name:"{{forge.overclock.name}}", icon:gi('{{forge.overclock.icon}}'), cost:{{forge.overclock.cost}}, ranks:{{forge.overclock.ranks}}, desc:"{{forge.overclock.desc}}" },
+  { id:'lucky',     name:"{{forge.lucky.name}}",     icon:gi('{{forge.lucky.icon}}'),     cost:{{forge.lucky.cost}},     ranks:{{forge.lucky.ranks}},     desc:"{{forge.lucky.desc}}" },
+  { id:'commander', name:"{{forge.commander.name}}", icon:gi('{{forge.commander.icon}}'), cost:{{forge.commander.cost}}, ranks:{{forge.commander.ranks}}, desc:"{{forge.commander.desc}}" },
+  { id:'ascendant', name:"{{forge.ascendant.name}}", icon:gi('{{forge.ascendant.icon}}'), cost:{{forge.ascendant.cost}}, ranks:{{forge.ascendant.ranks}}, desc:"{{forge.ascendant.desc}}" },
+  { id:'vault',     name:"{{forge.vault.name}}",     icon:gi('{{forge.vault.icon}}'),     cost:{{forge.vault.cost}},     ranks:{{forge.vault.ranks}},     desc:"{{forge.vault.desc}}" },
+  { id:'mastery',   name:"{{forge.mastery.name}}",   icon:gi('{{forge.mastery.icon}}'),   cost:{{forge.mastery.cost}},   ranks:{{forge.mastery.ranks}},   desc:"{{forge.mastery.desc}}" },
 ];
 
 /* ── GUILD VENTURES (offline gold income) ──────────────────────────── */

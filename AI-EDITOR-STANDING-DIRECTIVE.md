@@ -15,7 +15,12 @@ the series out: the repo audit, the rewritten Project Instructions, and the
 docs ToC pair — `tools/Docs/Repo Tree Table Of Contents.txt` (the repo
 around index.html) beside `tools/Docs/Html Table Of Contents.txt` (the
 inside of it), refreshed by `--tree-txt` / `--toc-txt` and verified together
-by the release gate's DOCS TOC PAIR check.*
+by the release gate's DOCS TOC PAIR check. RPT0.1 (v26.12.30-RPT0.1,
+Reconstruction Part 2 of the v26.12.29-RPT0 plan) opened the second
+reconstruction: the four enhancement families — the 21 eldritch boons, the
+5 golden d20 buffs, the 10 Forge of Renown perks and the 10 Dungeon
+Merchant upgrades — now live in `settings/enhancements.yaml`, with their
+save-key ids declared in build.py's `ENH_IDS` and their formulas in code.*
 
 ## The one rule
 
@@ -71,22 +76,35 @@ thrown away by the next build.
      phone-tier log width). Responsive tiers that deliberately differ (40 px
      bar, 132 px log, 28% toasts) stay in the stylesheets. The same R5 type
      rules apply via build.py's `LAYOUT_TYPES`.
+   - enhancement content → **`settings/enhancements.yaml`** (RPT0.1). The
+     four families a player drafts, rolls, banks and buys: boons
+     (`{{boons.tempo.name}}`), golden d20 buffs
+     (`{{golden_d20.frenzy.dmg_mult}}`), Forge perks
+     (`{{forge.quickdraw.cost}}`) and merchant upgrades
+     (`{{merchant.blade.base}}`). Values may reference other settings
+     (`{characters.cleric.role} healing…`); a single quote writes twice
+     (`'Titan''s Might'`). The ids are the permanent save keys (declared in
+     `ENH_IDS`); a boon tier must be `iron`/`gold`/`pris`; every
+     golden-d20 buff needs at least one registered effect field
+     (`dmg_mult` / `all_crit` / `ally_mult` / `gold_mult` / `heal`). The
+     effect formulas stay in code, keyed by the ids.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
-   theme settings, character settings, balance + layout settings, the full
-   89-check regression suite).
+   theme settings, character settings, balance + layout settings,
+   enhancement settings, the full 92-check regression suite).
 
 ## What lives where
 
 | Path | Contents |
 | --- | --- |
-| `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt` / `--tree-txt`) — owns the `BAL_TYPES` / `LAYOUT_TYPES` type schema (R5) and the `REPO_TREE` repo map registry (R6) |
+| `build.py`, `build.cmd` | The one-command builder (+ `--check` / `--verify REF` / `--toc-txt` / `--tree-txt`) — owns the `BAL_TYPES` / `LAYOUT_TYPES` type schema (R5), the `ENH_IDS` / `ENH_STR_FIELDS` / `ENH_NUM_FIELDS` enhancements schema (RPT0.1) and the `REPO_TREE` repo map registry (R6) |
 | `version.txt` | The version stamp — single source of truth |
 | `settings/theme.yaml` | Fonts and colors (R2) — 69 colors + 3 fonts, referenced by name from `src/` |
 | `settings/characters.yaml` | Characters & pets (R3) — 83 roster settings across 16 ids, referenced by name from `src/` |
 | `settings/balance.yaml` | Shared numbers (R4, grown since) — 48 settings across 16 groups: cooldowns, charge attack, shop, hero, crit, combat, pets, golden d20, attributes (PT1.6), chests, mana (PT1.7), elites (PT1.8), offline, renown, market, ventures |
 | `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
+| `settings/enhancements.yaml` | Enhancements (RPT0.1) — 160 settings across 44 save-key ids in 4 groups: boons, golden d20 buffs, Forge perks, merchant upgrades |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
