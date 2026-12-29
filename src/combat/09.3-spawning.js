@@ -60,10 +60,13 @@ function spawnEnemy(type, elite) {
   r.enemies.push({
     type: chassis, x: WORLD.spawnX, y: WORLD.enemyY, hp, max: hp,
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,
-    fly: type === 'bat' && !elite, wob: R(0, 6.28),
+    fly: cf.fly && !elite, wob: R(0, 6.28),
     sprite: elite ? ((BIOME_ELITES[bi] || {}).art || 'orc') : (bmap[type] || type),
     elite: !!elite,
   });
+  /* RPT0.4: the hover flag rides the chassis data (mobs.yaml's fly field —
+     the bat wobbles over the ground, every elite marches; identical to the
+     shipped type === 'bat' check because the bat is the only flying body). */
   /* PT1.3: the Mimic announces itself — a chest that walks is the tell. */
   if (type === 'mimic')
     logLine(`${gi('present')} Something lurches in with the wave — a <b>chest with teeth</b>…`, 'text-orange-300');

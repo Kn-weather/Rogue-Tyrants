@@ -27,17 +27,18 @@
 #                   weather is not none
 #   mob_pool        the band's foe mix — the chassis ids the waves field
 #                   here, duplicates included (they weight the mix). The
-#                   vocabulary is bat / skeleton / mushroom / orc — the
-#                   Mimic NEVER joins a pool (it arrives through the
-#                   wave's chest roll instead).
+#                   vocabulary itself lives in settings/mobs.yaml (the
+#                   category 'normal' bodies; the build cross-checks every
+#                   ref) — the Mimic NEVER joins a pool (it arrives through
+#                   the wave's chest roll instead).
 #
 # THE RULES
-#   * Band ids are new identifiers, not save keys — profile saves key
-#     boss trophies by band INDEX (major_0..major_5, zone_0..zone_5), so
-#     keep the six bands in this order until the roster tables below move
-#     into YAML too (RPT0.4): the per-biome foe names/sprites, the boss
-#     pairs and the elite champions still live in [SEC-09.1] and must
-#     stay in step with this file's band count.
+#   * Band ids are new identifiers, not save keys — but profile saves key
+#     boss trophies by band INDEX (major_0..major_5, zone_0..zone_5), and
+#     settings/mobs.yaml keys each band's roster tables (foe renames, boss
+#     pair, elite champion) by THESE ids — the build refuses a band that
+#     does not match 1:1 (RPT0.4). Keep the ids and the count stable when
+#     you edit; the ORDER follows the floor ranges (validated).
 #   * The floor gates and the wave-size formula are code ([SEC-09.3]
 #     beginPhase) — a band's pool may name orc/mushroom on early floors;
 #     the old softening gates (mushroom floor ≥ 2, orc floor ≥ 3) and the
@@ -45,7 +46,8 @@
 #   * Change a value, run `python build.py`, reload. The build fails with
 #     the file, line and band name on a gap or overlap in the floor
 #     tiles, an unknown art key or weather kind, a malformed color, or a
-#     pool naming a foe that does not exist.
+#     pool naming a chassis that does not exist (mobs.yaml owns the
+#     vocabulary).
 
 schema_version: 1
 

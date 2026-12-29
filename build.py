@@ -59,6 +59,22 @@ fallback), every weather is registered with its hex color exactly when
 set, and every mob_pool ref is a declared chassis (the Mimic never
 joins a pool — it arrives through the chest roll).
 
+RPT0.4 adds the eighth settings file, settings/mobs.yaml — the foe
+table. The five chassis (template name, sprite model, facing, the fly
+flag, category, and the hp/dmg curves as bare coefficients the engine
+re-composes at load — hp = base + floor x f + phase x p, dmg = base +
+floor x f, the exact shipped formulas, no executable YAML) plus the six
+bands' roster tables (per-band foe display names/models, the Major/Zone
+boss pairs and the elite champions, keyed by the biomes.yaml band ids)
+ride the one {{mobs.table.payload}} token [SEC-09.1] consumes.
+Validation holds the plan's acceptance criteria: every sprite reference
+resolves against the REAL embedded pack (src/assets/13-assets.js key
+names — a model must carry idle/hurt/death frames, bosses also walk, the
+Mimic's chest family must exist), facing is the west vocabulary the
+pack ships, the stats are well-typed, the band ids match biomes.yaml
+exactly 1:1, and every biome mob_pool names a normal chassis (the Mimic
+never joins a pool — the chest roll).
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -1188,10 +1204,11 @@ BIOME_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')      # a band id (new, not a save
 BIOME_ARTS = ('level', 'level_band1', 'level_band2', 'level_band3',
               'level_band4', 'level_band5')
 BIOME_WEATHER = ('none', 'spores', 'snow', 'embers', 'motes')
-# the foe chassis a pool may field. The Mimic is NOT here on purpose: it
-# never rolls from the biome pools — it arrives through the wave's chest
-# roll ([SEC-09.3] beginPhase). RPT0.4's mobs.yaml will own the chassis.
-BIOME_CHASSIS = ('bat', 'skeleton', 'mushroom', 'orc')
+# RPT0.4: the pool chassis vocabulary is no longer declared here —
+# settings/mobs.yaml owns the chassis (load_mobs cross-checks every
+# biome mob_pool ref against its category 'normal' bodies; the Mimic
+# never joins a pool — it arrives through the wave's chest roll,
+# [SEC-09.3] beginPhase).
 BIOME_RGBA_RX = re.compile(r'^rgba\([0-9]{1,3},[0-9]{1,3},[0-9]{1,3},0?\.[0-9]+\)$')
 BIOME_HEX_RX = re.compile(r'^#[0-9a-f]{6}$')
 
@@ -1207,8 +1224,10 @@ def load_biomes(refs=None, used=None):
     with no gaps or overlaps (the last band may run open-ended), every
     background key is a known level art, the weather is a registered kind
     with its hex color exactly when set, the grading strings are
-    well-formed rgba/hex, and every mob_pool ref is a declared chassis
-    (the Mimic never joins a pool). The emitted payload keeps the
+    well-formed rgba/hex, and every mob_pool is a list of quoted chassis
+    ids (the vocabulary itself — normal bodies only, the Mimic refused —
+    is cross-checked against settings/mobs.yaml by load_mobs, which owns
+    the chassis since RPT0.4). The emitted payload keeps the
     renderer's keys (art/tint/torch/candle/vign/fx/fxColor) and adds the
     id/start/end/mobPool the shared biomeIndexOf() reads."""
     global BY_FILE
@@ -1319,10 +1338,10 @@ def load_biomes(refs=None, used=None):
         for leaf in pool:
             if not isinstance(leaf, tuple) or leaf[0] != 'str':
                 fail(BIOME_FILE, f'{bid}.mob_pool items are single-quoted chassis ids')
-            if leaf[1] not in BIOME_CHASSIS:
-                fail(BIOME_FILE, f'{bid}.mob_pool names {leaf[1]!r} — the pool chassis are '
-                                 f'{", ".join(BIOME_CHASSIS)} (the Mimic arrives through the chest roll, never a pool)')
             mobpool.append(leaf[1])
+            # RPT0.4: the pool vocabulary (the declared normal chassis —
+            # the Mimic refused) is cross-checked by load_mobs against
+            # settings/mobs.yaml, the file that owns the chassis now
         bands.append({'id': bid, 'name': name, 'sub': sub, 'start': start, 'end': end,
                       'art': art, 'tint': entry['tint'][1], 'torch': entry['torch'][1],
                       'candle': entry['candle'][1], 'vignette': entry['vignette'][1],
@@ -1355,13 +1374,283 @@ def load_biomes(refs=None, used=None):
 
 
 
+# ── mobs.yaml (RPT0.4, the v26.12.29-RPT0 plan): the foe table ──────────────
+MOB_FILE = 'settings/mobs.yaml'
+MOB_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')   # a chassis or band id
+MOB_FACING = ('west',)   # the embedded pack ships west-facing art ([SEC-12] draws unmirrored)
+MOB_CATEGORY = ('normal', 'mimic')             # only normal chassis join a biome pool
+MOB_CHEST_ART = ('chest_idle', 'chest_hurt', 'chest_destroyed')   # the Mimic's borrowed body
+MOB_CHASSIS_FIELDS = ('name', 'sprite', 'facing', 'fly', 'category',
+                      'hp', 'dmg', 'spd', 'atk', 'gold', 'tier')
+MOB_HP_FIELDS = ('base', 'floor', 'phase')     # hp = base + floor x f + phase x p
+MOB_DMG_FIELDS = ('base', 'floor')             # dmg = base + floor x f
+MOB_FOE_FIELDS = ('name', 'sprite', 'facing')   # a band's display override
+MOB_BOSS_FIELDS = ('major', 'zone', 'major_art', 'zone_art')
+MOB_ELITE_FIELDS = ('name', 'art', 'facing')
+
+
+def _mob_sprite_keys():
+    """The embedded sprite pack's key names, read straight out of [SEC-13]
+    without decoding a byte — the REAL drawable vocabulary (loadSprites
+    fills SPR from exactly these keys, so a model referenced by
+    mobs.yaml must exist here: the plan's no-silent-substitution rule)."""
+    path = os.path.join(HERE, 'src/assets/13-assets.js')
+    if not os.path.isfile(path):
+        fail(MOB_FILE, 'src/assets/13-assets.js is missing — the sprite vocabulary cannot be read')
+    keys = set(re.findall(r'"([A-Za-z0-9_]+)":"data:image/',
+                          open(path, encoding='utf-8').read()))
+    if not keys:
+        fail(MOB_FILE, 'no sprite keys found in src/assets/13-assets.js — unexpected pack shape')
+    return keys
+
+
+def load_mobs(refs=None, used=None):
+    """Parse + validate settings/mobs.yaml and emit the game's foe table —
+    the 'mobs' settings subtree (one payload token: the chassis stats +
+    band rosters [SEC-09.1] consumes). RPT0.4 of the plan moves the enemy
+    identities out of JavaScript: the five chassis (template name, sprite
+    model, facing, the fly flag, category, and the hp/dmg curves as bare
+    coefficients the engine re-composes at load — no executable YAML),
+    plus each depth band's roster tables keyed by the biomes.yaml band
+    id: the foe display overrides, the Major/Zone boss pair and the
+    elite champion. Validation holds the plan's acceptance criteria:
+    every sprite reference resolves against the real embedded pack (a
+    model must carry idle/hurt/death frames — bosses also walk — and
+    the Mimic's chest family must exist), facing is the west vocabulary
+    the pack ships, the stats are well-typed and non-negative, the band
+    ids match settings/biomes.yaml exactly 1:1 (the payload is emitted
+    in the world table's floor order, index-aligned), and every biome
+    mob_pool names a normal chassis (the Mimic never joins a pool — it
+    arrives through the wave's chest roll)."""
+    global BY_FILE
+    BY_FILE = MOB_FILE
+    if not refs or 'biomes' not in refs or 'bands' not in refs.get('biomes', {}):
+        fail(MOB_FILE, 'settings/biomes.yaml must load first — the band ids are cross-checked')
+    path = os.path.join(HERE, MOB_FILE)
+    if not os.path.isfile(path):
+        fail(MOB_FILE, 'missing — the mobs token under src/ cannot resolve without it')
+    spr = _mob_sprite_keys()
+    toks = _by_tokens(open(path, encoding='utf-8').read())
+    if not toks:
+        fail(MOB_FILE, 'the file is empty')
+
+    tree, i = {}, 0
+    while i < len(toks):
+        n, indent, txt = toks[i]
+        if indent != 0:
+            fail(MOB_FILE, f'line {n}: unexpected indent — the two groups sit at column 0')
+        m = BY_KEY_RX.match(txt)
+        if not m:
+            fail(MOB_FILE, f'line {n}: expected "key: value", got {txt!r}')
+        key, rest = m.group(1), m.group(2).strip()
+        if rest.startswith('#'):
+            rest = ''
+        if rest == '':
+            tree[key], i = _by_block_at(toks, i + 1, refs, used)
+        else:
+            tree[key] = _by_leaf(n, rest, refs, used)
+            i += 1
+    unknown = set(tree) - {'schema_version', 'chassis', 'bands'}
+    if unknown:
+        fail(MOB_FILE, f'unknown top-level key(s): {", ".join(sorted(unknown))}')
+    if tree.get('schema_version') != ('num', '1'):
+        fail(MOB_FILE, 'schema_version must be 1')
+
+    def _txt(mid, field, leaf):
+        if not isinstance(leaf, tuple) or leaf[0] != 'str' or not leaf[1].strip():
+            fail(MOB_FILE, f'{mid}.{field} must be single-quoted text')
+        return leaf[1]
+
+    def _num(mid, field, leaf, lo=0):
+        if not isinstance(leaf, tuple) or leaf[0] != 'num':
+            fail(MOB_FILE, f'{mid}.{field} must be a bare number')
+        v = float(leaf[1])
+        if v < lo:
+            fail(MOB_FILE, f'{mid}.{field} must be {lo} or more, got {leaf[1]}')
+        return int(v) if v.is_integer() else v
+
+    def _facing(mid, field, leaf):
+        v = _txt(mid, field, leaf)
+        if v not in MOB_FACING:
+            fail(MOB_FILE, f'{mid}.{field} {v!r} is not registered — every model in the '
+                           f'embedded pack ships {"/".join(MOB_FACING)}-facing ([SEC-12] draws them '
+                           f'unmirrored); RPT0.5\'s sprites.yaml extends the vocabulary')
+        return v
+
+    def _require(mid, entry, fields):
+        for f in fields:
+            if f not in entry:
+                fail(MOB_FILE, f'{mid}.{f} is required')
+
+    def _no_unknown(mid, entry, fields):
+        extra = set(entry) - set(fields)
+        if extra:
+            fail(MOB_FILE, f'{mid}: unknown field(s) {", ".join(sorted(extra))}')
+
+    def _coeffs(mid, field, blk, want):
+        """A stat curve as bare coefficients — the engine re-composes the
+        exact shipped formula at load ([SEC-09.1]); no executable YAML."""
+        if not isinstance(blk, dict):
+            fail(MOB_FILE, f'{mid}.{field} must open {"/".join(want)}')
+        unknown = set(blk) - set(want)
+        if unknown:
+            fail(MOB_FILE, f'{mid}.{field} takes {"/".join(want)}, got {", ".join(sorted(unknown))}')
+        _require(f'{mid}.{field}', blk, want)
+        return {f: _num(f'{mid}.{field}', f, blk[f]) for f in want}
+
+    def _foe_model(mid, key):
+        """A walking/attacking/dying body: the idle/hurt/death frames must
+        exist in the embedded pack (walk is optional — the renderer falls
+        back to idle, exactly as the shipped pixel rosters always have)."""
+        for fam in ('idle_1', 'hurt_1', 'death_1'):
+            if key + '_' + fam not in spr:
+                fail(MOB_FILE, f'{mid} names the model {key!r} — {key}_{fam} is not in the '
+                               f'embedded pack (src/assets/13-assets.js): no silent substitution')
+
+    def _boss_model(mid, key):
+        """The boss shape also walks."""
+        for fam in ('idle_1', 'walk_1', 'hurt_1', 'death_1'):
+            if key + '_' + fam not in spr:
+                fail(MOB_FILE, f'{mid} names the boss model {key!r} — {key}_{fam} is not in the '
+                               f'embedded pack (src/assets/13-assets.js): no silent substitution')
+
+    # ── the chassis: the five shared bodies the waves field ──────────────
+    chassis_in = tree.get('chassis')
+    if not isinstance(chassis_in, dict) or not chassis_in:
+        fail(MOB_FILE, 'chassis: must open the body table (at least one chassis)')
+    chassis, pool_ids = {}, []
+    for cid, entry in chassis_in.items():
+        if not MOB_ID_RX.match(cid):
+            fail(MOB_FILE, f'{cid!r} is not a chassis id — lowercase snake_case')
+        if not isinstance(entry, dict):
+            fail(MOB_FILE, f'{cid}: must be a block of fields')
+        _no_unknown(cid, entry, MOB_CHASSIS_FIELDS)
+        _require(cid, entry, MOB_CHASSIS_FIELDS)
+        name = _txt(cid, 'name', entry['name'])
+        sprite = _txt(cid, 'sprite', entry['sprite'])
+        facing = _facing(cid, 'facing', entry['facing'])
+        if not isinstance(entry['fly'], tuple) or entry['fly'][0] != 'bool':
+            fail(MOB_FILE, f'{cid}.fly must be true or false (bare)')
+        fly = entry['fly'][1] == 'true'
+        cat = _txt(cid, 'category', entry['category'])
+        if cat not in MOB_CATEGORY:
+            fail(MOB_FILE, f'{cid}.category {cat!r} is not registered — one of '
+                           f'{", ".join(MOB_CATEGORY)}')
+        if cat == 'mimic':
+            # the Mimic wears the chest's own art ([SEC-12] drawEnemy's chest branch)
+            if sprite != 'chest':
+                fail(MOB_FILE, f"{cid}.sprite must be 'chest' — the Mimic is drawn through "
+                               f'the chest family (chest_idle/hurt/destroyed)')
+            for k in MOB_CHEST_ART:
+                if k not in spr:
+                    fail(MOB_FILE, f'{cid}: the chest art {k!r} is not in the embedded pack')
+        else:
+            _foe_model(f'{cid}.sprite', sprite)
+            pool_ids.append(cid)
+        chassis[cid] = {'name': name, 'sprite': sprite, 'facing': facing, 'fly': fly,
+                        'category': cat,
+                        'hp': _coeffs(cid, 'hp', entry['hp'], MOB_HP_FIELDS),
+                        'dmg': _coeffs(cid, 'dmg', entry['dmg'], MOB_DMG_FIELDS),
+                        'spd': _num(cid, 'spd', entry['spd']),
+                        'atk': _num(cid, 'atk', entry['atk']),
+                        'gold': _num(cid, 'gold', entry['gold']),
+                        'tier': _num(cid, 'tier', entry['tier'], lo=1)}
+    if not pool_ids:
+        fail(MOB_FILE, "no category 'normal' chassis — every biome pool would be empty")
+    if 'mimic' not in chassis or chassis['mimic']['category'] != 'mimic':
+        fail(MOB_FILE, "a 'mimic' chassis of category 'mimic' is required — the wave's chest "
+                       'roll names it ([SEC-09.3] beginPhase)')
+
+    # ── the bands: the six roster tables, keyed by the biomes.yaml ids ──
+    bands_in = tree.get('bands')
+    if not isinstance(bands_in, dict) or not bands_in:
+        fail(MOB_FILE, 'bands: must open the roster table (one entry per depth band)')
+    import json as _json
+    world = _json.loads(refs['biomes']['bands']['payload'][1])
+    world_ids = [b['id'] for b in world]
+    extra = set(bands_in) - set(world_ids)
+    missing = set(world_ids) - set(bands_in)
+    if extra or missing:
+        det = []
+        if extra:
+            det.append('no such biome band: ' + ', '.join(sorted(extra)))
+        if missing:
+            det.append('missing roster for: ' + ', '.join(sorted(missing)))
+        fail(MOB_FILE, 'the band ids must match settings/biomes.yaml exactly — '
+                       + '; '.join(det))
+    bands_out = []
+    for wb in world:               # the world table's floor order — index-aligned
+        bid = wb['id']
+        entry = bands_in[bid]
+        if not isinstance(entry, dict):
+            fail(MOB_FILE, f'{bid}: must be a block of fields')
+        _no_unknown(bid, entry, ('foes', 'boss', 'elite'))
+        _require(bid, entry, ('boss', 'elite'))
+        foes = {}
+        if 'foes' in entry:
+            if not isinstance(entry['foes'], dict) or not entry['foes']:
+                fail(MOB_FILE, f'{bid}.foes must open at least one chassis override (or be omitted '
+                               f'— absent means the chassis\' own name/model)')
+            for k, v in entry['foes'].items():
+                if k not in chassis:
+                    fail(MOB_FILE, f'{bid}.foes names {k!r} — the declared chassis are '
+                                   f'{", ".join(chassis)}')
+                if k == 'mimic':
+                    fail(MOB_FILE, f'{bid}.foes cannot override {k!r} — the Mimic wears the '
+                                   f"chest's own art; it is never renamed or re-modeled per band")
+                if not isinstance(v, dict):
+                    fail(MOB_FILE, f'{bid}.foes.{k}: must be a block of fields')
+                _no_unknown(f'{bid}.foes.{k}', v, MOB_FOE_FIELDS)
+                _require(f'{bid}.foes.{k}', v, MOB_FOE_FIELDS)
+                fname = _txt(f'{bid}.foes.{k}', 'name', v['name'])
+                fsprite = _txt(f'{bid}.foes.{k}', 'sprite', v['sprite'])
+                ffacing = _facing(f'{bid}.foes.{k}', 'facing', v['facing'])
+                _foe_model(f'{bid}.foes.{k}.sprite', fsprite)
+                foes[k] = {'name': fname, 'sprite': fsprite, 'facing': ffacing}
+        boss_in = entry['boss']
+        if not isinstance(boss_in, dict):
+            fail(MOB_FILE, f'{bid}.boss must open the milestone identities')
+        _no_unknown(f'{bid}.boss', boss_in, MOB_BOSS_FIELDS)
+        _require(f'{bid}.boss', boss_in, MOB_BOSS_FIELDS)
+        boss = {'major': _txt(f'{bid}.boss', 'major', boss_in['major']),
+                'zone': _txt(f'{bid}.boss', 'zone', boss_in['zone']),
+                'majorArt': _txt(f'{bid}.boss', 'major_art', boss_in['major_art']),
+                'zoneArt': _txt(f'{bid}.boss', 'zone_art', boss_in['zone_art'])}
+        _boss_model(f'{bid}.boss.major_art', boss['majorArt'])
+        _boss_model(f'{bid}.boss.zone_art', boss['zoneArt'])
+        el_in = entry['elite']
+        if not isinstance(el_in, dict):
+            fail(MOB_FILE, f'{bid}.elite must open the champion')
+        _no_unknown(f'{bid}.elite', el_in, MOB_ELITE_FIELDS)
+        _require(f'{bid}.elite', el_in, MOB_ELITE_FIELDS)
+        elite = {'name': _txt(f'{bid}.elite', 'name', el_in['name']),
+                 'art': _txt(f'{bid}.elite', 'art', el_in['art'])}
+        elite['facing'] = _facing(f'{bid}.elite', 'facing', el_in['facing'])
+        _foe_model(f'{bid}.elite.art', elite['art'])
+        bands_out.append({'id': bid, 'foes': foes, 'boss': boss, 'elite': elite})
+
+    # ── the pools cross-check: biomes.yaml ↔ this file's vocabulary ──────
+    for wb in world:
+        for ref in wb['mobPool']:
+            if ref not in pool_ids:
+                fail(MOB_FILE, f'biomes.yaml {wb["id"]}.mob_pool names {ref!r} — the pool '
+                               f'chassis are declared here as {", ".join(pool_ids)} '
+                               f'(the Mimic arrives through the chest roll, never a pool)')
+
+    payload = {'chassis': chassis, 'bands': bands_out}
+    return {'mobs': {'table': {'payload': ('payload',
+            _json.dumps(payload, ensure_ascii=False, separators=(',', ':')))}}}
+
+
+
 def load_settings(used=None):
     """theme.yaml + characters.yaml + balance.yaml + layout.yaml +
-    enhancements.yaml + dm_interventions.yaml + biomes.yaml → the combined
-    settings tree the token resolver
+    enhancements.yaml + dm_interventions.yaml + biomes.yaml + mobs.yaml →
+    the combined settings tree the token resolver
     walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
     'pets': …, 'balance': …, 'layout': …, 'boons': …, 'golden_d20': …,
-    'forge': …, 'merchant': …, 'dm': …, 'biomes': …}. theme leaves are
+    'forge': …, 'merchant': …, 'dm': …, 'biomes': …, 'mobs': …}. theme
+    leaves are
     plain strings (their group carries the kind); every other leaf is a
     (kind, raw) tuple. Also publishes the tree as the module-global
     SETTINGS that token_value() resolves against
@@ -1372,6 +1661,7 @@ def load_settings(used=None):
                 **load_enhancements()}
     SETTINGS.update(load_dm(SETTINGS, used))     # RPT0.2 — resolves {refs} to the loaded files
     SETTINGS.update(load_biomes(SETTINGS, used))  # RPT0.3 — the world table (same threading)
+    SETTINGS.update(load_mobs(SETTINGS, used))   # RPT0.4 — the foe table (cross-reads the world table)
     return SETTINGS
 
 
@@ -1387,7 +1677,7 @@ def token_value(path, alpha=None, mod=None, used=None, where='', stack=None):
         fail(where or 'settings', f'{path} starts with {segs[0]!r} — the settings roots are '
                                        f'{", ".join(sorted(SETTINGS))} (theme.yaml, characters.yaml, '
                                        f'balance.yaml, layout.yaml, enhancements.yaml, '
-                                       f'dm_interventions.yaml, biomes.yaml)')
+                                       f'dm_interventions.yaml, biomes.yaml, mobs.yaml)')
     node = SETTINGS
     for s in segs:
         if not isinstance(node, dict) or s not in node:
@@ -1607,7 +1897,7 @@ REPO_TREE = [
     ('.github/workflows/', 'dir', 'the Actions workflows + the harness twin'),
     ('.github/workflows/pt1-release.yml', 'file', 'historical PT1 patch-and-release workflow'),
     ('.github/workflows/release_check.py', 'file', 'the release gate twin (identical to patch/)'),
-    ('.github/workflows/pt3_harness.py', 'file', 'the 89-check regression suite twin'),
+    ('.github/workflows/pt3_harness.py', 'file', 'the 99-check regression suite twin'),
     ('.github/workflows/pt7_sprites.py', 'file', 'PT1.8 sprite generator twin'),
     ('.github/workflows/phase4_polish_harness.py', 'file', 'the polish harness twin'),
     ('.github/workflows/pt1_harness.py', 'file', 'historical 12-check suite twin'),
@@ -1629,8 +1919,8 @@ REPO_TREE = [
     ('.github/workflows/v26.12.26-PT1_patch.py', 'file', 'v26.12.26-PT1 patch builder twin'),
     ('.github/workflows/v26.12.26-PT2_patch.py', 'file', 'v26.12.26-PT2 patch builder twin'),
     ('.github/workflows/v26.12.26-PT3_patch.py', 'file', 'v26.12.26-PT3 patch builder twin'),
-    # settings/ — the seven YAML files (R2-R4 + RPT0.1-3) + the editor shortcut
-    ('settings/', 'dir', 'the seven YAML settings files (R2-R4, RPT0.1-3)'),
+    # settings/ — the eight YAML files (R2-R4 + RPT0.1-4) + the editor shortcut
+    ('settings/', 'dir', 'the eight YAML settings files (R2-R4, RPT0.1-4)'),
     ('settings/theme.yaml', 'file', 'fonts & colors — every repeated value (R2)'),
     ('settings/characters.yaml', 'file', 'the roster — names, icons, stats, costs, pets (R3)'),
     ('settings/balance.yaml', 'file', 'the shared numbers — cooldowns, curves, economy (R4)'),
@@ -1638,6 +1928,7 @@ REPO_TREE = [
     ('settings/enhancements.yaml', 'file', 'boons, golden d20 buffs, Forge perks, merchant (RPT0.1)'),
     ('settings/dm_interventions.yaml', 'file', 'the DM narrative — encounters, buffs, curses (RPT0.2)'),
     ('settings/biomes.yaml', 'file', 'the world table — bands, floors, weather, pools (RPT0.3)'),
+    ('settings/mobs.yaml', 'file', 'the foe table — chassis, bosses and elites (RPT0.4)'),
     ('settings/GameForge.lnk', 'file', 'the GameForge editor shortcut (the owner\'s YAML tool)'),
     # src/ — the game source, one file per [SEC] section
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
@@ -1702,8 +1993,8 @@ REPO_TREE = [
     # patch/ — the gate, the harnesses, the patch builders (build history):
     # the tests/ successor; an identical twin lives in .github/workflows/
     ('patch/', 'dir', 'the release gate, the harnesses, the patch builders'),
-    ('patch/release_check.py', 'file', 'the release gate — 9 checks, never publishes'),
-    ('patch/pt3_harness.py', 'file', 'the 89-check regression suite (current release)'),
+    ('patch/release_check.py', 'file', 'the release gate — 13 checks, never publishes'),
+    ('patch/pt3_harness.py', 'file', 'the 99-check regression suite (current release)'),
     ('patch/pt7_sprites.py', 'file', 'PT1.8 sprite generator (biome rosters/bosses)'),
     ('patch/phase4_polish_harness.py', 'file', 'the polish harness — S0-S6 checks'),
     ('patch/pt1_harness.py', 'file', 'historical 12-check suite (pinned v26.12.26-PT1)'),
@@ -1763,6 +2054,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.29-PT1.html', 'file', 'the v26.12.29-PT1 build, backed up (RPT0.1)'),
     ('tools/Backups/index_v26.12.30-RPT0.1.html', 'file', 'the v26.12.30-RPT0.1 build, backed up (RPT0.2)'),
     ('tools/Backups/index_v26.12.30-RPT0.2.html', 'file', 'the v26.12.30-RPT0.2 build, backed up (RPT0.3)'),
+    ('tools/Backups/index_v26.12.30-RPT0.3.html', 'file', 'the v26.12.30-RPT0.3 build, backed up (RPT0.4)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -1823,7 +2115,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.29-PT1_PATCH_NOTES.md', 'file', 'v26.12.29-PT1 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.1 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.2 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.3 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.3 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.4_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.4 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -1887,6 +2180,8 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.2/index.html', 'file', 'the v26.12.30-RPT0.2 release, archived'),
     ('version/v26.12.30-RPT0.3/', 'dir', 'the v26.12.30-RPT0.3 archive'),
     ('version/v26.12.30-RPT0.3/index.html', 'file', 'the v26.12.30-RPT0.3 release, archived'),
+    ('version/v26.12.30-RPT0.4/', 'dir', 'the v26.12.30-RPT0.4 archive'),
+    ('version/v26.12.30-RPT0.4/index.html', 'file', 'the v26.12.30-RPT0.4 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
@@ -2096,9 +2391,11 @@ def main():
     n_dm = sum(len(sub) for sub in settings['dm'].values())
     import json as _json2
     n_bio = len(_json2.loads(settings['biomes']['bands']['payload'][1]))
+    _mobs = _json2.loads(settings['mobs']['table']['payload'][1])
     print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}) + '
           f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}) + {ENH_FILE} ({n_enh}) + '
-          f'{DM_FILE} ({n_dm}) + {BIOME_FILE} ({n_bio} bands), '
+          f'{DM_FILE} ({n_dm}) + {BIOME_FILE} ({n_bio} bands) + '
+          f'{MOB_FILE} ({len(_mobs["chassis"])} chassis, {len(_mobs["bands"])} rosters), '
           f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:

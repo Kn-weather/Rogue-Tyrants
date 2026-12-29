@@ -1,5 +1,5 @@
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.3 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.4 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -27,29 +27,29 @@
      L1133-L1307  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
      L1308-L1316  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
      L1317-L1343  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1344-L1462  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1463-L1516  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1517-L1596  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1597-L1632  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1633-L1650  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1651-L1700  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1701-L1881  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1882-L2487  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2488-L2583  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2584-L3379  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L3380-L4073  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L4074-L4624  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4625-L4641  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4642-L4697  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4698-L4810  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4811-L4934  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4935-L4967  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4968-L5061  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L5062-L5263  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L5264-L5354  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L5355-L5382  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5383-L5606  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5607-L5865  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5866-L6178  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6179-L6184  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L1344-L1455  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1456-L1509  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1510-L1589  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1590-L1625  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1626-L1643  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1644-L1693  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1694-L1874  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1875-L2480  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2481-L2579  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2580-L3375  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L3376-L4069  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L4070-L4620  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4621-L4637  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4638-L4693  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4694-L4806  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4807-L4930  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4931-L4963  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4964-L5057  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L5058-L5259  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L5260-L5350  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L5351-L5378  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L5379-L5602  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5603-L5861  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5862-L6174  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6175-L6180  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->

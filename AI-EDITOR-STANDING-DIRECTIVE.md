@@ -32,7 +32,16 @@ the world table: the six depth bands — id, name, flavor, explicit floor
 range, level art, light grading, weather and foe pool — live in
 `settings/biomes.yaml`, tiled from floor 1 and consumed through the one
 shared `biomeIndexOf()`; the block-YAML parser born in RPT0.2 is the
-shared engine both files ride.*
+shared engine both files ride. RPT0.4 (v26.12.30-RPT0.4) moved the foe
+table: the five chassis — bat, skeleton, mushroom, orc and the chest-born
+Mimic (template names, sprite models, west facing, fly flags, categories,
+and the hp/dmg curves as bare coefficients the load-time engine
+re-composes) — plus the six bands' roster tables (foe display overrides,
+the Major/Zone boss pairs, the elite champions, keyed by the biomes.yaml
+band ids) now live in `settings/mobs.yaml`, emitted as the MOBS payload;
+every sprite reference validates against the real embedded pack
+(13-assets.js key names), the band ids match biomes.yaml 1:1, and the pool
+vocabulary cross-check rides the new MOBS gate, which owns the chassis.*
 
 ## The one rule
 
@@ -108,12 +117,30 @@ thrown away by the next build.
      golden-d20 buff needs at least one registered effect field
      (`dmg_mult` / `all_crit` / `ally_mult` / `gold_mult` / `heal`). The
      effect formulas stay in code, keyed by the ids.
+   - the foe table → **`settings/mobs.yaml`** (RPT0.4). The enemy identities:
+     the five chassis — `bat` / `skeleton` / `mushroom` / `orc` / `mimic`
+     (RUNTIME ids — keep them stable): each carries its template `name`,
+     `sprite` model key, `facing` (the `west` vocabulary the embedded pack
+     ships), `fly` flag, `category` (`normal` joins pools, `mimic` never
+     does — it arrives through the chest roll), and the `hp` / `dmg` curves
+     as bare coefficients (`hp: {base, floor, phase}` re-composes to
+     `base + floor×f + phase×p` at load — the exact shipped formulas, no
+     executable YAML), plus `spd` / `atk` / `gold` / `tier`. Under `bands:`
+     each depth band (keyed by its biomes.yaml id, matched 1:1) carries
+     its roster: optional `foes` display overrides (`{name, sprite,
+     facing}` per chassis — the Sunless Gate has none, keeping the original
+     3D bodies), its `boss` milestone pair (`major`/`major_art`,
+     `zone`/`zone_art`) and its `elite` champion (`name`/`art`/`facing`).
+     Every sprite reference resolves against the real embedded pack
+     (13-assets.js key names — idle/hurt/death required, bosses also walk):
+     no silent substitution. The elite orc-chassis ride, boss
+     HP/scale/summons and the floor gates stay in code.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings,
-   enhancement settings, DM narrative settings, biome settings, the full
-   97-check regression suite).
+   enhancement settings, DM narrative settings, biome settings, mob
+   settings, the docs ToC pair, the full 99-check regression suite).
 
 ## What lives where
 
@@ -128,6 +155,7 @@ thrown away by the next build.
 | `settings/enhancements.yaml` | Enhancements (RPT0.1) — 160 settings across 44 save-key ids in 4 groups: boons, golden d20 buffs, Forge perks, merchant upgrades |
 | `settings/dm_interventions.yaml` | The DM narrative (RPT0.2) — the 6 tales + choices, the favor/curse vocabulary, the tavern buffs, the selection knobs; embedded as validated payloads |
 | `settings/biomes.yaml` | The world table (RPT0.3) — the 6 depth bands: names, flavor, floor ranges (tiled from 1), level art, light grading, weather, foe pools; one payload the shared `biomeIndexOf()` reads |
+| `settings/mobs.yaml` | The foe table (RPT0.4) — the 5 chassis (names, models, west facing, fly flags, categories, hp/dmg coefficients) + the 6 bands' roster tables (foe overrides, boss pairs, elite champions), keyed by the biomes.yaml band ids; one payload [SEC-09.1] consumes |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
@@ -155,4 +183,5 @@ thrown away by the next build.
 
 *(R5 added `AI_GUIDE.md` — the one-page "which file to open for which
 task" map. Start there; this directive remains the standing rule. R6 added
-the docs ToC pair and made the release gate 9 checks.)*
+the docs ToC pair and made the release gate 9 checks; RPT0.4 added the MOBS
+gate, which made it 13.)*

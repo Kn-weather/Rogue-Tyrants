@@ -64,7 +64,7 @@ rogue-tyrants/
   PWA icons · grove-map.webp · index OG.html (the original build)
   .github/workflows/   the historical PT1 release workflow
   settings/       theme · characters · balance · layout · enhancements ·
-                  dm_interventions · biomes (the seven YAML files) + GameForge.lnk
+                  dm_interventions · biomes · mobs (the eight YAML files) + GameForge.lnk
   src/            the game source — 42 [SEC] section files in 9 folders
                   (page, styles, assets, core, data, combat, render, ui, town)
   patch/          release_check.py + the harnesses + the patch builders (build history)

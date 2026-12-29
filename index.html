@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.3 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.4 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -28,31 +28,31 @@
      L1133-L1307  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
      L1308-L1316  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
      L1317-L1343  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1344-L1462  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1463-L1516  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1517-L1596  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1597-L1632  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1633-L1650  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1651-L1700  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1701-L1881  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1882-L2487  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2488-L2583  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2584-L3379  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L3380-L4073  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L4074-L4624  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4625-L4641  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4642-L4697  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4698-L4810  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4811-L4934  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4935-L4967  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4968-L5061  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L5062-L5263  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L5264-L5354  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L5355-L5382  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5383-L5606  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5607-L5865  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5866-L6178  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6179-L6184  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L1344-L1455  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1456-L1509  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1510-L1589  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1590-L1625  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1626-L1643  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1644-L1693  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1694-L1874  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1875-L2480  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2481-L2579  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2580-L3375  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L3376-L4069  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L4070-L4620  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4621-L4637  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4638-L4693  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4694-L4806  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4807-L4930  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4931-L4963  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4964-L5057  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L5058-L5259  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L5260-L5350  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L5351-L5378  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L5379-L5602  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5603-L5861  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5862-L6174  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6175-L6180  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.30-RPT0.3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.30-RPT0.4 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
      v26.12.30-RPT0.2 (Reconstruction Part 2, phase 2 — the Dungeon
      Master's narrative moves to YAML): the six encounters (now
      dm_001–dm_006, the id is the order), the favor/curse vocabulary and
@@ -1133,7 +1133,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.3
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.4
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -1143,7 +1143,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.30-RPT0.3',
+  version: 'v26.12.30-RPT0.4',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1346,12 +1346,23 @@ const shopPriceMult = run => Math.max(0.55, 1 - statMod(run.stats.CHA) * 0.04);
 /* RPT0.3: the world table now lives in settings/biomes.yaml — one band per
    depth of the Tyrants' pit (id, name, flavor, floor range, level art,
    light grading, weather, foe pool), emitted by the build as the BIOMES
-   payload. The one shared index below replaces the three hand-copied
-   "(floor-1)/20" formulas this file and the renderer used to carry: the
-   ranges are data now. The per-biome foe NAMES and sprite models, the
-   boss pairs and the elite champions stay in this file until RPT0.4
-   (mobs.yaml) — keep their lengths in step with biomes.yaml until then. */
+   payload below. RPT0.4: the foe table now lives in settings/mobs.yaml —
+   the five chassis (template name, sprite model, facing, the fly flag,
+   category, and the hp/dmg curves as bare coefficients: hp is
+   base + floor×f + phase×p, dmg is base + floor×f — the exact shipped
+   formulas, re-composed here from data, never executed from YAML) and
+   the six bands' roster tables (each band's foe display names/models,
+   its Major/Zone boss pair and its elite champion, keyed by the
+   biomes.yaml band id), emitted as the MOBS payload below. The build
+   validates every sprite reference against the embedded pack, every
+   facing, the 1:1 band match, and that every biome pool names a normal
+   chassis (the Mimic arrives through the chest roll, never a pool).
+   Behavior stays in code: the elite champion rides the orc chassis
+   through balance.elites.*, the boss HP/scale/summon mechanics and the
+   %20 milestones live in [SEC-09.3], and the Mimic's chest branch in
+   [SEC-12] draws the chest family regardless of its sprite field. */
 const BIOMES = [{"id":"sunless_gate","name":"The Sunless Gate","sub":"Floors 1–20 · torchlit stone","start":1,"end":20,"art":"level","tint":"rgba(28,18,8,0.10)","torch":"rgba(255,150,50,0.16)","candle":"rgba(255,190,90,0.13)","vign":"rgba(0,0,20,0.52)","fx":null,"fxColor":"","mobPool":["skeleton","bat","skeleton","orc","mushroom"]},{"id":"fungal_hollows","name":"The Fungal Hollows","sub":"Floors 21–40 · spore-choked dark","start":21,"end":40,"art":"level_band1","tint":"rgba(10,36,20,0.08)","torch":"rgba(150,255,160,0.15)","candle":"rgba(190,255,200,0.12)","vign":"rgba(0,18,6,0.55)","fx":"spores","fxColor":"#9fef7f","mobPool":["mushroom","mushroom","skeleton","bat"]},{"id":"frozen_hollows","name":"The Frozen Hollows","sub":"Floors 41–60 · the cold that hunts","start":41,"end":60,"art":"level_band2","tint":"rgba(24,48,84,0.08)","torch":"rgba(160,205,255,0.16)","candle":"rgba(200,230,255,0.13)","vign":"rgba(0,8,28,0.55)","fx":"snow","fxColor":"#e8f2ff","mobPool":["bat","skeleton","orc","bat"]},{"id":"ember_halls","name":"The Ember Halls","sub":"Floors 61–80 · the forge-tyrants’ kiln","start":61,"end":80,"art":"level_band3","tint":"rgba(84,26,10,0.08)","torch":"rgba(255,95,40,0.19)","candle":"rgba(255,160,80,0.15)","vign":"rgba(22,2,0,0.55)","fx":"embers","fxColor":"#ffb45e","mobPool":["orc","mushroom","bat","orc"]},{"id":"void_sanctum","name":"The Void Sanctum","sub":"Floors 81–100 · where light forgets","start":81,"end":100,"art":"level_band4","tint":"rgba(40,20,64,0.10)","torch":"rgba(190,120,255,0.17)","candle":"rgba(220,180,255,0.13)","vign":"rgba(10,0,26,0.58)","fx":"motes","fxColor":"#b98cff","mobPool":["skeleton","bat","orc","skeleton"]},{"id":"abyssal_court","name":"The Abyssal Court","sub":"Floors 101+ · throne of the first Tyrant","start":101,"end":null,"art":"level_band5","tint":"rgba(8,3,16,0.22)","torch":"rgba(150,90,255,0.15)","candle":"rgba(180,140,255,0.12)","vign":"rgba(4,0,12,0.62)","fx":"motes","fxColor":"#8f6bd8","mobPool":["skeleton","skeleton","orc","mushroom"]}];
+const MOBS = {"chassis":{"bat":{"name":"Abyssal Creep","sprite":"bat","facing":"west","fly":true,"category":"normal","hp":{"base":9,"floor":3,"phase":2},"dmg":{"base":2,"floor":1},"spd":90,"atk":1.1,"gold":1,"tier":1},"skeleton":{"name":"Shadow Phantom","sprite":"skeleton","facing":"west","fly":false,"category":"normal","hp":{"base":16,"floor":5,"phase":3},"dmg":{"base":4,"floor":1},"spd":55,"atk":1.9,"gold":1,"tier":1},"mushroom":{"name":"Gothic Warbeast","sprite":"mushroom","facing":"west","fly":false,"category":"normal","hp":{"base":26,"floor":8,"phase":4},"dmg":{"base":6,"floor":1},"spd":34,"atk":2.4,"gold":2,"tier":2},"orc":{"name":"Mutated Warbrute","sprite":"orc","facing":"west","fly":false,"category":"normal","hp":{"base":38,"floor":11,"phase":5},"dmg":{"base":9,"floor":2},"spd":42,"atk":2.1,"gold":3,"tier":2},"mimic":{"name":"Mimic","sprite":"chest","facing":"west","fly":false,"category":"mimic","hp":{"base":26,"floor":8,"phase":4},"dmg":{"base":5,"floor":1},"spd":24,"atk":2,"gold":2,"tier":2}},"bands":[{"id":"sunless_gate","foes":{},"boss":{"major":"The Gate Warden","zone":"Tyrant of the Sunless Gate","majorArt":"bmaj1","zoneArt":"boss"},"elite":{"name":"Nightstalker","art":"vamp","facing":"west"}},{"id":"fungal_hollows","foes":{"mushroom":{"name":"Sporeback Brute","sprite":"myc","facing":"west"},"skeleton":{"name":"Rotshambler","sprite":"cadaver","facing":"west"},"bat":{"name":"Sporebat","sprite":"sporebat","facing":"west"}},"boss":{"major":"The Spore Monarch","zone":"Fungal Colossus","majorArt":"bmaj2","zoneArt":"bzone2"},"elite":{"name":"Shrieker Matriarch","art":"shriek","facing":"west"}},{"id":"frozen_hollows","foes":{"bat":{"name":"Rime Watcher","sprite":"rimeye","facing":"west"},"skeleton":{"name":"Rime Phantom","sprite":"frosts","facing":"west"},"orc":{"name":"Jotunn Brute","sprite":"icegolem","facing":"west"}},"boss":{"major":"The Rimeward","zone":"Hoarfrost Tyrant","majorArt":"bmaj3","zoneArt":"bzone3"},"elite":{"name":"Hoarfrost Cyclops","art":"cyclops","facing":"west"}},{"id":"ember_halls","foes":{"orc":{"name":"Forgeborn Brute","sprite":"balor","facing":"west"},"mushroom":{"name":"Cinder Imp","sprite":"cimp","facing":"west"},"bat":{"name":"Ember Wisp","sprite":"felem","facing":"west"}},"boss":{"major":"The Kiln Marshal","zone":"Forge Tyrant","majorArt":"bmaj4","zoneArt":"bzone4"},"elite":{"name":"Kiln Pyromancer","art":"pyro","facing":"west"}},{"id":"void_sanctum","foes":{"skeleton":{"name":"Void Echo","sprite":"wskull","facing":"west"},"bat":{"name":"Null Wisp","sprite":"nwisp","facing":"west"},"orc":{"name":"Rift Warbrute","sprite":"dspawn","facing":"west"}},"boss":{"major":"The Null Herald","zone":"Void Tyrant","majorArt":"bmaj5","zoneArt":"bzone5"},"elite":{"name":"Null Watcher","art":"owatcher","facing":"west"}},{"id":"abyssal_court","foes":{"skeleton":{"name":"Bone Courtier","sprite":"dbones","facing":"west"},"orc":{"name":"Abyss Warden","sprite":"stroll","facing":"west"},"mushroom":{"name":"Deep Warbeast","sprite":"thound","facing":"west"}},"boss":{"major":"The First Tyrant","zone":"Abyssal Sovereign","majorArt":"bmaj6","zoneArt":"bzone6"},"elite":{"name":"Abyssal Ettin","art":"ettin","facing":"west"}}]};
 function biomeIndexOf(floor) {
   if (floor < 1) return -1;                    // the "no biome yet" sentinel
   for (let i = 0; i < BIOMES.length; i++) {
@@ -1360,74 +1371,57 @@ function biomeIndexOf(floor) {
   }
   return BIOMES.length - 1;                     // beyond the last end: the open band holds
 }
-const FOES = {
-  bat:      { name:'Abyssal Creep',   hp:(f,p)=> 9 + 3*f + 2*p, dmg:f=> 2 + f,      spd:90, atk:1.1, gold:1, tier:1 },
-  skeleton: { name:'Shadow Phantom',  hp:(f,p)=>16 + 5*f + 3*p, dmg:f=> 4 + f,     spd:55, atk:1.9, gold:1, tier:1 },
-  mushroom: { name:'Gothic Warbeast', hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 6 + f,     spd:34, atk:2.4, gold:2, tier:2 },
-  orc:      { name:'Mutated Warbrute',hp:(f,p)=>38 + 11*f + 5*p,dmg:f=> 9 + 2*f,   spd:42, atk:2.1, gold:3, tier:2 },
-  /* PT1.3 — the Mimic: the owner's "chest monster". It never rolls from the
-     biome pools; it spawns from the wave's chest roll instead (a share of the
-     1-in-26 chest spawns, balance chests.mimic_chance) and wears the chest's
-     own art. It is a full hostile — walks, bites the raid line, counts toward
-     phaseTarget — and its death pays the CHEST bounty (the hoard it swallowed,
-     same math as hitChest), not the foe gold below. */
-  mimic:    { name:'Mimic',           hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 5 + f,     spd:24, atk:2.0, gold:2, tier:2 },
-};
+/* the chassis: stats re-composed from the mobs.yaml coefficients —
+   FOES is the same table the code always read (hp(floor, phase0),
+   dmg(floor), spd, atk, gold, tier), now keyed by the payload's ids in
+   the payload's order. The fly flag rides the data (the bat hovers;
+   elites never fly — [SEC-09.3] reads cf.fly). */
+const FOES = {};
+for (const _id of Object.keys(MOBS.chassis)) {
+  const _m = MOBS.chassis[_id];
+  FOES[_id] = {
+    name: _m.name, fly: _m.fly,
+    hp: (f, p) => _m.hp.base + _m.hp.floor * f + _m.hp.phase * p,
+    dmg: (f) => _m.dmg.base + _m.dmg.floor * f,
+    spd: _m.spd, atk: _m.atk, gold: _m.gold, tier: _m.tier,
+  };
+}
 /* PT5: biome-specific foe mixes — each depth band fields its own roster and
    flavor-names the shared foe bodies, and every biome has its OWN boss pair.
-   PT1.8: the mix is now a full VISUAL roster too — `sprites` maps each chassis
-   to that biome's dedicated model (the tools/Character art library; chassis
-   stats and floor gates are untouched — the plan's "preserve existing
-   combat statistics"). RPT0.3: the POOLS themselves are data now — each
-   entry reads its mix from the biomes.yaml payload above (the plan's
-   "encounter rules" per band); the names/sprites presentation follows in
-   RPT0.4. The Sunless Gate keeps the original 3D bodies (no `sprites` map =
-   the chassis keys), so the depths change face from floor 21. */
-const BIOME_FOES = [
-  { pool: BIOMES[0].mobPool, names:{} },
-  { pool: BIOMES[1].mobPool,
-    names:{ mushroom:'Sporeback Brute', skeleton:'Rotshambler', bat:'Sporebat' },
-    sprites:{ mushroom:'myc', skeleton:'cadaver', bat:'sporebat' } },
-  { pool: BIOMES[2].mobPool,
-    names:{ bat:'Rime Watcher', skeleton:'Rime Phantom', orc:'Jotunn Brute' },
-    sprites:{ bat:'rimeye', skeleton:'frosts', orc:'icegolem' } },
-  { pool: BIOMES[3].mobPool,
-    names:{ orc:'Forgeborn Brute', mushroom:'Cinder Imp', bat:'Ember Wisp' },
-    sprites:{ orc:'balor', mushroom:'cimp', bat:'felem' } },
-  { pool: BIOMES[4].mobPool,
-    names:{ skeleton:'Void Echo', bat:'Null Wisp', orc:'Rift Warbrute' },
-    sprites:{ skeleton:'wskull', bat:'nwisp', orc:'dspawn' } },
-  { pool: BIOMES[5].mobPool,
-    names:{ skeleton:'Bone Courtier', orc:'Abyss Warden', mushroom:'Deep Warbeast' },
-    sprites:{ skeleton:'dbones', orc:'stroll', mushroom:'thound' } },
-];
+   PT1.8: the mix is a full VISUAL roster too — the band's `sprites` map
+   gives each chassis that biome's dedicated model (the tools/Character art
+   library; chassis stats and floor gates are untouched — the plan's
+   "preserve existing combat statistics"). RPT0.3: the POOLS are data
+   (biomes.yaml — each entry reads its mix from the world table's payload).
+   RPT0.4: the names/sprites presentation, the boss pairs and the elite
+   champions are data too (mobs.yaml — index-aligned with BIOMES, the
+   build refuses a mismatch). The Sunless Gate carries no `foes` overrides
+   (the chassis keys), so the depths change face from floor 21. */
+const BIOME_FOES = BIOMES.map((b, i) => {
+  const _band = MOBS.bands[i] || {};
+  const _names = {}, _sprites = {};
+  for (const _k of Object.keys(_band.foes || {})) {
+    _names[_k] = _band.foes[_k].name;
+    _sprites[_k] = _band.foes[_k].sprite;
+  }
+  return { pool: b.mobPool, names: _names, sprites: _sprites };
+});
 /* PT1.8: every biome's milestone bosses are DEDICATED models (the plan's
    "do not substitute generic recolored bosses" — the old sepia/hue identity
    tints are gone). `majorArt` rides the mid-biome milestone (floor %20 == 10,
-   scale 1.35), `zoneArt` the biome finale (floor %20 == 0, scale 1.75) AND the
-   biome's everyday floor Tyrants (scale 1.0) — the zone model is the apex of
-   the tyrant you fight all biome long. The Sunless Gate's zone boss keeps the
-   Minotaur Chieftain art (`boss`), now dedicated to that biome. */
-const BIOME_BOSSES = [
-  { major:'The Gate Warden',   zone:'Tyrant of the Sunless Gate', majorArt:'bmaj1', zoneArt:'boss' },
-  { major:'The Spore Monarch', zone:'Fungal Colossus',            majorArt:'bmaj2', zoneArt:'bzone2' },
-  { major:'The Rimeward',      zone:'Hoarfrost Tyrant',           majorArt:'bmaj3', zoneArt:'bzone3' },
-  { major:'The Kiln Marshal',  zone:'Forge Tyrant',               majorArt:'bmaj4', zoneArt:'bzone4' },
-  { major:'The Null Herald',   zone:'Void Tyrant',                majorArt:'bmaj5', zoneArt:'bzone5' },
-  { major:'The First Tyrant',  zone:'Abyssal Sovereign',          majorArt:'bmaj6', zoneArt:'bzone6' },
-];
+   scale 1.35), `zoneArt` the biome finale (floor %20 == 0, scale 1.75) AND
+   the biome's everyday floor Tyrants (scale 1.0) — the zone model is the apex
+   of the tyrant you fight all biome long. The Sunless Gate's zone boss keeps
+   the Minotaur Chieftain art (`boss`), now dedicated to that biome. */
+const BIOME_BOSSES = MOBS.bands.map((band) => ({
+  major: band.boss.major, zone: band.boss.zone,
+  majorArt: band.boss.majorArt, zoneArt: band.boss.zoneArt,
+}));
 /* PT1.8: the elite champions — one rare model per biome (the plan's "elite
    variants"), spawned from the wave's first foe slot (balance.elites.*).
    Elites ride the orc chassis (the standard top tier) through the declared
    multipliers; they count toward the phase and die like any hostile. */
-const BIOME_ELITES = [
-  { name:'Nightstalker',       art:'vamp' },
-  { name:'Shrieker Matriarch', art:'shriek' },
-  { name:'Hoarfrost Cyclops',  art:'cyclops' },
-  { name:'Kiln Pyromancer',    art:'pyro' },
-  { name:'Null Watcher',       art:'owatcher' },
-  { name:'Abyssal Ettin',      art:'ettin' },
-];
+const BIOME_ELITES = MOBS.bands.map((band) => ({ name: band.elite.name, art: band.elite.art }));
 function eliteNameOf(floor) {
   const bi = Math.min(biomeIndexOf(floor), BIOME_ELITES.length - 1);
   return (BIOME_ELITES[Math.max(0, bi)] || {}).name || 'Elite';
@@ -1459,7 +1453,6 @@ function coinsFor(total, x, y) {
   if (left > 0 && out.length) out[out.length - 1].carry = left;       // remainder rides the last coin
   return out;
 }
-
 // [SEC-08.2] UPGRADES & BOONS · JS DATA · eldritch augment defs
 /* ── AUGMENTS (draft 1-of-3 after each Tyrant) ─────────────────────── */
 /* RPT0.1: the 21 boon definitions (names, tiers, descriptions) live in
@@ -2547,10 +2540,13 @@ function spawnEnemy(type, elite) {
   r.enemies.push({
     type: chassis, x: WORLD.spawnX, y: WORLD.enemyY, hp, max: hp,
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,
-    fly: type === 'bat' && !elite, wob: R(0, 6.28),
+    fly: cf.fly && !elite, wob: R(0, 6.28),
     sprite: elite ? ((BIOME_ELITES[bi] || {}).art || 'orc') : (bmap[type] || type),
     elite: !!elite,
   });
+  /* RPT0.4: the hover flag rides the chassis data (mobs.yaml's fly field —
+     the bat wobbles over the ground, every elite marches; identical to the
+     shipped type === 'bat' check because the bat is the only flying body). */
   /* PT1.3: the Mimic announces itself — a chest that walks is the tell. */
   if (type === 'mimic')
     logLine(`${gi('present')} Something lurches in with the wave — a <b>chest with teeth</b>…`, 'text-orange-300');

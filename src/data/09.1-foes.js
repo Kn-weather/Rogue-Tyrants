@@ -3,12 +3,23 @@
 /* RPT0.3: the world table now lives in settings/biomes.yaml — one band per
    depth of the Tyrants' pit (id, name, flavor, floor range, level art,
    light grading, weather, foe pool), emitted by the build as the BIOMES
-   payload. The one shared index below replaces the three hand-copied
-   "(floor-1)/20" formulas this file and the renderer used to carry: the
-   ranges are data now. The per-biome foe NAMES and sprite models, the
-   boss pairs and the elite champions stay in this file until RPT0.4
-   (mobs.yaml) — keep their lengths in step with biomes.yaml until then. */
+   payload below. RPT0.4: the foe table now lives in settings/mobs.yaml —
+   the five chassis (template name, sprite model, facing, the fly flag,
+   category, and the hp/dmg curves as bare coefficients: hp is
+   base + floor×f + phase×p, dmg is base + floor×f — the exact shipped
+   formulas, re-composed here from data, never executed from YAML) and
+   the six bands' roster tables (each band's foe display names/models,
+   its Major/Zone boss pair and its elite champion, keyed by the
+   biomes.yaml band id), emitted as the MOBS payload below. The build
+   validates every sprite reference against the embedded pack, every
+   facing, the 1:1 band match, and that every biome pool names a normal
+   chassis (the Mimic arrives through the chest roll, never a pool).
+   Behavior stays in code: the elite champion rides the orc chassis
+   through balance.elites.*, the boss HP/scale/summon mechanics and the
+   %20 milestones live in [SEC-09.3], and the Mimic's chest branch in
+   [SEC-12] draws the chest family regardless of its sprite field. */
 const BIOMES = {{biomes.bands.payload}};
+const MOBS = {{mobs.table.payload}};
 function biomeIndexOf(floor) {
   if (floor < 1) return -1;                    // the "no biome yet" sentinel
   for (let i = 0; i < BIOMES.length; i++) {
@@ -17,74 +28,57 @@ function biomeIndexOf(floor) {
   }
   return BIOMES.length - 1;                     // beyond the last end: the open band holds
 }
-const FOES = {
-  bat:      { name:'Abyssal Creep',   hp:(f,p)=> 9 + 3*f + 2*p, dmg:f=> 2 + f,      spd:90, atk:1.1, gold:1, tier:1 },
-  skeleton: { name:'Shadow Phantom',  hp:(f,p)=>16 + 5*f + 3*p, dmg:f=> 4 + f,     spd:55, atk:1.9, gold:1, tier:1 },
-  mushroom: { name:'Gothic Warbeast', hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 6 + f,     spd:34, atk:2.4, gold:2, tier:2 },
-  orc:      { name:'Mutated Warbrute',hp:(f,p)=>38 + 11*f + 5*p,dmg:f=> 9 + 2*f,   spd:42, atk:2.1, gold:3, tier:2 },
-  /* PT1.3 — the Mimic: the owner's "chest monster". It never rolls from the
-     biome pools; it spawns from the wave's chest roll instead (a share of the
-     1-in-26 chest spawns, balance chests.mimic_chance) and wears the chest's
-     own art. It is a full hostile — walks, bites the raid line, counts toward
-     phaseTarget — and its death pays the CHEST bounty (the hoard it swallowed,
-     same math as hitChest), not the foe gold below. */
-  mimic:    { name:'Mimic',           hp:(f,p)=>26 + 8*f + 4*p, dmg:f=> 5 + f,     spd:24, atk:2.0, gold:2, tier:2 },
-};
+/* the chassis: stats re-composed from the mobs.yaml coefficients —
+   FOES is the same table the code always read (hp(floor, phase0),
+   dmg(floor), spd, atk, gold, tier), now keyed by the payload's ids in
+   the payload's order. The fly flag rides the data (the bat hovers;
+   elites never fly — [SEC-09.3] reads cf.fly). */
+const FOES = {};
+for (const _id of Object.keys(MOBS.chassis)) {
+  const _m = MOBS.chassis[_id];
+  FOES[_id] = {
+    name: _m.name, fly: _m.fly,
+    hp: (f, p) => _m.hp.base + _m.hp.floor * f + _m.hp.phase * p,
+    dmg: (f) => _m.dmg.base + _m.dmg.floor * f,
+    spd: _m.spd, atk: _m.atk, gold: _m.gold, tier: _m.tier,
+  };
+}
 /* PT5: biome-specific foe mixes — each depth band fields its own roster and
    flavor-names the shared foe bodies, and every biome has its OWN boss pair.
-   PT1.8: the mix is now a full VISUAL roster too — `sprites` maps each chassis
-   to that biome's dedicated model (the tools/Character art library; chassis
-   stats and floor gates are untouched — the plan's "preserve existing
-   combat statistics"). RPT0.3: the POOLS themselves are data now — each
-   entry reads its mix from the biomes.yaml payload above (the plan's
-   "encounter rules" per band); the names/sprites presentation follows in
-   RPT0.4. The Sunless Gate keeps the original 3D bodies (no `sprites` map =
-   the chassis keys), so the depths change face from floor 21. */
-const BIOME_FOES = [
-  { pool: BIOMES[0].mobPool, names:{} },
-  { pool: BIOMES[1].mobPool,
-    names:{ mushroom:'Sporeback Brute', skeleton:'Rotshambler', bat:'Sporebat' },
-    sprites:{ mushroom:'myc', skeleton:'cadaver', bat:'sporebat' } },
-  { pool: BIOMES[2].mobPool,
-    names:{ bat:'Rime Watcher', skeleton:'Rime Phantom', orc:'Jotunn Brute' },
-    sprites:{ bat:'rimeye', skeleton:'frosts', orc:'icegolem' } },
-  { pool: BIOMES[3].mobPool,
-    names:{ orc:'Forgeborn Brute', mushroom:'Cinder Imp', bat:'Ember Wisp' },
-    sprites:{ orc:'balor', mushroom:'cimp', bat:'felem' } },
-  { pool: BIOMES[4].mobPool,
-    names:{ skeleton:'Void Echo', bat:'Null Wisp', orc:'Rift Warbrute' },
-    sprites:{ skeleton:'wskull', bat:'nwisp', orc:'dspawn' } },
-  { pool: BIOMES[5].mobPool,
-    names:{ skeleton:'Bone Courtier', orc:'Abyss Warden', mushroom:'Deep Warbeast' },
-    sprites:{ skeleton:'dbones', orc:'stroll', mushroom:'thound' } },
-];
+   PT1.8: the mix is a full VISUAL roster too — the band's `sprites` map
+   gives each chassis that biome's dedicated model (the tools/Character art
+   library; chassis stats and floor gates are untouched — the plan's
+   "preserve existing combat statistics"). RPT0.3: the POOLS are data
+   (biomes.yaml — each entry reads its mix from the world table's payload).
+   RPT0.4: the names/sprites presentation, the boss pairs and the elite
+   champions are data too (mobs.yaml — index-aligned with BIOMES, the
+   build refuses a mismatch). The Sunless Gate carries no `foes` overrides
+   (the chassis keys), so the depths change face from floor 21. */
+const BIOME_FOES = BIOMES.map((b, i) => {
+  const _band = MOBS.bands[i] || {};
+  const _names = {}, _sprites = {};
+  for (const _k of Object.keys(_band.foes || {})) {
+    _names[_k] = _band.foes[_k].name;
+    _sprites[_k] = _band.foes[_k].sprite;
+  }
+  return { pool: b.mobPool, names: _names, sprites: _sprites };
+});
 /* PT1.8: every biome's milestone bosses are DEDICATED models (the plan's
    "do not substitute generic recolored bosses" — the old sepia/hue identity
    tints are gone). `majorArt` rides the mid-biome milestone (floor %20 == 10,
-   scale 1.35), `zoneArt` the biome finale (floor %20 == 0, scale 1.75) AND the
-   biome's everyday floor Tyrants (scale 1.0) — the zone model is the apex of
-   the tyrant you fight all biome long. The Sunless Gate's zone boss keeps the
-   Minotaur Chieftain art (`boss`), now dedicated to that biome. */
-const BIOME_BOSSES = [
-  { major:'The Gate Warden',   zone:'Tyrant of the Sunless Gate', majorArt:'bmaj1', zoneArt:'boss' },
-  { major:'The Spore Monarch', zone:'Fungal Colossus',            majorArt:'bmaj2', zoneArt:'bzone2' },
-  { major:'The Rimeward',      zone:'Hoarfrost Tyrant',           majorArt:'bmaj3', zoneArt:'bzone3' },
-  { major:'The Kiln Marshal',  zone:'Forge Tyrant',               majorArt:'bmaj4', zoneArt:'bzone4' },
-  { major:'The Null Herald',   zone:'Void Tyrant',                majorArt:'bmaj5', zoneArt:'bzone5' },
-  { major:'The First Tyrant',  zone:'Abyssal Sovereign',          majorArt:'bmaj6', zoneArt:'bzone6' },
-];
+   scale 1.35), `zoneArt` the biome finale (floor %20 == 0, scale 1.75) AND
+   the biome's everyday floor Tyrants (scale 1.0) — the zone model is the apex
+   of the tyrant you fight all biome long. The Sunless Gate's zone boss keeps
+   the Minotaur Chieftain art (`boss`), now dedicated to that biome. */
+const BIOME_BOSSES = MOBS.bands.map((band) => ({
+  major: band.boss.major, zone: band.boss.zone,
+  majorArt: band.boss.majorArt, zoneArt: band.boss.zoneArt,
+}));
 /* PT1.8: the elite champions — one rare model per biome (the plan's "elite
    variants"), spawned from the wave's first foe slot (balance.elites.*).
    Elites ride the orc chassis (the standard top tier) through the declared
    multipliers; they count toward the phase and die like any hostile. */
-const BIOME_ELITES = [
-  { name:'Nightstalker',       art:'vamp' },
-  { name:'Shrieker Matriarch', art:'shriek' },
-  { name:'Hoarfrost Cyclops',  art:'cyclops' },
-  { name:'Kiln Pyromancer',    art:'pyro' },
-  { name:'Null Watcher',       art:'owatcher' },
-  { name:'Abyssal Ettin',      art:'ettin' },
-];
+const BIOME_ELITES = MOBS.bands.map((band) => ({ name: band.elite.name, art: band.elite.art }));
 function eliteNameOf(floor) {
   const bi = Math.min(biomeIndexOf(floor), BIOME_ELITES.length - 1);
   return (BIOME_ELITES[Math.max(0, bi)] || {}).name || 'Elite';
@@ -116,4 +110,3 @@ function coinsFor(total, x, y) {
   if (left > 0 && out.length) out[out.length - 1].carry = left;       // remainder rides the last coin
   return out;
 }
-

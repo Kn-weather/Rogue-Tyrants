@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.3) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.4) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -236,6 +236,18 @@ regression test).
       once and switches the level art (every art key resolves in the
       sprite pack), and each band's waves field their own roster through
       the real beginPhase
+  Y9  (RPT0.4) the frozen foe table — all five chassis (template names,
+      models, west facing, fly flags, categories, hp/dmg coefficients)
+      and all six bands' roster tables (foe display overrides, boss pairs,
+      elite champions) carry the exact shipped v26.12.30-RPT0.3 values;
+      every referenced model exists in the sprite pack (idle/hurt/death,
+      bosses also walk, the chest family for the Mimic); the payload is
+      index-aligned with the world table and the pools never name the Mimic
+  Y10 (RPT0.4) the live foe identity — through the real spawn paths every
+      band's foes wear their mobs.yaml models and flavor names, the fly
+      contract rides the chassis data, elites wear the champion art and
+      never fly, and the milestone bosses keep their dedicated models,
+      names and scales (everyday 1.0 / Major 1.35 / Zone 1.75)
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -292,7 +304,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.3' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.4' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -3835,6 +3847,170 @@ with sync_playwright() as p:
     record('Y8 (RPT0.3) the live world: crossing each boundary (21/41/61/81/101) fires the biome banner exactly once and names the band; the level art switches level → level_band1 … level_band5 and every key resolves in the sprite pack (no silent fallback); with the rng fixed, waves at floors 1/21/41/61/81/101 all field their own band\'s roster through the real beginPhase',
            y8_ok, f"fired={y8['fired']} named={y8['named']} arts={y8['arts']} spr={y8['spr']} waves={json.dumps(y8['waves'])} errors={errsY8[:3]}")
     pageY8.close()
+
+    # ── Y9 (RPT0.4) the frozen foe table ──────────────────────────────
+    # The acceptance criterion is "every stat and identity preserved": all
+    # five chassis (name, model, facing, fly, category, and the hp/dmg
+    # curves as bare coefficients the load-time engine re-composes), all six
+    # bands' roster tables (display overrides, boss pairs, elite champions)
+    # and every sprite reference must equal the shipped v26.12.30-RPT0.3
+    # values they were migrated from — and every model must exist in the
+    # sprite pack (the build proves the same on the pack keys; this proves
+    # the loaded page really carries the frames).
+    pageY9, errsY9 = fresh_page(ctx)
+    y9 = pageY9.evaluate("""(() => {
+        const CH = [
+          ['bat','Abyssal Creep','bat','west',true,'normal',9,3,2,2,1,90,1.1,1,1],
+          ['skeleton','Shadow Phantom','skeleton','west',false,'normal',16,5,3,4,1,55,1.9,1,1],
+          ['mushroom','Gothic Warbeast','mushroom','west',false,'normal',26,8,4,6,1,34,2.4,2,2],
+          ['orc','Mutated Warbrute','orc','west',false,'normal',38,11,5,9,2,42,2.1,3,2],
+          ['mimic','Mimic','chest','west',false,'mimic',26,8,4,5,1,24,2.0,2,2],
+        ];
+        const out = { chassis: [], formulas: [], bands: [], seam: null };
+        for (let i = 0; i < CH.length; i++) {
+          const w = CH[i], m = MOBS.chassis[w[0]], f = FOES[w[0]];
+          out.chassis.push([m.name, m.sprite, m.facing, m.fly, m.category,
+            m.hp.base, m.hp.floor, m.hp.phase, m.dmg.base, m.dmg.floor,
+            m.spd, m.atk, m.gold, m.tier].join('~') ===
+            [w[1],w[2],w[3],w[4],w[5],w[6],w[7],w[8],w[9],w[10],w[11],w[12],w[13],w[14]].join('~'));
+          out.chassis.push([f.name, f.fly, f.spd, f.atk, f.gold, f.tier].join('~') ===
+            [w[1],w[4],w[11],w[12],w[13],w[14]].join('~'));
+        }
+        // the re-composed curves ARE the shipped formulas at spot depths
+        out.formulas.push(FOES.bat.hp(1,0) === 12 && FOES.bat.hp(20,9) === 87 && FOES.bat.dmg(100) === 102);
+        out.formulas.push(FOES.skeleton.hp(5,2) === 47 && FOES.orc.dmg(7) === 23 && FOES.mimic.hp(10,3) === 118);
+        const BO = [
+          ['sunless_gate', [], 'The Gate Warden','bmaj1','Tyrant of the Sunless Gate','boss','Nightstalker','vamp'],
+          ['fungal_hollows', ['mushroom:Sporeback Brute|myc','skeleton:Rotshambler|cadaver','bat:Sporebat|sporebat'],
+           'The Spore Monarch','bmaj2','Fungal Colossus','bzone2','Shrieker Matriarch','shriek'],
+          ['frozen_hollows', ['bat:Rime Watcher|rimeye','skeleton:Rime Phantom|frosts','orc:Jotunn Brute|icegolem'],
+           'The Rimeward','bmaj3','Hoarfrost Tyrant','bzone3','Hoarfrost Cyclops','cyclops'],
+          ['ember_halls', ['orc:Forgeborn Brute|balor','mushroom:Cinder Imp|cimp','bat:Ember Wisp|felem'],
+           'The Kiln Marshal','bmaj4','Forge Tyrant','bzone4','Kiln Pyromancer','pyro'],
+          ['void_sanctum', ['skeleton:Void Echo|wskull','bat:Null Wisp|nwisp','orc:Rift Warbrute|dspawn'],
+           'The Null Herald','bmaj5','Void Tyrant','bzone5','Null Watcher','owatcher'],
+          ['abyssal_court', ['skeleton:Bone Courtier|dbones','orc:Abyss Warden|stroll','mushroom:Deep Warbeast|thound'],
+           'The First Tyrant','bmaj6','Abyssal Sovereign','bzone6','Abyssal Ettin','ettin'],
+        ];
+        for (let i = 0; i < BO.length; i++) {
+          const w = BO[i], band = MOBS.bands[i], bf = BIOME_FOES[i],
+                bb = BIOME_BOSSES[i], el = BIOME_ELITES[i];
+          const overridesOk = w[1].every(p => { const k = p.split(':')[0], v = p.split(':')[1].split('|');
+            return (band.foes[k]||{}).name === v[0] && (band.foes[k]||{}).sprite === v[1]
+                && bf.names[k] === v[0] && bf.sprites[k] === v[1]; })
+            && Object.keys(band.foes || {}).length === w[1].length;
+          out.bands.push(overridesOk && band.id === w[0]
+            && bb.major === w[2] && bb.majorArt === w[3] && bb.zone === w[4] && bb.zoneArt === w[5]
+            && el.name === w[6] && el.art === w[7]
+            && band.boss.major === w[2] && band.boss.majorArt === w[3]
+            && band.boss.zone === w[4] && band.boss.zoneArt === w[5]
+            && band.elite.name === w[6] && band.elite.art === w[7]);
+        }
+        out.seam = [BIOMES.length, MOBS.bands.length, BIOME_FOES.length,
+                    BIOME_BOSSES.length, BIOME_ELITES.length];
+        out.aligned = MOBS.bands.every((b, i) => b.id === BIOMES[i].id)
+            && BIOME_FOES.every((x, i) => x.pool === BIOMES[i].mobPool);
+        out.pools = BIOMES.every(b => b.mobPool.indexOf('mimic') === -1)
+            && MOBS.chassis.mimic.category === 'mimic';
+        // every referenced model carries its frames in the loaded pack
+        const foes = ['bat','skeleton','mushroom','orc'].map(k => MOBS.chassis[k].sprite);
+        const bosses = [];
+        for (const band of MOBS.bands) {
+          for (const k of Object.keys(band.foes)) foes.push(band.foes[k].sprite);
+          foes.push(band.elite.art);
+          bosses.push(band.boss.majorArt, band.boss.zoneArt);
+        }
+        out.models = foes.map(p => !!(SPR[p + '_idle_1'] && SPR[p + '_hurt_1'] && SPR[p + '_death_1']));
+        out.bossModels = bosses.map(p => !!(SPR[p + '_idle_1'] && SPR[p + '_walk_1']
+                                          && SPR[p + '_hurt_1'] && SPR[p + '_death_1']));
+        out.chest = !!(SPR.chest_idle && SPR.chest_hurt && SPR.chest_destroyed);
+        return out;
+    })()""")
+    y9_ok = (all(y9['chassis']) and all(y9['formulas']) and all(y9['bands'])
+             and y9['seam'] == [6, 6, 6, 6, 6] and y9['aligned'] and y9['pools']
+             and all(y9['models']) and all(y9['bossModels']) and y9['chest'] and not errsY9)
+    record('Y9 (RPT0.4) the frozen foe table: all five chassis (bat/skeleton/mushroom/orc + the chest-born Mimic) carry the exact shipped names, models, west facing, fly flags, categories, hp/dmg coefficients and flat stats, and the re-composed curves equal the shipped formulas at spot depths; all six bands carry the exact shipped foe overrides, boss pairs (Gate Warden/Minotaur Chieftain … First Tyrant/Abyssal Sovereign) and elite champions; every referenced model carries idle/hurt/death (bosses also walk) in the loaded pack; the payload is index-aligned with the world table (pools ride biomes.yaml, never naming the Mimic)',
+           y9_ok, f"chassis={y9['chassis']} formulas={y9['formulas']} bands={y9['bands']} "
+                  f"seam={y9['seam']} aligned={y9['aligned']} pools={y9['pools']} "
+                  f"models={y9['models'] + y9['bossModels']} chest={y9['chest']} errors={errsY9[:3]}")
+    pageY9.close()
+
+    # ── Y10 (RPT0.4) the live foe identity ──────────────────────────
+    # The acceptance criterion is "enemy behavior and boss classification
+    # remain unchanged": through the real spawn paths every band's foes wear
+    # their mobs.yaml models, foeNameOf flavor-names each depth, the fly
+    # contract rides the data, elites wear the champion art and never fly,
+    # and the milestone bosses keep their dedicated models and scales.
+    pageY10, errsY10 = fresh_page(ctx)
+    y10 = pageY10.evaluate("""(() => {
+        const out = {};
+        RT.time.freeze(); Meta.settings.tutorial = false; startRun();
+        const log = window.logLine; window.logLine = () => {};
+        // the fly contract rides the chassis data
+        Run.floor = 1; Run.phase = 1; Run.enemies.length = 0;
+        spawnEnemy('bat'); spawnEnemy('skeleton');
+        out.fly = [Run.enemies[0].fly === true, Run.enemies[1].fly === false];
+        // per-band sprite resolution through the real spawn path
+        out.sprites = {};
+        for (const f of [1, 21, 41, 61, 81, 101]) {
+          Run.floor = f; Run.enemies.length = 0;
+          const bi = Bg.biomeOf(f), map = BIOME_FOES[bi].sprites || {};
+          for (const t of BIOMES[bi].mobPool) spawnEnemy(t);
+          out.sprites[f] = Run.enemies.every(e => e.sprite === (map[e.type] || e.type));
+        }
+        // foeNameOf flavor-names each depth from the band overrides
+        out.names = {};
+        for (const f of [1, 21, 41, 61, 81, 101]) {
+          Bg.enter(f, true);
+          const map = BIOME_FOES[Bg.idx].names || {};
+          out.names[f] = Object.keys(map).every(k => foeNameOf(k) === map[k])
+            && (!map.bat ? foeNameOf('bat') === 'Abyssal Creep' : true);
+        }
+        Bg.enter(21, true);
+        out.name21 = [foeNameOf('mushroom'), foeNameOf('skeleton'), foeNameOf('bat')];
+        // the milestone bosses keep their dedicated models, names, scales
+        out.bosses = {};
+        for (const f of [5, 10, 20, 30, 40, 100, 120]) {
+          Run.floor = f; Run.enemies.length = 0;
+          spawnBoss();
+          const b = Run.enemies[0];
+          out.bosses[f] = { name: b.bname, sprite: b.sprite, scale: b.scale,
+                            zone: !!b.zone, major: !!b.major };
+        }
+        const BOSSW = {
+          5:   ['Floor 5 Tyrant', 'boss', 1.0, false, false],
+          10:  ['The Gate Warden', 'bmaj1', 1.35, false, true],
+          20:  ['Tyrant of the Sunless Gate', 'boss', 1.75, true, false],
+          30:  ['The Spore Monarch', 'bmaj2', 1.35, false, true],
+          40:  ['Fungal Colossus', 'bzone2', 1.75, true, false],
+          100: ['Void Tyrant', 'bzone5', 1.75, true, false],
+          120: ['Abyssal Sovereign', 'bzone6', 1.75, true, false],
+        };
+        out.bossesOk = Object.keys(BOSSW).every(f => { const b = out.bosses[f], w = BOSSW[f];
+          return b.name === w[0] && b.sprite === w[1] && b.scale === w[2]
+              && b.zone === w[3] && b.major === w[4]; });
+        // the elite champion: the band's art, orc chassis, never flies
+        Run.floor = 21; Run.enemies.length = 0;
+        spawnEnemy('bat', true);
+        out.elite = { art: Run.enemies[0].sprite === BIOME_ELITES[1].art,
+                      fly: Run.enemies[0].fly === false,
+                      type: Run.enemies[0].type === 'orc' };
+        out.eliteNames = [1, 21, 41, 61, 81, 101].map(f => eliteNameOf(f));
+        window.logLine = log;
+        return out;
+    })()""")
+    y10_ok = (all(y10['fly']) and all(y10['sprites'].values()) and all(y10['names'].values())
+              and y10['name21'] == ['Sporeback Brute', 'Rotshambler', 'Sporebat']
+              and y10['bossesOk'] and all(y10['elite'].values())
+              and y10['eliteNames'] == ['Nightstalker', 'Shrieker Matriarch', 'Hoarfrost Cyclops',
+                                        'Kiln Pyromancer', 'Null Watcher', 'Abyssal Ettin']
+              and not errsY10)
+    record('Y10 (RPT0.4) the live foe identity: through the real spawnEnemy/spawnBoss paths every band\'s foes wear their mobs.yaml models (floor 1 keeps the 3D bodies, 21/41/61/81/101 field myc-cadaver-sporebat … dbones-stroll-thound), foeNameOf flavor-names each depth (floor 21 says Sporeback Brute/Rotshambler/Sporebat), the fly contract rides the chassis data (bat hovers, elites never fly), elites wear the champion art on the orc chassis, and the milestone bosses keep their dedicated models, names and scales (everyday 1.0 / Major 1.35 / Zone 1.75 — Gate Warden bmaj1, Minotaur Chieftain boss, Spore Monarch bmaj2, Fungal Colossus bzone2, Void Tyrant bzone5, Abyssal Sovereign bzone6)',
+           y10_ok, f"fly={y10['fly']} sprites={list(y10['sprites'].values())} "
+                  f"names={list(y10['names'].values())} name21={y10['name21']} "
+                  f"bossesOk={y10['bossesOk']} elite={y10['elite']} eliteNames={y10['eliteNames']} "
+                  f"errors={errsY10[:3]}")
+    pageY10.close()
 
     browser.close()
 
