@@ -1,0 +1,113 @@
+{
+  "results": [
+    {
+      "test": "S0 boot: version badge, zero console errors",
+      "ok": true,
+      "detail": "ver=v26.12.26-PT3 errors=[]"
+    },
+    {
+      "test": "S1 tap-to-visible latency (30 real taps, per-gesture pipeline)",
+      "ok": true,
+      "detail": "accepted 22/30 (throttled/stunned 8, modal 0, fumbles 0) \u00b7 tap-to-visible mean 48.5 ms \u00b7 p95 58.6 ms \u00b7 max 77.2 ms \u00b7 mousedown->game-entry mean 0.03 ms \u00b7 release->accepted mean 0.03 ms \u00b7 accepted->float mean 0.04 ms \u00b7 accepted->HP mean 0.03 ms \u00b7 accepted->audio-call mean 0.08 ms \u00b7 release->presented-frame mean 4.83 ms (p95 13.4 ms \u2014 the game-side ack, excluding the harness press-hold)"
+    },
+    {
+      "test": "S2 damage integrity (S1 taps): 1 damage event per accepted tap",
+      "ok": true,
+      "detail": "accepted 22 (fumbles 0), main damage events 22, duplicate/dropped 0"
+    },
+    {
+      "test": "S2 damage integrity (rapid taps > throttle): no dupes, no drops, throttled taps silent",
+      "ok": true,
+      "detail": "taps 25 -> accepted 9 (fumbles 2) / throttled 16; damage events 7 (expected accepted-minus-fumbles). Throttled taps produced 0 splash-only events"
+    },
+    {
+      "test": "S3 frame pacing (active combat, desktop headless baseline)",
+      "ok": true,
+      "detail": "avg 59.7 FPS \u00b7 p95 frame 16.7 ms \u00b7 max 50.0 ms \u00b7 99.6% of frames <= 17 ms \u00b7 922 samples"
+    },
+    {
+      "test": "S4 charged strike baseline (1.5 s hold): fires once on release, damage applied",
+      "ok": true,
+      "detail": "hold 1504 ms \u00b7 release->damage 0.4 ms \u00b7 damage 7 \u00b7 90 s cooldown set: True \u00b7 log line: True"
+    },
+    {
+      "test": "S5 Phase 6 farm loop: 10 real-click floor-1 retreat cycles",
+      "ok": true,
+      "detail": "cycles avg 0.70 s (min 0.63 / max 0.95) \u00b7 renown +30 (3/cycle) \u00b7 totalRuns +10 \u00b7 legend +1.20 \u00b7 DM interrupts resolved 0"
+    },
+    {
+      "test": "S6 Phase 6 honest shallow run: clear floor 1 (draft+merchant), retreat on floor 2",
+      "ok": true,
+      "detail": "wall 82.0 s (floor-1 clear 81.2 s) \u00b7 retreated floor 2 \u00b7 renown +6 (3 + 2 floor + 1 boss) \u00b7 draft picks 1 \u00b7 merchant 1 \u00b7 DM events 1"
+    }
+  ],
+  "measures": {
+    "S1": {
+      "accepted": 22,
+      "counts": {
+        "accepted": 22,
+        "throttled-or-stunned": 8,
+        "modal-blocked": 0,
+        "rejected": 0,
+        "no-up": 0
+      },
+      "fumbles": 0,
+      "tap_to_visible_mean_ms": 48.50000000038099,
+      "p95_ms": 58.60000000037235,
+      "max_ms": 77.20000000018626,
+      "mousedown_to_game_entry_mean_ms": 0.03333333336437742,
+      "release_to_accepted_mean_ms": 0.0318181817419827,
+      "accepted_to_float_mean_ms": 0.036363636439835485,
+      "accepted_to_hp_mean_ms": 0.027272727298126978,
+      "accepted_to_audio_mean_ms": 0.08181818193671378,
+      "release_to_presented_mean_ms": 4.831818182190711,
+      "release_to_presented_p95_ms": 13.400000000372529
+    },
+    "S3": {
+      "avg_fps": 59.67869302367729,
+      "p95_ms": 16.700000000000728,
+      "max_ms": 50.0,
+      "pct_within_17ms": 99.56616052060737,
+      "samples": 922
+    },
+    "S4": {
+      "hold_ms": 1503.7000000001863,
+      "fired": true,
+      "release_to_dmg_ms": 0.39999999944120646,
+      "damage": 7
+    },
+    "S5": {
+      "cycles_s": [
+        0.953005313873291,
+        0.6528279781341553,
+        0.6338984966278076,
+        0.6499104499816895,
+        0.6322884559631348,
+        0.802525520324707,
+        0.6345746517181396,
+        0.6335563659667969,
+        0.6397979259490967,
+        0.8013284206390381
+      ],
+      "mean_cycle_s": 0.7033713579177856,
+      "renown_per_cycle": 3,
+      "farm_renown_per_hour": 15354.620114147967,
+      "farm_renown_per_hour_mastery": 23031.93017122195,
+      "legend_gain": 1.2000000000000002,
+      "dm_interrupts": 0,
+      "errors": []
+    },
+    "S6": {
+      "wall_s": 82.0130410194397,
+      "floor1_clear_s": 81.23461985588074,
+      "renown": 6,
+      "honest_renown_per_hour": 263.37274818135467,
+      "handled": {
+        "draft": 1,
+        "merchant": 1,
+        "dm": 1
+      },
+      "errors": []
+    }
+  }
+}
