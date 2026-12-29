@@ -211,7 +211,37 @@ const UI = {
     }
     // raid party frame
     this.raid();
+    this.syncPotionDock();   /* PT1.9: the satchel counts live with the HUD */
     layoutAugDock();   // PT2: keep the boon dock glued to the space outside the arena
+  },
+  /* PT1.9 — the raid satchel dock (top of the log tray): two flasks, live
+     counts, gray-out at zero, one-time flash on a landing drop. The buttons
+     carry a native title (desktop hover) rather than data-logtip: the shared
+     tap-tooltip engine consumes taps on [data-logtip] surfaces, and a flask
+     tap must DRINK — the canonical description rides on the pickup log lines
+     instead (they are data-logtip), and a zero-benefit use is refused aloud. */
+  syncPotionDock(pulse) {
+    const dock = document.getElementById('potion-dock');
+    if (!dock) return;
+    const r = Run;
+    for (const kind of ['hp', 'mp']) {
+      const btn = dock.querySelector('[data-pt="' + kind + '"]');
+      if (!btn) continue;
+      const def = POTION_DEFS[kind];
+      const n = (r && r.inv) ? (r.inv[kind] || 0) : 0;
+      btn.innerHTML = `${gi(def.icon)}<span class="pt-n">x${n}</span>`;
+      btn.classList.toggle('off', n <= 0);
+      btn.title = def.tip();
+      if (pulse && n > 0) { btn.classList.remove('flash'); void btn.offsetWidth; btn.classList.add('flash'); }
+    }
+    if (!dock._init) {
+      dock._init = true;
+      dock.addEventListener('click', ev => {
+        const btn = ev.target.closest('[data-pt]');
+        if (!btn || btn.classList.contains('off')) return;
+        usePotion(btn.dataset.pt);
+      });
+    }
   },
   raid() {   // PT5: horizontal party HUD beside the event log — portraits, bars, DPS, abilities
     const r = Run; if (!r) return;

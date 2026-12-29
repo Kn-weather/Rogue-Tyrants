@@ -80,6 +80,13 @@ function killEnemy(e) {
       logLine(`${gi('crown')} <b>The Floor ${r.floor} Tyrant falls!</b> +${fmt(total)} gold scattered.`, 'text-amber-300');
       floorCleared(1300);
     }
+    /* PT1.9: the milestone victories award TROPHIES — persistent collectibles,
+       exactly once per boss, banked to the profile the moment the kill lands —
+       and every boss may drop POTIONS into the raid satchel (run-scoped
+       consumables). Both ride dealDamage's dead-guard above: a second lethal
+       hit on the same corpse is a no-op, so each kill pays exactly once. */
+    if (e.zone || e.major) awardTrophy(e);
+    dropPotion(e);
     return;
   }
   /* PT1.3: the Mimic pays the CHEST bounty — the hoard it swallowed, the
@@ -126,6 +133,102 @@ function eligibleChest(r) { return (r.chest && !r.chest.dead && !r.chest.breakin
 /* the chest bounty — one formula, one place: a cracked chest and a slain
    Mimic pay the same hoard (the Mimic swallowed it) */
 function chestBounty() { return Math.round((10 + 10 * Run.floor) * 2.2 * Run.calc.goldMult); }
+
+/* ═══ PT1.9: THE LIGHTWEIGHT INVENTORY — potions & trophies ═══
+   The plan's four categories: Consumables (health/mana potions — run-scoped,
+   dropped by bosses, drunk mid-delve from the raid HUD dock) and Collectibles
+   (Major/Zone Boss trophies — persistent, awarded exactly once for the
+   designated victories, shelf in Records). No equipment, no crafting, no
+   trading, no rarity tiers, no durability, no loot tables — those stay in
+   the deferred-expansion list. Every number is a balance.inventory.* setting. */
+const POTION_DEFS = {
+  hp: { id:'hp', icon:'potionhp', name:'Health Potion', stat:'HP',
+        frac:{{balance.inventory.potion_hp_frac}},
+        tip: () => `Health Potion — restores ${Math.round({{balance.inventory.potion_hp_frac}} * 100)}% of max HP to every living raid member (the fallen stay fallen). Bosses drop these; carry up to {{balance.inventory.stack_max}} per delve.` },
+  mp: { id:'mp', icon:'potionmp', name:'Mana Potion', stat:'mana',
+        frac:{{balance.inventory.potion_mp_frac}},
+        tip: () => `Mana Potion — restores ${Math.round({{balance.inventory.potion_mp_frac}} * 100)}% of max mana to every living raid member. Bosses drop these; carry up to {{balance.inventory.stack_max}} per delve.` },
+};
+/* a drop lands in the satchel — capped, announced, exactly +n (never past the cap) */
+function givePotion(kind, n) {
+  const r = Run; if (!r || r.endedBy) return;
+  const def = POTION_DEFS[kind]; if (!def || !(n > 0)) return;
+  const cap = {{balance.inventory.stack_max}};
+  const have = r.inv[kind] || 0;
+  if (have >= cap) {   /* the satchel is full — the drop is declined, aloud */
+    logLine(`${gi(def.icon)} A <b>${def.name}</b> shatters on the stones — the satchel holds no more (${cap}/${cap}).`, 'text-stone-400');
+    UI.toast(`${gi(def.icon)} Satchel full — the ${def.name} is lost.`, 'info');
+    return;
+  }
+  const take = Math.min(n, cap - have);
+  r.inv[kind] = have + take;
+  logLine(`${gi(def.icon)} <b>${def.name}</b> clinks into the satchel (${r.inv[kind]}/${cap}).`, 'text-amber-300', def.tip());
+  UI.toast(`${gi(def.icon)} ${def.name} +${take} (${r.inv[kind]}/${cap})`, 'success');
+  AudioSys.play('gold', 0.9);
+  UI.syncPotionDock(true);
+}
+/* the boss-death drop roll — Zone Bosses pay both flasks guaranteed, the
+   Major Boss pays one random flask guaranteed, the everyday floor Tyrant
+   rolls for one random flask */
+function dropPotion(e) {
+  if (e.zone) {
+    givePotion('hp', {{balance.inventory.zone_drop_hp}});
+    givePotion('mp', {{balance.inventory.zone_drop_mp}});
+    return;
+  }
+  const chance = e.major ? {{balance.inventory.major_drop_chance}} : {{balance.inventory.tyrant_drop_chance}};
+  if (rnd() < chance) givePotion(rnd() < 0.5 ? 'hp' : 'mp', 1);
+}
+/* the milestone trophy — persistent, exactly once per boss, timestamped,
+   banked immediately (the profile save carries it across runs) */
+function awardTrophy(e) {
+  const r = Run; if (!r || r.endedBy) return;
+  const key = trophyKeyOf(e.zone ? 'zone' : 'major', Bg.biomeOf(r.floor));
+  if (Meta.trophies[key]) return;   /* already claimed — a re-victory never pays twice */
+  Meta.trophies[key] = now();
+  const bi = Bg.biomeOf(r.floor);
+  const name = e.zone ? BIOME_BOSSES[bi].zone : BIOME_BOSSES[bi].major;
+  logLine(`${gi('trophy')} <b>Trophy claimed: ${name}</b> — ${Bg.cur().name} will remember this kill. (Records → Trophy Shelf)`, 'text-amber-300',
+          `Trophy — ${name}, the ${e.zone ? 'Zone Boss' : 'Major Boss'} of ${Bg.cur().name}. Claimed ${new Date(Meta.trophies[key]).toISOString().slice(0, 10)}. One per boss, forever.`);
+  UI.toast(`${gi('trophy')} Trophy claimed — ${name}`, 'pris');
+  AudioSys.play('upgrade', 1.2);
+  saveGame(true);
+}
+/* drink from the satchel — one flask restores its resource for EVERY living
+   raid member (hero, allies and companion alike); the fallen stay fallen.
+   A use that would restore nothing is refused (nothing consumed) so a stray
+   tap can never waste the raid's last flask. */
+function usePotion(kind) {
+  const r = Run; if (!r || r.endedBy) return;
+  const def = POTION_DEFS[kind]; if (!def) return;
+  if ((r.inv[kind] || 0) <= 0) { UI.toast(`${gi(def.icon)} No ${def.name}s in the satchel.`, 'info'); return; }
+  const living = memberList().filter(m => !m.dead && m.hp > 0 && !(m.hero && r.hero.dead));
+  if (kind === 'hp' && !living.some(m => m.hp < m.max)) { UI.toast(`${gi(def.icon)} The raid is already at full health.`, 'info'); return; }
+  if (kind === 'mp' && !living.some(m => (m.mana || 0) < (m.manaMax || 1))) { UI.toast(`${gi(def.icon)} Every bar is already full.`, 'info'); return; }
+  r.inv[kind]--;
+  let gained = 0, touched = 0;
+  for (const m of living) {
+    if (kind === 'hp') {
+      const healed = healMember(m, Math.round(m.max * def.frac));
+      if (healed > 0) { gained += healed; touched++; }
+    } else {
+      const before = m.mana || 0;
+      m.mana = Math.min(m.manaMax || 60, before + Math.round((m.manaMax || 60) * def.frac));
+      const got = m.mana - before;
+      if (got > 0) {
+        gained += got; touched++;
+        const x = (m.slot != null && SLOT_X[m.slot] != null) ? SLOT_X[m.slot] : {{layout.world.hero_x_default}};
+        addFloat(x, WORLD.groundY - 84, `+${got}`, '{{theme.colors.mana}}', false, 0.8, 10);
+      }
+    }
+  }
+  logLine(`${gi(def.icon)} <b>${def.name}</b> — the raid drinks deep: +${fmt(gained)} ${def.stat} across ${touched} member${touched === 1 ? '' : 's'} (${r.inv[kind]} left).`,
+          kind === 'hp' ? 'text-emerald-300' : 'text-sky-300', def.tip());
+  UI.toast(`${gi(def.icon)} +${fmt(gained)} ${def.stat} across the raid`, 'success');
+  AudioSys.play('chest', 0.9);
+  UI.hud();
+  UI.syncPotionDock(true);
+}
 
 function nextPhase() {
   Run.phase++;

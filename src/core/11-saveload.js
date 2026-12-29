@@ -8,6 +8,10 @@ function defaultMeta() {
        milestone high-water ladder, and whether character creation has
        happened yet. clampAttrs() (in [SEC-14]) guards every load path. */
     attrs: attrDefaults(),
+    /* PT1.9: the boss trophies — persistent collectibles, one per Major/Zone
+       Boss victory (twelve total), keyed {major|zone}_{biome}. clampTrophies()
+       ([SEC-14]) guards every load path; the shelf lives in Records. */
+    trophies: {},
     tavernStats: { wagered:0, won:0, biggest:0, spins:0, duels:0, duelWins:0 },
     nextRunBuffs: [],
     history: [],
@@ -55,6 +59,7 @@ function loadGame() {
       Meta.settings = Object.assign(defaultMeta().settings, (p.meta && p.meta.settings) || {});
       Meta.stats = Object.assign(defaultMeta().stats, (p.meta && p.meta.stats) || {});
       Meta.attrs = clampAttrs(Object.assign(attrDefaults(), (p.meta && p.meta.attrs) || {}));   /* PT1.6: old saves adopt the default 10s; edited scores are clamped */
+      Meta.trophies = clampTrophies((p.meta && p.meta.trophies) || {});   /* PT1.9: foreign/edited keys never reach the shelf */
       _lastRunSnap = p.run || null;
       _saveLocked = false;
       return p.run || null;
@@ -103,6 +108,7 @@ function importSave(str, opts) {
   Meta.settings = Object.assign(defaultMeta().settings, p.meta.settings || {});
   Meta.stats = Object.assign(defaultMeta().stats, p.meta.stats || {});
   Meta.attrs = clampAttrs(Object.assign(attrDefaults(), p.meta.attrs || {}));   /* PT1.6: the imported build rides along, clamped */
+  Meta.trophies = clampTrophies(p.meta.trophies || {});   /* PT1.9: the imported shelf rides along, clamped to the twelve real keys */
   Run = null;
   _lastRunSnap = null;
   _saveLocked = false;   /* PT1: a confirmed import re-enables saving */

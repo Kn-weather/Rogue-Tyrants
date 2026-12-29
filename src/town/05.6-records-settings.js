@@ -1,5 +1,34 @@
   // [SEC-05.6] TOWN & GUILD · JS RECORDS/SETTINGS · records, settings, welcome back
   /* ---------- RECORDS ---------- */
+  /* PT1.9 — the trophy shelf: twelve slots (Major + Zone Boss of each of the
+     six biomes), one claim per boss, forever. Owned slots carry the claim
+     date; unclaimed slots read dimmed with the boss's name — the collection
+     is visible from the first delve, the kill dates tell the saga. */
+  trophyShelf() {
+    const owned = (Meta.trophies || {});
+    const nBi = (typeof BIOME_BOSSES !== 'undefined') ? BIOME_BOSSES.length : 6;
+    let slots = '';
+    for (let bi = 0; bi < nBi; bi++) {
+      for (const kind of ['major', 'zone']) {
+        const ts = owned[trophyKeyOf(kind, bi)];
+        const name = (kind === 'major') ? BIOME_BOSSES[bi].major : BIOME_BOSSES[bi].zone;
+        const kindLabel = (kind === 'major') ? 'Major Boss' : 'Zone Boss';
+        const biome = (typeof BIOMES !== 'undefined' && BIOMES[bi]) ? BIOMES[bi].name : '';
+        const date = ts ? new Date(ts).toISOString().slice(0, 10) : 'unclaimed';
+        slots += `<div class="tr-slot${ts ? ' owned' : ''}">
+          <span class="tr-ic">${gi('trophy')}</span>
+          <span class="tr-nm">${name}</span>
+          <span class="tr-sub">${kindLabel} · ${biome} · ${date}</span>
+        </div>`;
+      }
+    }
+    const total = nBi * 2, have = Object.keys(owned).length;
+    return `<div class="mt-4">
+      <div class="font-display text-[13px] text-amber-200 mb-1">${gi('trophy')} TROPHY SHELF — ${have} / ${total}</div>
+      <div class="trophy-grid">${slots}</div>
+      <div class="text-[10px] text-zinc-600 mt-1">Each biome's Major and Zone Boss pays its trophy exactly once — forever, across every delve.</div>
+    </div>`;
+  },
   tabRecords() {
     const s = Meta.stats;
     return `
@@ -13,6 +42,7 @@
            ['Renown earned', fmt(s.totalRenown)], ['Legend ×', legendMult().toFixed(2)], ['Version', GAME.version]]
           .map(([k, v]) => `<div class="stat4 flex justify-between"><span class="text-stone-500">${k}</span><b>${v}</b></div>`).join('')}
       </div>
+      ${this.trophyShelf()}
       <div class="mt-4">
         <div class="font-display text-[13px] text-amber-200 mb-1">Recent delves</div>
         <div class="flex flex-col gap-1">
@@ -147,6 +177,7 @@
           <li>Slaying foes scatters <b>gold coins</b> — they bounce, then fly to you. Spend at the merchant.</li>
           <li>Some "chests" bite: a <b>Mimic</b> — a blood-tinted chest that walks — lumbers in with the wave. Slay it to claim the hoard it swallowed (same gold as a chest). Your {{characters.engineer.role}} and companion turn on it automatically once the ordinary foes are down.</li>
           <li><b>Every biome fields its own monsters</b> — the depths change face every 20 floors, each with its own Tyrants: the <b>Major Boss</b> at the biome's midpoint, the <b>Zone Boss</b> at its floor-20 finale (each a dedicated model — no recolored stand-ins). Rarely a wave's first foe rises as the biome's <b>elite champion</b> (gold-trimmed bar, an aura in the biome's own color): tougher, richer, worth the trouble.</li>
+          <li><b>Potions &amp; trophies.</b> Bosses drop <b>potions</b> into the raid satchel — the floor Tyrants sometimes, the <b>Major</b> and <b>Zone</b> Bosses always — up to {{balance.inventory.stack_max}} of each per delve. The two flasks above the combat log drink for the whole raid: <b>health</b> restores half of every living member's HP, <b>mana</b> half of their mana. Unused potions are lost when the delve ends — but the <b>trophies</b> are forever: each biome's Major and Zone Boss pays its trophy exactly once, and the shelf lives in <b>Records</b>.</li>
           <li>Raid with a party of five plus a <b>companion</b>: the <b>{{characters.king.role}}</b> ({{specials.king.name}}), <b>{{characters.archer.role}}</b> ({{specials.archer.name}}), <b>{{characters.cleric.role}}</b> ({{specials.cleric.name}} &amp; resurrection), <b>{{characters.mage.role}}</b> ({{specials.mage.name}}), <b>{{characters.engineer.role}}</b> ({{specials.engineer.name}}, bombs chests). <b>Companions are bought at the Dungeon Merchant</b> — {{pets.wolf.name}} ({{characters.hero.name}} L2), {{pets.golem.name}} ({{characters.engineer.role}} L3), {{pets.phantom.name}} ({{characters.hero.name}} L4 + Necromancy) — then summoned &amp; swapped with the ⇄ on the pet card.</li>
           <li><b>Quick taps swing the instant you press.</b> <b>Hold</b> past {{balance.charge_attack.arm_ms}} ms — <b>the {{characters.hero.name}} raises his blade and holds</b> — then release to swipe: up to +200% damage at full charge (the MAX! flare) and a wider crit range. An interrupted hold (stun, tab change) cancels safely.</li>
           <li>Foes fight the raid line <b>slot by slot</b> — move members with ◀ ▶, or <b>click-hold-drag a card</b> to a new slot. If the {{characters.hero.name}} falls, the party fights on: a living <b>{{characters.cleric.role}} raises the fallen at the next floor</b> for 100% of their mana. No {{characters.cleric.role}} standing? The raid is lost.</li>

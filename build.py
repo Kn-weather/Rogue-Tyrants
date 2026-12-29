@@ -142,7 +142,7 @@ CFIELD_RX = re.compile(r"^    ([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)
 BAL_FILE = 'settings/balance.yaml'
 BAL_GROUPS = ('cooldowns', 'charge_attack', 'shop', 'hero', 'crit', 'combat',
               'pets', 'golden_d20', 'attributes', 'chests', 'mana', 'elites',
-              'offline', 'renown', 'market', 'ventures')
+              'inventory', 'offline', 'renown', 'market', 'ventures')
 LAYOUT_FILE = 'settings/layout.yaml'
 LAYOUT_GROUPS = ('stage', 'zones', 'world', 'raid_slots', 'hud')
 BGROUP_RX   = re.compile(r'^([a-z0-9_]+):\s*(?:#.*)?$')   # group line, col 0
@@ -192,6 +192,12 @@ BAL_TYPES = {
     # elite variants ride the orc chassis through these multipliers
     'elites.spawn_chance': 'num', 'elites.hp_mult': 'num',
     'elites.dmg_mult': 'num', 'elites.gold_mult': 'num',
+    # the lightweight inventory (PT1.9) [SEC-09.4] + [SEC-03.5] + [SEC-05.6] —
+    # potions (run-scoped consumables) and boss trophies (persistent collectibles)
+    'inventory.potion_hp_frac': 'num', 'inventory.potion_mp_frac': 'num',
+    'inventory.stack_max': 'num', 'inventory.tyrant_drop_chance': 'num',
+    'inventory.major_drop_chance': 'num', 'inventory.zone_drop_hp': 'num',
+    'inventory.zone_drop_mp': 'num',
     # offline + renown [SEC-05.3]
     'offline.cap_base_h': 'num', 'offline.eff_base': 'num', 'offline.eff_cap': 'num',
     'renown.legend_per_run': 'num', 'renown.mastery_bonus': 'num',
@@ -808,6 +814,10 @@ REPO_TREE = [
     ('README.md', 'file', 'the repo front page — game, tech, build, versioning'),
     ('grove-map.webp', 'file', 'the Grove Map world-map art (source in tools/Map)'),
     ('index OG.html', 'file', 'the original pre-restructure build, kept for reference'),
+    # PT1.9 repair: the owner's PT7 apply committed this bundle file to the repo
+    # root — the map follows the real tree (declare-first); it is paste-ready
+    # planning history, consumed from Update_Planning.doc at the owner's pace
+    ('v26.12.28-PT7_Planning_Entry_Drafts.txt', 'file', 'paste-ready planning entries for PT1.8 (owner-applied)'),
     ('apple-touch-icon.png', 'file', 'PWA icon — the iOS home-screen touch icon'),
     ('icon-512.png', 'file', 'PWA icon, 512px'),
     ('icon-maskable-512.png', 'file', 'PWA maskable icon, 512px (safe-zone padded)'),
@@ -879,7 +889,7 @@ REPO_TREE = [
     # tests/ — the gate, the harnesses, the build history
     ('tests/', 'dir', 'the release gate, the harnesses, the build history'),
     ('tests/release_check.py', 'file', 'the release gate — 9 checks, never publishes'),
-    ('tests/pt3_harness.py', 'file', 'the 76-check regression suite (current release)'),
+    ('tests/pt3_harness.py', 'file', 'the 82-check regression suite (current release)'),
     ('tests/pt7_sprites.py', 'file', 'PT1.8 sprite generator (biome rosters/bosses)'),
     ('tests/phase4_polish_harness.py', 'file', 'the polish harness — S0-S6 checks'),
     ('tests/pt1_harness.py', 'file', 'historical 12-check suite (pinned v26.12.26-PT1)'),
@@ -935,6 +945,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.28-PT4.html', 'file', 'the v26.12.28-PT4 build, backed up (PT1.6)'),
     ('tools/Backups/index_v26.12.28-PT5.html', 'file', 'the v26.12.28-PT5 build, backed up (PT1.7)'),
     ('tools/Backups/index_v26.12.28-PT6.html', 'file', 'the v26.12.28-PT6 build, backed up (PT1.8)'),
+    ('tools/Backups/index_v26.12.28-PT7.html', 'file', 'the v26.12.28-PT7 build, backed up (PT1.9)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -982,11 +993,13 @@ REPO_TREE = [
     ('tools/Docs/v26.12.28-PT4_PATCH_NOTES.md', 'file', 'v26.12.28-PT4 patch notes'),
     ('tools/Docs/v26.12.28-PT5_PATCH_NOTES.md', 'file', 'v26.12.28-PT5 patch notes'),
     ('tools/Docs/v26.12.28-PT6_PATCH_NOTES.md', 'file', 'v26.12.28-PT6 patch notes'),
-    ('tools/Docs/v26.12.28-PT7_PATCH_NOTES.md', 'file', 'v26.12.28-PT7 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT7_PATCH_NOTES.md', 'file', 'v26.12.28-PT7 patch notes'),
+    ('tools/Docs/v26.12.28-PT8_PATCH_NOTES.md', 'file', 'v26.12.28-PT8 patch notes — this update'),
     ('tools/Docs/PT4_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT4 bundle was applied (history)'),
     ('tools/Docs/PT5_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT5 bundle was applied (history)'),
     ('tools/Docs/PT6_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT6 bundle was applied (history)'),
-    ('tools/Docs/PT7_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT7 bundle is applied'),
+    ('tools/Docs/PT7_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT7 bundle was applied (history)'),
+    ('tools/Docs/PT8_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT8 bundle is applied'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -1037,6 +1050,8 @@ REPO_TREE = [
     ('version/v26.12.28-PT6/index.html', 'file', 'the v26.12.28-PT6 release, archived'),
     ('version/v26.12.28-PT7/', 'dir', 'the v26.12.28-PT7 archive'),
     ('version/v26.12.28-PT7/index.html', 'file', 'the v26.12.28-PT7 release, archived'),
+    ('version/v26.12.28-PT8/', 'dir', 'the v26.12.28-PT8 archive'),
+    ('version/v26.12.28-PT8/index.html', 'file', 'the v26.12.28-PT8 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

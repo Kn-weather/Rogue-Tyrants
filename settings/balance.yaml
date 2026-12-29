@@ -59,6 +59,14 @@ elites:                        # PT1.8 — the elite champions · beginPhase()/s
   hp_mult: 2.0                 # elite HP = the orc chassis formula x this (the standard top tier)
   dmg_mult: 1.25               # elite hits x this
   gold_mult: 4.0               # elite bounty x this
+inventory:                     # PT1.9 — the lightweight RPG inventory · drops/awards [SEC-09.4] · use [SEC-09.4] · dock [SEC-03.5] · trophy shelf [SEC-05.6]
+  potion_hp_frac: 0.5          # health potion: fraction of max HP restored to every living raid member (the fallen stay fallen — a potion is not a resurrection)
+  potion_mp_frac: 0.5          # mana potion: fraction of max mana restored to every living raid member
+  stack_max: 3                 # per-type carry cap within one delve — a drop at cap is declined with a log line (the satchel is full)
+  tyrant_drop_chance: 0.35     # everyday floor Tyrant: chance to drop 1 random potion (health/mana 50/50)
+  major_drop_chance: 1.0       # Major Boss (each biome's midpoint): chance to drop 1 random potion — the guaranteed milestone pickup
+  zone_drop_hp: 1              # Zone Boss (each biome's floor-20 finale): guaranteed health potions
+  zone_drop_mp: 1              # Zone Boss: guaranteed mana potions
 offline:                       # [SEC-05.3] (+ 2 h cap / + 0.04 efficiency per tavern level, in code)
   cap_base_h: 8
   eff_base: 0.6

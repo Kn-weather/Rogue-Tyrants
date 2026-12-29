@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT7) — Chromium
+"""Regression harness for the current release (v26.12.28-PT8) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -147,6 +147,26 @@ regression test).
   V6  (PT1.8) the new fields are transient — serializeRun never persists
       sprite/elite (the save stays PT6-shaped), and a fresh floor-25 wave
       re-derives its biome sprites from the floor alone
+  I1  (PT1.9) boss drops award exactly once — the everyday Tyrant's forced
+      roll, the Major's guaranteed flask and the Zone Boss's pair all land
+      through the real killEnemy path (a second lethal hit on the corpse is
+      a no-op), each announced by its own pickup line
+  I2  (PT1.9) inventory limits are enforced — drops at the 3-flask cap are
+      declined aloud (the shatter line), counts never exceed the cap
+  I3  (PT1.9) potions function — a health flask heals every living member
+      exactly +50% max HP (the fallen stay fallen), a mana flask +50% max
+      mana, a zero-benefit use is refused unconsumed, and the dock's real
+      button drives usePotion (gray-out at zero)
+  I4  (PT1.9) trophies award exactly once — the first Major/Zone kill claims
+      the biome's trophy (timestamped, logged, saved), a re-victory on a
+      later run never re-awards, and the Records shelf renders 12 slots
+  I5  (PT1.9) saves stay compatible — old-format saves adopt the empty
+      satchel and shelf, the floor-boundary snapshot round-trips the flask
+      counts, and tampered values clamp (counts 0..3, foreign trophy keys
+      dropped)
+  I6  (PT1.9) no duplicate-item exploits — a boundary save + reload keeps
+      the drunk flask drunk, the satchel resets on a new delve, and an
+      import replaces the shelf with the imported claims (clamped)
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -203,7 +223,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT7' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT8' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -2656,6 +2676,278 @@ with sync_playwright() as p:
     record('V6 the new fields are transient: serializeRun never persists sprite/elite (the save stays PT6-shaped), the save bytes reload clean, and a fresh floor-25 wave re-derives its biome sprites (myc/cadaver/sporebat) from the floor alone',
            v6_ok, f"persisted={v6['persistedEnemyFields']} rederived={v6['rederived']} errors={errsV6[:3]}")
     pageV6.close()
+
+    # ══ PT1.9 — the lightweight inventory: potions & trophies (I1-I6) ══
+    # All through the real code paths on the frozen clock: real spawnBoss +
+    # dealDamage + killEnemy for the drops/awards, real usePotion + the real
+    # dock button for the flasks, real saveGame/loadGame/importSave for the
+    # persistence. The boss chassis, bounties and milestone flags are
+    # untouched — every check proves the inventory layer rides them.
+
+    def _kill_floor_boss(fl):
+        """Shared JS: spawn the floor's boss through the real path and land
+        TWO lethal hits (the second proves the dead-guard no-op)."""
+        return f"""(() => {{
+            Run.floor = {fl}; Bg.enter({fl}, true); Run.phase = 10;
+            Run.enemies = []; Run.queue = [];
+            spawnBoss();
+            const b = Run.enemies[0];
+            Run.phaseTarget = 99; Run.phaseTransition = false;
+            const before = {{ hp: Run.inv.hp, mp: Run.inv.mp }};
+            dealDamage(b, 1e12, false, null);
+            dealDamage(b, 1e12, false, null);
+            if (UI.modalOpen) UI.closeModal();
+            return {{ before, after: {{ hp: Run.inv.hp, mp: Run.inv.mp }},
+                      kind: b.zone ? 'zone' : (b.major ? 'major' : 'tyrant') }};
+        }})()"""
+
+    # ── I1 drops awarded exactly once, per boss class ──────────────────
+    pageI1, errsI1 = fresh_page(ctx)
+    i1 = pageI1.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        window.__log = () => document.getElementById('log-lines').textContent;
+        return true;
+    })()""")
+    t9 = pageI1.evaluate("RT.rng.sequence([0.01, 0.01]);" + _kill_floor_boss(9))
+    pageI1.evaluate("RT.rng.restore();")
+    t10 = pageI1.evaluate("RT.rng.sequence([0.9, 0.9]);" + _kill_floor_boss(10))
+    pageI1.evaluate("RT.rng.restore();")
+    t20 = pageI1.evaluate(_kill_floor_boss(20))
+    i1b = pageI1.evaluate("""(() => {
+        const logTxt = window.__log();
+        return { pickLines: (logTxt.match(/clinks into the satchel/g) || []).length,
+                 drinkLines: (logTxt.match(/the raid drinks deep/g) || []).length };
+    })()""")
+    i1_ok = (t9['kind'] == 'tyrant' and t9['after']['hp'] - t9['before']['hp'] == 1 and t9['after']['mp'] == t9['before']['mp']
+             and t10['kind'] == 'major' and t10['after']['mp'] - t10['before']['mp'] == 1 and t10['after']['hp'] == t10['before']['hp']
+             and t20['kind'] == 'zone' and t20['after']['hp'] - t20['before']['hp'] == 1 and t20['after']['mp'] - t20['before']['mp'] == 1
+             and i1b['pickLines'] == 4 and i1b['drinkLines'] == 0 and not errsI1)
+    record('I1 (PT1.9) boss drops award exactly once: the floor-9 Tyrant\'s forced roll pays 1 health flask, the floor-10 Major\'s guaranteed drop pays 1 mana flask, the floor-20 Zone Boss pays both — a second lethal hit on each corpse is a no-op (dealDamage\'s dead-guard), and every pickup has its own log line',
+           i1_ok, f"t9={t9} t10={t10} t20={t20} pickLines={i1b['pickLines']} errors={errsI1[:3]}")
+    pageI1.close()
+
+    # ── I2 the stack cap is enforced ───────────────────────────────────
+    pageI2, errsI2 = fresh_page(ctx)
+    i2 = pageI2.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const out = [];
+        const kill = (fl) => {
+            Run.floor = fl; Bg.enter(fl, true); Run.phase = 10;
+            Run.enemies = []; Run.queue = [];
+            spawnBoss();
+            const b = Run.enemies[0];
+            Run.phaseTarget = 99; Run.phaseTransition = false;
+            dealDamage(b, 1e12, false, null);
+            if (UI.modalOpen) UI.closeModal();
+        };
+        // park the satchel at the cap, then let every class of boss try to pay in
+        Run.inv = { hp: 3, mp: 3 };
+        RT.rng.sequence([0.01, 0.01]);
+        kill(9); RT.rng.restore();
+        const afterTyrant = { ...Run.inv };
+        kill(20);   // the zone pair — both declined
+        const afterZone = { ...Run.inv };
+        // a second givePotion direct call at cap also declines
+        givePotion('hp', 2);
+        const afterDirect = { ...Run.inv };
+        const logTxt = document.getElementById('log-lines').textContent;
+        return { afterTyrant, afterZone, afterDirect,
+                 shatters: (logTxt.match(/shatters on the stones/g) || []).length,
+                 capHeld: afterDirect.hp === 3 && afterDirect.mp === 3 };
+    })()""")
+    i2_ok = (i2['afterTyrant'] == {'hp': 3, 'mp': 3} and i2['afterZone'] == {'hp': 3, 'mp': 3}
+             and i2['afterDirect'] == {'hp': 3, 'mp': 3} and i2['shatters'] >= 3 and i2['capHeld'] and not errsI2)
+    record('I2 (PT1.9) inventory limits are enforced: with the satchel at the 3-flask cap the Tyrant roll, the Zone pair and a direct givePotion are ALL declined aloud (the shatter line), and neither count ever exceeds the cap',
+           i2_ok, f"tyrant={i2['afterTyrant']} zone={i2['afterZone']} direct={i2['afterDirect']} shatters={i2['shatters']} errors={errsI2[:3]}")
+    pageI2.close()
+
+    # ── I3 the flasks function — exact math, dead stay dead, refusal ───
+    pageI3, errsI3 = fresh_page(ctx)
+    i3 = pageI3.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        // field a wounded Knight next to the wounded Hero
+        Run.allies.king.lvl = 3; initAllyCombat('king', 3); assignSlot('king');
+        const ally = Run.allies.king;
+        ally.hp = 1; ally.dead = false; ally.mana = 0;
+        Run.hero.hp = Math.round(Run.hero.max * 0.2);
+        Run.hero.mana = 0;
+        Run.inv = { hp: 3, mp: 3 };
+        // health flask: every living member exactly +50% max HP
+        const wantHero = Math.min(Run.hero.max, Run.hero.hp + Math.round(Run.hero.max * 0.5));
+        const wantAlly = Math.min(ally.max, ally.hp + Math.round(ally.max * 0.5));
+        usePotion('hp');
+        const hpUse = { hero: Run.hero.hp, wantHero, ally: ally.hp, wantAlly, inv: Run.inv.hp,
+                        line: document.getElementById('log-lines').textContent.includes('the raid drinks deep') };
+        // the fallen stay fallen — a flask is not a resurrection
+        ally.hp = 0; ally.dead = true;
+        Run.hero.hp = Math.round(Run.hero.max * 0.3);
+        const heroBefore = Run.hero.hp;
+        usePotion('hp');
+        const deadStay = { allyDead: ally.dead, allyHp: ally.hp, heroHealed: Run.hero.hp > heroBefore };
+        // zero-benefit use is refused unconsumed
+        Run.hero.hp = Run.hero.max; ally.dead = false; ally.hp = ally.max;
+        const beforeFull = Run.inv.hp;
+        usePotion('hp');
+        const refused = Run.inv.hp === beforeFull;
+        // mana flask: every living member exactly +50% max mana
+        Run.hero.mana = 0; ally.mana = 0;
+        const wantHeroM = Math.min(Run.hero.manaMax, Math.round(Run.hero.manaMax * 0.5));
+        const wantAllyM = Math.round(ally.manaMax * 0.5);
+        usePotion('mp');
+        const mpUse = { hero: Run.hero.mana, wantHeroM, ally: ally.mana, wantAllyM, inv: Run.inv.mp };
+        // the dock button state for the real-click pass below
+        Run.inv.mp = 1; UI.syncPotionDock();
+        return { hpUse, deadStay, refused, mpUse,
+                 btnOff: document.querySelector('#potion-dock [data-pt=mp]').classList.contains('off') };
+    })()""")
+    # the real dock button drives usePotion (a genuine click, like a player)
+    pageI3.click('#potion-dock [data-pt="mp"]')
+    i3b = pageI3.evaluate("({ invMp: Run.inv.mp, offNow: document.querySelector('#potion-dock [data-pt=mp]').classList.contains('off') })")
+    i3a = i3['hpUse']; i3d = i3['deadStay']; i3m = i3['mpUse']
+    i3_ok = (i3a['hero'] == i3a['wantHero'] and i3a['ally'] == i3a['wantAlly'] and i3a['inv'] == 2 and i3a['line']
+             and i3d['allyDead'] and i3d['allyHp'] == 0 and i3d['heroHealed']
+             and i3['refused']
+             and i3m['hero'] == i3m['wantHeroM'] and i3m['ally'] == i3m['wantAllyM'] and i3m['inv'] == 2
+             and not i3['btnOff'] and i3b['invMp'] == 0 and i3b['offNow'] and not errsI3)
+    record('I3 (PT1.9) potions function: a health flask heals every living member exactly +50% max HP (Hero 20%->70%, the 1-hp Knight +half his bar), the fallen stay fallen, a zero-benefit use is refused unconsumed, a mana flask restores exactly +50% max mana to both, and the dock\'s real button drives usePotion with a gray-out at zero',
+           i3_ok, f"hp={i3a} dead={i3d} refused={i3['refused']} mp={i3m} click={i3b} errors={errsI3[:3]}")
+    pageI3.close()
+
+    # ── I4 trophies award exactly once, across runs + the shelf ────────
+    pageI4, errsI4 = fresh_page(ctx)
+    i4 = pageI4.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false;
+        /* own state: the browser context shares localStorage across pages, and
+           the I1 page already claimed major_0/zone_0 through real kills — this
+           check must start from an EMPTY shelf to prove the first-claim flow */
+        Meta.trophies = {};
+        startRun();
+        const out = { claims: [] };
+        const kill = (fl) => {
+            Run.floor = fl; Bg.enter(fl, true); Run.phase = 10;
+            Run.enemies = []; Run.queue = [];
+            spawnBoss();
+            const b = Run.enemies[0];
+            Run.phaseTarget = 99; Run.phaseTransition = false;
+            dealDamage(b, 1e12, false, null);
+            if (UI.modalOpen) UI.closeModal();
+        };
+        kill(10);   // the Gate's Major — first claim
+        /* read the log IMMEDIATELY: the 12-line tray cap retires early lines
+           once the later kills pile on, and this assertion is about the
+           announcement itself, not the tray's memory */
+        out.firstClaim = { ts: Meta.trophies['major_0'], line: document.getElementById('log-lines').textContent.includes('Trophy claimed: The Gate Warden') };
+        // a SECOND delve, the same boss — no re-award
+        runEnd('retreat');
+        startRun();
+        kill(10);
+        out.rekillTs = Meta.trophies['major_0'];
+        kill(20);   // the Gate's Zone Boss
+        kill(30);   // the Fungal Hollows' Major
+        out.keys = Object.keys(Meta.trophies).sort();
+        // the shelf
+        Run = null; UI.modalOpen = false; UI.town(); UI.renderTab('records');
+        out.shelf = { slots: document.querySelectorAll('.tr-slot').length,
+                      owned: document.querySelectorAll('.tr-slot.owned').length,
+                      titled: document.getElementById('town').textContent.includes('TROPHY SHELF') };
+        // the profile save carries the shelf
+        const saved = JSON.parse(localStorage.getItem(GAME.saveKey));
+        out.savedTrophies = Object.keys((saved.meta || {}).trophies || {}).sort();
+        return out;
+    })()""")
+    i4_ok = (i4['firstClaim']['ts'] and i4['firstClaim']['line']
+             and i4['rekillTs'] == i4['firstClaim']['ts']
+             and i4['keys'] == ['major_0', 'major_1', 'zone_0']
+             and i4['shelf']['slots'] == 12 and i4['shelf']['owned'] == 3 and i4['shelf']['titled']
+             and i4['savedTrophies'] == i4['keys'] and not errsI4)
+    record('I4 (PT1.9) trophies award exactly once: the Gate Warden\'s first kill claims major_0 (timestamped, logged, saved), a second delve against the same boss never re-awards (same timestamp), the Gate Zone Boss and the Fungal Major claim their own keys, and the Records shelf renders 12 slots with 3 owned',
+           i4_ok, f"claim={i4['firstClaim']} rekillSame={i4['rekillTs'] == i4['firstClaim']['ts']} keys={i4['keys']} shelf={i4['shelf']} saved={i4['savedTrophies']} errors={errsI4[:3]}")
+    pageI4.close()
+
+    # ── I5 save compatibility: old formats, round-trips, clamps ───────
+    pageI5, errsI5 = fresh_page(ctx)
+    i5 = pageI5.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        const out = {};
+        // an old-format save (pre-PT1.9: no trophies, no snapshot inv) boots clean
+        const old = { v: 1, savedAt: now(), meta: { renown: 5 }, run: { floor: 2, gold: 10, hp: 30 } };
+        localStorage.setItem(GAME.saveKey, JSON.stringify(old));
+        UI._snapshot = loadGame();
+        out.oldFormat = { trophies: JSON.stringify(Meta.trophies) };
+        startRun(UI._snapshot);
+        out.oldFormat.inv = JSON.stringify(Run.inv);
+        // the boundary snapshot round-trips the flask counts
+        Run.inv = { hp: 2, mp: 1 };
+        Run.snapshotOk = true; saveGame(true);
+        UI._snapshot = loadGame();
+        Run = null; startRun(UI._snapshot);
+        out.roundTrip = JSON.stringify(Run.inv);
+        // a tampered snapshot clamps on resume; foreign trophy keys never load
+        const raw = JSON.parse(localStorage.getItem(GAME.saveKey));
+        raw.run.inv = { hp: 99, mp: -5 };
+        raw.meta.trophies = { major_0: 123, fake_x: 9, major_99: 5, zone_5: 0 };
+        localStorage.setItem(GAME.saveKey, JSON.stringify(raw));
+        UI._snapshot = loadGame();
+        out.tampered = { trophies: JSON.stringify(Meta.trophies) };
+        Run = null; startRun(UI._snapshot);
+        out.tampered.inv = JSON.stringify(Run.inv);
+        return out;
+    })()""")
+    i5_ok = (i5['oldFormat'] == {'trophies': '{}', 'inv': '{"hp":0,"mp":0}'}
+             and i5['roundTrip'] == '{"hp":2,"mp":1}'
+             and i5['tampered'] == {'trophies': '{"major_0":123}', 'inv': '{"hp":3,"mp":0}'}
+             and not errsI5)
+    record('I5 (PT1.9) saves stay compatible: a pre-PT1.9 save boots with the empty satchel and shelf, the floor-boundary snapshot round-trips the flask counts exactly, and tampered state clamps on load (counts 99/-5 -> 3/0; foreign trophy keys fake_x/major_99/zone_5 dropped, only the real major_0 survives)',
+           i5_ok, f"old={i5['oldFormat']} roundTrip={i5['roundTrip']} tampered={i5['tampered']} errors={errsI5[:3]}")
+    pageI5.close()
+
+    # ── I6 no duplicate-item exploits ──────────────────────────────────
+    pageI6, errsI6 = fresh_page(ctx)
+    i6 = pageI6.evaluate("""(() => {
+        RT.time.freeze(); RT.reset();
+        const out = {};
+        // a) drink at a floor boundary, save, reload, resume: the flask stays drunk
+        Meta.settings.tutorial = false; startRun();
+        Run.inv = { hp: 2, mp: 2 };
+        Run.allies.king.lvl = 3; initAllyCombat('king', 3); assignSlot('king');
+        Run.hero.hp = Math.round(Run.hero.max * 0.2);
+        usePotion('hp');
+        Run.snapshotOk = true; saveGame(true);
+        UI._snapshot = loadGame();
+        Run = null; startRun(UI._snapshot);
+        out.afterReload = JSON.stringify(Run.inv);
+        UI._snapshot = loadGame();
+        Run = null; startRun(UI._snapshot);
+        out.afterSecondReload = JSON.stringify(Run.inv);
+        // b) the satchel resets on a new delve (run-scoped — nothing carries)
+        runEnd('retreat');
+        startRun();
+        out.freshDelve = JSON.stringify(Run.inv);
+        // c) an import replaces the shelf with the imported claims, clamped
+        Meta.trophies = { major_0: 111, major_1: 222 };
+        const str = exportSave();
+        Meta.trophies = { zone_0: 999 };
+        importSave(str);
+        out.afterImport = JSON.stringify(Meta.trophies);
+        // d) two uses are two uses — each click moves the count exactly once
+        startRun();
+        Run.inv = { hp: 3, mp: 3 };
+        Run.hero.hp = Math.round(Run.hero.max * 0.2);
+        usePotion('hp'); usePotion('hp');
+        out.doubleUse = { inv: Run.inv.hp, heroHp: Run.hero.hp };
+        return out;
+    })()""")
+    i6_ok = (i6['afterReload'] == '{"hp":1,"mp":2}' and i6['afterSecondReload'] == '{"hp":1,"mp":2}'
+             and i6['freshDelve'] == '{"hp":0,"mp":0}'
+             and i6['afterImport'] == '{"major_0":111,"major_1":222}'
+             and i6['doubleUse']['inv'] == 1 and not errsI6)
+    record('I6 (PT1.9) no duplicate-item exploits: a drunk flask stays drunk across a boundary save + reload + resume (twice), a fresh delve starts with an empty satchel (run-scoped — nothing carries), an import replaces the shelf with the imported claims, and two uses always move the count exactly twice (never double-effect)',
+           i6_ok, f"reload={i6['afterReload']}/{i6['afterSecondReload']} fresh={i6['freshDelve']} import={i6['afterImport']} doubleUse={i6['doubleUse']} errors={errsI6[:3]}")
+    pageI6.close()
 
     browser.close()
 

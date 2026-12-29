@@ -50,6 +50,11 @@ function newRun(opts) {
     enemies: [], queue: [], coins: [], arrows: [], bombs: [], parts: [], floats: [],
     chest: null, gd20: null, gd20Next: now() + {{balance.golden_d20.first_spawn_s}} * 1000,
     buffs: [],
+    /* PT1.9: the raid satchel — run-scoped consumables (health/mana potions).
+       Bosses drop them mid-delve; unused flasks are lost when the delve ends
+       (the roguelite stake — only trophies bank forever). Serialized with the
+       floor-boundary snapshot; clampInv() ([SEC-14]) guards every resume. */
+    inv: { hp: 0, mp: 0 },
     bossBar: null, shake: 0, snapshotOk: true, startedAt: now(), endedBy: null,
     phaseKills: 0, phaseTarget: 0, nextBuffQueue: (opts && opts.nextBuffs) || [],
   };
@@ -571,6 +576,10 @@ function applySnapshot(s) {
   }
   r.hero.hp = s.hp;
   r.hero.mana = (s.heroMana === undefined) ? 9999 : s.heroMana;   // clamped by recalcRun
+  /* PT1.9: the satchel rides the snapshot — a parked delve resumes with the
+     flasks it banked at the floor boundary (old-format snapshots predate the
+     satchel and adopt an empty one; tampered counts clamp to 0..stack_max). */
+  r.inv = clampInv(s.inv);
   recalcRun();
   syncHeroX();
 }
@@ -585,6 +594,7 @@ function serializeRun() {
     allies:{ archer:r.allies.archer.lvl, king:r.allies.king.lvl, cleric:r.allies.cleric.lvl, mage:r.allies.mage.lvl, engineer:r.allies.engineer.lvl },
     raidOrder: r.raid.order.slice(), allyState, heroMana: r.hero.mana || 0, petType: r.raid.petType || null,
     petsUnlocked: Object.assign({}, r.raid.petsUnlocked || {}),
+    inv: { hp: r.inv.hp, mp: r.inv.mp },   /* PT1.9: the satchel — potions persist with the floor-boundary snapshot */
     hp:Math.max(1, r.hero.hp), startedAt:r.startedAt, nextBuffQueue:r.nextBuffQueue,
   };
 }

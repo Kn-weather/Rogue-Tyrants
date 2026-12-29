@@ -38,6 +38,20 @@
      log via its own override). */
   #log-box{top:{{layout.hud.party_tray_top}};display:flex;flex-direction:column;}
   #log-lines{justify-content:flex-end;}   /* PT3.1: chat-style — the newest line sits at the tray bottom */
+  /* PT1.9 — the raid satchel: two flask buttons ride the top of the log tray.
+     Empty flasks gray out (pointer-events off), a landing drop flashes the
+     button once; the counts read in the mono face like every other number. */
+  #potion-dock{display:flex;gap:4px;padding:5px 8px 0;flex:0 0 auto;}
+  .pt-btn{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:4px;height:24px;border-radius:4px;cursor:pointer;user-select:none;
+    color:{{theme.colors.body_text}};background:linear-gradient(180deg,{{theme.colors.panel_edge@f0}},{{theme.colors.panel_deep@f0}});
+    border:1px solid {{theme.colors.gold_frame@33}};font-family:'{{theme.fonts.mono}}',monospace;transition:filter .12s;}
+  .pt-btn .gi{width:13px;height:13px;}
+  .pt-btn .pt-n{font-size:9.5px;color:{{theme.colors.gold_soft}};}
+  .pt-btn:hover{filter:brightness(1.25);}
+  .pt-btn:active{transform:translateY(1px);}
+  .pt-btn.off{opacity:.32;cursor:default;pointer-events:none;}
+  .pt-btn.flash{animation:ptflash .5s ease-out;}
+  @keyframes ptflash{0%{filter:brightness(2.4);}100%{filter:brightness(1);}}
   .ph-card{flex:1 1 0;min-width:0;min-height:0;padding:5px 6px 6px;border-radius:.5rem;position:relative;
     display:flex;flex-direction:column;gap:3px;
     background:linear-gradient(180deg,{{theme.colors.panel@f0}},{{theme.colors.panel_edge@f0}});border:1px solid {{theme.colors.gold_frame@26}};font-size:10px;

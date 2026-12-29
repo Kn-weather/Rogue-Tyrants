@@ -103,6 +103,20 @@
     border-radius:4px;padding:0 5px;font-size:10px;}
   .stat4{font-family:'{{theme.fonts.mono}}',monospace;font-size:10.5px;background:linear-gradient(180deg,#1a130c,{{theme.colors.panel_deep}});border:1px solid {{theme.colors.gold_frame@1e}};
     border-radius:6px;padding:3px 7px;}
+  /* PT1.9 — the trophy shelf (Records): twelve compact slots, the owned ones
+     gold-lit, the unclaimed ones dimmed but named (the collection is visible
+     from the first delve — the kill dates tell the saga). */
+  .trophy-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+  .tr-slot{display:flex;flex-direction:column;gap:1px;padding:4px 7px;border-radius:6px;
+    background:linear-gradient(180deg,#1a130c,{{theme.colors.panel_deep}});border:1px solid {{theme.colors.gold_frame@1e}};opacity:.55;}
+  .tr-slot .tr-ic .gi{width:12px;height:12px;vertical-align:-2px;}
+  .tr-slot .tr-ic{color:{{theme.colors.gold_deep}};}
+  .tr-slot .tr-nm{font-family:'{{theme.fonts.mono}}',monospace;font-size:10px;color:{{theme.colors.muted}};}
+  .tr-slot .tr-sub{font-family:'{{theme.fonts.mono}}',monospace;font-size:8.5px;color:{{theme.colors.muted}};opacity:.8;}
+  .tr-slot.owned{opacity:1;border-color:{{theme.colors.gold_frame@88}};background:linear-gradient(180deg,{{theme.colors.gold_deep@2e}},{{theme.colors.panel_deep}});box-shadow:inset 0 0 14px {{theme.colors.gold_deep@33}};}
+  .tr-slot.owned .tr-ic{color:{{theme.colors.coin}};}
+  .tr-slot.owned .tr-nm{color:{{theme.colors.gold_soft}};}
+  .tr-slot.owned .tr-sub{color:{{theme.colors.gold_frame}};}
   .fade-in{animation:veilin .3s ease-out;}
   @media (prefers-reduced-motion: reduce){*{animation-duration:.001s !important;transition-duration:.001s !important;}}
   .noscroll::-webkit-scrollbar{display:none;}

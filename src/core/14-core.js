@@ -144,3 +144,31 @@ function checkAttrMilestones(liveLevel) {
   return paid;
 }
 
+/* ── PT1.9: the inventory guards — satchel & trophies ─────────────────
+   Two clamps and a key helper, the clampAttrs pattern applied to the new
+   state: every load/resume/import path funnels through clampInv (a tampered
+   snapshot can never smuggle counts past the carry cap or below zero) and
+   clampTrophies (only the twelve real boss keys survive; foreign keys are
+   dropped, never smuggled into the shelf). */
+function clampInv(inv) {
+  const o = inv || {};
+  const cap = {{balance.inventory.stack_max}};
+  const num = v => clamp(Math.round(Number(v) || 0), 0, cap);
+  return { hp: num(o.hp), mp: num(o.mp) };
+}
+/* the twelve permanent trophy keys — {major|zone}_{biomeIndex}; the shelf
+   in Records ([SEC-05.6]) renders exactly these, in this order */
+function trophyKeyOf(kind, bi) { return `${kind}_${bi}`; }
+const TROPHY_KINDS = ['major', 'zone'];
+function clampTrophies(t) {
+  const out = {}, src = t || {};
+  for (const kind of TROPHY_KINDS) {
+    for (let bi = 0; bi < (typeof BIOME_BOSSES !== 'undefined' ? BIOME_BOSSES.length : 6); bi++) {
+      const k = trophyKeyOf(kind, bi);
+      const v = Math.round(Number(src[k]) || 0);
+      if (v > 0) out[k] = v;   /* a claim timestamp > 0 — anything else is noise */
+    }
+  }
+  return out;
+}
+

@@ -33,6 +33,13 @@
     </div>
 
     <div style="position:absolute;left:1.6%;bottom:2.2%;" class="hud-bar rivets" id="log-box" >
+      <!-- PT1.9: the raid satchel — two flasks ride the top of the log tray.
+           Tap to drink for the whole raid (live counts, states and the
+           one-time pickup flash are rendered by UI.syncPotionDock, [SEC-03.5]). -->
+      <div id="potion-dock">
+        <div class="pt-btn" data-pt="hp"></div>
+        <div class="pt-btn" data-pt="mp"></div>
+      </div>
       <div class="px-3 py-2 flex flex-col gap-0.5" id="log-lines" style="min-height:64px;flex:1 1 auto;width:280px;overflow:hidden;"></div>
     </div>
 
