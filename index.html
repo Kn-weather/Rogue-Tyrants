@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.1 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.2 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -11,48 +11,48 @@
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
-     L0057-L0361  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
-     L0362-L0414  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
-     L0415-L0510  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
-     L0511-L0564  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
-     L0565-L0711  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
-     L0712-L0804  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
-     L0805-L0811  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
-     L0812-L0825  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
-     L0826-L0865  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
-     L0866-L0895  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
-     L0896-L1026  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
-     L1027-L1080  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
-     L1081-L1115  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
-     L1116-L1119  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
-     L1120-L1294  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
-     L1295-L1303  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
-     L1304-L1330  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1331-L1429  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1430-L1483  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1484-L1548  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1549-L1584  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1585-L1602  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1603-L1652  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1653-L1828  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1829-L2434  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2435-L2530  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2531-L3325  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L3326-L4048  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L4049-L4599  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4600-L4616  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4617-L4672  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4673-L4785  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4786-L4908  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4909-L4941  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4942-L5035  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L5036-L5237  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L5238-L5328  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L5329-L5356  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5357-L5580  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5581-L5839  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5840-L6152  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6153-L6158  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L0057-L0374  [SEC-01]    DOCUMENT HEAD & IDENTITY · MARKUP     html, head, meta, PWA manifest, fonts, icons
+     L0375-L0427  [SEC-02.1]  THEME & BASE STYLES · CSS             style open, root vars, stage, frame, canvas
+     L0428-L0523  [SEC-03.1]  HUD & LAYOUT · CSS                    HP/gold/combo cards, pips, banners, party frame
+     L0524-L0577  [SEC-04.1]  SHARED UI & MODALS · CSS              buttons, modals, cards, slots, dice, toasts
+     L0578-L0724  [SEC-05.1]  TOWN & GUILD · CSS                    town overlay, rail tabs, PT5 sidebar
+     L0725-L0817  [SEC-03.2]  HUD & LAYOUT · PT5 TRAY CSS           info card dock, party tray, log tray (PT3.2)
+     L0818-L0824  [SEC-07.1]  MARKET & ECONOMY · CSS                market ledger polish (PT5)
+     L0825-L0838  [SEC-06.1]  MINIGAMES & GAMBLING · CSS            three-card dragon deck styling (PT5)
+     L0839-L0878  [SEC-03.3]  HUD & LAYOUT · PT2 OVERRIDE CSS       icon sizing, party HUD, boon dock (PT2)
+     L0879-L0908  [SEC-07.2]  MARKET & ECONOMY · PT2 RESKIN CSS     market reskin, companion unlock cards (PT2)
+     L0909-L1039  [SEC-02.2]  THEME & RESPONSIVE TIERS · CSS        portrait + Android tiers, style/head close
+     L1040-L1093  [SEC-03.4]  HUD & LAYOUT · MARKUP                 stage, menu bar, frame, HUD cards, trays
+     L1094-L1128  [SEC-05.2]  TOWN & GUILD · MARKUP                 town overlay, modal root, toast root
+     L1129-L1132  [SEC-13]    EMBEDDED ASSETS · DATA                ASSETS base64 sprite + audio pack (one line)
+     L1133-L1307  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
+     L1308-L1316  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
+     L1317-L1343  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
+     L1344-L1442  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1443-L1496  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1497-L1576  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1577-L1612  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1613-L1630  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1631-L1680  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1681-L1861  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1862-L2467  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2468-L2563  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2564-L3359  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L3360-L4082  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L4083-L4633  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4634-L4650  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4651-L4706  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4707-L4819  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4820-L4943  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4944-L4976  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4977-L5070  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L5071-L5272  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L5273-L5363  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L5364-L5391  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L5392-L5615  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5616-L5874  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5875-L6187  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6188-L6193  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.30-RPT0.1 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.30-RPT0.2 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.30-RPT0.2 (Reconstruction Part 2, phase 2 — the Dungeon
+     Master's narrative moves to YAML): the six encounters (now
+     dm_001–dm_006, the id is the order), the favor/curse vocabulary and
+     the tavern's next-run buffs live in settings/dm_interventions.yaml,
+     validated by the build (ids, attributes, DCs, effect references) and
+     embedded as data. The story gains its engine: selection modes
+     random (never the same tale twice in a row) / sequential (the saga
+     remembers its count in the profile save) / weighted_random (a
+     weight field per tale), an optional min_floor gate, and outcome
+     flavor text on every check. A new scenario is one YAML item — no
+     code. No mechanical outcome changed: an old-vs-new browser
+     comparison proves all six tales, their choices, DCs and effects
+     byte-identical; the regression suite is 95 checks (92 + Y4-Y6).
      v26.12.30-RPT0.1 (Reconstruction Part 2, phase 1 — the enhancements
      move to YAML): the four enhancement families — the 21 eldritch boons,
      the five golden d20 buffs, the ten Forge of Renown perks and the eight
@@ -1120,7 +1133,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.1
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.2
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -1130,7 +1143,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.30-RPT0.1',
+  version: 'v26.12.30-RPT0.2',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1492,45 +1505,60 @@ const D20_ART = '<span class="die-art die-gold">' + '<svg viewBox="-4 -4 108 108
   '<span class="die-art die-emerald">' + '<svg viewBox="-4 -4 108 108" aria-hidden="true" focusable="false"><polygon points="50,0 6.7,25 6.7,75" fill="url(#cd-e-l)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#cd-e-r)"/><polygon points="6.7,25 6.7,75 50,100" fill="url(#cd-e-lo)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#cd-e-lo)"/><polygon points="6.7,75 93.3,75 50,100" fill="url(#cd-e-b)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#cd-e-f)"/><path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#022c22" stroke-opacity=".62" stroke-width="1.1" stroke-linejoin="round"/><polygon points="50,11 83,68 17,68" fill="rgba(40,10,0,.3)" stroke="rgba(255,240,200,.28)" stroke-width=".8" stroke-linejoin="round"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="#fff" filter="url(#cd-grain)" clip-path="url(#cd-hex)" opacity=".2"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#064e3b" stroke-width="2" stroke-linejoin="round"/><path d="M50 0 L93.3 25 L93.3 75 M50 0 L6.7 25" fill="none" stroke="#fff7e0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/><polygon class="ce-glint" points="50,5 64,32 36,32" fill="url(#cd-gl)"/></svg>' + '</span>' +
   '<span class="die-art die-red">' + '<svg viewBox="-4 -4 108 108" aria-hidden="true" focusable="false"><polygon points="50,0 6.7,25 6.7,75" fill="url(#cd-r-l)"/><polygon points="50,0 93.3,25 93.3,75" fill="url(#cd-r-r)"/><polygon points="6.7,25 6.7,75 50,100" fill="url(#cd-r-lo)"/><polygon points="93.3,25 93.3,75 50,100" fill="url(#cd-r-lo)"/><polygon points="6.7,75 93.3,75 50,100" fill="url(#cd-r-b)"/><polygon points="50,0 93.3,75 6.7,75" fill="url(#cd-r-f)"/><path d="M50 0 L6.7 75 M50 0 L93.3 75 M6.7 75 H93.3 M50 100 L6.7 25 M50 100 L93.3 25" fill="none" stroke="#2a0606" stroke-opacity=".62" stroke-width="1.1" stroke-linejoin="round"/><polygon points="50,11 83,68 17,68" fill="rgba(40,10,0,.3)" stroke="rgba(255,240,200,.28)" stroke-width=".8" stroke-linejoin="round"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="#fff" filter="url(#cd-grain)" clip-path="url(#cd-hex)" opacity=".2"/><polygon points="50,0 93.3,25 93.3,75 50,100 6.7,75 6.7,25" fill="none" stroke="#3b0707" stroke-width="2" stroke-linejoin="round"/><path d="M50 0 L93.3 25 L93.3 75 M50 0 L6.7 25" fill="none" stroke="#fff7e0" stroke-opacity=".6" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"/><polygon class="ce-glint" points="50,5 64,32 36,32" fill="url(#cd-gl)"/></svg>' + '</span>';
 
-const ENCOUNTERS = [
-  { title:'The Sleeping Beholder\'s Vault', text:'A beholder slumbers atop a heap of coins. Its central eye twitches…',
-    a:{ label:'Sneak past its lashes', stat:'DEX', dc:13, win:{gold:12}, lose:{curse:'wary'} },
-    b:{ label:'Bash the vault lock',   stat:'STR', dc:14, win:{heal:15},  lose:{dmg:8} } },
-  { title:'Obelisk of Five Winds', text:'A humming obelisk of elemental rune-work bars the corridor.',
-    a:{ label:'Read the runes',        stat:'CHA', dc:12, win:{buff:'insight'}, lose:{curse:'wary'} },   /* PT1.6: was INTISH ("Lore") — now a true attribute; the roll math is unchanged (it always read CHA) */
-    b:{ label:'Tough it out',          stat:'CON', dc:12, win:{gold:8, heal:10}, lose:{dmg:6} } },
-  { title:'Crossroads Ambush', text:'Bandits spring from the shadows — but their leader hesitates.',
-    a:{ label:'Talk your way past',    stat:'CHA', dc:13, win:{gold:15}, lose:{dmg:7} },
-    b:{ label:'Fight through',         stat:'STR', dc:13, win:{buff:'surge'}, lose:{dmg:9} } },
-  { title:'Bottled Tempest Djinn', text:'A corked bottle glows with a storm. The djinn inside offers a bargain.',
-    a:{ label:'Uncork the bargain',    stat:'CHA', dc:14, win:{buff:'fervor'}, lose:{curse:'sapped'} },
-    b:{ label:'Juggle the bottle',     stat:'DEX', dc:12, win:{gold:10, heal:8}, lose:{dmg:6} } },
-  { title:'The Weeping Statue', text:'A statue of a forgotten queen weeps glowing tears.',
-    a:{ label:'Cup the tears',         stat:'CON', dc:12, win:{heal:22}, lose:{curse:'sapped'} },
-    b:{ label:'Pry loose her gems',    stat:'STR', dc:15, win:{gold:20}, lose:{curse:'wary'} } },
-  { title:'A Merchant\'s Ghost', text:'The ghost of a dead merchant offers his ledger.',
-    a:{ label:'Study the ledger',      stat:'CHA', dc:13, win:{gold:14}, lose:{dmg:5} },   /* PT1.6: was INTISH ("Lore") — true attribute, unchanged math */
-    b:{ label:'Buy his silence',       stat:'CHA', dc:12, win:{buff:'insight'}, lose:{gold:-8} } },
-];
-const RUN_BUFFS = {
-  surge:   { name:'Action Surge',   icon:gi('lightning'), desc:'+35% click damage',  dmgMult:1.35, dur:25 },
-  insight: { name:'Runic Insight',  icon:gi('crystal'),   desc:'+1 crit range',      critPlus:1,   dur:30 },
-  fervor:  { name:'Battle Fervor',  icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:45 },
-};
+/* ═══ RPT0.2: the Dungeon Master's narrative lives in
+   settings/dm_interventions.yaml — the six encounters (title / story /
+   choices with attribute, difficulty and outcome pairs), the favor and
+   curse vocabularies, and the tavern's next-run buffs. The build parses
+   and validates the file (ids, attributes, DCs, effect references — a
+   missing buff or curse id fails the build) and embeds the validated
+   data here as generated JSON payloads. The icons resolve at boot
+   (the YAML names the game-icons id; gi() is the handler). YAML
+   describes; JavaScript executes. */
+const DM_SELECTION = { mode: 'random', cooldown: 1 };
+const giIcons = obj => { for (const k in obj) obj[k].icon = gi(obj[k].icon); return obj; };
+const RUN_BUFFS = giIcons({"surge":{"id":"surge","name":"Action Surge","icon":"lightning","desc":"+35% click damage","dmgMult":1.35,"dur":25},"insight":{"id":"insight","name":"Runic Insight","icon":"crystal","desc":"+1 crit range","critPlus":1,"dur":30},"fervor":{"id":"fervor","name":"Battle Fervor","icon":"stopwatch","desc":"ability cooldowns tick 2× faster","cdSpeed":2,"dur":45}});
+const CURSES = giIcons({"wary":{"id":"wary","name":"Wary Foes","icon":"angry","desc":"foes hit +20% harder","foeDmg":1.2,"dur":45},"sapped":{"id":"sapped","name":"Sapped","icon":"brokenheart","desc":"−20% click damage","dmgMult":0.8,"dur":45}});
 /* R4 (F1): the tavern's next-run buffs — Meta.nextRunBuffs stores these
    IDS only; the town preview and the run start resolve the live definitions
    here, so editing a magnitude or duration reaches every pending buff
    (old saves carrying full buff objects are matched on id). */
-const TOWN_BUFFS = {
-  frenzy: { id:'frenzy', name:'Slots Frenzy', icon:gi('flame'), desc:'+50% click damage', dmgMult:1.5, dur:120 },
-  lucky:  { id:'lucky',  name:'Keeper\'s Respect', icon:gi('clover'), desc:'+1 crit range', critPlus:1, dur:180 },
-  hymn:   { id:'hymn',   name:'Battle Hymn', icon:gi('banjo'), desc:'+35% ally attack speed', allySpeed:1.35, dur:150 },
-  fervor: { id:'fervor', name:'Battle Fervor', icon:gi('stopwatch'), desc:'ability cooldowns tick 2× faster', cdSpeed:2, dur:150 },
-};
-const CURSES = {
-  wary:   { name:'Wary Foes',   icon:gi('angry'), desc:'foes hit +20% harder', foeDmg:1.2, dur:45 },
-  sapped: { name:'Sapped',      icon:gi('brokenheart'), desc:'−20% click damage', dmgMult:0.8, dur:45 },
-};
+const TOWN_BUFFS = giIcons({"frenzy":{"id":"frenzy","name":"Slots Frenzy","icon":"flame","desc":"+50% click damage","dmgMult":1.5,"dur":120},"lucky":{"id":"lucky","name":"Keeper's Respect","icon":"clover","desc":"+1 crit range","critPlus":1,"dur":180},"hymn":{"id":"hymn","name":"Battle Hymn","icon":"banjo","desc":"+35% ally attack speed","allySpeed":1.35,"dur":150},"fervor":{"id":"fervor","name":"Battle Fervor","icon":"stopwatch","desc":"ability cooldowns tick 2× faster","cdSpeed":2,"dur":150}});
+const DM_INTERVENTIONS = [{"id":"dm_001","order":1,"title":"The Sleeping Beholder's Vault","story":"A beholder slumbers atop a heap of coins. Its central eye twitches…","choices":[{"id":"sneak","text":"Sneak past its lashes","attribute":"DEX","difficulty":13,"success":{"text":"You ghost between the coin-heaps, pockets heavier.","gold":12},"failure":{"text":"The central eye snaps open — the vault wakes, and it remembers you.","curse":"wary"}},{"id":"bash","text":"Bash the vault lock","attribute":"STR","difficulty":14,"success":{"text":"The lock bursts; the beholder never stirs.","heal":15},"failure":{"text":"The lock bites back — the echo shakes loose something hungry.","dmg":8}}]},{"id":"dm_002","order":2,"title":"Obelisk of Five Winds","story":"A humming obelisk of elemental rune-work bars the corridor.","choices":[{"id":"read","text":"Read the runes","attribute":"CHA","difficulty":12,"success":{"text":"The runes surrender their secret song.","buff":"insight"},"failure":{"text":"The runes writhe and read YOU instead.","curse":"wary"}},{"id":"tough","text":"Tough it out","attribute":"CON","difficulty":12,"success":{"text":"You shoulder through the hum, tough as old boots.","gold":8,"heal":10},"failure":{"text":"The winds chew on you the whole way through.","dmg":6}}]},{"id":"dm_003","order":3,"title":"Crossroads Ambush","story":"Bandits spring from the shadows — but their leader hesitates.","choices":[{"id":"talk","text":"Talk your way past","attribute":"CHA","difficulty":13,"success":{"text":"Your silver tongue buys the road for less than blood.","gold":15},"failure":{"text":"The leader's patience runs out mid-sentence.","dmg":7}},{"id":"fight","text":"Fight through","attribute":"STR","difficulty":13,"success":{"text":"You carve through the ambush — the road is yours.","buff":"surge"},"failure":{"text":"You win the road and lose some blood doing it.","dmg":9}}]},{"id":"dm_004","order":4,"title":"Bottled Tempest Djinn","story":"A corked bottle glows with a storm. The djinn inside offers a bargain.","choices":[{"id":"uncork","text":"Uncork the bargain","attribute":"CHA","difficulty":14,"success":{"text":"The storm signs on as your ally.","buff":"fervor"},"failure":{"text":"The bargain's fine print sours in your veins.","curse":"sapped"}},{"id":"juggle","text":"Juggle the bottle","attribute":"DEX","difficulty":12,"success":{"text":"A flawless performance — the storm applauds in coin.","gold":10,"heal":8},"failure":{"text":"The bottle slips; the storm stings.","dmg":6}}]},{"id":"dm_005","order":5,"title":"The Weeping Statue","story":"A statue of a forgotten queen weeps glowing tears.","choices":[{"id":"cup","text":"Cup the tears","attribute":"CON","difficulty":12,"success":{"text":"Her tears mend what the depths have broken.","heal":22},"failure":{"text":"Her grief is cold, and it clings.","curse":"sapped"}},{"id":"pry","text":"Pry loose her gems","attribute":"STR","difficulty":15,"success":{"text":"The gems come free in your fist.","gold":20},"failure":{"text":"Her gaze catches you in the act — a queen's grudge.","curse":"wary"}}]},{"id":"dm_006","order":6,"title":"A Merchant's Ghost","story":"The ghost of a dead merchant offers his ledger.","choices":[{"id":"study","text":"Study the ledger","attribute":"CHA","difficulty":13,"success":{"text":"The dead keep immaculate books — and pay well.","gold":14},"failure":{"text":"The ledger's ink burns like a lash.","dmg":5}},{"id":"buy","text":"Buy his silence","attribute":"CHA","difficulty":12,"success":{"text":"The ghost nods, and knowledge settles in.","buff":"insight"},"failure":{"text":"He takes your coin and laughs — the dead are poor sports.","gold":-8}}]}];
+
+/* ═══ RPT0.2: the story engine — which tale the DM tells next.
+   mode 'random'          a uniform pick among the eligible encounters
+   mode 'sequential'      the ids carry the order (dm_001…) — Meta.dmProgress
+                          (the profile save) remembers how many the saga has
+                          told, so the arc continues across delves
+   mode 'weighted_random' each encounter's weight field sets its rarity
+   Eligibility: an encounter's minFloor (default 1) must be met. A tale
+   rests cooldown tells before it may return (never the same story twice
+   in a row when the YAML leaves prevent_immediate_repeats on) — except
+   when it is the only eligible tale. */
+let _dmRecent = [];
+function pickEncounter() {
+  const floor = (Run && Run.floor) || 1;
+  const cd = Math.max(0, Math.floor(+DM_SELECTION.cooldown || 0));
+  const open = DM_INTERVENTIONS.filter(e => !e.minFloor || floor >= e.minFloor);
+  const pool = open.filter(e => !_dmRecent.slice(-cd).includes(e.id));
+  const use = pool.length ? pool : (open.length ? open : DM_INTERVENTIONS);
+  let enc;
+  if (DM_SELECTION.mode === 'sequential') {
+    let n = Math.max(0, Math.floor(+Meta.dmProgress || 0));   /* tampered values clamp to 0 */
+    for (let k = 0; k < DM_INTERVENTIONS.length; k++) {
+      const c = DM_INTERVENTIONS[(n + k) % DM_INTERVENTIONS.length];
+      if (!c.minFloor || floor >= c.minFloor) { enc = c; Meta.dmProgress = (n + k) + 1; break; }
+    }
+    if (!enc) enc = use[0];
+  } else if (DM_SELECTION.mode === 'weighted_random') {
+    enc = weighted(use.map(e => ({ w: e.weight || 1, x: e }))).x;
+  } else {
+    enc = pick(use);
+  }
+  _dmRecent.push(enc.id);
+  if (_dmRecent.length > 16) _dmRecent = _dmRecent.slice(-16);
+  return enc;
+}
 
 /* ── GOLDEN d20 WANDERER (template homage) ─────────────────────────── */
 /* RPT0.1: the five wanderer buffs (names, icons, descriptions, effect
@@ -1669,6 +1697,11 @@ function defaultMeta() {
        clampAchievements() ([SEC-15]) guards every load path; the shelf lives
        in Records beside the trophies. */
     achievements: {},
+    /* RPT0.2: the Dungeon Master's story counter — how many tales the
+       saga has told (the sequential selection mode resumes from it across
+       delves). A plain count; tampered values clamp inside pickEncounter
+       ([SEC-06.3]); pre-RPT0.2 saves adopt 0. */
+    dmProgress: 0,
     tavernStats: { wagered:0, won:0, biggest:0, spins:0, duels:0, duelWins:0 },
     nextRunBuffs: [],
     history: [],
@@ -2787,7 +2820,7 @@ function nextPhase() {
 function dmGate() {
   if (!Run || Run.endedBy) return;
   if (Run.phase !== 10) { beginPhase(); return; }   /* every boundary but the last is a plain wave */
-  const enc = pick(ENCOUNTERS);
+  const enc = pickEncounter();                      /* RPT0.2: the story engine's pick ([SEC-06.3]) */
   const proceed = () => UI.dmEvent(enc, beginPhase);
   if (!Meta.attrs.built || attrPool() > 0) UI.attrsModal(proceed);
   else proceed();
@@ -3145,18 +3178,19 @@ function clickGD20() {
    (dmGate above), once per floor, before the Tyrant. dmResolve keeps
    its contract: roll + attribute modifier + keen, vs the choice's DC. */
 function dmResolve(enc, which) {
-  const ch = which === 'a' ? enc.a : enc.b;
+  const ch = enc.choices.find(c => c.id === which);   /* RPT0.2: choices carry ids — a scenario may offer any number */
   /* PT1.6: 'INTISH' ("Lore") is gone — every encounter choice now names a
      true attribute and reads the true modifier from the live run stats
      (the persistent build + this run's boons). */
-  const statLabel = ch.stat;
-  const statVal = statMod(Run.stats[ch.stat]);
+  const statLabel = ch.attribute;
+  const statVal = statMod(Run.stats[ch.attribute]);
   const keen = 2 * augCount('keen');   // PT4: Keen Mind stacks
   const roll = d20();
   const total = roll + statVal + keen;
-  const win = total >= ch.dc || roll === 20;
-  const out = { roll, statVal, keen, total, dc: ch.dc, win, statLabel };
-  const w = ch.win, l = ch.lose;
+  const win = total >= ch.difficulty || roll === 20;
+  const out = { roll, statVal, keen, total, dc: ch.difficulty, win, statLabel,
+                text: win ? (ch.success && ch.success.text) : (ch.failure && ch.failure.text) };
+  const w = ch.success || {}, l = ch.failure || {};
   if (win) {
     if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '#fde68a', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));
@@ -4861,19 +4895,19 @@ const UI = {
   dmEvent(enc, onDone) {
     const st = (Run && Run.stats) || Meta.attrs;   /* live scores — exactly what the check rolls */
     const strip = ATTR_KEYS.map(k => `${k} ${st[k]} (${fmtSigned(statMod(st[k]))})`).join(' · ');
-    const choiceBtn = (k) => {
-      const ch = enc[k];
-      return `<button class="btn btn-ghost" data-choice="${k}" style="flex-direction:column;gap:2px;height:auto;padding:10px 14px;">
-        <span class="text-[12px]">${ch.label}</span>
-        <span class="text-[10px] text-amber-300 font-mono2">[${ch.stat}] vs DC ${ch.dc}</span></button>`;
-    };
+    /* RPT0.2: the scenario's choices arrive as a list from
+       settings/dm_interventions.yaml — a story may offer any number of
+       options, each carrying its id, text, attribute and difficulty. */
+    const choiceBtn = (ch) => `<button class="btn btn-ghost" data-choice="${ch.id}" style="flex-direction:column;gap:2px;height:auto;padding:10px 14px;">
+        <span class="text-[12px]">${ch.text}</span>
+        <span class="text-[10px] text-amber-300 font-mono2">[${ch.attribute}] vs DC ${ch.difficulty}</span></button>`;
     const html = `
       <div class="p-5" style="width:520px;">
         <div class="font-display" style="font-size:15px;color:var(--gold);">${gi('d20')} THE DUNGEON MASTER INTERVENES</div>
         <div class="font-display text-[17px] text-stone-100 mt-2">${enc.title}</div>
-        <div class="text-[12px] text-stone-300 mt-2 leading-relaxed">${enc.text}</div>
+        <div class="text-[12px] text-stone-300 mt-2 leading-relaxed">${enc.story}</div>
         <div class="font-mono2 text-[10px] text-stone-400 mt-2" data-logtip="Your hero's live attributes — the persistent build plus any boon riding this run.">${strip}</div>
-        <div class="flex gap-3 mt-4" id="dm-choices">${choiceBtn('a')}${choiceBtn('b')}</div>
+        <div class="flex gap-3 mt-4" id="dm-choices">${enc.choices.map(choiceBtn).join('')}</div>
         <div id="dm-roll" class="mt-4" style="display:none;">
           <div class="flex items-center justify-center gap-4">
             <div class="d20big" id="dm-die"><span>?</span>${D20_ART}</div>
@@ -4899,7 +4933,8 @@ const UI = {
         die.classList.add(out.win ? 'crit' : 'fail');   /* PT3.1: never an empty token — the old '' threw and froze a winning roll */
         document.getElementById('dm-math').innerHTML =
           `d20(<b>${out.roll}</b>) ${out.statLabel}(${out.statVal >= 0 ? '+' : ''}${out.statVal})${out.keen ? ` keen(+${out.keen})` : ''} = <b>${out.total}</b> vs DC ${out.dc}`;
-        const rw = out.win ? `${gi('check')} <b>SUCCESS</b> — the favor of the dice.` : `${gi('xmark')} <b>FAILURE</b> — the DM smiles thinly.`;
+        let rw = out.win ? `${gi('check')} <b>SUCCESS</b> — the favor of the dice.` : `${gi('xmark')} <b>FAILURE</b> — the DM smiles thinly.`;
+        if (out.text) rw += `<div class="mt-1 text-stone-300">${out.text}</div>`;   /* RPT0.2: the outcome's flavor line */
         document.getElementById('dm-result').innerHTML = rw;
         AudioSys.play(out.win ? 'gold' : 'swing', out.win ? 1 : 0.5);
       } }, 85);

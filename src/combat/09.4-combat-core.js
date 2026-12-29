@@ -257,7 +257,7 @@ function nextPhase() {
 function dmGate() {
   if (!Run || Run.endedBy) return;
   if (Run.phase !== 10) { beginPhase(); return; }   /* every boundary but the last is a plain wave */
-  const enc = pick(ENCOUNTERS);
+  const enc = pickEncounter();                      /* RPT0.2: the story engine's pick ([SEC-06.3]) */
   const proceed = () => UI.dmEvent(enc, beginPhase);
   if (!Meta.attrs.built || attrPool() > 0) UI.attrsModal(proceed);
   else proceed();
@@ -615,18 +615,19 @@ function clickGD20() {
    (dmGate above), once per floor, before the Tyrant. dmResolve keeps
    its contract: roll + attribute modifier + keen, vs the choice's DC. */
 function dmResolve(enc, which) {
-  const ch = which === 'a' ? enc.a : enc.b;
+  const ch = enc.choices.find(c => c.id === which);   /* RPT0.2: choices carry ids — a scenario may offer any number */
   /* PT1.6: 'INTISH' ("Lore") is gone — every encounter choice now names a
      true attribute and reads the true modifier from the live run stats
      (the persistent build + this run's boons). */
-  const statLabel = ch.stat;
-  const statVal = statMod(Run.stats[ch.stat]);
+  const statLabel = ch.attribute;
+  const statVal = statMod(Run.stats[ch.attribute]);
   const keen = 2 * augCount('keen');   // PT4: Keen Mind stacks
   const roll = d20();
   const total = roll + statVal + keen;
-  const win = total >= ch.dc || roll === 20;
-  const out = { roll, statVal, keen, total, dc: ch.dc, win, statLabel };
-  const w = ch.win, l = ch.lose;
+  const win = total >= ch.difficulty || roll === 20;
+  const out = { roll, statVal, keen, total, dc: ch.difficulty, win, statLabel,
+                text: win ? (ch.success && ch.success.text) : (ch.failure && ch.failure.text) };
+  const w = ch.success || {}, l = ch.failure || {};
   if (win) {
     if (w.gold) { const g = Math.round(w.gold * (1 + Run.floor * 0.6)); Run.gold += g; addFloat(WORLD.heroX, WORLD.groundY - 90, `+${g} gold`, '{{theme.colors.gold_glow}}', false, 1, 10); }
     if (w.heal) healHero(Math.round(w.heal * (1 + Run.floor * 0.15)));

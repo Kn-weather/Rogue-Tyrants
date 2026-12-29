@@ -1,0 +1,267 @@
+# settings/dm_interventions.yaml — the Dungeon Master narrative file
+# (Reconstruction Part 2, phase RPT0.2 of the v26.12.29-RPT0 plan:
+# "Dungeon Master scenarios, choices, outcomes, story" — the plan's most
+# story-bearing file. Add a new scenario by adding one item to the
+# interventions list: the build validates it and the game tells it.)
+#
+# WHO LIVES HERE
+#   selection      how the next story is chosen — the mode, and how long a
+#                  tale must rest before it can repeat
+#   buffs          the DM's favor vocabulary — what a winning check can
+#                  grant (Action Surge, Runic Insight, Battle Fervor)
+#   curses         the DM's disfavor — what a failed check can inflict
+#                  (Wary Foes, Sapped)
+#   town_buffs     the Guild Tavern's next-run buffs (the same chip engine
+#                  renders them; the tavern minigames award the ids)
+#   interventions  the narrative list — every scenario, its choices, its
+#                  checks and its outcomes. The id IS the order: dm_001
+#                  before dm_002 (the sequential mode tells them in id
+#                  order and remembers the count in the profile save).
+#
+# THE RULES
+#   * A single quote inside a value is written twice ('Titan''s Might') —
+#     the standard YAML escape; the build unescapes it.
+#   * Every choice names one of the four true attributes (STR, DEX, CON,
+#     CHA) and a difficulty; the roll is d20 + the live attribute
+#     modifier + Keen Mind, and a natural 20 always wins.
+#   * Outcomes carry optional flavor text and any of the registered
+#     effect fields: gold (may be negative on a failure), heal, dmg,
+#     buff (an id from buffs:) and curse (an id from curses:). The
+#     magnitudes are flat — the combat engine's depth scaling stays in
+#     code. YAML describes; JavaScript executes.
+#   * Buff and curse definitions name, icon, describe and last `dur`
+#     seconds, and carry at least one registered effect: dmg_mult,
+#     all_crit, ally_mult, gold_mult, heal, crit_plus, cd_speed,
+#     ally_speed, foe_dmg. A number may arrive by {reference} to another
+#     settings file ({balance.cooldowns.battle_fervor_speed} below) —
+#     one value, one place.
+#   * min_floor (optional, default 1) holds a tale back until the raid
+#     is deep enough; weight (optional, default 1) sets its rarity in
+#     weighted_random mode.
+#   * The build fails loudly — file, line and setting name — on a
+#     misspelled field, an unknown attribute or effect, a reference to a
+#     buff or curse that is not defined, a duplicate id, or an id that
+#     disagrees with its order.
+
+schema_version: 1
+
+selection:
+  mode: 'random'                  # random | sequential | weighted_random
+  prevent_immediate_repeats: true   # never the same tale twice in a row
+  # repeat_cooldown: 3            # optional: a tale rests N tells before
+                                  # it may return (overrides the line above
+                                  # when larger)
+
+buffs:                            # the DM's favor [SEC-09.4] dmResolve
+  surge:
+    name: 'Action Surge'
+    icon: 'lightning'
+    desc: '+35% click damage'
+    dmg_mult: 1.35
+    dur: 25
+  insight:
+    name: 'Runic Insight'
+    icon: 'crystal'
+    desc: '+1 crit range'
+    crit_plus: 1
+    dur: 30
+  fervor:
+    name: 'Battle Fervor'
+    icon: 'stopwatch'
+    desc: 'ability cooldowns tick 2× faster'
+    cd_speed: {balance.cooldowns.battle_fervor_speed}
+    dur: 45
+
+curses:                           # the DM's disfavor [SEC-09.4] dmResolve
+  wary:
+    name: 'Wary Foes'
+    icon: 'angry'
+    desc: 'foes hit +20% harder'
+    foe_dmg: 1.2
+    dur: 45
+  sapped:
+    name: 'Sapped'
+    icon: 'brokenheart'
+    desc: '−20% click damage'
+    dmg_mult: 0.8
+    dur: 45
+
+town_buffs:                       # the tavern's next-run buffs [SEC-06.2] + [SEC-16]
+  frenzy:
+    name: 'Slots Frenzy'
+    icon: 'flame'
+    desc: '+50% click damage'
+    dmg_mult: 1.5
+    dur: 120
+  lucky:
+    name: 'Keeper''s Respect'
+    icon: 'clover'
+    desc: '+1 crit range'
+    crit_plus: 1
+    dur: 180
+  hymn:
+    name: 'Battle Hymn'
+    icon: 'banjo'
+    desc: '+35% ally attack speed'
+    ally_speed: 1.35
+    dur: 150
+  fervor:
+    name: 'Battle Fervor'
+    icon: 'stopwatch'
+    desc: 'ability cooldowns tick 2× faster'
+    cd_speed: {balance.cooldowns.battle_fervor_speed}
+    dur: 150
+
+interventions:                    # the saga — id IS the order (dm_001…)
+  - id: 'dm_001'
+    order: 1
+    title: 'The Sleeping Beholder''s Vault'
+    story: 'A beholder slumbers atop a heap of coins. Its central eye twitches…'
+    choices:
+      - id: 'sneak'
+        text: 'Sneak past its lashes'
+        attribute: 'DEX'
+        difficulty: 13
+        success:
+          text: 'You ghost between the coin-heaps, pockets heavier.'
+          gold: 12
+        failure:
+          text: 'The central eye snaps open — the vault wakes, and it remembers you.'
+          curse: 'wary'
+      - id: 'bash'
+        text: 'Bash the vault lock'
+        attribute: 'STR'
+        difficulty: 14
+        success:
+          text: 'The lock bursts; the beholder never stirs.'
+          heal: 15
+        failure:
+          text: 'The lock bites back — the echo shakes loose something hungry.'
+          dmg: 8
+  - id: 'dm_002'
+    order: 2
+    title: 'Obelisk of Five Winds'
+    story: 'A humming obelisk of elemental rune-work bars the corridor.'
+    choices:
+      - id: 'read'
+        text: 'Read the runes'
+        attribute: 'CHA'
+        difficulty: 12
+        success:
+          text: 'The runes surrender their secret song.'
+          buff: 'insight'
+        failure:
+          text: 'The runes writhe and read YOU instead.'
+          curse: 'wary'
+      - id: 'tough'
+        text: 'Tough it out'
+        attribute: 'CON'
+        difficulty: 12
+        success:
+          text: 'You shoulder through the hum, tough as old boots.'
+          gold: 8
+          heal: 10
+        failure:
+          text: 'The winds chew on you the whole way through.'
+          dmg: 6
+  - id: 'dm_003'
+    order: 3
+    title: 'Crossroads Ambush'
+    story: 'Bandits spring from the shadows — but their leader hesitates.'
+    choices:
+      - id: 'talk'
+        text: 'Talk your way past'
+        attribute: 'CHA'
+        difficulty: 13
+        success:
+          text: 'Your silver tongue buys the road for less than blood.'
+          gold: 15
+        failure:
+          text: 'The leader''s patience runs out mid-sentence.'
+          dmg: 7
+      - id: 'fight'
+        text: 'Fight through'
+        attribute: 'STR'
+        difficulty: 13
+        success:
+          text: 'You carve through the ambush — the road is yours.'
+          buff: 'surge'
+        failure:
+          text: 'You win the road and lose some blood doing it.'
+          dmg: 9
+  - id: 'dm_004'
+    order: 4
+    title: 'Bottled Tempest Djinn'
+    story: 'A corked bottle glows with a storm. The djinn inside offers a bargain.'
+    choices:
+      - id: 'uncork'
+        text: 'Uncork the bargain'
+        attribute: 'CHA'
+        difficulty: 14
+        success:
+          text: 'The storm signs on as your ally.'
+          buff: 'fervor'
+        failure:
+          text: 'The bargain''s fine print sours in your veins.'
+          curse: 'sapped'
+      - id: 'juggle'
+        text: 'Juggle the bottle'
+        attribute: 'DEX'
+        difficulty: 12
+        success:
+          text: 'A flawless performance — the storm applauds in coin.'
+          gold: 10
+          heal: 8
+        failure:
+          text: 'The bottle slips; the storm stings.'
+          dmg: 6
+  - id: 'dm_005'
+    order: 5
+    title: 'The Weeping Statue'
+    story: 'A statue of a forgotten queen weeps glowing tears.'
+    choices:
+      - id: 'cup'
+        text: 'Cup the tears'
+        attribute: 'CON'
+        difficulty: 12
+        success:
+          text: 'Her tears mend what the depths have broken.'
+          heal: 22
+        failure:
+          text: 'Her grief is cold, and it clings.'
+          curse: 'sapped'
+      - id: 'pry'
+        text: 'Pry loose her gems'
+        attribute: 'STR'
+        difficulty: 15
+        success:
+          text: 'The gems come free in your fist.'
+          gold: 20
+        failure:
+          text: 'Her gaze catches you in the act — a queen''s grudge.'
+          curse: 'wary'
+  - id: 'dm_006'
+    order: 6
+    title: 'A Merchant''s Ghost'
+    story: 'The ghost of a dead merchant offers his ledger.'
+    choices:
+      - id: 'study'
+        text: 'Study the ledger'
+        attribute: 'CHA'
+        difficulty: 13
+        success:
+          text: 'The dead keep immaculate books — and pay well.'
+          gold: 14
+        failure:
+          text: 'The ledger''s ink burns like a lash.'
+          dmg: 5
+      - id: 'buy'
+        text: 'Buy his silence'
+        attribute: 'CHA'
+        difficulty: 12
+        success:
+          text: 'The ghost nods, and knowledge settles in.'
+          buff: 'insight'
+        failure:
+          text: 'He takes your coin and laughs — the dead are poor sports.'
+          gold: -8

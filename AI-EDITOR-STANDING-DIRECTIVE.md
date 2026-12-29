@@ -20,7 +20,14 @@ Reconstruction Part 2 of the v26.12.29-RPT0 plan) opened the second
 reconstruction: the four enhancement families — the 21 eldritch boons, the
 5 golden d20 buffs, the 10 Forge of Renown perks and the 10 Dungeon
 Merchant upgrades — now live in `settings/enhancements.yaml`, with their
-save-key ids declared in build.py's `ENH_IDS` and their formulas in code.*
+save-key ids declared in build.py's `ENH_IDS` and their formulas in code.
+RPT0.2 (v26.12.30-RPT0.2) moved the Dungeon Master's narrative: the six
+encounters (dm_001…, the id is the order), the favor/curse vocabulary and
+the tavern's next-run buffs live in `settings/dm_interventions.yaml` —
+parsed, validated and embedded as generated data by the build (a new
+scenario is one YAML item), with the story engine — selection modes
+random / sequential (Meta.dmProgress) / weighted_random, a repeat
+cooldown and a min-floor gate — in code.*
 
 ## The one rule
 
@@ -76,6 +83,14 @@ thrown away by the next build.
      phone-tier log width). Responsive tiers that deliberately differ (40 px
      bar, 132 px log, 28% toasts) stay in the stylesheets. The same R5 type
      rules apply via build.py's `LAYOUT_TYPES`.
+   - Dungeon Master content → **`settings/dm_interventions.yaml`**
+     (RPT0.2). The tales (`dm_NNN`, the id IS the order), their choices
+     (true attributes, difficulties, success/failure pairs with flavor
+     text and the registered effect fields), the favor/curse vocabulary
+     and the tavern's next-run buffs. A new scenario is one list item —
+     the build validates it (ids, attributes, DCs, effect references) and
+     embeds the data; the roll math and depth scaling stay in code; the
+     selection modes and the story counter (Meta.dmProgress) are code.
    - enhancement content → **`settings/enhancements.yaml`** (RPT0.1). The
      four families a player drafts, rolls, banks and buys: boons
      (`{{boons.tempo.name}}`), golden d20 buffs
@@ -92,7 +107,8 @@ thrown away by the next build.
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings,
-   enhancement settings, the full 92-check regression suite).
+   enhancement settings, DM narrative settings, the full 95-check
+   regression suite).
 
 ## What lives where
 
@@ -105,6 +121,7 @@ thrown away by the next build.
 | `settings/balance.yaml` | Shared numbers (R4, grown since) — 48 settings across 16 groups: cooldowns, charge attack, shop, hero, crit, combat, pets, golden d20, attributes (PT1.6), chests, mana (PT1.7), elites (PT1.8), offline, renown, market, ventures |
 | `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
 | `settings/enhancements.yaml` | Enhancements (RPT0.1) — 160 settings across 44 save-key ids in 4 groups: boons, golden d20 buffs, Forge perks, merchant upgrades |
+| `settings/dm_interventions.yaml` | The DM narrative (RPT0.2) — the 6 tales + choices, the favor/curse vocabulary, the tavern buffs, the selection knobs; embedded as validated payloads |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |

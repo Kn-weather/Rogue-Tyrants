@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.1) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.2) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -211,6 +211,22 @@ regression test).
       through the real handler, and the shipped formulas read the YAML
       values unchanged: ally speed 1.75×, charge cooldown 62 s at L3
       (90 × 0.95 × 0.85²), clickBase 2+3+4, blade Lv3 prices at 33
+  Y4  (RPT0.2) the frozen DM narrative table — all six tales (dm_001–
+      dm_006, the id is the order), their choices, attributes, DCs and
+      outcome effects carry the exact shipped v26.12.30-RPT0.1 values;
+      the favor/curse/tavern vocabularies are value-identical; all 24
+      outcome flavor lines are present; selection ships random + a
+      one-tell cooldown
+  Y5  (RPT0.2) the story engine — random never repeats a tale back-to-
+      back, min_floor holds a tale back, weighted_random honors the
+      weight, sequential serves dm_001 -> dm_002 (wrapping dm_006 ->
+      dm_001), and a saved dmProgress 3 boots through the real path and
+      resumes at dm_004 — story progress saves and loads
+  Y6  (RPT0.2) the live DM modal — the choices render from the YAML list
+      (any count), a forced natural 20 wins through the real roll (the
+      gold lands floor-scaled, the flavor line shows, the math names the
+      attribute) and Continue resumes the chain; a forced 1 fails (the
+      flavor line, the curse, recalc honors it)
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -267,7 +283,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.1' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.2' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -1056,10 +1072,10 @@ with sync_playwright() as p:
         Run.enemies = []; Run.queue = [];
         // force a nat-20 on the resolve roll
         RT.dice.queue(20);
-        UI.dmEvent(ENCOUNTERS[0]);
+        UI.dmEvent(DM_INTERVENTIONS[0]);
         const modalUp = !!document.getElementById('dm-choices');
         // click choice A — the interval ticks 10×85ms then resolves
-        document.querySelector('[data-choice="a"]').click();
+        document.querySelector('[data-choice="sneak"]').click();
         return { modalUp, armed: RT.dice ? true : false };
     })()""")
     page11.wait_for_timeout(1400)   # 10 ticks × 85ms + margin
@@ -1851,8 +1867,8 @@ with sync_playwright() as p:
         startRun(null);
         const r = Run;
         r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // win -> Action Surge
-        RT.dice.queue(1);  dmResolve(ENCOUNTERS[0], 'a');   // lose -> Wary Foes curse
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');   // win -> Action Surge
+        RT.dice.queue(1);  dmResolve(DM_INTERVENTIONS[0], 'sneak');   // lose -> Wary Foes curse
         RT.rng.fixed(0.02); clickGD20();                    // -> Click Frenzy
         const k = r.allies.king;                            // Shield Wall via the real special
         k.lvl = 2; k.dead = false; k.hp = k.max = 300; k.mana = k.manaMax = 500; k.spCd = 0;
@@ -1886,7 +1902,7 @@ with sync_playwright() as p:
         localStorage.clear(); startRun(null);
         const r = Run;
         r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // Action Surge, 25s
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');   // Action Surge, 25s
         const k = r.allies.king;
         k.lvl = 2; k.dead = false; k.hp = k.max = 300; k.mana = k.manaMax = 500; k.spCd = 0;
         triggerSpecial('king');                              // Shield Wall, 6s
@@ -1950,10 +1966,10 @@ with sync_playwright() as p:
         localStorage.clear(); startRun(null);
         const r = Run;
         r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // surge A
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // consecutive -> merges into A ×2
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');   // surge A
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');   // consecutive -> merges into A ×2
         RT.rng.fixed(0.02); clickGD20();                    // Click Frenzy between
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // surge B — must NOT merge with A
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');   // surge B — must NOT merge with A
         const surge = [...document.querySelectorAll('#log-lines .log-line')]
           .filter(e => e.textContent.includes('Action Surge'));
         const merged = surge.find(e => e.textContent.includes('\\u00d72'));
@@ -1979,9 +1995,9 @@ with sync_playwright() as p:
         Meta.nextRunBuffs = ['frenzy']; startRun(null);
         const r = Run;
         r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');
         RT.time.travel(65000);                              // 1:05 into the delve
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');   // merges — stamp must refresh to 1:05
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');   // merges — stamp must refresh to 1:05
         const els = [...document.querySelectorAll('#log-lines .log-line')];
         const stamps = els.map(e => { const t = e.querySelector('.log-ts'); return t ? t.textContent : ''; });
         const valid = stamps.every(t => /^\\d+:\\d\\d$/.test(t));
@@ -2009,7 +2025,7 @@ with sync_playwright() as p:
         localStorage.clear(); startRun(null);
         const r = Run;
         r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');
         UI.hud();
         // desktop: click the buff chip
         document.querySelector('#buff-row .buff-chip').click();
@@ -2039,7 +2055,7 @@ with sync_playwright() as p:
         Meta.nextRunBuffs = ['frenzy']; startRun(null);
         const r = Run;
         r.enemies = []; r.queue = []; r.chest = null; r.bombs = [];
-        RT.dice.queue(20); dmResolve(ENCOUNTERS[2], 'b');
+        RT.dice.queue(20); dmResolve(DM_INTERVENTIONS[2], 'fight');
         UI.hud();
     })()""")
     pageL6m.tap('#buff-row .buff-chip')
@@ -2094,7 +2110,7 @@ with sync_playwright() as p:
         liveSTR: Run.stats.STR, heroLvl: heroLevel(Run),
     }))()""")
     pageA1.evaluate("RT.dice.queue(20)")
-    pageA1.evaluate("document.querySelector('[data-choice=a]').click()")   # JS click — the die's glint animation never settles for a pointer click
+    pageA1.evaluate("document.querySelector('[data-choice]').click()")   # JS click — the die's glint animation never settles for a pointer click (RPT0.2: whichever tale the engine picked, its first option)
     pageA1.wait_for_timeout(1400)          # 10 ticks x 85 ms + margin
     a1r = pageA1.evaluate("() => { const el = document.getElementById('dm-result'); return el ? el.textContent.length > 0 : false; }")
     pageA1.evaluate("document.querySelector('#dm-continue').click()")
@@ -2233,10 +2249,10 @@ with sync_playwright() as p:
         const structural = { noTimerFn: typeof maybeDMEvent === 'undefined',
                              noTimerFields: !('dmTimer' in r) && !('dmCooldownUntil' in r) };
         RT.dice.queue(10, 11);
-        const outStr = dmResolve(ENCOUNTERS[2], 'b');        // a STR check rolls the true STR modifier
-        const outCha = dmResolve(ENCOUNTERS[1], 'a');        // the former 'INTISH'/"Lore" row — now CHA
+        const outStr = dmResolve(DM_INTERVENTIONS[2], 'fight');        // a STR check rolls the true STR modifier
+        const outCha = dmResolve(DM_INTERVENTIONS[1], 'read');        // the former 'INTISH'/"Lore" row — now CHA
         const T = ['STR', 'DEX', 'CON', 'CHA'];
-        const noIntish = ENCOUNTERS.every(e => T.includes(e.a.stat) && T.includes(e.b.stat));
+        const noIntish = DM_INTERVENTIONS.every(e => e.choices.every(c => T.includes(c.attribute)));
         r.phase = 9; nextPhase();                             // pool 0 -> straight to the check, no sheet
         return { structural, outStr: { label: outStr.statLabel, val: outStr.statVal },
                  outCha: { label: outCha.statLabel, val: outCha.statVal }, noIntish };
@@ -3520,6 +3536,198 @@ with sync_playwright() as p:
            y3_ok, f"y3={json.dumps(y3)[:200]} b={json.dumps(y3b)[:120]} errors={errsY3[:3]}")
     pageY3.close()
     ctxY3.close()
+
+    # ── Y4 (RPT0.2) the frozen DM narrative table ───────────────────────
+    # The acceptance criterion is "existing Dungeon Master encounters remain
+    # compatible": every tale, choice, DC, attribute and outcome effect must
+    # equal the shipped v26.12.30-RPT0.1 value it was migrated from.
+    pageY4, errsY4 = fresh_page(ctx)
+    y4 = pageY4.evaluate("""(() => {
+        const WANT = [
+          ["The Sleeping Beholder's Vault", 'A beholder slumbers atop a heap of coins. Its central eye twitches…',
+           [['Sneak past its lashes','DEX',13,{gold:12},{curse:'wary'}],
+            ['Bash the vault lock','STR',14,{heal:15},{dmg:8}]]],
+          ['Obelisk of Five Winds', 'A humming obelisk of elemental rune-work bars the corridor.',
+           [['Read the runes','CHA',12,{buff:'insight'},{curse:'wary'}],
+            ['Tough it out','CON',12,{gold:8,heal:10},{dmg:6}]]],
+          ['Crossroads Ambush', 'Bandits spring from the shadows — but their leader hesitates.',
+           [['Talk your way past','CHA',13,{gold:15},{dmg:7}],
+            ['Fight through','STR',13,{buff:'surge'},{dmg:9}]]],
+          ['Bottled Tempest Djinn', 'A corked bottle glows with a storm. The djinn inside offers a bargain.',
+           [['Uncork the bargain','CHA',14,{buff:'fervor'},{curse:'sapped'}],
+            ['Juggle the bottle','DEX',12,{gold:10,heal:8},{dmg:6}]]],
+          ['The Weeping Statue', 'A statue of a forgotten queen weeps glowing tears.',
+           [['Cup the tears','CON',12,{heal:22},{curse:'sapped'}],
+            ['Pry loose her gems','STR',15,{gold:20},{curse:'wary'}]]],
+          ["A Merchant's Ghost", 'The ghost of a dead merchant offers his ledger.',
+           [['Study the ledger','CHA',13,{gold:14},{dmg:5}],
+            ['Buy his silence','CHA',12,{buff:'insight'},{gold:-8}]]],
+        ];
+        const out = { n: DM_INTERVENTIONS.length, encOk: true, ids: true,
+                     buffs: true, curses: true, town: true, icons: true, flavor: 0 };
+        DM_INTERVENTIONS.forEach((e, i) => {
+            const w = WANT[i];
+            const strip = o => { const c = {...o}; delete c.text; return c; };
+            if (!(e.id === `dm_00${i + 1}` && e.order === i + 1 && (e.minFloor || 1) === 1
+                  && (e.weight || 1) === 1 && e.title === w[0] && e.story === w[1])) out.encOk = false;
+            if (e.choices.length !== 2) out.encOk = false;
+            e.choices.forEach((c, j) => {
+                if (!(c.text === w[2][j][0] && c.attribute === w[2][j][1]
+                      && c.difficulty === w[2][j][2]
+                      && JSON.stringify(strip(c.success)) === JSON.stringify(w[2][j][3])
+                      && JSON.stringify(strip(c.failure)) === JSON.stringify(w[2][j][4]))) out.encOk = false;
+                out.flavor += (c.success && c.success.text) ? 1 : 0;
+                out.flavor += (c.failure && c.failure.text) ? 1 : 0;
+            });
+        });
+        const BUFFS = { surge: ['Action Surge','+35% click damage',{dmgMult:1.35},25],
+                       insight: ['Runic Insight','+1 crit range',{critPlus:1},30],
+                       fervor: ['Battle Fervor','ability cooldowns tick 2× faster',{cdSpeed:2},45] };
+        Object.entries(BUFFS).forEach(([id, w]) => {
+            const b = RUN_BUFFS[id];
+            const eff = {...b}; delete eff.id; delete eff.name; delete eff.desc; delete eff.icon; delete eff.dur;
+            if (!(b.name === w[0] && b.desc === w[1] && JSON.stringify(eff) === JSON.stringify(w[2]) && b.dur === w[3])) out.buffs = false;
+            if (!(b.icon && b.icon.startsWith('<img'))) out.icons = false;
+        });
+        const CURS = { wary: ['Wary Foes','foes hit +20% harder',{foeDmg:1.2},45],
+                       sapped: ['Sapped','−20% click damage',{dmgMult:0.8},45] };
+        Object.entries(CURS).forEach(([id, w]) => {
+            const c = CURSES[id];
+            const eff = {...c}; delete eff.id; delete eff.name; delete eff.desc; delete eff.icon; delete eff.dur;
+            if (!(c.name === w[0] && c.desc === w[1] && JSON.stringify(eff) === JSON.stringify(w[2]) && c.dur === w[3])) out.curses = false;
+        });
+        const TOWN = { frenzy: ['Slots Frenzy','+50% click damage',{dmgMult:1.5},120],
+                       lucky: ["Keeper's Respect",'+1 crit range',{critPlus:1},180],
+                       hymn: ['Battle Hymn','+35% ally attack speed',{allySpeed:1.35},150],
+                       fervor: ['Battle Fervor','ability cooldowns tick 2× faster',{cdSpeed:2},150] };
+        Object.entries(TOWN).forEach(([id, w]) => {
+            const t = TOWN_BUFFS[id];
+            const eff = {...t}; delete eff.name; delete eff.desc; delete eff.icon; delete eff.dur; delete eff.id;
+            if (!(t.id === id && t.name === w[0] && t.desc === w[1] && JSON.stringify(eff) === JSON.stringify(w[2]) && t.dur === w[3])) out.town = false;
+        });
+        out.selection = { mode: DM_SELECTION.mode, cooldown: DM_SELECTION.cooldown };
+        return out;
+    })()""")
+    y4_ok = (y4['n'] == 6 and y4['encOk'] and y4['ids'] and y4['buffs'] and y4['curses']
+             and y4['town'] and y4['icons'] and y4['flavor'] == 24 and not errsY4
+             and y4['selection'] == {'mode': 'random', 'cooldown': 1})
+    record('Y4 (RPT0.2) the frozen DM narrative table: all six tales (dm_001–dm_006, id-is-the-order, minFloor 1, weight 1) carry the exact shipped titles, stories, choice texts, attributes, DCs and outcome effects; the 3 favor buffs (Battle Fervor cdSpeed 2 reads balance.yaml through the {ref}), 2 curses and 4 tavern buffs are value-identical with gi()-rendered icons; all 24 outcome flavor lines present; selection ships random + cooldown 1',
+           y4_ok, f"y4={json.dumps(y4)[:300]} errors={errsY4[:3]}")
+    pageY4.close()
+
+    # ── Y5 (RPT0.2) the story engine — every selection mode ─────────────
+    pageY5, errsY5 = fresh_page(ctx)
+    y5a = pageY5.evaluate("""(() => {
+        hardReset(); RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        Run.floor = 1;
+        const out = {};
+        // random + cooldown 1: never the same tale twice in a row, all tales appear
+        const seen = new Set(); let repeats = 0, last = null;
+        for (let k = 0; k < 60; k++) { const e = pickEncounter();
+            if (e.id === last) repeats++; last = e.id; seen.add(e.id); }
+        out.randomNoRepeat = repeats === 0; out.randomAllSeen = seen.size === 6;
+        // min_floor: dm_005 held back until the raid is deep enough
+        DM_INTERVENTIONS[4].minFloor = 99;
+        let held = true;
+        for (let k = 0; k < 40; k++) { if (pickEncounter().id === 'dm_005') held = false; }
+        DM_INTERVENTIONS[4].minFloor = 1;
+        out.minFloorHolds = held;
+        // weighted_random: a 100-weight tale wins the boundary roll
+        _dmRecent = [];                     // the cooldown must not filter the probe
+        DM_SELECTION.mode = 'weighted_random';
+        DM_INTERVENTIONS.forEach((e, i) => { e.weight = i === 3 ? 100 : 1; });
+        RT.rng.fixed(0.5);               // 0.5 * 105 -> lands inside dm_004's span
+        out.weightedPick = pickEncounter().id;
+        RT.rng.restore();
+        DM_INTERVENTIONS.forEach(e => { delete e.weight; });
+        // sequential: the saga counts and resumes — dm_001, dm_002, then from 5 the wrap dm_006 -> dm_001
+        DM_SELECTION.mode = 'sequential';
+        Meta.dmProgress = 0;
+        out.seq = [pickEncounter().id, pickEncounter().id];
+        Meta.dmProgress = 5;
+        out.seqWrap = [pickEncounter().id, pickEncounter().id];
+        out.progress = Meta.dmProgress;      // 5 -> dm_006 (6) -> dm_001 (7)
+        DM_SELECTION.mode = 'random';        // restore
+        return out;
+    })()""")
+    # the save/load half: a profile carrying dmProgress 3 boots through the
+    # real path and the sequential saga resumes at dm_004
+    pageY5.evaluate("""(() => {
+        hardReset();
+        Meta.dmProgress = 3;
+        saveGame(true);                      // Run is null — a profile-only save
+    })()""")
+    pageY5.reload(wait_until='domcontentloaded')
+    pageY5.wait_for_timeout(900)
+    y5b = pageY5.evaluate("""(() => {
+        const out = { loaded: Meta.dmProgress };
+        DM_SELECTION.mode = 'sequential';
+        out.resumesAt = pickEncounter().id;
+        DM_SELECTION.mode = 'random';
+        return out;
+    })()""")
+    y5_ok = (y5a['randomNoRepeat'] and y5a['randomAllSeen'] and y5a['minFloorHolds']
+             and y5a['weightedPick'] == 'dm_004'
+             and y5a['seq'] == ['dm_001', 'dm_002'] and y5a['seqWrap'] == ['dm_006', 'dm_001']
+             and y5a['progress'] == 7
+             and y5b['loaded'] == 3 and y5b['resumesAt'] == 'dm_004' and not errsY5)
+    record('Y5 (RPT0.2) the story engine: random never tells the same tale twice in a row (60 picks, all 6 seen), min_floor holds a tale back, weighted_random honors a 100-weight tale at the boundary roll, sequential serves dm_001 -> dm_002, wraps dm_006 -> dm_001 from progress 5, and a saved dmProgress 3 boots through the real path and resumes at dm_004 — story progress saves and loads',
+           y5_ok, f"a={json.dumps(y5a)[:220]} b={json.dumps(y5b)} errors={errsY5[:3]}")
+    pageY5.close()
+
+    # ── Y6 (RPT0.2) the live DM modal through the real UI ───────────────
+    pageY6, errsY6 = fresh_page(ctx)
+    y6a = pageY6.evaluate("""(() => {
+        hardReset(); RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        Run.floor = 10; Run.gold = 500;
+        Run.enemies = []; Run.queue = [];
+        const out = {};
+        // a synthetic THIRD choice proves the list renders any number of options
+        DM_INTERVENTIONS[0].choices.push({ id: 'study', text: 'Study the coin hoard', attribute: 'CHA',
+                                           difficulty: 20, success: { gold: 1 }, failure: { dmg: 1 } });
+        UI.dmEvent(DM_INTERVENTIONS[0], () => { window._dmDone = true; });
+        out.btns = [...document.querySelectorAll('[data-choice]')].map(b => b.dataset.choice);
+        out.btnText = document.querySelector('#modal-root').innerText.includes('Sneak past its lashes')
+                   && document.querySelector('#modal-root').innerText.includes('[DEX] vs DC 13');
+        out.story = document.querySelector('#modal-root').innerText.includes('A beholder slumbers atop a heap of coins');
+        RT.dice.queue(20);                   // a natural 20 always wins
+        return out;
+    })()""")
+    pageY6.click('[data-choice="sneak"]')
+    pageY6.wait_for_timeout(1300)           # the die's 10 ticks x 85 ms
+    y6b = pageY6.evaluate("""(() => {
+        const out = {};
+        const res = document.getElementById('dm-result').innerText;
+        out.win = res.includes('SUCCESS') && res.includes('You ghost between the coin-heaps, pockets heavier.');
+        out.gold = Run.gold;                // 500 + 12 * (1 + 10*0.6) = 584
+        out.math = document.getElementById('dm-math').innerText.includes('DEX');
+        document.getElementById('dm-continue').click();
+        out.closed = window._dmDone === true;   // the chain resumes (phase 10 begins)
+        return out;
+    })()""")
+    y6c = pageY6.evaluate("""(() => {
+        Run.gold = 500; Run.hero.hp = 30; Run.hero.max = 100;
+        DM_INTERVENTIONS[0].choices.pop();   // restore the two-choice tale
+        UI.dmEvent(DM_INTERVENTIONS[0]);
+        RT.dice.queue(1);                    // a natural 1 with a DC 13 DEX check: failure
+        return true;
+    })()""")
+    pageY6.click('[data-choice="sneak"]')
+    pageY6.wait_for_timeout(1300)
+    y6d = pageY6.evaluate("""(() => {
+        const res = document.getElementById('dm-result').innerText;
+        const last = Run.buffs[Run.buffs.length - 1] || {};
+        return { fail: res.includes('FAILURE') && res.includes('The central eye snaps open'),
+                 curse: last.id === 'wary' && last.foeDmg === 1.2, recalc: Run.calc.foeDmg === 1.2 };
+    })()""")
+    y6_ok = (y6a['btns'] == ['sneak', 'bash', 'study'] and y6a['btnText'] and y6a['story']
+             and y6b['win'] and y6b['gold'] == 584 and y6b['math'] and y6b['closed']
+             and y6d['fail'] and y6d['curse'] and y6d['recalc'] and not errsY6)
+    record('Y6 (RPT0.2) the live DM modal: the choices render from the YAML list (a synthetic third option proves any count), the story and [STAT] vs DC labels show, a forced natural 20 wins through the real roll (the gold lands floor-scaled at 84, the flavor line shows, the math names DEX) and Continue resumes the chain, and a forced 1 fails (the flavor line, the Wary Foes curse at 1.2, recalc honors it)',
+           y6_ok, f"a={json.dumps(y6a)[:160]} b={json.dumps(y6b)[:160]} d={json.dumps(y6d)[:120]} errors={errsY6[:3]}")
+    pageY6.close()
 
     browser.close()
 

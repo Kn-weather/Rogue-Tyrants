@@ -29,6 +29,21 @@ the three draft tiers; every golden-d20 buff declares at least one
 registered effect field; and a single quote inside a value writes the
 quote twice ('Titan''s').
 
+RPT0.2 adds the sixth settings file, settings/dm_interventions.yaml — the
+Dungeon Master's narrative: the six encounters (title / story / choices
+with attribute, difficulty and outcome pairs), the favor and curse
+vocabularies, the tavern's next-run buffs and the selection knobs
+(random / sequential / weighted_random, with a repeat cooldown). The
+encounter ids are FREE TO GROW (dm_NNN, the id is the order) — a new
+scenario is one YAML item, no build.py declaration; the loader is a
+small strict block-YAML parser + schema validator + payload emitter
+(nested lists cannot ride the flat per-value token grammar, so the
+validated data embeds as generated JSON through one token per payload:
+{{dm.buffs.payload}} and siblings). Every choice outcome must resolve
+against the registered effect fields (gold / heal / dmg / buff / curse)
+and the buffs: / curses: vocabularies — missing effect ids fail the
+build, the plan's rule.
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -746,9 +761,392 @@ def load_enhancements():
     return data
 
 
-def load_settings():
+# ── dm_interventions.yaml (RPT0.2, the v26.12.29-RPT0 plan): the DM's   ────
+# narrative file — the plan's most story-bearing YAML. Unlike the four
+# flat settings files, this one carries a NESTED structure (a list of
+# interventions, each a list of choices, each an outcome pair), so the
+# loader is a small strict block-YAML parser (2-space nesting, mappings
+# and lists of mappings, single-quoted strings with the '' escape, bare
+# numbers, true/false, and {dotted.refs} to the other settings files)
+# followed by a schema validation and a payload EMITTER: the validated
+# data is embedded as generated JSON through one token per payload
+# ({{dm.buffs.payload}} etc. — "generate the game's configuration data",
+# the plan's build step). The encounter ids are FREE TO GROW — a new
+# scenario is one YAML item, no build.py declaration — but the id must
+# match dm_NNN and agree with its order (the owner's rule: the number
+# order is part of the id), and every choice outcome must resolve against
+# the registered effect fields and the buffs:/curses: vocabularies.
+DM_FILE = 'settings/dm_interventions.yaml'
+DM_GROUPS = ('selection', 'buffs', 'curses', 'town_buffs', 'interventions')
+DM_MODES = ('random', 'sequential', 'weighted_random')
+DM_ATTRIBUTES = ('STR', 'DEX', 'CON', 'CHA')
+DM_ENC_ID_RX = re.compile(r'^dm_[0-9]{3,}$')        # the id carries the order
+DM_ITEM_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')    # buffs / curses / choices
+DM_KEY_RX = re.compile(r'^([a-z0-9_]+):(.*)$')
+# the registered buff/curse effect fields — snake_case here, camelCase in
+# the emitted payload (the keys the combat engine's buffMult reads)
+DM_BUFF_EFFECTS = {
+    'dmg_mult': 'dmgMult', 'all_crit': 'allCrit', 'ally_mult': 'allyMult',
+    'gold_mult': 'goldMult', 'heal': 'heal', 'crit_plus': 'critPlus',
+    'cd_speed': 'cdSpeed', 'ally_speed': 'allySpeed', 'foe_dmg': 'foeDmg',
+}
+# the registered outcome effect fields (a choice's success / failure)
+DM_OUTCOME_EFFECTS = ('gold', 'heal', 'dmg', 'buff', 'curse')
+DM_LEAF_RX = re.compile(r"^'((?:[^']|'')*)'\s*(?:#.*)?$")   # a trailing # comment may follow
+DM_NUM_RX = re.compile(r'^-?[0-9]+(?:\.[0-9]+)?$')
+DM_REF_RX = re.compile(r'^\{([a-z0-9_]+(?:\.[a-z0-9_]+){2})\}$')
+DM_MAX_COOLDOWN = 16          # a tale rests at most 16 tells — the deque bound
+
+
+def _dm_tokens(text):
+    """(line number, indent, stripped) for every content line — blanks and
+    # comments dropped; tabs refused (the file's indent is spaces)."""
+    toks = []
+    for n, raw in enumerate(text.split('\n'), 1):
+        if not raw.strip() or raw.lstrip().startswith('#'):
+            continue
+        if '\t' in raw:
+            fail(DM_FILE, f"line {n}: tabs are not this file's indent — use spaces")
+        toks.append((n, len(raw) - len(raw.lstrip(' ')), raw.strip()))
+    return toks
+
+
+def _dm_leaf(n, val, refs, used):
+    """One scalar: 'single-quoted text' ('' escapes a quote), a bare number,
+    true/false, or a {dotted.ref} resolved against the already-loaded
+    settings files (one value, one place — cd_speed rides balance.yaml).
+    A `# comment` may trail the value (whitespace-separated)."""
+    m = DM_LEAF_RX.match(val)
+    if m:
+        rest = val[m.end():].strip()
+        if rest and not rest.startswith('#'):
+            fail(DM_FILE, f"line {n}: unexpected text after the closing quote — got {rest!r}")
+        s = m.group(1).replace("''", "'")
+        if not s:
+            fail(DM_FILE, f'line {n}: empty string value')
+        return ('str', s)
+    val = re.sub(r'\s+#.*$', '', val).strip()      # a trailing comment (after a space)
+    if val in ('true', 'false'):
+        return ('bool', val)
+    if DM_NUM_RX.fullmatch(val):
+        return ('num', val)
+    m = DM_REF_RX.match(val)
+    if m:
+        ref = m.group(1)
+        node = refs
+        for s in ref.split('.'):
+            if not isinstance(node, dict) or s not in node:
+                fail(DM_FILE, f'line {n}: {{{ref}}} does not resolve — misspelled, or the '
+                              f'setting lives in a file this one cannot see?')
+            node = node[s]
+        if not isinstance(node, tuple):
+            fail(DM_FILE, f'line {n}: {{{ref}}} resolves to a group, not a setting value')
+        if used is not None:
+            used.add(tuple(ref.split('.')))
+        return node
+    fail(DM_FILE, f"line {n}: {val!r} is not a dm-file value — single-quoted text, a "
+                   f"bare number, true/false, or a {{dotted.ref}}")
+
+
+def _dm_block_at(toks, i, refs, used):
+    """Parse the nested block starting at toks[i] — a mapping (fields at
+    toks[i]'s indent) or a list ('- ' items at that indent)."""
+    n, indent, txt = toks[i]
+    if txt.startswith('- '):
+        first = txt[2:]
+        m = DM_KEY_RX.match(first)
+        if not m:
+            fail(DM_FILE, f'line {n}: a list item opens "key: …" after the dash, got {first!r}')
+        items = []
+        while i < len(toks) and toks[i][1] == indent and toks[i][2].startswith('- '):
+            n, _ind, item = toks[i]
+            first = item[2:]
+            m = DM_KEY_RX.match(first)
+            if not m:
+                fail(DM_FILE, f'line {n}: a list item opens "key: …" after the dash, got {first!r}')
+            entry, i = _dm_mapping(toks, i + 1, indent + 2, m.group(1), m.group(2).strip(), n, refs, used, first_key_line=n)
+            items.append(entry)
+        return items, i
+    # a plain mapping: the first field sits on toks[i] itself
+    m = DM_KEY_RX.match(txt)
+    if not m:
+        fail(DM_FILE, f'line {n}: expected "key: value" at indent {indent}, got {txt!r}')
+    return _dm_mapping(toks, i + 1, indent, m.group(1), m.group(2).strip(), n, refs, used, first_key_line=n)
+
+
+def _dm_mapping(toks, i, field_indent, key, rest, key_line, refs, used, first_key_line=None):
+    """Read one mapping whose fields sit at field_indent. The first key/value
+    arrives from the caller (a group header or a list dash); the rest are
+    read from toks while the indent matches. `key:` with no value opens a
+    nested block at a deeper indent. Returns (mapping, next_i)."""
+    out = {}
+    while True:
+        if key in out:
+            fail(DM_FILE, f'line {key_line}: duplicate field {key!r}')
+        if rest == '':
+            if i < len(toks) and toks[i][1] > field_indent:
+                out[key], i = _dm_block_at(toks, i, refs, used)
+            else:
+                fail(DM_FILE, f'line {key_line}: {key}: has no value and no nested block')
+        else:
+            out[key] = _dm_leaf(key_line, rest, refs, used)
+        if (i < len(toks) and toks[i][1] == field_indent
+                and not toks[i][2].startswith('- ')):
+            key_line, _ind, txt = toks[i]
+            m = DM_KEY_RX.match(txt)
+            if not m:
+                fail(DM_FILE, f'line {key_line}: expected "key: value" at indent {field_indent}, got {txt!r}')
+            key, rest = m.group(1), m.group(2).strip()
+            i += 1
+        else:
+            return out, i
+
+
+def _dm_value(leaf):
+    """A (kind, raw) leaf as a Python value for payload emission."""
+    kind, raw = leaf
+    if kind == 'str':
+        return raw
+    if kind == 'bool':
+        return raw == 'true'
+    f = float(raw)
+    return int(f) if f.is_integer() else f
+
+
+def _dm_check_buff_group(group, tree, where):
+    """Validate one buffs:/curses:/town_buffs: group; return the emitted
+    payload object (camelCase keys, id added from the group key)."""
+    if not isinstance(tree, dict) or not tree:
+        fail(DM_FILE, f'{group}: must list at least one definition')
+    payload = {}
+    for iid, fields in tree.items():
+        if not DM_ITEM_ID_RX.match(iid):
+            fail(DM_FILE, f'{group}.{iid}: ids are lowercase snake_case (letters, digits, underscore)')
+        if not isinstance(fields, dict):
+            fail(DM_FILE, f'{group}.{iid}: must be a field list, not a single value')
+        out = {'id': iid}
+        effects = 0
+        for fname, leaf in fields.items():
+            kind, _raw = leaf
+            if fname in ('name', 'icon', 'desc'):
+                if kind != 'str':
+                    fail(DM_FILE, f'{group}.{iid}.{fname}: quote the text — single quotes, '' doubled')
+                out[fname] = _dm_value(leaf)
+            elif fname == 'dur':
+                if kind != 'num':
+                    fail(DM_FILE, f'{group}.{iid}.{fname}: dur is a bare number of seconds')
+                if float(leaf[1]) < 0:
+                    fail(DM_FILE, f'{group}.{iid}.{fname}: a duration cannot be negative')
+                out['dur'] = _dm_value(leaf)
+            elif fname in DM_BUFF_EFFECTS:
+                if kind != 'num':
+                    fail(DM_FILE, f'{group}.{iid}.{fname}: effect magnitudes are bare numbers')
+                out[DM_BUFF_EFFECTS[fname]] = _dm_value(leaf)
+                effects += 1
+            else:
+                fail(DM_FILE, f'{group}.{iid}.{fname} is not a known field — the card is name/icon/desc/dur '
+                              f'plus at least one registered effect ({", ".join(DM_BUFF_EFFECTS)})')
+        for req in ('name', 'icon', 'desc', 'dur'):
+            if req not in fields:
+                fail(DM_FILE, f'{group}.{iid} is missing its {req}')
+        if not effects:
+            fail(DM_FILE, f'{group}.{iid} declares no effect — a buff or curse needs at least '
+                          f'one of {", ".join(DM_BUFF_EFFECTS)} (the registered effect ids '
+                          f'the combat engine reads)')
+        payload[iid] = out
+    return payload
+
+
+def load_dm(refs=None, used=None):
+    """Parse + validate settings/dm_interventions.yaml and emit the game's
+    DM configuration. Returns the 'dm' settings subtree: the two selection
+    scalars (mode, the effective repeat_cooldown) and the four validated
+    payloads (buffs, curses, town_buffs, interventions) as JSON strings.
+    Fails loudly — file, line, setting — on anything unknown, mistyped,
+    duplicated or dangling. `used` collects every {ref} resolved (they
+    feed the dead-setting check like any token)."""
+    path = os.path.join(HERE, DM_FILE)
+    if not os.path.isfile(path):
+        fail(DM_FILE, 'missing — the dm tokens under src/ cannot resolve without it')
+    toks = _dm_tokens(open(path, encoding='utf-8').read())
+    used = used if used is not None else set()
+    if not toks:
+        fail(DM_FILE, 'the file is empty')
+    refs = refs if refs is not None else {}
+    tree, i = {}, 0
+    while i < len(toks):
+        n, indent, txt = toks[i]
+        if indent != 0:
+            fail(DM_FILE, f'line {n}: unexpected indent — the five groups sit at column 0')
+        m = DM_KEY_RX.match(txt)
+        if not m or m.group(1) not in ('schema_version',) + DM_GROUPS:
+            fail(DM_FILE, f'line {n}: expected one of {", ".join(DM_GROUPS)}: (or schema_version:), got {txt!r}')
+        key, rest = m.group(1), m.group(2).strip()
+        if not rest.startswith("'"):
+            if rest.startswith('#'):
+                rest = ''                                   # the whole remainder is a comment
+            else:
+                rest = re.sub(r'\s+#.*$', '', rest).strip()  # a trailing # comment may follow
+        if key in tree:
+            fail(DM_FILE, f'line {n}: group {key} appears twice')
+        if key == 'schema_version':
+            if rest != '1':
+                fail(DM_FILE, f'line {n}: schema_version must be 1 — this loader reads exactly that shape')
+            tree[key] = ('num', '1')
+            i += 1
+        else:
+            if rest != '':
+                fail(DM_FILE, f'line {n}: {key}: is a group header — its content nests below')
+            tree[key], i = _dm_block_at(toks, i + 1, refs, used)
+    missing = [g for g in DM_GROUPS if g not in tree]
+    if missing:
+        fail(DM_FILE, f'no {", ".join(missing)} group(s) found — every group must be present')
+
+    # selection — the story engine's knobs
+    sel = tree['selection']
+    if not isinstance(sel, dict) or 'mode' not in sel:
+        fail(DM_FILE, 'selection.mode is required (random / sequential / weighted_random)')
+    if set(sel) - {'mode', 'prevent_immediate_repeats', 'repeat_cooldown'}:
+        fail(DM_FILE, f'selection: unknown field(s) {sorted(set(sel) - {"mode", "prevent_immediate_repeats", "repeat_cooldown"})}')
+    kind, mode = sel['mode']
+    if kind != 'str' or mode not in DM_MODES:
+        fail(DM_FILE, f'selection.mode: {mode!r} is not one of {", ".join(DM_MODES)}')
+    repeats = sel.get('prevent_immediate_repeats', ('bool', 'false'))
+    if repeats[0] != 'bool':
+        fail(DM_FILE, 'selection.prevent_immediate_repeats is true or false, bare')
+    cooldown = sel.get('repeat_cooldown', ('num', '0'))
+    if cooldown[0] != 'num' or not float(cooldown[1]).is_integer():
+        fail(DM_FILE, 'selection.repeat_cooldown is a bare whole number of tells')
+    cd = int(cooldown[1])
+    if not 0 <= cd <= DM_MAX_COOLDOWN:
+        fail(DM_FILE, f'selection.repeat_cooldown must sit 0-{DM_MAX_COOLDOWN} (got {cd})')
+    if repeats[1] == 'true':
+        cd = max(cd, 1)          # the switch is the 1-tell cooldown
+
+    # the vocabularies
+    buffs = _dm_check_buff_group('buffs', tree['buffs'], None)
+    curses = _dm_check_buff_group('curses', tree['curses'], None)
+    town = _dm_check_buff_group('town_buffs', tree['town_buffs'], None)
+
+    # the saga — every intervention, its choices, its outcomes
+    encs = tree['interventions']
+    if not isinstance(encs, list) or not encs:
+        fail(DM_FILE, 'interventions: must list at least one scenario')
+    seen, payload = set(), []
+    for enc in encs:
+        where = enc.get('id', ('str', '?'))[1]
+        def enc_err(msg):
+            fail(DM_FILE, f'interventions.{where}: {msg}')
+        if set(enc) - {'id', 'order', 'title', 'story', 'min_floor', 'weight', 'choices'}:
+            enc_err(f'unknown field(s) {sorted(set(enc) - {"id", "order", "title", "story", "min_floor", "weight", "choices"})}')
+        for req in ('id', 'order', 'title', 'story', 'choices'):
+            if req not in enc:
+                enc_err(f'missing its {req}')
+        kind, eid = enc['id']
+        if kind != 'str' or not DM_ENC_ID_RX.match(eid):
+            enc_err(f'the id {eid!r} must read dm_NNN — the number order is part of the id')
+        if eid in seen:
+            enc_err('this id appears twice')
+        seen.add(eid)
+        kind, order = enc['order']
+        if kind != 'num' or not float(order).is_integer() or int(order) < 1:
+            enc_err('order is a bare positive whole number')
+        if int(eid[3:]) != int(order):
+            enc_err(f'the id says {int(eid[3:])} but order says {int(order)} — they must agree')
+        for req in ('title', 'story'):
+            if enc[req][0] != 'str' or not enc[req][1]:
+                enc_err(f'{req} is quoted text')
+        out = {'id': eid, 'order': int(order),
+               'title': _dm_value(enc['title']), 'story': _dm_value(enc['story'])}
+        if 'min_floor' in enc:
+            if enc['min_floor'][0] != 'num' or not float(enc['min_floor'][1]).is_integer() \
+                    or int(enc['min_floor'][1]) < 1:
+                enc_err('min_floor is a bare whole floor number (1 = always eligible)')
+            out['minFloor'] = int(enc['min_floor'][1])
+        if 'weight' in enc:
+            if enc['weight'][0] != 'num' or float(enc['weight'][1]) <= 0:
+                enc_err('weight is a bare positive number (its rarity in weighted_random)')
+            out['weight'] = _dm_value(enc['weight'])
+        choices = enc['choices']
+        if not isinstance(choices, list) or not choices:
+            enc_err('choices must list at least one option')
+        cseen = set()
+        out['choices'] = []
+        for ch in choices:
+            cid = ch.get('id', ('str', '?'))[1]
+            def ch_err(msg):
+                enc_err(f'choice {cid!r}: {msg}')
+            if set(ch) - {'id', 'text', 'attribute', 'difficulty', 'success', 'failure'}:
+                ch_err(f'unknown field(s) {sorted(set(ch) - {"id", "text", "attribute", "difficulty", "success", "failure"})}')
+            for req in ('id', 'text', 'attribute', 'difficulty', 'success', 'failure'):
+                if req not in ch:
+                    ch_err(f'missing its {req}')
+            if ch['id'][0] != 'str' or not DM_ITEM_ID_RX.match(cid):
+                ch_err('the id is lowercase snake_case (letters, digits, underscore)')
+            if cid in cseen:
+                ch_err('this choice id appears twice in the encounter')
+            cseen.add(cid)
+            if ch['text'][0] != 'str' or not ch['text'][1]:
+                ch_err('text is quoted text')
+            attr = ch['attribute']
+            if attr[0] != 'str' or attr[1] not in DM_ATTRIBUTES:
+                ch_err(f'attribute {attr[1]!r} is not one of {", ".join(DM_ATTRIBUTES)}')
+            diff = ch['difficulty']
+            if diff[0] != 'num' or not float(diff[1]).is_integer() or not 1 <= int(diff[1]) <= 30:
+                ch_err('difficulty is a bare whole DC 1-30')
+            cout = {'id': cid, 'text': _dm_value(ch['text']), 'attribute': attr[1],
+                    'difficulty': int(diff[1])}
+            for side in ('success', 'failure'):
+                node = ch[side]
+                if not isinstance(node, dict):
+                    ch_err(f'{side} nests its fields (text and the effects) below the key')
+                o = {}
+                for fname, leaf in node.items():
+                    fkind, fraw = leaf
+                    if fname == 'text':
+                        if fkind != 'str' or not fraw:
+                            ch_err(f'{side}.text is quoted text')
+                        o['text'] = fraw
+                    elif fname in DM_OUTCOME_EFFECTS:
+                        if fname in ('buff', 'curse'):
+                            if fkind != 'str':
+                                ch_err(f'{side}.{fname} names an id — quote it')
+                            table = buffs if fname == 'buff' else curses
+                            if fraw not in table:
+                                ch_err(f'{side}.{fname}: {fraw!r} is not defined in '
+                                       f'{"buffs" if fname == "buff" else "curses"}: — the plan\'s '
+                                       f'"missing effect IDs fail validation" rule')
+                            o[fname] = fraw
+                        else:
+                            if fkind != 'num':
+                                ch_err(f'{side}.{fname} is a bare number (gold may be negative)')
+                            if fname in ('heal', 'dmg') and float(fraw) <= 0:
+                                ch_err(f'{side}.{fname} is a positive magnitude')
+                            o[fname] = _dm_value(leaf)
+                    else:
+                        ch_err(f'{side}.{fname} is not a registered effect field '
+                               f'({", ".join(DM_OUTCOME_EFFECTS)})')
+                cout[side] = o
+            out['choices'].append(cout)
+        payload.append(out)
+
+    import json as _json
+    def emit(obj):
+        return _json.dumps(obj, ensure_ascii=False, separators=(',', ':'))
+    return {'dm': {
+        'selection': {'mode': ('str', mode),
+                      'repeat_cooldown': ('num', str(cd))},
+        'buffs': {'payload': ('payload', emit(buffs))},
+        'curses': {'payload': ('payload', emit(curses))},
+        'town_buffs': {'payload': ('payload', emit(town))},
+        'interventions': {'payload': ('payload', emit(payload))},
+    }}
+
+
+def load_settings(used=None):
     """theme.yaml + characters.yaml + balance.yaml + layout.yaml +
-    enhancements.yaml → the combined settings tree the token resolver
+    enhancements.yaml + dm_interventions.yaml → the combined settings tree
+    the token resolver
     walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
     'pets': …, 'balance': …, 'layout': …, 'boons': …, 'golden_d20': …,
     'forge': …, 'merchant': …}. theme leaves are plain strings (their
@@ -760,6 +1158,7 @@ def load_settings():
     SETTINGS = {'theme': load_theme(), **load_characters(),
                 'balance': load_balance(), 'layout': load_layout(),
                 **load_enhancements()}
+    SETTINGS.update(load_dm(SETTINGS, used))   # RPT0.2 — resolves {refs} to the loaded files
     return SETTINGS
 
 
@@ -808,6 +1207,11 @@ def token_value(path, alpha=None, mod=None, used=None, where='', stack=None):
         if alpha or mod:
             fail(where or 'settings', f'{path}: numbers take no @aa / |modifier '
                                            f'(got {"@" + alpha if alpha else "|" + mod})')
+        return raw
+    if kind in ('bool', 'payload'):     # RPT0.2 — bare true/false and the
+        if alpha or mod:                # generated DM JSON blobs substitute
+            fail(where or 'settings', f'{path}: {"bools" if kind == "bool" else "payloads"} take no '
+                                           f'@aa / |modifier (got {"@" + alpha if alpha else "|" + mod})')
         return raw
     if alpha:
         if kind != 'color':
@@ -1011,13 +1415,14 @@ REPO_TREE = [
     ('.github/workflows/v26.12.26-PT1_patch.py', 'file', 'v26.12.26-PT1 patch builder twin'),
     ('.github/workflows/v26.12.26-PT2_patch.py', 'file', 'v26.12.26-PT2 patch builder twin'),
     ('.github/workflows/v26.12.26-PT3_patch.py', 'file', 'v26.12.26-PT3 patch builder twin'),
-    # settings/ — the five YAML files (R2-R4 + RPT0.1)
-    ('settings/', 'dir', 'the five YAML settings files (R2-R4, RPT0.1)'),
+    # settings/ — the six YAML files (R2-R4 + RPT0.1 + RPT0.2)
+    ('settings/', 'dir', 'the six YAML settings files (R2-R4, RPT0.1-2)'),
     ('settings/theme.yaml', 'file', 'fonts & colors — every repeated value (R2)'),
     ('settings/characters.yaml', 'file', 'the roster — names, icons, stats, costs, pets (R3)'),
     ('settings/balance.yaml', 'file', 'the shared numbers — cooldowns, curves, economy (R4)'),
     ('settings/layout.yaml', 'file', 'the stage plan — zones, slots, HUD anchors (R4)'),
     ('settings/enhancements.yaml', 'file', 'boons, golden d20 buffs, Forge perks, merchant (RPT0.1)'),
+    ('settings/dm_interventions.yaml', 'file', 'the DM narrative — encounters, buffs, curses (RPT0.2)'),
     # src/ — the game source, one file per [SEC] section
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
     ('src/page/', 'dir', 'markup: document head, HUD, town, SVG tail'),
@@ -1140,6 +1545,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.28-PT8.html', 'file', 'the v26.12.28-PT8 build, backed up (PT1.10)'),
     ('tools/Backups/index_v26.12.28-PT9.html', 'file', 'the v26.12.28-PT9 build, backed up (PT1.11)'),
     ('tools/Backups/index_v26.12.29-PT1.html', 'file', 'the v26.12.29-PT1 build, backed up (RPT0.1)'),
+    ('tools/Backups/index_v26.12.30-RPT0.1.html', 'file', 'the v26.12.30-RPT0.1 build, backed up (RPT0.2)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -1193,7 +1599,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.28-PT8_PATCH_NOTES.md', 'file', 'v26.12.28-PT8 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.28-PT9_PATCH_NOTES.md', 'file', 'v26.12.28-PT9 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.29-PT1_PATCH_NOTES.md', 'file', 'v26.12.29-PT1 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.1 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.1 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.2 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -1253,6 +1660,8 @@ REPO_TREE = [
     ('version/v26.12.29-PT1/index.html', 'file', 'the v26.12.29-PT1 release, archived'),
     ('version/v26.12.30-RPT0.1/', 'dir', 'the v26.12.30-RPT0.1 archive'),
     ('version/v26.12.30-RPT0.1/index.html', 'file', 'the v26.12.30-RPT0.1 release, archived'),
+    ('version/v26.12.30-RPT0.2/', 'dir', 'the v26.12.30-RPT0.2 archive'),
+    ('version/v26.12.30-RPT0.2/index.html', 'file', 'the v26.12.30-RPT0.2 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
@@ -1377,8 +1786,8 @@ def main():
     verbose = '--check' in args
 
     ver = load_version()
-    settings = load_settings()
     used = set()
+    settings = load_settings(used)
     lines, pos = assemble(ver, settings, used)
     verify_banners(lines, pos)
     # the dead-setting rule: every setting in every settings file must be
@@ -1400,6 +1809,9 @@ def main():
         for iid, fields in settings[g].items():
             for f in fields:
                 leaves.add((g, iid, f))
+    for g, sub in settings['dm'].items():
+        for name in sub:
+            leaves.add(('dm', g, name))
     dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
         raise BuildError(f'settings: {", ".join(dead)} referenced by no token in src/ '
@@ -1453,8 +1865,10 @@ def main():
     n_bal = sum(len(settings['balance'][g]) for g in BAL_GROUPS)
     n_lay = sum(len(settings['layout'][g]) for g in LAYOUT_GROUPS)
     n_enh = sum(len(f) for g in ENH_GROUPS for f in settings[g].values())
+    n_dm = sum(len(sub) for sub in settings['dm'].values())
     print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}) + '
-          f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}) + {ENH_FILE} ({n_enh}), '
+          f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}) + {ENH_FILE} ({n_enh}) + '
+          f'{DM_FILE} ({n_dm}), '
           f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:

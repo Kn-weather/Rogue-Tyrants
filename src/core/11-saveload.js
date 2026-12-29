@@ -17,6 +17,11 @@ function defaultMeta() {
        clampAchievements() ([SEC-15]) guards every load path; the shelf lives
        in Records beside the trophies. */
     achievements: {},
+    /* RPT0.2: the Dungeon Master's story counter — how many tales the
+       saga has told (the sequential selection mode resumes from it across
+       delves). A plain count; tampered values clamp inside pickEncounter
+       ([SEC-06.3]); pre-RPT0.2 saves adopt 0. */
+    dmProgress: 0,
     tavernStats: { wagered:0, won:0, biggest:0, spins:0, duels:0, duelWins:0 },
     nextRunBuffs: [],
     history: [],

@@ -47,14 +47,21 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     effect field per golden-d20 buff), every setting is
                     live, every token resolves, and the built file
                     carries no unresolved token
-  9. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
+  9. DM (RPT0.2)    settings/dm_interventions.yaml parses and validates via
+     INTERVENTIONS  the builder's own loader — the encounter ids (dm_NNN,
+                    the id is the order), the true attributes, the DCs,
+                    the registered effect fields, and every buff/curse
+                    reference (the plan's "missing effect IDs fail
+                    validation" rule), the selection knobs — and every dm
+                    token resolves and is live
+ 10. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
                     Contents.txt is the byte-copy of the release file's ToC
                     block, tools/Docs/Repo Tree Table Of Contents.txt is the
                     render of build.py's REPO_TREE registry at this version,
                     the registry matches the real tree (every declared path
                     exists; no undeclared file in a mapped folder), and the
                     two files cross-reference each other
- 10. REGRESSIONS    the full pt3_harness suite (92 checks — includes the test-save
+ 11. REGRESSIONS    the full pt3_harness suite (95 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -384,6 +391,14 @@ def check_balance_layout(root, html, quiet=False):
         for g in groups:
             for name in data[g]:
                 leaves.add((prefix, g, name))
+    # RPT0.2: the dm narrative file may {reference} balance/layout settings
+    # (Battle Fervor's cd_speed) — a textual scan counts those refs without
+    # loading the dm file (a broken dm file belongs to the DM gate below)
+    dm_path = os.path.join(root, 'settings', 'dm_interventions.yaml')
+    if os.path.isfile(dm_path):
+        for m in re.finditer(r'\{((?:balance|layout)\.[a-z0-9_]+\.[a-z0-9_]+)\}',
+                             open(dm_path, encoding='utf-8').read()):
+            used.add(tuple(m.group(1).split('.')))
     dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
         fail('BALANCE/LAYOUT', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
@@ -433,12 +448,15 @@ def check_enhancements(root, html, quiet=False):
     srcdir = os.path.join(root, 'src')
     if not os.path.isdir(srcdir):
         fail('ENHANCEMENTS', f'no src/ tree at {srcdir}')
-    # publish the FULL settings tree — an enhancement value may embed a
-    # {ref} to any other settings file (heartsurg's desc references
-    # {characters.cleric.role}) — but scope the token check to the
-    # enhancement roots only (the other files belong to their own gates)
+    # publish the settings this gate owns + the earlier files its values may
+    # {ref} (theme, characters, balance, layout — heartsurg's desc references
+    # {characters.cleric.role}) — a broken dm_interventions.yaml belongs to
+    # the DM gate below, not this one (the same scoping rule every settings
+    # gate applies)
     try:
-        build.load_settings()
+        build.SETTINGS = {'theme': build.load_theme(), **build.load_characters(),
+                          'balance': build.load_balance(), 'layout': build.load_layout(),
+                          **build.load_enhancements()}
     except SystemExit:
         raise
     except Exception as e:
@@ -481,6 +499,78 @@ def check_enhancements(root, html, quiet=False):
         ok('ENHANCEMENTS', f'settings/enhancements.yaml · {n} settings across {n_ids} enhancement ids '
             f'({", ".join(build.ENH_GROUPS)}), all live ({n_ref} token references in src/) · '
             f'save-key ID sets + tier/effect/required-field schema verified · no unresolved tokens')
+
+
+def check_dm(root, html, quiet=False):
+    """RPT0.2: settings/dm_interventions.yaml parses and validates via the
+    builder's own loader — the encounter ids (dm_NNN, the id IS the order),
+    the true attributes, the DCs, the registered effect fields, every
+    buff/curse reference (the plan's "missing effect IDs fail validation"
+    rule) and the selection knobs — every dm token resolves, every dm
+    setting is live, and the release file carries no unresolved token."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('DM INTERVENTIONS', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_dm', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('DM INTERVENTIONS', f'build.py failed to import: {e}')
+    # the full settings tree — dm is the LAST settings gate, and its {refs}
+    # point at the earlier files (already proven by their own gates)
+    try:
+        build.load_settings()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('DM INTERVENTIONS', str(e).strip())
+    srcdir = os.path.join(root, 'src')
+    if not os.path.isdir(srcdir):
+        fail('DM INTERVENTIONS', f'no src/ tree at {srcdir}')
+    used, n_ref = set(), 0
+    for base, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if fn == 'ASSETS.md':
+                continue
+            try:
+                text = open(os.path.join(base, fn), encoding='utf-8').read()
+            except Exception:
+                continue
+            for m in build.TOKEN_RX.finditer(text):
+                path, alpha, mod = m.group(1), m.group(2), m.group(3)
+                if path.split('.')[0] != 'dm':
+                    continue      # the other files belong to their own gates
+                n_ref += 1
+                try:
+                    build.token_value(path, alpha=alpha, mod=mod, used=used,
+                                      where=os.path.relpath(os.path.join(base, fn), root))
+                except SystemExit:
+                    raise
+                except Exception as e:
+                    fail('DM INTERVENTIONS', str(e).strip())
+    leaves = set()
+    for g, sub in build.SETTINGS['dm'].items():
+        for name in sub:
+            leaves.add(('dm', g, name))
+    dead = sorted('.'.join(p) for p in leaves if p not in used)
+    if dead:
+        fail('DM INTERVENTIONS', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
+    if '{{dm.' in html:
+        fail('DM INTERVENTIONS', 'the built index.html still contains an unresolved dm token')
+    if not quiet:
+        n_enc = json.loads(build.SETTINGS['dm']['interventions']['payload'][1])
+        n_choices = sum(len(e['choices']) for e in n_enc)
+        n_buffs = len(json.loads(build.SETTINGS['dm']['buffs']['payload'][1]))
+        n_curses = len(json.loads(build.SETTINGS['dm']['curses']['payload'][1]))
+        n_town = len(json.loads(build.SETTINGS['dm']['town_buffs']['payload'][1]))
+        ok('DM INTERVENTIONS', f'settings/dm_interventions.yaml · {len(n_enc)} tales '
+            f'({n_choices} choices) + {n_buffs} favor buffs + {n_curses} curses + {n_town} tavern '
+            f'buffs, all validated (dm_NNN ids, true attributes, DCs, registered effects, '
+            f'resolvable buff/curse references) · selection '
+            f'{build.SETTINGS["dm"]["selection"]["mode"][1]}/{build.SETTINGS["dm"]["selection"]["repeat_cooldown"][1]} · '
+            f'{n_ref} token references in src/ · no unresolved tokens')
 
 
 def check_docs_pair(root, html, quiet=False):
@@ -576,6 +666,7 @@ def run_all(idx, quiet_version=False):
     check_characters(root, html, quiet=quiet_version)
     check_balance_layout(root, html, quiet=quiet_version)
     check_enhancements(root, html, quiet=quiet_version)
+    check_dm(root, html, quiet=quiet_version)
     check_docs_pair(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
@@ -592,7 +683,7 @@ def selftest():
     caught = 0
     total = 0
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
-              bal_new=None, lay_new=None, enh_new=None, html_toc_new=None, tree_new=None):
+              bal_new=None, lay_new=None, enh_new=None, dm_new=None, html_toc_new=None, tree_new=None):
         d = os.path.join(base, name)
         # PT1.11: stage the gate + harness into patch/ — the owner's reorganize
         # moved them out of tests/, and the staged DOCS TOC PAIR refuses
@@ -618,6 +709,8 @@ def selftest():
             open(os.path.join(d, 'settings', 'layout.yaml'), 'w').write(lay_new)
         if enh_new is not None:
             open(os.path.join(d, 'settings', 'enhancements.yaml'), 'w').write(enh_new)
+        if dm_new is not None:
+            open(os.path.join(d, 'settings', 'dm_interventions.yaml'), 'w').write(dm_new)
         # DOCS TOC PAIR (R6): the gate reads both docs copies and walks the
         # tree registry — stage the real pair, then placeholder every other
         # declared REPO_TREE path (the gate existence-checks them; only the
@@ -723,6 +816,15 @@ def selftest():
     expect_caught('B23 unknown boon tier (Battle Cadence moved to the silver tier)',
                   stage('b23', enh_new=enh_src.replace("    name: 'Battle Cadence'\n    tier: 'iron'",
                                                       "    name: 'Battle Cadence'\n    tier: 'silver'", 1)), 'ENHANCEMENTS')
+    # RPT0.2: the dm gate — an unregistered outcome effect, a dangling buff
+    # reference, an id that disagrees with its order.
+    dm_src = open(os.path.join(root, 'settings', 'dm_interventions.yaml')).read()
+    expect_caught('B24 unregistered DM outcome effect (the sneak success pays in gems)',
+                  stage('b24', dm_new=dm_src.replace('          gold: 12\n', '          gems: 12\n', 1)), 'DM INTERVENTIONS')
+    expect_caught('B25 dangling DM buff reference (Read the runes grants dread)',
+                  stage('b25', dm_new=dm_src.replace("          buff: 'insight'\n", "          buff: 'dread'\n", 1)), 'DM INTERVENTIONS')
+    expect_caught('B26 DM id disagrees with its order (dm_002 says order 5)',
+                  stage('b26', dm_new=dm_src.replace("  - id: 'dm_002'\n    order: 2\n", "  - id: 'dm_002'\n    order: 5\n", 1)), 'DM INTERVENTIONS')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

@@ -12,6 +12,19 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.30-RPT0.2 (Reconstruction Part 2, phase 2 — the Dungeon
+     Master's narrative moves to YAML): the six encounters (now
+     dm_001–dm_006, the id is the order), the favor/curse vocabulary and
+     the tavern's next-run buffs live in settings/dm_interventions.yaml,
+     validated by the build (ids, attributes, DCs, effect references) and
+     embedded as data. The story gains its engine: selection modes
+     random (never the same tale twice in a row) / sequential (the saga
+     remembers its count in the profile save) / weighted_random (a
+     weight field per tale), an optional min_floor gate, and outcome
+     flavor text on every check. A new scenario is one YAML item — no
+     code. No mechanical outcome changed: an old-vs-new browser
+     comparison proves all six tales, their choices, DCs and effects
+     byte-identical; the regression suite is 95 checks (92 + Y4-Y6).
      v26.12.30-RPT0.1 (Reconstruction Part 2, phase 1 — the enhancements
      move to YAML): the four enhancement families — the 21 eldritch boons,
      the five golden d20 buffs, the ten Forge of Renown perks and the eight
