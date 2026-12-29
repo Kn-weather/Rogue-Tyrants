@@ -73,13 +73,20 @@ function killEnemy(e) {
       logLine(`${gi('crown')} <b>${(e.bname || 'THE ZONE BOSS').toUpperCase()} FALLS — ${Bg.cur().name} is cleared!</b> +${fmt(total)} gold.`, 'text-amber-300');
       UI.zoneClearedBanner();
       floorCleared(2400);
+      awardAchv('zone_slayer');   /* PT1.10: any biome's Zone Boss */
+      if (Bg.biomeOf(r.floor) === 0) awardAchv('first_biome');   /* PT1.10: the first biome cleared */
     } else if (e.major) {   // PT5: mid-zone Major Boss bounty
       logLine(`${gi('swords')} <b>${(e.bname || 'THE MAJOR BOSS').toUpperCase()} falls!</b> +${fmt(total)} gold scattered.`, 'text-orange-300');
       floorCleared(1700);
+      awardAchv('major_slayer');   /* PT1.10: any biome's Major Boss */
     } else {
       logLine(`${gi('crown')} <b>The Floor ${r.floor} Tyrant falls!</b> +${fmt(total)} gold scattered.`, 'text-amber-300');
       floorCleared(1300);
     }
+    /* PT1.10: the first boss of any kind — Major, Zone or everyday Tyrant —
+       is the first Tyrant felled (placed after the fall line so the saga
+       reads in order; the dead-guard above makes each kill pay exactly once) */
+    awardAchv('first_tyrant');
     /* PT1.9: the milestone victories award TROPHIES — persistent collectibles,
        exactly once per boss, banked to the profile the moment the kill lands —
        and every boss may drop POTIONS into the raid satchel (run-scoped
@@ -193,6 +200,7 @@ function awardTrophy(e) {
   UI.toast(`${gi('trophy')} Trophy claimed — ${name}`, 'pris');
   AudioSys.play('upgrade', 1.2);
   saveGame(true);
+  awardAchv('first_trophy');   /* PT1.10: the first claim on the shelf (after the trophy line, in reading order) */
 }
 /* drink from the satchel — one flask restores its resource for EVERY living
    raid member (hero, allies and companion alike); the fallen stay fallen.

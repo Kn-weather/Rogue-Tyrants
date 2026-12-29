@@ -71,6 +71,7 @@
         if (r.allies[s.ally].lvl === 1) assignSlot(s.ally);
         initAllyCombat(s.ally, r.allies[s.ally].lvl);
         logLine(`${s.icon} <b>${s.name}</b> ${r.allies[s.ally].lvl === 1 ? `joins the raid at slot ${r.raid.order.indexOf(s.ally) + 1}!` : 'levels up!'}`, 'text-sky-300');
+        checkFullParty();   /* PT1.10: the last hire can complete the company */
       } else {
         r.shop[id] = (r.shop[id] || 0) + 1;
         if (id === 'guard') { recalcRun(); r.hero.hp = Math.min(r.hero.max, r.hero.hp + 15); }
@@ -105,6 +106,7 @@
       this.closeModal(); this.hud();
       beginPhase();
       logLine(`${gi('down')} <b>You descend to Floor ${r.floor}.</b>`, 'text-sky-300');
+      if (r.floor >= 50) awardAchv('floor_50');   /* PT1.10: the mid-depths milestone, announced with the descend */
     };
     Coach.advance(2);
   },

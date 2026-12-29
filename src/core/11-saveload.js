@@ -12,6 +12,11 @@ function defaultMeta() {
        Boss victory (twelve total), keyed {major|zone}_{biome}. clampTrophies()
        ([SEC-14]) guards every load path; the shelf lives in Records. */
     trophies: {},
+    /* PT1.10: the achievements — persistent milestones, keyed by the eight
+       permanent ids in ACHIEVEMENTS ([SEC-15]), value = unlock timestamp.
+       clampAchievements() ([SEC-15]) guards every load path; the shelf lives
+       in Records beside the trophies. */
+    achievements: {},
     tavernStats: { wagered:0, won:0, biggest:0, spins:0, duels:0, duelWins:0 },
     nextRunBuffs: [],
     history: [],
@@ -60,6 +65,7 @@ function loadGame() {
       Meta.stats = Object.assign(defaultMeta().stats, (p.meta && p.meta.stats) || {});
       Meta.attrs = clampAttrs(Object.assign(attrDefaults(), (p.meta && p.meta.attrs) || {}));   /* PT1.6: old saves adopt the default 10s; edited scores are clamped */
       Meta.trophies = clampTrophies((p.meta && p.meta.trophies) || {});   /* PT1.9: foreign/edited keys never reach the shelf */
+      Meta.achievements = clampAchievements((p.meta && p.meta.achievements) || {});   /* PT1.10: only the eight real ids survive */
       _lastRunSnap = p.run || null;
       _saveLocked = false;
       return p.run || null;
@@ -109,12 +115,15 @@ function importSave(str, opts) {
   Meta.stats = Object.assign(defaultMeta().stats, p.meta.stats || {});
   Meta.attrs = clampAttrs(Object.assign(attrDefaults(), p.meta.attrs || {}));   /* PT1.6: the imported build rides along, clamped */
   Meta.trophies = clampTrophies(p.meta.trophies || {});   /* PT1.9: the imported shelf rides along, clamped to the twelve real keys */
+  Meta.achievements = clampAchievements(p.meta.achievements || {});   /* PT1.10: the imported unlocks ride along, clamped to the eight real ids */
   Run = null;
   _lastRunSnap = null;
   _saveLocked = false;   /* PT1: a confirmed import re-enables saving */
   UI._snapshot = null;   /* PT1 fix: the old run's resume card must die with it —
                             a stale UI._snapshot would re-persist the replaced
                             run over the imported save via the town resume path */
+  retroAchvScan();   /* PT1.10: an imported pre-PT1.10 save pays its banked deeds
+                        (trophies / best floor / delve history) exactly once */
   saveGame(true); UI.town();
   UI.toast(backedUp ? 'Save imported. Previous save backed up (Settings → Restore Backup).'
                    : 'Save imported. Welcome back, adventurer.', 'success');
@@ -130,6 +139,7 @@ function restoreBackup() {
     _saveLocked = false;
     Meta = defaultMeta(); Run = null; _lastRunSnap = null;
     UI._snapshot = loadGame();      /* mirrors boot(): resume card from the restored save */
+    retroAchvScan();                /* PT1.10: the restored profile pays its banked deeds */
     UI.town(); UI.hud();
     UI.toast('Backup restored. The imported save is gone.', 'success');
     return true;

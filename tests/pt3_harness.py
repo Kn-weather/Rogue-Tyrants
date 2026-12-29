@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT8) — Chromium
+"""Regression harness for the current release (v26.12.28-PT9) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release).
@@ -167,6 +167,27 @@ regression test).
   I6  (PT1.9) no duplicate-item exploits — a boundary save + reload keeps
       the drunk flask drunk, the satchel resets on a new delve, and an
       import replaces the shelf with the imported claims (clamped)
+  A1  (PT1.10) boss achievements unlock exactly once through the real kill
+      path — first Tyrant, Major, Zone and the first biome, each with its
+      log line; re-kills and second lethal hits never re-award
+  A2  (PT1.10) A Full Company — five hires without a companion never
+      unlock; the real summonPet completes the raid and unlocks; a snapshot
+      resume of the full company never re-awards
+  A3  (PT1.10) Death Denied — the real reviveParty with the Hero fallen and
+      a living Cleric raises him, drains her mana and unlocks once; raises
+      that spare the Hero never unlock it
+  A4  (PT1.10) Fifty Floors Down — the merchant's REAL Descend button at
+      floor 49 crosses to 50 and unlocks (after the descend line); the next
+      descend never re-awards
+  A5  (PT1.10) the retroactive scan pays banked evidence only — an injected
+      pre-PT1.10 save (trophies, best floor, delve history) boots through
+      the real boot path to exactly its provable achievements with one
+      consolidated toast, reloads never repeat it, tampered ids clamp, and
+      an import pays the imported trophies' deeds at one moment
+  A6  (PT1.10) Records + notifications — the shelf renders the eight slots
+      (locked ones named and described), unlocks light their slot with the
+      date, the combat log carries the canonical line with its tooltip,
+      and the toast fires
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -223,7 +244,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT8' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.28-PT9' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -246,12 +267,17 @@ with sync_playwright() as p:
     t3 = page.evaluate("""(() => {
         const t0 = now();
         RT.time.freeze();
-        const t1 = now();
+        const t1 = now(); const t1b = now();   // two reads UNDER the freeze —
+        // PT1.10 race fix: the old assertion t1 === t0 compared two real
+        // Date.now() reads across the freeze call and flaked on a millisecond
+        // boundary (observed once on the pristine PT8 baseline, once here).
+        // The freeze contract is that the clock STOPS: consecutive reads are
+        // identical and never run backwards — asserted race-free below.
         RT.time.travel(5000);
         const t2 = now();
         RT.time.restore();
         const t3 = now();
-        return { frozen: t1 === t0, traveled: t2 - t1 >= 5000,
+        return { frozen: t1 === t1b && t1 >= t0, traveled: t2 - t1 >= 5000,
                  live: t3 < t2 && t3 >= t0 };
     })()""")
     record('T3 Phase 1 time hook: freeze/travel/restore',
@@ -2711,20 +2737,29 @@ with sync_playwright() as p:
     })()""")
     t9 = pageI1.evaluate("RT.rng.sequence([0.01, 0.01]);" + _kill_floor_boss(9))
     pageI1.evaluate("RT.rng.restore();")
+    # PT1.10 re-scope: the achievement lines double the log traffic, so the
+    # tray's 12-line cap can evict the earliest pickup line before an
+    # end-of-sequence count — each kill's pickup line is now counted at its
+    # own moment (the same assertion, eviction-proof).
+    c9 = pageI1.evaluate("(window.__log().match(/clinks into the satchel/g) || []).length")
     t10 = pageI1.evaluate("RT.rng.sequence([0.9, 0.9]);" + _kill_floor_boss(10))
     pageI1.evaluate("RT.rng.restore();")
+    c10 = pageI1.evaluate("(window.__log().match(/clinks into the satchel/g) || []).length")
     t20 = pageI1.evaluate(_kill_floor_boss(20))
     i1b = pageI1.evaluate("""(() => {
         const logTxt = window.__log();
+        const lines = [...document.querySelectorAll('#log-lines .log-line')].map(l => l.textContent);
         return { pickLines: (logTxt.match(/clinks into the satchel/g) || []).length,
+                 lastTwoPicks: lines.slice(-2).every(l => l.includes('clinks into the satchel')),
                  drinkLines: (logTxt.match(/the raid drinks deep/g) || []).length };
     })()""")
     i1_ok = (t9['kind'] == 'tyrant' and t9['after']['hp'] - t9['before']['hp'] == 1 and t9['after']['mp'] == t9['before']['mp']
              and t10['kind'] == 'major' and t10['after']['mp'] - t10['before']['mp'] == 1 and t10['after']['hp'] == t10['before']['hp']
              and t20['kind'] == 'zone' and t20['after']['hp'] - t20['before']['hp'] == 1 and t20['after']['mp'] - t20['before']['mp'] == 1
-             and i1b['pickLines'] == 4 and i1b['drinkLines'] == 0 and not errsI1)
-    record('I1 (PT1.9) boss drops award exactly once: the floor-9 Tyrant\'s forced roll pays 1 health flask, the floor-10 Major\'s guaranteed drop pays 1 mana flask, the floor-20 Zone Boss pays both — a second lethal hit on each corpse is a no-op (dealDamage\'s dead-guard), and every pickup has its own log line',
-           i1_ok, f"t9={t9} t10={t10} t20={t20} pickLines={i1b['pickLines']} errors={errsI1[:3]}")
+             and c9 == 1 and c10 == 2 and i1b['lastTwoPicks']
+             and i1b['drinkLines'] == 0 and not errsI1)
+    record('I1 (PT1.9) boss drops award exactly once: the floor-9 Tyrant\'s forced roll pays 1 health flask, the floor-10 Major\'s guaranteed drop pays 1 mana flask, the floor-20 Zone Boss pays both — a second lethal hit on each corpse is a no-op (dealDamage\'s dead-guard), and every pickup has its own log line (counted at its own moment — the PT1.10 achievement lines would otherwise age the earliest line out of the 12-line tray)',
+           i1_ok, f"t9={t9} t10={t10} t20={t20} c9={c9} c10={c10} lastTwoPicks={i1b['lastTwoPicks']} pickLines={i1b['pickLines']} errors={errsI1[:3]}")
     pageI1.close()
 
     # ── I2 the stack cap is enforced ───────────────────────────────────
@@ -2849,10 +2884,14 @@ with sync_playwright() as p:
         kill(20);   // the Gate's Zone Boss
         kill(30);   // the Fungal Hollows' Major
         out.keys = Object.keys(Meta.trophies).sort();
-        // the shelf
+        // the shelf — scoped to the TROPHY grid: PT1.10 gave Records a second
+        // grid (the eight achievement slots ride the same .tr-slot chassis),
+        // so the old global selector would count both shelves
         Run = null; UI.modalOpen = false; UI.town(); UI.renderTab('records');
-        out.shelf = { slots: document.querySelectorAll('.tr-slot').length,
-                      owned: document.querySelectorAll('.tr-slot.owned').length,
+        const tGrid = [...document.querySelectorAll('.trophy-grid')]
+            .find(g => g.previousElementSibling && g.previousElementSibling.textContent.includes('TROPHY SHELF'));
+        out.shelf = { slots: tGrid.querySelectorAll('.tr-slot').length,
+                      owned: tGrid.querySelectorAll('.tr-slot.owned').length,
                       titled: document.getElementById('town').textContent.includes('TROPHY SHELF') };
         // the profile save carries the shelf
         const saved = JSON.parse(localStorage.getItem(GAME.saveKey));
@@ -2948,6 +2987,290 @@ with sync_playwright() as p:
     record('I6 (PT1.9) no duplicate-item exploits: a drunk flask stays drunk across a boundary save + reload + resume (twice), a fresh delve starts with an empty satchel (run-scoped — nothing carries), an import replaces the shelf with the imported claims, and two uses always move the count exactly twice (never double-effect)',
            i6_ok, f"reload={i6['afterReload']}/{i6['afterSecondReload']} fresh={i6['freshDelve']} import={i6['afterImport']} doubleUse={i6['doubleUse']} errors={errsI6[:3]}")
     pageI6.close()
+
+    # ══ PT1.10 — the achievement system (A1-A6) ════════════════════════
+    # All through the real code paths on the frozen clock: real spawnBoss +
+    # dealDamage + killEnemy for the boss deeds, the real summonPet and
+    # reviveParty for the company and the raise, the merchant's REAL Descend
+    # button for Floor 50, and the REAL boot path (own context, injected
+    # pre-PT1.10 save) for the retroactive scan. The combat chassis, trophies
+    # and potions are untouched — every check proves the achievement layer
+    # rides them, exactly once, forever.
+
+    # ── A1 boss achievements unlock exactly once, per deed ─────────────
+    pageA1, errsA1 = fresh_page(ctx)
+    a1 = pageA1.evaluate("""(() => {
+        /* own state (the I4 rule): the context shares localStorage across
+           pages and earlier pages banked trophies/achievements — hardReset
+           gives this check a pristine profile to prove the first-unlock flow */
+        hardReset();
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const log = () => document.getElementById('log-lines').innerText;
+        const out = {};
+        out.firstKill = (() => { _kb(2); return Object.keys(Meta.achievements); })();
+        out.firstLine = log().includes('Achievement unlocked: The First Tyrant Falls');
+        out.secondKill = (() => { _kb(3); return Object.keys(Meta.achievements).length; })();
+        out.major = (() => { _kb(10); return Object.keys(Meta.achievements).sort(); })();
+        out.majorLine = log().includes('Achievement unlocked: Major Boss Felled')
+                      && log().includes('Achievement unlocked: Trophy Hunter');
+        out.zone = (() => { _kb(20); return Object.keys(Meta.achievements).sort(); })();
+        out.zoneLines = log().includes('Achievement unlocked: Zone Boss Felled')
+                      && log().includes('Achievement unlocked: The Sunless Gate Cleared');
+        out.rekill = (() => { const ts = JSON.stringify(Meta.achievements);
+            _kb(20); return JSON.stringify(Meta.achievements) === ts; })();   // a re-victory of the same boss
+        return out;
+        function _kb(fl) {
+            Run.floor = fl; Bg.enter(fl, true); Run.phase = 10;
+            Run.enemies = []; Run.queue = [];
+            spawnBoss();
+            Run.phaseTarget = 99; Run.phaseTransition = false;
+            const b = Run.enemies[0];
+            dealDamage(b, 1e12, false, null);
+            dealDamage(b, 1e12, false, null);   // second lethal hit: dead-guard no-op
+            if (UI.modalOpen) UI.closeModal();
+        }
+    })()""")
+    a1_ok = (a1['firstKill'] == ['first_tyrant'] and a1['firstLine']
+             and a1['secondKill'] == 1
+             and a1['major'] == ['first_trophy', 'first_tyrant', 'major_slayer'] and a1['majorLine']
+             and a1['zone'] == ['first_biome', 'first_trophy', 'first_tyrant', 'major_slayer', 'zone_slayer']
+             and a1['zoneLines'] and a1['rekill'] and not errsA1)
+    record('A1 (PT1.10) boss achievements unlock exactly once: the first boss kill pays The First Tyrant Falls (with its log line), a second Tyrant never re-awards, the floor-10 Major pays Major Boss Felled and (with its trophy claim) Trophy Hunter, the floor-20 Zone Boss of the first biome pays Zone Boss Felled and The Sunless Gate Cleared — and a re-victory of the same boss leaves every timestamp untouched (the second lethal hit is the dead-guard no-op it always was)',
+           a1_ok, f"a1={json.dumps(a1)[:400]} errors={errsA1[:3]}")
+    pageA1.close()
+
+    # ── A2 A Full Company — the real summon path completes the raid ────
+    pageA2, errsA2 = fresh_page(ctx)
+    a2 = pageA2.evaluate("""(() => {
+        hardReset();   /* own state — a pristine profile (the I4 rule) */
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const out = {};
+        // five classes hired, no companion: never unlocks
+        for (const k of ['king', 'archer', 'mage', 'engineer', 'cleric']) {
+            Run.allies[k].lvl = 1; initAllyCombat(k, 1); assignSlot(k);
+        }
+        out.fiveNoPet = Object.keys(Meta.achievements).length;
+        // the real summon path: the companion completes the company
+        Run.raid.petsUnlocked.wolf = true;
+        summonPet('wolf', true);
+        out.afterSummon = Object.keys(Meta.achievements);
+        out.summonLine = document.getElementById('log-lines').innerText.includes('Achievement unlocked: A Full Company');
+        // a snapshot resume of the full company never re-awards
+        const ts = Meta.achievements.full_party;
+        Run.phase = 1; Run.snapshotOk = true; saveGame(true);
+        const snap = UI._snapshot = loadGame();
+        Run = null; startRun(snap);
+        out.resumeSame = Meta.achievements.full_party === ts
+                      && Object.keys(Meta.achievements).length === 1;
+        // a raid missing one hire never unlocks (fresh delve, four hires + pet)
+        runEnd('retreat'); startRun();
+        for (const k of ['king', 'archer', 'mage', 'engineer']) {
+            Run.allies[k].lvl = 1; initAllyCombat(k, 1); assignSlot(k);
+        }
+        Run.raid.petsUnlocked.wolf = true; summonPet('wolf', true);
+        out.fourHiresNoUnlock = Object.keys(Meta.achievements).length === 1;
+        return out;
+    })()""")
+    a2_ok = (a2['fiveNoPet'] == 0 and a2['afterSummon'] == ['full_party'] and a2['summonLine']
+             and a2['resumeSame'] and a2['fourHiresNoUnlock'] and not errsA2)
+    record('A2 (PT1.10) A Full Company needs the COMPLETE raid: five hired classes without a companion never unlock, the real summonPet (the necro slot answering) completes the company and unlocks with its log line, a floor-boundary snapshot save + reload + resume of the full company never re-awards (exactly once, ever), and a raid missing even one hire stays locked',
+           a2_ok, f"a2={json.dumps(a2)[:400]} errors={errsA2[:3]}")
+    pageA2.close()
+
+    # ── A3 Death Denied — the real reviveParty raises the Hero ─────────
+    pageA3, errsA3 = fresh_page(ctx)
+    a3 = pageA3.evaluate("""(() => {
+        hardReset();   /* own state — a pristine profile (the I4 rule) */
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        const out = {};
+        // an ally-only raise never unlocks it (the Hero must be the fallen one)
+        Run.allies.cleric.lvl = 1; initAllyCombat('cleric', 1);
+        Run.allies.king.lvl = 1; initAllyCombat('king', 1);
+        Run.allies.king.dead = true;
+        reviveParty();
+        out.allyRaiseOnly = Object.keys(Meta.achievements).length;
+        // the Hero falls; a living Cleric raises him at the floor boundary
+        Run.hero.dead = true; Run.hero.hp = 0;
+        reviveParty();
+        out.raised = !Run.hero.dead && Run.hero.hp === Run.hero.max;
+        out.clericMana = Run.allies.cleric.mana;      // 100% spent
+        out.unlocked = Object.keys(Meta.achievements);
+        out.line = document.getElementById('log-lines').innerText.includes('Achievement unlocked: Death Denied');
+        // a second death + raise: same timestamp, no re-award
+        const ts = Meta.achievements.hero_resurrected;
+        Run.hero.dead = true; Run.hero.hp = 0;
+        Run.allies.cleric.mana = 100; Run.allies.cleric.resLock = false;
+        reviveParty();
+        out.secondRaiseSame = Meta.achievements.hero_resurrected === ts;
+        return out;
+    })()""")
+    a3_ok = (a3['allyRaiseOnly'] == 0 and a3['raised'] and a3['clericMana'] == 0
+             and a3['unlocked'] == ['hero_resurrected'] and a3['line']
+             and a3['secondRaiseSame'] and not errsA3)
+    record('A3 (PT1.10) Death Denied: a reviveParty that spares the Hero (only an ally fallen) never unlocks, the real raise with the Hero fallen and a living Cleric stands him back up at full HP, drains her mana to zero and unlocks with its log line, and a second death + raise keeps the first timestamp (exactly once, ever)',
+           a3_ok, f"a3={json.dumps(a3)[:400]} errors={errsA3[:3]}")
+    pageA3.close()
+
+    # ── A4 Fifty Floors Down — the REAL Descend button ─────────────────
+    pageA4, errsA4 = fresh_page(ctx)
+    a4 = pageA4.evaluate("""(() => {
+        hardReset();   /* own state — a pristine profile (the I4 rule) */
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        Run.floor = 49; Run.phase = 11; Run.enemies = []; Run.queue = [];
+        Run.snapshotOk = true;
+        if (UI.modalOpen) UI.closeModal();
+        UI.merchant();
+        return { btn: !!document.getElementById('mkt-descend') };
+    })()""")
+    pageA4.click('#mkt-descend')
+    a4b = pageA4.evaluate("""(() => {
+        const logBox = document.getElementById('log-lines');
+        const lines = [...logBox.children].map(c => c.innerText);
+        const descendAt = lines.findIndex(l => l.includes('You descend to Floor 50'));
+        const achvAt = lines.findIndex(l => l.includes('Achievement unlocked: Fifty Floors Down'));
+        return { floor: Run.floor, unlocked: Object.keys(Meta.achievements),
+                 order: descendAt >= 0 && achvAt === descendAt + 1 };
+    })()""")
+    # a second descend (floor 51): no re-award
+    a4c = pageA4.evaluate("""(() => {
+        Run.floor = 50; Run.phase = 11; Run.enemies = []; Run.queue = []; Run.snapshotOk = true;
+        if (UI.modalOpen) UI.closeModal();
+        UI.merchant();
+        return true;
+    })()""")
+    pageA4.click('#mkt-descend')
+    a4d = pageA4.evaluate("({ floor: Run.floor, n: Object.keys(Meta.achievements).length })")
+    a4_ok = (a4['btn'] and a4b['floor'] == 50 and a4b['unlocked'] == ['floor_50']
+             and a4b['order'] and a4d['floor'] == 51 and a4d['n'] == 1 and not errsA4)
+    record('A4 (PT1.10) Fifty Floors Down: the merchant\'s REAL Descend button clicked at floor 49 crosses to floor 50 and unlocks — the achievement line lands directly after the descend line — and the next descend to 51 never re-awards',
+           a4_ok, f"btn={a4['btn']} after={json.dumps(a4b)} second={json.dumps(a4d)} errors={errsA4[:3]}")
+    pageA4.close()
+
+    # ── A5 the retroactive scan — banked evidence only, real boot path ─
+    # Own context: the injected pre-PT1.10 save must sit in storage BEFORE
+    # the first boot (a post-load injection would be clobbered by the
+    # beforeunload save on reload), and the one-shot gate keeps it from
+    # re-injecting over the game's own updated save on later reloads.
+    ctxA = browser.new_context(viewport={'width': 1280, 'height': 720})
+    ctxA.add_init_script("""(() => {
+        if (localStorage.getItem('__pt10_injected')) return;
+        localStorage.setItem('__pt10_injected', '1');
+        const meta = { renown: 100, wallet: 500,
+                       trophies: { major_1: 111, zone_2: 222 },
+                       stats: { totalRuns: 5, totalKills: 400, totalCrits: 10, totalFumbles: 2, bestFloor: 55, totalGold: 900, totalRenown: 120 },
+                       history: [{ endedBy: 'retreat', floor: 55, kills: 300, renown: 120, gold: 400 }] };
+        localStorage.setItem('critical_elements_rogue_v1',
+            JSON.stringify({ v: 1, savedAt: Date.now(), meta, run: null }));
+    })();""")
+    pageA5, errsA5 = fresh_page(ctxA)
+    a5 = pageA5.evaluate("""(() => {
+        const out = {};
+        out.boot = Object.keys(Meta.achievements).sort();   // exactly the provable deeds
+        out.toast = document.getElementById('toast-root').innerText.includes('achievements unlocked');
+        UI.renderTab('records');
+        const shelf = document.getElementById('tn-body').innerHTML;
+        out.shelfN = (shelf.match(/ACHIEVEMENTS — \d+ \/ 8/) || [''])[0];
+        const grid = document.querySelectorAll('#tn-body .trophy-grid')[0];
+        out.owned = grid.querySelectorAll('.tr-slot.owned').length;
+        out.lockedDescribed = [...grid.querySelectorAll('.tr-slot:not(.owned) .tr-sub')]
+            .every(s => s.textContent.length > 20);
+        return out;
+    })()""")
+    pageA5.reload(wait_until='domcontentloaded')
+    pageA5.wait_for_timeout(900)
+    a5b = pageA5.evaluate("""(() => ({
+        n: Object.keys(Meta.achievements).length,
+        toastAgain: document.getElementById('toast-root').innerText.includes('achievement'),
+        logEmpty: document.getElementById('log-lines').innerText === '',
+    }))()""")
+    # tamper clamps + the import path (own page on the shared context — the
+    # tamper overwrites its own Meta first, so no prior state can leak in)
+    pageA5c, errsA5c = fresh_page(ctx)
+    a5c = pageA5c.evaluate("""(() => {
+        hardReset();   /* own state — a pristine profile (the I4 rule) */
+        RT.time.freeze(); RT.reset();      // one frozen moment — every scan unlock timestamps identically
+        const out = {};
+        // tampered achievements never reach the shelf
+        out.clamped = JSON.stringify(clampAchievements(
+            { fake_x: 5, first_tyrant: -7, major_slayer: 'abc', zone_slayer: 1e12 }));
+        // an export WITHOUT achievements, its trophies prove the deeds on import
+        Meta.trophies = { major_1: 111 }; Meta.achievements = {};
+        const str = exportSave();
+        Meta.trophies = {}; Meta.achievements = { zone_slayer: 999 };
+        importSave(str);
+        const imp = Meta.achievements;
+        out.importKeys = Object.keys(imp).sort();
+        out.importOneMoment = new Set(Object.values(imp)).size === 1;
+        return out;
+    })()""")
+    a5_ok = (a5['boot'] == ['first_trophy', 'first_tyrant', 'floor_50', 'major_slayer', 'zone_slayer']
+             and a5['toast'] and a5['shelfN'] == 'ACHIEVEMENTS — 5 / 8'
+             and a5['owned'] == 5 and a5['lockedDescribed']
+             and a5b['n'] == 5 and not a5b['toastAgain'] and a5b['logEmpty']
+             and a5c['clamped'] == '{"zone_slayer":1000000000000}'
+             and a5c['importKeys'] == ['first_trophy', 'first_tyrant', 'major_slayer']
+             and a5c['importOneMoment']
+             and not errsA5 and not errsA5c)
+    record('A5 (PT1.10) the retroactive scan pays banked evidence only: an injected pre-PT1.10 save (trophies major_1+zone_2, bestFloor 55, a delve-history floor 55) boots through the real boot path to EXACTLY its five provable achievements (first_biome needs zone_0 — not paid; full_party and hero_resurrected are live moments — not paid), one consolidated toast, the shelf reads 5/8 with the locked slots still named and described, a reload keeps the unlocks and never repeats the notification, tampered ids clamp to nothing (a bogus zone_slayer timestamp alone survives), and an imported save without achievements pays its trophies\' deeds at one moment',
+           a5_ok, f"boot={json.dumps(a5)} reload={json.dumps(a5b)} tamper={json.dumps(a5c)} errors={errsA5[:2]}/{errsA5c[:2]}")
+    pageA5.close(); pageA5c.close(); ctxA.close()
+
+    # ── A6 Records + the canonical notification ────────────────────────
+    pageA6, errsA6 = fresh_page(ctx)
+    pageA6.evaluate("""(() => {
+        hardReset();   /* own state — a pristine profile (the I4 rule) */
+        RT.time.freeze(); RT.reset();
+        Meta.settings.tutorial = false; startRun();
+        UI.renderTab('records');
+        return true;
+    })()""")
+    a6 = pageA6.evaluate("""(() => {
+        const out = {};
+        // the shelf before any unlock: 8 dimmed, named, described
+        // (scoped by its header — the trophy shelf rides the same chassis)
+        const aGrid = () => [...document.querySelectorAll('#tn-body .trophy-grid')]
+            .find(g => g.previousElementSibling && g.previousElementSibling.textContent.includes('ACHIEVEMENTS'));
+        let grid = aGrid();
+        out.zeroOf8 = (document.getElementById('tn-body').innerHTML.match(/ACHIEVEMENTS — 0 \/ 8/) || [''])[0];
+        out.allDimmed = grid.querySelectorAll('.tr-slot').length === 8
+                     && grid.querySelectorAll('.tr-slot.owned').length === 0;
+        // a live unlock: the canonical log line with its tooltip + a toast
+        Run.floor = 4; Bg.enter(4, true); Run.phase = 10;
+        Run.enemies = []; Run.queue = []; spawnBoss();
+        Run.phaseTarget = 99; Run.phaseTransition = false;
+        dealDamage(Run.enemies[0], 1e12, false, null);
+        if (UI.modalOpen) UI.closeModal();
+        const logBox = document.getElementById('log-lines');
+        const line = [...logBox.children].find(c => c.innerText.includes('Achievement unlocked: The First Tyrant Falls'));
+        out.line = !!line;
+        out.tip = !!(line && (line.dataset.logtip || '').includes('The First Tyrant Falls')
+                  && (line.dataset.logtip || '').includes('Unlocked '));
+        out.amber = !!(line && line.className.includes('text-amber-200'));
+        out.toast = document.getElementById('toast-root').innerText.includes('Achievement');
+        // the shelf after: 1/8, the slot lit with name and date
+        UI.renderTab('records');
+        grid = aGrid();
+        out.oneOf8 = (document.getElementById('tn-body').innerHTML.match(/ACHIEVEMENTS — 1 \/ 8/) || [''])[0];
+        const owned = grid.querySelector('.tr-slot.owned');
+        out.ownedReads = !!(owned && owned.innerText.includes('The First Tyrant Falls')
+                         && /\d{4}-\d{2}-\d{2}/.test(owned.innerText));
+        // the how-to-play mentions achievements
+        UI.howto();
+        out.howto = document.getElementById('modal-root').innerText.includes('Achievements');
+        UI.closeModal();
+        return out;
+    })()""")
+    a6_ok = (a6['zeroOf8'] == 'ACHIEVEMENTS — 0 / 8' and a6['allDimmed']
+             and a6['line'] and a6['tip'] and a6['amber'] and a6['toast']
+             and a6['oneOf8'] == 'ACHIEVEMENTS — 1 / 8' and a6['ownedReads']
+             and a6['howto'] and not errsA6)
+    record('A6 (PT1.10) Records and notifications: the shelf renders all eight slots dimmed-but-described at 0/8, a live unlock writes the canonical combat-log line (amber, with its data-logtip carrying the name and the unlock date) and fires the toast, the shelf re-reads 1/8 with the owned slot lit under its name and date, and the how-to-play explains achievements',
+           a6_ok, f"a6={json.dumps(a6)[:400]} errors={errsA6[:3]}")
+    pageA6.close()
 
     browser.close()
 

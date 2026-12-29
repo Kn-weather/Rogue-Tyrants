@@ -1,4 +1,4 @@
-// [SEC-15] RUN SERVICES · JS · market sim, combat log, coach
+// [SEC-15] RUN SERVICES · JS · market sim, combat log, coach, achievements
 /* ── market sim (ticks in town AND during runs) ─────────────────── */
 function mkMarketState(id) {   // R4 (F2): runtime state only — defs resolve through FDEF
   return { id, price: MARKET_BASE[id], hist: [MARKET_BASE[id]], wins: 0, losses: 0, streak: 0, owned: 0 };
@@ -132,6 +132,102 @@ function logBoon(a, n) {
   logLine(`${gi('sparkle')} <b>Boon taken: ${a.name}</b> — ${desc}${stacks}.`,
           'text-fuchsia-300',
           `${a.name} (${a.tier}) — ${desc}${(n || 1) > 1 ? ` · stacked ×${n}` : ''}`);
+}
+
+/* ═══ PT1.10: THE ACHIEVEMENT SYSTEM ═══
+   The plan's eight launch achievements — permanent ids, name, description,
+   unlock condition (the hooks below), unlock timestamp (Meta.achievements,
+   the Meta.trophies construction), persistent save state and a combat-log
+   notification. Everything lives together here in the services module (the
+   LAST JS section before boot): ACHIEVEMENTS is the ordered table the
+   Records shelf renders, awardAchv the exactly-once unlock engine the combat
+   hooks call, retroAchvScan the boot/import pass that pays past deeds from
+   banked evidence (trophies, best floor, delve history — never a guess), and
+   clampAchievements the load-path guard in the clampTrophies family. */
+const ACHIEVEMENTS = [
+  { id:'first_tyrant',     icon:'swordclash', name:'The First Tyrant Falls',
+    desc:'Fell your first Tyrant — any floor\u2019s phase-10 lord.' },
+  { id:'first_biome',      icon:'flag',       name:'The Sunless Gate Cleared',
+    desc:'Clear the first biome — slay its Zone Boss at Floor 20.' },
+  { id:'major_slayer',     icon:'crown',      name:'Major Boss Felled',
+    desc:'Slay any biome\u2019s Major Boss — the mid-zone milestone.' },
+  { id:'zone_slayer',      icon:'dragon',     name:'Zone Boss Felled',
+    desc:'Slay any biome\u2019s Zone Boss — the floor-20 finale.' },
+  { id:'full_party',       icon:'shield',     name:'A Full Company',
+    desc:'Field the complete raid — all five allies and a companion.' },
+  { id:'hero_resurrected', icon:'heal',       name:'Death Denied',
+    desc:'Have a living Cleric raise the fallen Hero at the next floor.' },
+  { id:'floor_50',         icon:'down',       name:'Fifty Floors Down',
+    desc:'Descend to Floor 50 of the Tyrants\u2019 depths.' },
+  { id:'first_trophy',     icon:'trophy',     name:'Trophy Hunter',
+    desc:'Claim your first boss trophy — the shelf lives in Records.' },
+];
+const ACH_BY_ID = {};
+for (const _a of ACHIEVEMENTS) ACH_BY_ID[_a.id] = _a;
+/* the load-path clamp — only the eight real ids survive, each with a
+   positive unlock timestamp; foreign or edited keys never reach the shelf
+   (the clampTrophies pattern, [SEC-14]) */
+function clampAchievements(t) {
+  const out = {}, src = t || {};
+  for (const a of ACHIEVEMENTS) {
+    const v = Math.round(Number(src[a.id]) || 0);
+    if (v > 0) out[a.id] = v;   /* an unlock timestamp > 0 — anything else is noise */
+  }
+  return out;
+}
+/* the pure unlock — exactly once, ever: a re-event never re-awards, so a
+   reload (or a second delve against the same boss) can never repeat it */
+function unlockAchv(id) {
+  const a = ACH_BY_ID[id]; if (!a) return false;
+  if (!Meta.achievements) Meta.achievements = {};
+  if (Meta.achievements[id]) return false;
+  Meta.achievements[id] = now();
+  return true;
+}
+/* the live unlock — log line + toast + fanfare + immediate bank, the
+   awardTrophy construction (the timestamp rides the profile save) */
+function awardAchv(id) {
+  if (!unlockAchv(id)) return false;
+  const a = ACH_BY_ID[id];
+  logLine(`${gi(a.icon)} <b>Achievement unlocked: ${a.name}</b> — ${a.desc} <span class="text-stone-500">(Records → Achievements)</span>`, 'text-amber-200',
+          `${a.name} — ${a.desc} · Unlocked ${new Date(Meta.achievements[id]).toISOString().slice(0, 10)}. One per achievement, forever.`);
+  UI.toast(`${gi(a.icon)} Achievement — <b>${a.name}</b>`, 'pris');
+  AudioSys.play('upgrade', 1.3);
+  saveGame(true);
+  return true;
+}
+/* the complete-raid check — every ally fielded (the five classes hired at
+   the merchant) AND a companion answering (the necro slot): checked at
+   every hire, every summon and every run start/resume */
+function checkFullParty() {
+  const r = Run; if (!r || r.endedBy) return false;
+  return ALLY_KEYS.every(k => r.allies[k] && r.allies[k].lvl > 0) ? awardAchv('full_party') : false;
+}
+/* the retroactive evidence scan — run at boot, import and backup-restore.
+   Banked evidence only, never a guess: trophies prove the boss deeds and
+   the first trophy, bestFloor proves Floor 50, a delve-history floor ≥ 2
+   proves the floor-1 Tyrant fell. full_party and hero_resurrected are live
+   moments by design (no banked proof exists) — they unlock when next earned.
+   One consolidated toast; because the unlocks persist, reloading never
+   repeats it. */
+function retroAchvScan() {
+  if (typeof Meta === 'undefined' || !Meta) return 0;
+  const tr = Meta.trophies || {};
+  const tkeys = Object.keys(tr);
+  const hist = Array.isArray(Meta.history) ? Meta.history : [];
+  let n = 0;
+  const bump = id => { if (unlockAchv(id)) n++; };
+  if (tkeys.length) bump('first_trophy');
+  if (tkeys.some(k => k.indexOf('major_') === 0)) bump('major_slayer');
+  if (tkeys.some(k => k.indexOf('zone_') === 0)) bump('zone_slayer');
+  if (tr[trophyKeyOf('zone', 0)]) bump('first_biome');
+  if (tkeys.length || hist.some(h => h && (h.floor || 0) >= 2)) bump('first_tyrant');
+  if (((Meta.stats && Meta.stats.bestFloor) || 0) >= 50) bump('floor_50');
+  if (n > 0) {
+    saveGame(true);
+    UI.toast(`${gi('medal')} <b>${n} achievement${n > 1 ? 's' : ''} unlocked</b> — past deeds remembered. See Records.`, 'pris');
+  }
+  return n;
 }
 
 /* ── tutorial coach ─────────────────────────────────────────────── */

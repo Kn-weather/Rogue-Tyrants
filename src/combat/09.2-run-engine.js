@@ -69,6 +69,8 @@ function newRun(opts) {
   syncHeroX();
   /* PT2: no free starter companion — pets are unlocked at the Dungeon Merchant */
   Bg.enter(r.floor, true);   // biome init (silent — banners fire on band changes)
+  checkFullParty();   /* PT1.10: a resumed delve may already field the full company
+                          (fresh runs are a no-op — nobody is hired yet) */
   beginPhase();
   return r;
 }
@@ -257,6 +259,7 @@ function summonPet(type, silent) {
     AudioSys.play('upgrade', 1.25);
   }
   if (typeof UI !== 'undefined' && UI.raid) UI.raid();
+  checkFullParty();   /* PT1.10: a companion answering can complete the company */
   return true;
 }
 function swapPet(dir) {   // cycle available pets; LIVING pet only (never bypasses death)
@@ -506,6 +509,8 @@ function reviveParty() {
       logLine(`${gi('heal')} <b>The {{characters.cleric.name}} RAISES THE FALLEN</b> — ${fallen.map(id => RAID_ROLES[id].name).join(', ')} stand again! The {{characters.cleric.role}}'s mana is fully spent.`, 'text-fuchsia-300');
       UI.toast(`${gi('heal')} The {{characters.cleric.role}} resurrects ${fallen.length > 1 ? 'the fallen' : RAID_ROLES[fallen[0]].name} — mana drained!`, 'pris');
       AudioSys.play('upgrade', 1.1);
+      /* PT1.10: the Cleric's signature deed — the Hero raised from death */
+      if (fallen.indexOf('hero') >= 0) awardAchv('hero_resurrected');
     }
   }
 }

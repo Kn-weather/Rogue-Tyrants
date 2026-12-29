@@ -43,7 +43,7 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     the registry matches the real tree (every declared path
                     exists; no undeclared file in a mapped folder), and the
                     two files cross-reference each other
-  9. REGRESSIONS    the full pt3_harness suite (82 checks — includes the test-save
+  9. REGRESSIONS    the full pt3_harness suite (88 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 

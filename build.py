@@ -305,7 +305,7 @@ TOC_ROWS = [
     ('07.5',  'MARKET & ECONOMY · JS MARKET TAB', 'fighter market tab and ledger'),
     ('05.5',  'TOWN & GUILD · JS VENTURES', 'guild ventures tab, offline income'),
     ('05.6',  'TOWN & GUILD · JS RECORDS/SETTINGS', 'records, settings, welcome back'),
-    ('15',    'RUN SERVICES · JS', 'market sim ticks, combat log, coach'),
+    ('15',    'RUN SERVICES · JS', 'market sim ticks, combat log, coach, achievements'),
     ('16',    'GAME LOOP, INPUT & BOOT · JS', 'run start, input, buttons, main loop, boot'),
     ('06.5',  'MINIGAMES & DICE · SVG DEFS & TAIL', 'golden dice SVG defs, body/html close'),
 ]
@@ -814,10 +814,6 @@ REPO_TREE = [
     ('README.md', 'file', 'the repo front page — game, tech, build, versioning'),
     ('grove-map.webp', 'file', 'the Grove Map world-map art (source in tools/Map)'),
     ('index OG.html', 'file', 'the original pre-restructure build, kept for reference'),
-    # PT1.9 repair: the owner's PT7 apply committed this bundle file to the repo
-    # root — the map follows the real tree (declare-first); it is paste-ready
-    # planning history, consumed from Update_Planning.doc at the owner's pace
-    ('v26.12.28-PT7_Planning_Entry_Drafts.txt', 'file', 'paste-ready planning entries for PT1.8 (owner-applied)'),
     ('apple-touch-icon.png', 'file', 'PWA icon — the iOS home-screen touch icon'),
     ('icon-512.png', 'file', 'PWA icon, 512px'),
     ('icon-maskable-512.png', 'file', 'PWA maskable icon, 512px (safe-zone padded)'),
@@ -857,7 +853,7 @@ REPO_TREE = [
     ('src/core/14-core.js', 'file', '[SEC-14] GAME, fmt, rng, combat math'),
     ('src/core/10-audio.js', 'file', '[SEC-10] WebAudio synth, SFX + music playback'),
     ('src/core/11-saveload.js', 'file', '[SEC-11] localStorage saves, export/import'),
-    ('src/core/15-run-services.js', 'file', '[SEC-15] market sim ticks, combat log, coach'),
+    ('src/core/15-run-services.js', 'file', '[SEC-15] market sim, combat log, coach, achievements'),
     ('src/core/16-loop-boot.js', 'file', '[SEC-16] run start, input, main loop, boot'),
     ('src/data/', 'dir', 'the data tables behind shop, foes, boons, market'),
     ('src/data/08.1-shop.js', 'file', '[SEC-08.1] merchant upgrade definitions'),
@@ -889,7 +885,7 @@ REPO_TREE = [
     # tests/ — the gate, the harnesses, the build history
     ('tests/', 'dir', 'the release gate, the harnesses, the build history'),
     ('tests/release_check.py', 'file', 'the release gate — 9 checks, never publishes'),
-    ('tests/pt3_harness.py', 'file', 'the 82-check regression suite (current release)'),
+    ('tests/pt3_harness.py', 'file', 'the 88-check regression suite (current release)'),
     ('tests/pt7_sprites.py', 'file', 'PT1.8 sprite generator (biome rosters/bosses)'),
     ('tests/phase4_polish_harness.py', 'file', 'the polish harness — S0-S6 checks'),
     ('tests/pt1_harness.py', 'file', 'historical 12-check suite (pinned v26.12.26-PT1)'),
@@ -946,6 +942,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.28-PT5.html', 'file', 'the v26.12.28-PT5 build, backed up (PT1.7)'),
     ('tools/Backups/index_v26.12.28-PT6.html', 'file', 'the v26.12.28-PT6 build, backed up (PT1.8)'),
     ('tools/Backups/index_v26.12.28-PT7.html', 'file', 'the v26.12.28-PT7 build, backed up (PT1.9)'),
+    ('tools/Backups/index_v26.12.28-PT8.html', 'file', 'the v26.12.28-PT8 build, backed up (PT1.10)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -994,12 +991,14 @@ REPO_TREE = [
     ('tools/Docs/v26.12.28-PT5_PATCH_NOTES.md', 'file', 'v26.12.28-PT5 patch notes'),
     ('tools/Docs/v26.12.28-PT6_PATCH_NOTES.md', 'file', 'v26.12.28-PT6 patch notes'),
     ('tools/Docs/v26.12.28-PT7_PATCH_NOTES.md', 'file', 'v26.12.28-PT7 patch notes'),
-    ('tools/Docs/v26.12.28-PT8_PATCH_NOTES.md', 'file', 'v26.12.28-PT8 patch notes — this update'),
+    ('tools/Docs/v26.12.28-PT8_PATCH_NOTES.md', 'file', 'v26.12.28-PT8 patch notes'),
+    ('tools/Docs/v26.12.28-PT9_PATCH_NOTES.md', 'file', 'v26.12.28-PT9 patch notes — this update'),
     ('tools/Docs/PT4_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT4 bundle was applied (history)'),
     ('tools/Docs/PT5_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT5 bundle was applied (history)'),
     ('tools/Docs/PT6_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT6 bundle was applied (history)'),
     ('tools/Docs/PT7_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT7 bundle was applied (history)'),
-    ('tools/Docs/PT8_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT8 bundle is applied'),
+    ('tools/Docs/PT8_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT8 bundle was applied (history)'),
+    ('tools/Docs/PT9_SHIP_INSTRUCTIONS.md', 'file', 'how the v26.12.28-PT9 bundle is applied'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
     ('version/vOG/', 'dir', 'the original build'),
@@ -1052,6 +1051,8 @@ REPO_TREE = [
     ('version/v26.12.28-PT7/index.html', 'file', 'the v26.12.28-PT7 release, archived'),
     ('version/v26.12.28-PT8/', 'dir', 'the v26.12.28-PT8 archive'),
     ('version/v26.12.28-PT8/index.html', 'file', 'the v26.12.28-PT8 release, archived'),
+    ('version/v26.12.28-PT9/', 'dir', 'the v26.12.28-PT9 archive'),
+    ('version/v26.12.28-PT9/index.html', 'file', 'the v26.12.28-PT9 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

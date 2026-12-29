@@ -275,6 +275,11 @@ function boot() {
   UI._snapshot = snapshot;
   // legacy import attempt (works when both games share an origin)
   const legacy = legacyImport();
+  /* PT1.10: the retroactive achievement scan — banked evidence (trophies,
+     best floor, delve history) pays its achievements exactly once, before
+     the town renders so Records already reads true; the consolidated toast
+     never repeats on later reloads (the unlocks persist). */
+  retroAchvScan();
   // offline earnings
   let wb = null, awayH = 0;
   if (Meta.lastSeen) {

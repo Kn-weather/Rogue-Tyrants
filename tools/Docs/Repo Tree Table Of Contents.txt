@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT8 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT9 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -25,7 +25,6 @@ CHANGELOG.md                                                        every versio
 README.md                                                           the repo front page — game, tech, build, versioning
 grove-map.webp                                                      the Grove Map world-map art (source in tools/Map)
 index OG.html                                                       the original pre-restructure build, kept for reference
-v26.12.28-PT7_Planning_Entry_Drafts.txt                             paste-ready planning entries for PT1.8 (owner-applied)
 apple-touch-icon.png                                                PWA icon — the iOS home-screen touch icon
 icon-512.png                                                        PWA icon, 512px
 icon-maskable-512.png                                               PWA maskable icon, 512px (safe-zone padded)
@@ -62,7 +61,7 @@ src/                                                                the game sou
     14-core.js                                                      [SEC-14] GAME, fmt, rng, combat math
     10-audio.js                                                     [SEC-10] WebAudio synth, SFX + music playback
     11-saveload.js                                                  [SEC-11] localStorage saves, export/import
-    15-run-services.js                                              [SEC-15] market sim ticks, combat log, coach
+    15-run-services.js                                              [SEC-15] market sim, combat log, coach, achievements
     16-loop-boot.js                                                 [SEC-16] run start, input, main loop, boot
   data/                                                             the data tables behind shop, foes, boons, market
     08.1-shop.js                                                    [SEC-08.1] merchant upgrade definitions
@@ -93,7 +92,7 @@ src/                                                                the game sou
     05.6-records-settings.js                                        [SEC-05.6] records, settings, welcome back
 tests/                                                              the release gate, the harnesses, the build history
   release_check.py                                                  the release gate — 9 checks, never publishes
-  pt3_harness.py                                                    the 82-check regression suite (current release)
+  pt3_harness.py                                                    the 88-check regression suite (current release)
   pt7_sprites.py                                                    PT1.8 sprite generator (biome rosters/bosses)
   phase4_polish_harness.py                                          the polish harness — S0-S6 checks
   pt1_harness.py                                                    historical 12-check suite (pinned v26.12.26-PT1)
@@ -149,6 +148,7 @@ tools/                                                              non-build as
     index_v26.12.28-PT5.html                                        the v26.12.28-PT5 build, backed up (PT1.7)
     index_v26.12.28-PT6.html                                        the v26.12.28-PT6 build, backed up (PT1.8)
     index_v26.12.28-PT7.html                                        the v26.12.28-PT7 build, backed up (PT1.9)
+    index_v26.12.28-PT8.html                                        the v26.12.28-PT8 build, backed up (PT1.10)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -196,12 +196,14 @@ tools/                                                              non-build as
     v26.12.28-PT5_PATCH_NOTES.md                                    v26.12.28-PT5 patch notes
     v26.12.28-PT6_PATCH_NOTES.md                                    v26.12.28-PT6 patch notes
     v26.12.28-PT7_PATCH_NOTES.md                                    v26.12.28-PT7 patch notes
-    v26.12.28-PT8_PATCH_NOTES.md                                    v26.12.28-PT8 patch notes — this update
+    v26.12.28-PT8_PATCH_NOTES.md                                    v26.12.28-PT8 patch notes
+    v26.12.28-PT9_PATCH_NOTES.md                                    v26.12.28-PT9 patch notes — this update
     PT4_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT4 bundle was applied (history)
     PT5_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT5 bundle was applied (history)
     PT6_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT6 bundle was applied (history)
     PT7_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT7 bundle was applied (history)
-    PT8_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT8 bundle is applied
+    PT8_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT8 bundle was applied (history)
+    PT9_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT9 bundle is applied
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
     index.html                                                      the original build, archived
@@ -253,6 +255,8 @@ version/                                                            archived kno
     index.html                                                      the v26.12.28-PT7 release, archived
   v26.12.28-PT8/                                                    the v26.12.28-PT8 archive
     index.html                                                      the v26.12.28-PT8 release, archived
+  v26.12.28-PT9/                                                    the v26.12.28-PT9 archive
+    index.html                                                      the v26.12.28-PT9 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     238 paths mapped (52 folders, 186 files) — regenerated from build.py REPO_TREE · v26.12.28-PT8
+     242 paths mapped (53 folders, 189 files) — regenerated from build.py REPO_TREE · v26.12.28-PT9
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
