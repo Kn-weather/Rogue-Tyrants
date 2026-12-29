@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.2) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.3) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -227,6 +227,15 @@ regression test).
       gold lands floor-scaled, the flavor line shows, the math names the
       attribute) and Continue resumes the chain; a forced 1 fails (the
       flavor line, the curse, recalc honors it)
+  Y7  (RPT0.3) the frozen world table — all six depth bands (id, name,
+      flavor, floor range, level art, light grading, weather, foe pool)
+      carry the exact shipped v26.12.30-RPT0.2 values; the pools ride the
+      biomes.yaml payload; the floor → band mapping stays the shipped
+      (floor−1)/20 table; the roster/boss/elite tables stay in step
+  Y8  (RPT0.3) the live world — crossing each boundary fires the banner
+      once and switches the level art (every art key resolves in the
+      sprite pack), and each band's waves field their own roster through
+      the real beginPhase
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -283,7 +292,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.2' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.3' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -3728,6 +3737,104 @@ with sync_playwright() as p:
     record('Y6 (RPT0.2) the live DM modal: the choices render from the YAML list (a synthetic third option proves any count), the story and [STAT] vs DC labels show, a forced natural 20 wins through the real roll (the gold lands floor-scaled at 84, the flavor line shows, the math names DEX) and Continue resumes the chain, and a forced 1 fails (the flavor line, the Wary Foes curse at 1.2, recalc honors it)',
            y6_ok, f"a={json.dumps(y6a)[:160]} b={json.dumps(y6b)[:160]} d={json.dumps(y6d)[:120]} errors={errsY6[:3]}")
     pageY6.close()
+
+    # ── Y7 (RPT0.3) the frozen world table ──────────────────────────────
+    # The acceptance criterion is "all biome data preserved": every band's
+    # id, name, flavor, floor range, level art, light grading, weather and
+    # foe pool must equal the shipped v26.12.30-RPT0.2 value it was
+    # migrated from, and the floor → band mapping must stay the shipped
+    # (floor-1)/20 clamped table the hand-built code carried.
+    pageY7, errsY7 = fresh_page(ctx)
+    y7 = pageY7.evaluate("""(() => {
+        const WANT = [
+          ['sunless_gate', 'The Sunless Gate', 'Floors 1–20 · torchlit stone', 'level', 1, 20,
+           'rgba(28,18,8,0.10)', 'rgba(255,150,50,0.16)', 'rgba(255,190,90,0.13)', 'rgba(0,0,20,0.52)', null, '',
+           ['skeleton', 'bat', 'skeleton', 'orc', 'mushroom']],
+          ['fungal_hollows', 'The Fungal Hollows', 'Floors 21–40 · spore-choked dark', 'level_band1', 21, 40,
+           'rgba(10,36,20,0.08)', 'rgba(150,255,160,0.15)', 'rgba(190,255,200,0.12)', 'rgba(0,18,6,0.55)', 'spores', '#9fef7f',
+           ['mushroom', 'mushroom', 'skeleton', 'bat']],
+          ['frozen_hollows', 'The Frozen Hollows', 'Floors 41–60 · the cold that hunts', 'level_band2', 41, 60,
+           'rgba(24,48,84,0.08)', 'rgba(160,205,255,0.16)', 'rgba(200,230,255,0.13)', 'rgba(0,8,28,0.55)', 'snow', '#e8f2ff',
+           ['bat', 'skeleton', 'orc', 'bat']],
+          ['ember_halls', 'The Ember Halls', 'Floors 61–80 · the forge-tyrants’ kiln', 'level_band3', 61, 80,
+           'rgba(84,26,10,0.08)', 'rgba(255,95,40,0.19)', 'rgba(255,160,80,0.15)', 'rgba(22,2,0,0.55)', 'embers', '#ffb45e',
+           ['orc', 'mushroom', 'bat', 'orc']],
+          ['void_sanctum', 'The Void Sanctum', 'Floors 81–100 · where light forgets', 'level_band4', 81, 100,
+           'rgba(40,20,64,0.10)', 'rgba(190,120,255,0.17)', 'rgba(220,180,255,0.13)', 'rgba(10,0,26,0.58)', 'motes', '#b98cff',
+           ['skeleton', 'bat', 'orc', 'skeleton']],
+          ['abyssal_court', 'The Abyssal Court', 'Floors 101+ · throne of the first Tyrant', 'level_band5', 101, null,
+           'rgba(8,3,16,0.22)', 'rgba(150,90,255,0.15)', 'rgba(180,140,255,0.12)', 'rgba(4,0,12,0.62)', 'motes', '#8f6bd8',
+           ['skeleton', 'skeleton', 'orc', 'mushroom']],
+        ];
+        const out = { n: BIOMES.length, bands: [], pools: [], seam: null };
+        for (let i = 0; i < Math.min(BIOMES.length, WANT.length); i++) {
+          const b = BIOMES[i], w = WANT[i];
+          out.bands.push([b.id, b.name, b.sub, b.art, b.start, b.end, b.tint, b.torch,
+                          b.candle, b.vign, b.fx, b.fxColor].join(' ~ ') ===
+                         [w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7], w[8], w[9], w[10], w[11]].join(' ~ '));
+          out.pools.push(b.mobPool.join(',') === w[12].join(','));
+        }
+        out.seam = [BIOMES.length, BIOME_FOES.length, BIOME_BOSSES.length, BIOME_ELITES.length];
+        out.poolsRidePayload = BIOME_FOES.every((x, i) => x.pool === BIOMES[i].mobPool);
+        out.mapping = {};
+        for (const [f, i] of [[1,0],[15,0],[20,0],[21,1],[40,1],[41,2],[60,2],[61,3],[80,3],
+                               [81,4],[100,4],[101,5],[120,5],[999,5],[0,-1]])
+          out.mapping[f] = biomeIndexOf(f);
+        out.mismatch = null;
+        for (let f = 1; f <= 140; f++) if (Bg.biomeOf(f) !== biomeIndexOf(f)) { out.mismatch = f; break; }
+        return out;
+    })()""")
+    y7_ok = (y7['n'] == 6 and all(y7['bands']) and all(y7['pools'])
+             and y7['poolsRidePayload'] and y7['seam'] == [6, 6, 6, 6]
+             and y7['mapping'] == {'1': 0, '15': 0, '20': 0, '21': 1, '40': 1, '41': 2, '60': 2,
+                                   '61': 3, '80': 3, '81': 4, '100': 4, '101': 5, '120': 5,
+                                   '999': 5, '0': -1}
+             and y7['mismatch'] is None and not errsY7)
+    record('Y7 (RPT0.3) the frozen world table: all six depth bands (sunless_gate … abyssal_court, the Abyssal Court running open from 101) carry the exact shipped ids, names, flavor lines, floor ranges, level art, light grading (tint/torch/candle/vignette), weather kinds and colors, and foe pools; the pools ride the biomes.yaml payload (BIOME_FOES reads BIOMES[i].mobPool); the floor → band mapping stays the shipped (floor−1)/20 table (1→0 … 101+→5, 0 → the −1 sentinel) with Bg.biomeOf in agreement on every floor 1–140; the roster/boss/elite tables stay in step (6/6/6/6)',
+           y7_ok, f"bands={y7['bands']} pools={y7['pools']} seam={y7['seam']} mapping={json.dumps(y7['mapping'])} mismatch={y7['mismatch']} errors={errsY7[:3]}")
+    pageY7.close()
+
+    # ── Y8 (RPT0.3) the live world — bands, transitions, rosters ─────────
+    # The acceptance criterion is "background transitions work": crossing
+    # each band boundary fires the banner exactly once and switches the
+    # level art (the art keys must resolve in the sprite pack — no silent
+    # fallback), and every band's waves field their own roster through the
+    # real beginPhase.
+    pageY8, errsY8 = fresh_page(ctx)
+    y8 = pageY8.evaluate("""(() => {
+        const out = {};
+        RT.time.freeze(); Meta.settings.tutorial = false; startRun();
+        let fired = 0; const named = [];
+        const ob = UI.biomeBanner; UI.biomeBanner = (b) => { fired++; named.push(b.name); return ob(b); };
+        const log = window.logLine; window.logLine = () => {};
+        Bg.idx = -1; Bg.canvas = null;          // cold-start the renderer
+        Bg.enter(1, true);                        // the silent first entry
+        out.firstBand = Bg.cur().name;
+        out.arts = [Bg.cur().art];                // floor 1 art, then one per crossing
+        for (const f of [21, 41, 61, 81, 101]) { Bg.enter(f); out.arts.push(Bg.cur().art); }
+        out.fired = fired; out.named = named;
+        out.spr = ['level', 'level_band1', 'level_band2', 'level_band3', 'level_band4', 'level_band5']
+                    .map(k => !!SPR[k]);
+        RT.rng.fixed(0.5);                        // deterministic waves: no chest, no elite
+        out.waves = {};
+        for (const f of [1, 21, 41, 61, 81, 101]) {
+          Run.floor = f; Run.phase = 1; beginPhase();
+          const bi = biomeIndexOf(f);
+          out.waves[f] = Run.queue.every(q => q.type === 'chest' || q.type === 'mimic'
+                                            || BIOMES[bi].mobPool.includes(q.type));
+        }
+        RT.rng.restore();
+        window.logLine = log;
+        return out;
+    })()""")
+    y8_ok = (y8['firstBand'] == 'The Sunless Gate' and y8['fired'] == 5
+             and y8['named'] == ['The Fungal Hollows', 'The Frozen Hollows', 'The Ember Halls',
+                                'The Void Sanctum', 'The Abyssal Court']
+             and y8['arts'] == ['level', 'level_band1', 'level_band2', 'level_band3', 'level_band4', 'level_band5']
+             and all(y8['spr']) and all(y8['waves'].values()) and not errsY8)
+    record('Y8 (RPT0.3) the live world: crossing each boundary (21/41/61/81/101) fires the biome banner exactly once and names the band; the level art switches level → level_band1 … level_band5 and every key resolves in the sprite pack (no silent fallback); with the rng fixed, waves at floors 1/21/41/61/81/101 all field their own band\'s roster through the real beginPhase',
+           y8_ok, f"fired={y8['fired']} named={y8['named']} arts={y8['arts']} spr={y8['spr']} waves={json.dumps(y8['waves'])} errors={errsY8[:3]}")
+    pageY8.close()
 
     browser.close()
 

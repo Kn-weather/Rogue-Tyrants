@@ -1,5 +1,22 @@
 // [SEC-09.1] MONSTERS & COMBAT · JS DATA · enemy roster defs
 /* ── ENEMIES · template roster + D&D flavor ────────────────────────── */
+/* RPT0.3: the world table now lives in settings/biomes.yaml — one band per
+   depth of the Tyrants' pit (id, name, flavor, floor range, level art,
+   light grading, weather, foe pool), emitted by the build as the BIOMES
+   payload. The one shared index below replaces the three hand-copied
+   "(floor-1)/20" formulas this file and the renderer used to carry: the
+   ranges are data now. The per-biome foe NAMES and sprite models, the
+   boss pairs and the elite champions stay in this file until RPT0.4
+   (mobs.yaml) — keep their lengths in step with biomes.yaml until then. */
+const BIOMES = {{biomes.bands.payload}};
+function biomeIndexOf(floor) {
+  if (floor < 1) return -1;                    // the "no biome yet" sentinel
+  for (let i = 0; i < BIOMES.length; i++) {
+    const b = BIOMES[i];
+    if (floor >= b.start && (b.end == null || floor <= b.end)) return i;
+  }
+  return BIOMES.length - 1;                     // beyond the last end: the open band holds
+}
 const FOES = {
   bat:      { name:'Abyssal Creep',   hp:(f,p)=> 9 + 3*f + 2*p, dmg:f=> 2 + f,      spd:90, atk:1.1, gold:1, tier:1 },
   skeleton: { name:'Shadow Phantom',  hp:(f,p)=>16 + 5*f + 3*p, dmg:f=> 4 + f,     spd:55, atk:1.9, gold:1, tier:1 },
@@ -17,24 +34,27 @@ const FOES = {
    flavor-names the shared foe bodies, and every biome has its OWN boss pair.
    PT1.8: the mix is now a full VISUAL roster too — `sprites` maps each chassis
    to that biome's dedicated model (the tools/Character art library; chassis
-   stats, pools and floor gates are untouched — the plan's "preserve existing
-   combat statistics"). The Sunless Gate keeps the original 3D bodies (no
-   `sprites` map = the chassis keys), so the depths change face from floor 21. */
+   stats and floor gates are untouched — the plan's "preserve existing
+   combat statistics"). RPT0.3: the POOLS themselves are data now — each
+   entry reads its mix from the biomes.yaml payload above (the plan's
+   "encounter rules" per band); the names/sprites presentation follows in
+   RPT0.4. The Sunless Gate keeps the original 3D bodies (no `sprites` map =
+   the chassis keys), so the depths change face from floor 21. */
 const BIOME_FOES = [
-  { pool:['skeleton','bat','skeleton','orc','mushroom'], names:{} },
-  { pool:['mushroom','mushroom','skeleton','bat'],
+  { pool: BIOMES[0].mobPool, names:{} },
+  { pool: BIOMES[1].mobPool,
     names:{ mushroom:'Sporeback Brute', skeleton:'Rotshambler', bat:'Sporebat' },
     sprites:{ mushroom:'myc', skeleton:'cadaver', bat:'sporebat' } },
-  { pool:['bat','skeleton','orc','bat'],
+  { pool: BIOMES[2].mobPool,
     names:{ bat:'Rime Watcher', skeleton:'Rime Phantom', orc:'Jotunn Brute' },
     sprites:{ bat:'rimeye', skeleton:'frosts', orc:'icegolem' } },
-  { pool:['orc','mushroom','bat','orc'],
+  { pool: BIOMES[3].mobPool,
     names:{ orc:'Forgeborn Brute', mushroom:'Cinder Imp', bat:'Ember Wisp' },
     sprites:{ orc:'balor', mushroom:'cimp', bat:'felem' } },
-  { pool:['skeleton','bat','orc','skeleton'],
+  { pool: BIOMES[4].mobPool,
     names:{ skeleton:'Void Echo', bat:'Null Wisp', orc:'Rift Warbrute' },
     sprites:{ skeleton:'wskull', bat:'nwisp', orc:'dspawn' } },
-  { pool:['skeleton','skeleton','orc','mushroom'],
+  { pool: BIOMES[5].mobPool,
     names:{ skeleton:'Bone Courtier', orc:'Abyss Warden', mushroom:'Deep Warbeast' },
     sprites:{ skeleton:'dbones', orc:'stroll', mushroom:'thound' } },
 ];
@@ -66,7 +86,7 @@ const BIOME_ELITES = [
   { name:'Abyssal Ettin',      art:'ettin' },
 ];
 function eliteNameOf(floor) {
-  const bi = Math.min(Math.floor((floor - 1) / 20), BIOME_ELITES.length - 1);
+  const bi = Math.min(biomeIndexOf(floor), BIOME_ELITES.length - 1);
   return (BIOME_ELITES[Math.max(0, bi)] || {}).name || 'Elite';
 }
 function foeNameOf(type) {
@@ -75,7 +95,7 @@ function foeNameOf(type) {
   return (bf.names && bf.names[type]) || (FOES[type] ? FOES[type].name : type);
 }
 function bossNameOf(floor) {
-  const bi = Math.min(Math.floor((floor - 1) / 20), BIOME_BOSSES.length - 1);
+  const bi = Math.min(biomeIndexOf(floor), BIOME_BOSSES.length - 1);
   const bb = BIOME_BOSSES[Math.max(0, bi)] || {};
   return (floor % 20 === 0) ? (bb.zone || 'Zone Boss') : (floor % 20 === 10 ? (bb.major || 'Major Boss') : `Floor ${floor} Tyrant`);
 };

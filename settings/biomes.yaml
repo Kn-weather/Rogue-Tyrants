@@ -1,0 +1,159 @@
+# settings/biomes.yaml — the world table: the depth bands
+# (Reconstruction Part 2, phase RPT0.3 of the v26.12.29-RPT0 plan:
+# "Biome definitions — names, visual themes, weather, encounter rules" —
+# every band that was hand-built in [SEC-12] and every foe pool that
+# lived in [SEC-09.1] is data now. Behavior stays in code.)
+#
+# WHO LIVES HERE
+#   name            the band's display name (the cross-into banner, the
+#                   dungeon HUD line)
+#   sub             the flavor line under the name — KEEP ITS FLOOR TEXT
+#                   IN STEP with floors: below (it is display text, so the
+#                   build cannot check it for you)
+#   floors          the band's tile — start is required, end omitted only
+#                   on the LAST band (it runs open-ended into the depths).
+#                   The bands must tile the floors from 1 with no gap and
+#                   no overlap — the build refuses anything else.
+#   background      the level art key the renderer draws: 'level' (the
+#                   original template stone) or level_band1..5. The build
+#                   checks the key against the known art — a misspelled
+#                   name would silently fall back to the template art.
+#   tint / torch /
+#   candle /
+#   vignette        the band's light grading — rgba() strings the canvas
+#   weather         none | spores | snow | embers | motes — the particle
+#                   layer over the floor
+#   weather_color   the particles' hex color — present exactly when the
+#                   weather is not none
+#   mob_pool        the band's foe mix — the chassis ids the waves field
+#                   here, duplicates included (they weight the mix). The
+#                   vocabulary is bat / skeleton / mushroom / orc — the
+#                   Mimic NEVER joins a pool (it arrives through the
+#                   wave's chest roll instead).
+#
+# THE RULES
+#   * Band ids are new identifiers, not save keys — profile saves key
+#     boss trophies by band INDEX (major_0..major_5, zone_0..zone_5), so
+#     keep the six bands in this order until the roster tables below move
+#     into YAML too (RPT0.4): the per-biome foe names/sprites, the boss
+#     pairs and the elite champions still live in [SEC-09.1] and must
+#     stay in step with this file's band count.
+#   * The floor gates and the wave-size formula are code ([SEC-09.3]
+#     beginPhase) — a band's pool may name orc/mushroom on early floors;
+#     the old softening gates (mushroom floor ≥ 2, orc floor ≥ 3) and the
+#     phase+floor wave growth apply exactly as before.
+#   * Change a value, run `python build.py`, reload. The build fails with
+#     the file, line and band name on a gap or overlap in the floor
+#     tiles, an unknown art key or weather kind, a malformed color, or a
+#     pool naming a foe that does not exist.
+
+schema_version: 1
+
+biomes:
+  sunless_gate:
+    name: 'The Sunless Gate'
+    sub: 'Floors 1–20 · torchlit stone'
+    floors:
+      start: 1
+      end: 20
+    background: 'level'           # the original template art
+    tint: 'rgba(28,18,8,0.10)'
+    torch: 'rgba(255,150,50,0.16)'
+    candle: 'rgba(255,190,90,0.13)'
+    vignette: 'rgba(0,0,20,0.52)'
+    weather: 'none'
+    mob_pool:
+      - 'skeleton'
+      - 'bat'
+      - 'skeleton'
+      - 'orc'
+      - 'mushroom'
+  fungal_hollows:
+    name: 'The Fungal Hollows'
+    sub: 'Floors 21–40 · spore-choked dark'
+    floors:
+      start: 21
+      end: 40
+    background: 'level_band1'
+    tint: 'rgba(10,36,20,0.08)'
+    torch: 'rgba(150,255,160,0.15)'
+    candle: 'rgba(190,255,200,0.12)'
+    vignette: 'rgba(0,18,6,0.55)'
+    weather: 'spores'
+    weather_color: '#9fef7f'
+    mob_pool:
+      - 'mushroom'
+      - 'mushroom'
+      - 'skeleton'
+      - 'bat'
+  frozen_hollows:
+    name: 'The Frozen Hollows'
+    sub: 'Floors 41–60 · the cold that hunts'
+    floors:
+      start: 41
+      end: 60
+    background: 'level_band2'
+    tint: 'rgba(24,48,84,0.08)'
+    torch: 'rgba(160,205,255,0.16)'
+    candle: 'rgba(200,230,255,0.13)'
+    vignette: 'rgba(0,8,28,0.55)'
+    weather: 'snow'
+    weather_color: '#e8f2ff'
+    mob_pool:
+      - 'bat'
+      - 'skeleton'
+      - 'orc'
+      - 'bat'
+  ember_halls:
+    name: 'The Ember Halls'
+    sub: 'Floors 61–80 · the forge-tyrants’ kiln'
+    floors:
+      start: 61
+      end: 80
+    background: 'level_band3'
+    tint: 'rgba(84,26,10,0.08)'
+    torch: 'rgba(255,95,40,0.19)'
+    candle: 'rgba(255,160,80,0.15)'
+    vignette: 'rgba(22,2,0,0.55)'
+    weather: 'embers'
+    weather_color: '#ffb45e'
+    mob_pool:
+      - 'orc'
+      - 'mushroom'
+      - 'bat'
+      - 'orc'
+  void_sanctum:
+    name: 'The Void Sanctum'
+    sub: 'Floors 81–100 · where light forgets'
+    floors:
+      start: 81
+      end: 100
+    background: 'level_band4'
+    tint: 'rgba(40,20,64,0.10)'
+    torch: 'rgba(190,120,255,0.17)'
+    candle: 'rgba(220,180,255,0.13)'
+    vignette: 'rgba(10,0,26,0.58)'
+    weather: 'motes'
+    weather_color: '#b98cff'
+    mob_pool:
+      - 'skeleton'
+      - 'bat'
+      - 'orc'
+      - 'skeleton'
+  abyssal_court:
+    name: 'The Abyssal Court'
+    sub: 'Floors 101+ · throne of the first Tyrant'
+    floors:
+      start: 101      # no end — the throne runs ever deeper
+    background: 'level_band5'
+    tint: 'rgba(8,3,16,0.22)'
+    torch: 'rgba(150,90,255,0.15)'
+    candle: 'rgba(180,140,255,0.12)'
+    vignette: 'rgba(4,0,12,0.62)'
+    weather: 'motes'
+    weather_color: '#8f6bd8'
+    mob_pool:
+      - 'skeleton'
+      - 'skeleton'
+      - 'orc'
+      - 'mushroom'

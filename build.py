@@ -44,6 +44,21 @@ against the registered effect fields (gold / heal / dmg / buff / curse)
 and the buffs: / curses: vocabularies — missing effect ids fail the
 build, the plan's rule.
 
+RPT0.3 adds the seventh settings file, settings/biomes.yaml — the world
+table. The six depth bands (id / name / flavor / floor range / level art
+/ light grading / weather / foe pool) that were hand-built in [SEC-12]
+and [SEC-09.1] are data now, emitted through the one {{biomes.bands.payload}}
+token and consumed by the shared biomeIndexOf() both sections call. The
+block-YAML engine born in RPT0.2 (_by_tokens and siblings) is shared —
+each loader points BY_FILE at its own file for error attribution, and
+scalar list items (biomes' mob_pool: '- chassis') joined the grammar.
+Validation holds the plan's acceptance criteria: the floor ranges tile
+the depths from floor 1 with no gaps or overlaps (the last band may run
+open-ended), every background key is a known level art (no silent
+fallback), every weather is registered with its hex color exactly when
+set, and every mob_pool ref is a declared chassis (the Mimic never
+joins a pool — it arrives through the chest roll).
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -782,7 +797,7 @@ DM_MODES = ('random', 'sequential', 'weighted_random')
 DM_ATTRIBUTES = ('STR', 'DEX', 'CON', 'CHA')
 DM_ENC_ID_RX = re.compile(r'^dm_[0-9]{3,}$')        # the id carries the order
 DM_ITEM_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')    # buffs / curses / choices
-DM_KEY_RX = re.compile(r'^([a-z0-9_]+):(.*)$')
+BY_KEY_RX = re.compile(r'^([a-z0-9_]+):(.*)$')
 # the registered buff/curse effect fields — snake_case here, camelCase in
 # the emitted payload (the keys the combat engine's buffMult reads)
 DM_BUFF_EFFECTS = {
@@ -792,13 +807,23 @@ DM_BUFF_EFFECTS = {
 }
 # the registered outcome effect fields (a choice's success / failure)
 DM_OUTCOME_EFFECTS = ('gold', 'heal', 'dmg', 'buff', 'curse')
-DM_LEAF_RX = re.compile(r"^'((?:[^']|'')*)'\s*(?:#.*)?$")   # a trailing # comment may follow
-DM_NUM_RX = re.compile(r'^-?[0-9]+(?:\.[0-9]+)?$')
-DM_REF_RX = re.compile(r'^\{([a-z0-9_]+(?:\.[a-z0-9_]+){2})\}$')
+BY_LEAF_RX = re.compile(r"^'((?:[^']|'')*)'\s*(?:#.*)?$")   # a trailing # comment may follow
+BY_NUM_RX = re.compile(r'^-?[0-9]+(?:\.[0-9]+)?$')
+BY_REF_RX = re.compile(r'^\{([a-z0-9_]+(?:\.[a-z0-9_]+){2})\}$')
 DM_MAX_COOLDOWN = 16          # a tale rests at most 16 tells — the deque bound
 
+# ── the shared block-YAML engine ────────────────────────────────────────────
+# _by_tokens / _by_leaf / _by_block_at / _by_mapping / _by_value parse the
+# strict indented-block grammar every nested settings file speaks (2-space
+# indents, no tabs, # comments, single-quoted leaves, {dotted.refs}). The
+# engine was born inside the DM loader (RPT0.2) and generalized in RPT0.3
+# when biomes.yaml joined — each loader points BY_FILE at its own file so
+# the engine's errors name the right source. dm_interventions.yaml and
+# biomes.yaml both ride it.
+BY_FILE = ''                 # the file the engine is parsing (error attribution)
 
-def _dm_tokens(text):
+
+def _by_tokens(text):
     """(line number, indent, stripped) for every content line — blanks and
     # comments dropped; tabs refused (the file's indent is spaces)."""
     toks = []
@@ -806,75 +831,84 @@ def _dm_tokens(text):
         if not raw.strip() or raw.lstrip().startswith('#'):
             continue
         if '\t' in raw:
-            fail(DM_FILE, f"line {n}: tabs are not this file's indent — use spaces")
+            fail(BY_FILE, f"line {n}: tabs are not this file's indent — use spaces")
         toks.append((n, len(raw) - len(raw.lstrip(' ')), raw.strip()))
     return toks
 
 
-def _dm_leaf(n, val, refs, used):
+def _by_leaf(n, val, refs, used):
     """One scalar: 'single-quoted text' ('' escapes a quote), a bare number,
     true/false, or a {dotted.ref} resolved against the already-loaded
     settings files (one value, one place — cd_speed rides balance.yaml).
     A `# comment` may trail the value (whitespace-separated)."""
-    m = DM_LEAF_RX.match(val)
+    m = BY_LEAF_RX.match(val)
     if m:
         rest = val[m.end():].strip()
         if rest and not rest.startswith('#'):
-            fail(DM_FILE, f"line {n}: unexpected text after the closing quote — got {rest!r}")
+            fail(BY_FILE, f"line {n}: unexpected text after the closing quote — got {rest!r}")
         s = m.group(1).replace("''", "'")
         if not s:
-            fail(DM_FILE, f'line {n}: empty string value')
+            fail(BY_FILE, f'line {n}: empty string value')
         return ('str', s)
     val = re.sub(r'\s+#.*$', '', val).strip()      # a trailing comment (after a space)
     if val in ('true', 'false'):
         return ('bool', val)
-    if DM_NUM_RX.fullmatch(val):
+    if BY_NUM_RX.fullmatch(val):
         return ('num', val)
-    m = DM_REF_RX.match(val)
+    m = BY_REF_RX.match(val)
     if m:
         ref = m.group(1)
         node = refs
         for s in ref.split('.'):
             if not isinstance(node, dict) or s not in node:
-                fail(DM_FILE, f'line {n}: {{{ref}}} does not resolve — misspelled, or the '
+                fail(BY_FILE, f'line {n}: {{{ref}}} does not resolve — misspelled, or the '
                               f'setting lives in a file this one cannot see?')
             node = node[s]
         if not isinstance(node, tuple):
-            fail(DM_FILE, f'line {n}: {{{ref}}} resolves to a group, not a setting value')
+            fail(BY_FILE, f'line {n}: {{{ref}}} resolves to a group, not a setting value')
         if used is not None:
             used.add(tuple(ref.split('.')))
         return node
-    fail(DM_FILE, f"line {n}: {val!r} is not a dm-file value — single-quoted text, a "
+    fail(BY_FILE, f"line {n}: {val!r} is not a block-YAML value — single-quoted text, a "
                    f"bare number, true/false, or a {{dotted.ref}}")
 
 
-def _dm_block_at(toks, i, refs, used):
+def _by_block_at(toks, i, refs, used):
     """Parse the nested block starting at toks[i] — a mapping (fields at
-    toks[i]'s indent) or a list ('- ' items at that indent)."""
+    toks[i]'s indent) or a list ('- ' items at that indent; each item is
+    either "key: …" opening a mapping or a bare scalar — biomes.yaml's
+    mob_pool is a list of 'quoted' chassis ids)."""
     n, indent, txt = toks[i]
     if txt.startswith('- '):
         first = txt[2:]
-        m = DM_KEY_RX.match(first)
+        m = BY_KEY_RX.match(first)
         if not m:
-            fail(DM_FILE, f'line {n}: a list item opens "key: …" after the dash, got {first!r}')
+            # a scalar list: every item is a leaf value ('quoted' text, a
+            # bare number, true/false, {dotted.ref}) at the list's indent
+            items = []
+            while i < len(toks) and toks[i][1] == indent and toks[i][2].startswith('- '):
+                ln, _ind, item = toks[i]
+                items.append(_by_leaf(ln, item[2:], refs, used))
+                i += 1
+            return items, i
         items = []
         while i < len(toks) and toks[i][1] == indent and toks[i][2].startswith('- '):
             n, _ind, item = toks[i]
             first = item[2:]
-            m = DM_KEY_RX.match(first)
+            m = BY_KEY_RX.match(first)
             if not m:
-                fail(DM_FILE, f'line {n}: a list item opens "key: …" after the dash, got {first!r}')
-            entry, i = _dm_mapping(toks, i + 1, indent + 2, m.group(1), m.group(2).strip(), n, refs, used, first_key_line=n)
+                fail(BY_FILE, f'line {n}: a list item opens "key: …" after the dash, got {first!r}')
+            entry, i = _by_mapping(toks, i + 1, indent + 2, m.group(1), m.group(2).strip(), n, refs, used, first_key_line=n)
             items.append(entry)
         return items, i
     # a plain mapping: the first field sits on toks[i] itself
-    m = DM_KEY_RX.match(txt)
+    m = BY_KEY_RX.match(txt)
     if not m:
-        fail(DM_FILE, f'line {n}: expected "key: value" at indent {indent}, got {txt!r}')
-    return _dm_mapping(toks, i + 1, indent, m.group(1), m.group(2).strip(), n, refs, used, first_key_line=n)
+        fail(BY_FILE, f'line {n}: expected "key: value" at indent {indent}, got {txt!r}')
+    return _by_mapping(toks, i + 1, indent, m.group(1), m.group(2).strip(), n, refs, used, first_key_line=n)
 
 
-def _dm_mapping(toks, i, field_indent, key, rest, key_line, refs, used, first_key_line=None):
+def _by_mapping(toks, i, field_indent, key, rest, key_line, refs, used, first_key_line=None):
     """Read one mapping whose fields sit at field_indent. The first key/value
     arrives from the caller (a group header or a list dash); the rest are
     read from toks while the indent matches. `key:` with no value opens a
@@ -882,27 +916,27 @@ def _dm_mapping(toks, i, field_indent, key, rest, key_line, refs, used, first_ke
     out = {}
     while True:
         if key in out:
-            fail(DM_FILE, f'line {key_line}: duplicate field {key!r}')
+            fail(BY_FILE, f'line {key_line}: duplicate field {key!r}')
         if rest == '':
             if i < len(toks) and toks[i][1] > field_indent:
-                out[key], i = _dm_block_at(toks, i, refs, used)
+                out[key], i = _by_block_at(toks, i, refs, used)
             else:
-                fail(DM_FILE, f'line {key_line}: {key}: has no value and no nested block')
+                fail(BY_FILE, f'line {key_line}: {key}: has no value and no nested block')
         else:
-            out[key] = _dm_leaf(key_line, rest, refs, used)
+            out[key] = _by_leaf(key_line, rest, refs, used)
         if (i < len(toks) and toks[i][1] == field_indent
                 and not toks[i][2].startswith('- ')):
             key_line, _ind, txt = toks[i]
-            m = DM_KEY_RX.match(txt)
+            m = BY_KEY_RX.match(txt)
             if not m:
-                fail(DM_FILE, f'line {key_line}: expected "key: value" at indent {field_indent}, got {txt!r}')
+                fail(BY_FILE, f'line {key_line}: expected "key: value" at indent {field_indent}, got {txt!r}')
             key, rest = m.group(1), m.group(2).strip()
             i += 1
         else:
             return out, i
 
 
-def _dm_value(leaf):
+def _by_value(leaf):
     """A (kind, raw) leaf as a Python value for payload emission."""
     kind, raw = leaf
     if kind == 'str':
@@ -931,17 +965,17 @@ def _dm_check_buff_group(group, tree, where):
             if fname in ('name', 'icon', 'desc'):
                 if kind != 'str':
                     fail(DM_FILE, f'{group}.{iid}.{fname}: quote the text — single quotes, '' doubled')
-                out[fname] = _dm_value(leaf)
+                out[fname] = _by_value(leaf)
             elif fname == 'dur':
                 if kind != 'num':
                     fail(DM_FILE, f'{group}.{iid}.{fname}: dur is a bare number of seconds')
                 if float(leaf[1]) < 0:
                     fail(DM_FILE, f'{group}.{iid}.{fname}: a duration cannot be negative')
-                out['dur'] = _dm_value(leaf)
+                out['dur'] = _by_value(leaf)
             elif fname in DM_BUFF_EFFECTS:
                 if kind != 'num':
                     fail(DM_FILE, f'{group}.{iid}.{fname}: effect magnitudes are bare numbers')
-                out[DM_BUFF_EFFECTS[fname]] = _dm_value(leaf)
+                out[DM_BUFF_EFFECTS[fname]] = _by_value(leaf)
                 effects += 1
             else:
                 fail(DM_FILE, f'{group}.{iid}.{fname} is not a known field — the card is name/icon/desc/dur '
@@ -965,10 +999,12 @@ def load_dm(refs=None, used=None):
     Fails loudly — file, line, setting — on anything unknown, mistyped,
     duplicated or dangling. `used` collects every {ref} resolved (they
     feed the dead-setting check like any token)."""
+    global BY_FILE
+    BY_FILE = DM_FILE
     path = os.path.join(HERE, DM_FILE)
     if not os.path.isfile(path):
         fail(DM_FILE, 'missing — the dm tokens under src/ cannot resolve without it')
-    toks = _dm_tokens(open(path, encoding='utf-8').read())
+    toks = _by_tokens(open(path, encoding='utf-8').read())
     used = used if used is not None else set()
     if not toks:
         fail(DM_FILE, 'the file is empty')
@@ -978,7 +1014,7 @@ def load_dm(refs=None, used=None):
         n, indent, txt = toks[i]
         if indent != 0:
             fail(DM_FILE, f'line {n}: unexpected indent — the five groups sit at column 0')
-        m = DM_KEY_RX.match(txt)
+        m = BY_KEY_RX.match(txt)
         if not m or m.group(1) not in ('schema_version',) + DM_GROUPS:
             fail(DM_FILE, f'line {n}: expected one of {", ".join(DM_GROUPS)}: (or schema_version:), got {txt!r}')
         key, rest = m.group(1), m.group(2).strip()
@@ -997,7 +1033,7 @@ def load_dm(refs=None, used=None):
         else:
             if rest != '':
                 fail(DM_FILE, f'line {n}: {key}: is a group header — its content nests below')
-            tree[key], i = _dm_block_at(toks, i + 1, refs, used)
+            tree[key], i = _by_block_at(toks, i + 1, refs, used)
     missing = [g for g in DM_GROUPS if g not in tree]
     if missing:
         fail(DM_FILE, f'no {", ".join(missing)} group(s) found — every group must be present')
@@ -1057,7 +1093,7 @@ def load_dm(refs=None, used=None):
             if enc[req][0] != 'str' or not enc[req][1]:
                 enc_err(f'{req} is quoted text')
         out = {'id': eid, 'order': int(order),
-               'title': _dm_value(enc['title']), 'story': _dm_value(enc['story'])}
+               'title': _by_value(enc['title']), 'story': _by_value(enc['story'])}
         if 'min_floor' in enc:
             if enc['min_floor'][0] != 'num' or not float(enc['min_floor'][1]).is_integer() \
                     or int(enc['min_floor'][1]) < 1:
@@ -1066,7 +1102,7 @@ def load_dm(refs=None, used=None):
         if 'weight' in enc:
             if enc['weight'][0] != 'num' or float(enc['weight'][1]) <= 0:
                 enc_err('weight is a bare positive number (its rarity in weighted_random)')
-            out['weight'] = _dm_value(enc['weight'])
+            out['weight'] = _by_value(enc['weight'])
         choices = enc['choices']
         if not isinstance(choices, list) or not choices:
             enc_err('choices must list at least one option')
@@ -1094,7 +1130,7 @@ def load_dm(refs=None, used=None):
             diff = ch['difficulty']
             if diff[0] != 'num' or not float(diff[1]).is_integer() or not 1 <= int(diff[1]) <= 30:
                 ch_err('difficulty is a bare whole DC 1-30')
-            cout = {'id': cid, 'text': _dm_value(ch['text']), 'attribute': attr[1],
+            cout = {'id': cid, 'text': _by_value(ch['text']), 'attribute': attr[1],
                     'difficulty': int(diff[1])}
             for side in ('success', 'failure'):
                 node = ch[side]
@@ -1122,7 +1158,7 @@ def load_dm(refs=None, used=None):
                                 ch_err(f'{side}.{fname} is a bare number (gold may be negative)')
                             if fname in ('heal', 'dmg') and float(fraw) <= 0:
                                 ch_err(f'{side}.{fname} is a positive magnitude')
-                            o[fname] = _dm_value(leaf)
+                            o[fname] = _by_value(leaf)
                     else:
                         ch_err(f'{side}.{fname} is not a registered effect field '
                                f'({", ".join(DM_OUTCOME_EFFECTS)})')
@@ -1143,22 +1179,199 @@ def load_dm(refs=None, used=None):
     }}
 
 
+# ── biomes.yaml (RPT0.3, the v26.12.29-RPT0 plan): the depth bands ──────────
+BIOME_FILE = 'settings/biomes.yaml'
+BIOME_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')      # a band id (new, not a save key)
+# the level-art keys the renderer may draw (SPR keys in [SEC-12]) — a
+# misspelled key would silently fall back to the template art, so the
+# build refuses it instead (the plan's no-silent-substitution rule)
+BIOME_ARTS = ('level', 'level_band1', 'level_band2', 'level_band3',
+              'level_band4', 'level_band5')
+BIOME_WEATHER = ('none', 'spores', 'snow', 'embers', 'motes')
+# the foe chassis a pool may field. The Mimic is NOT here on purpose: it
+# never rolls from the biome pools — it arrives through the wave's chest
+# roll ([SEC-09.3] beginPhase). RPT0.4's mobs.yaml will own the chassis.
+BIOME_CHASSIS = ('bat', 'skeleton', 'mushroom', 'orc')
+BIOME_RGBA_RX = re.compile(r'^rgba\([0-9]{1,3},[0-9]{1,3},[0-9]{1,3},0?\.[0-9]+\)$')
+BIOME_HEX_RX = re.compile(r'^#[0-9a-f]{6}$')
+
+
+def load_biomes(refs=None, used=None):
+    """Parse + validate settings/biomes.yaml and emit the game's world
+    table — the 'biomes' settings subtree (one payload token: the six-band
+    depth table [SEC-09.1]/[SEC-12] consume). RPT0.3 of the plan moves the
+    bands out of JavaScript: each band names itself, tiles its floor
+    range, picks its level art, grades the light (tint/torch/candle/
+    vignette + weather) and fields its foe mix. Validation holds the
+    plan's acceptance criteria: the ranges tile the depths from floor 1
+    with no gaps or overlaps (the last band may run open-ended), every
+    background key is a known level art, the weather is a registered kind
+    with its hex color exactly when set, the grading strings are
+    well-formed rgba/hex, and every mob_pool ref is a declared chassis
+    (the Mimic never joins a pool). The emitted payload keeps the
+    renderer's keys (art/tint/torch/candle/vign/fx/fxColor) and adds the
+    id/start/end/mobPool the shared biomeIndexOf() reads."""
+    global BY_FILE
+    BY_FILE = BIOME_FILE
+    path = os.path.join(HERE, BIOME_FILE)
+    if not os.path.isfile(path):
+        fail(BIOME_FILE, 'missing — the biome token under src/ cannot resolve without it')
+    toks = _by_tokens(open(path, encoding='utf-8').read())
+    if not toks:
+        fail(BIOME_FILE, 'the file is empty')
+
+    tree, i = {}, 0
+    while i < len(toks):
+        n, indent, txt = toks[i]
+        if indent != 0:
+            fail(BIOME_FILE, f'line {n}: unexpected indent — the two groups sit at column 0')
+        m = BY_KEY_RX.match(txt)
+        if not m:
+            fail(BIOME_FILE, f'line {n}: expected "key: value", got {txt!r}')
+        key, rest = m.group(1), m.group(2).strip()
+        if rest.startswith('#'):
+            rest = ''
+        if rest == '':
+            tree[key], i = _by_block_at(toks, i + 1, refs, used)
+        else:
+            tree[key] = _by_leaf(n, rest, refs, used)
+            i += 1
+    unknown = set(tree) - {'schema_version', 'biomes'}
+    if unknown:
+        fail(BIOME_FILE, f'unknown top-level key(s): {", ".join(sorted(unknown))}')
+    if tree.get('schema_version') != ('num', '1'):
+        fail(BIOME_FILE, 'schema_version must be 1')
+    bands_in = tree.get('biomes')
+    if not isinstance(bands_in, dict) or not bands_in:
+        fail(BIOME_FILE, 'biomes: must open the band table (at least one band)')
+
+    def _txt(bid, field, leaf):
+        if not isinstance(leaf, tuple) or leaf[0] != 'str' or not leaf[1].strip():
+            fail(BIOME_FILE, f'{bid}.{field} must be single-quoted text')
+        return leaf[1]
+
+    def _floor(bid, field, leaf):
+        if not isinstance(leaf, tuple) or leaf[0] != 'num':
+            fail(BIOME_FILE, f'{bid}.floors.{field} must be a bare number (a whole floor)')
+        f = float(leaf[1])
+        if not f.is_integer():
+            fail(BIOME_FILE, f'{bid}.floors.{field} must be a whole floor, got {leaf[1]}')
+        return int(f)
+
+    bands = []
+    for bid, entry in bands_in.items():
+        if not BIOME_ID_RX.match(bid):
+            fail(BIOME_FILE, f'{bid!r} is not a band id — lowercase snake_case')
+        if not isinstance(entry, dict):
+            fail(BIOME_FILE, f'{bid}: must be a block of fields')
+        unknown = set(entry) - {'name', 'sub', 'floors', 'background', 'tint',
+                                'torch', 'candle', 'vignette', 'weather',
+                                'weather_color', 'mob_pool'}
+        if unknown:
+            fail(BIOME_FILE, f'{bid}: unknown field(s) {", ".join(sorted(unknown))}')
+        for req in ('name', 'sub', 'floors', 'background', 'tint', 'torch',
+                    'candle', 'vignette', 'weather', 'mob_pool'):
+            if req not in entry:
+                fail(BIOME_FILE, f'{bid}.{req} is required')
+        name = _txt(bid, 'name', entry['name'])
+        sub = _txt(bid, 'sub', entry['sub'])
+        art = _txt(bid, 'background', entry['background'])
+        if art not in BIOME_ARTS:
+            fail(BIOME_FILE, f'{bid}.background {art!r} is not a known level art — '
+                             f'the renderer may draw {", ".join(BIOME_ARTS)}')
+        weather = _txt(bid, 'weather', entry['weather'])
+        if weather not in BIOME_WEATHER:
+            fail(BIOME_FILE, f'{bid}.weather {weather!r} is not registered — '
+                             f'one of {", ".join(BIOME_WEATHER)}')
+        if weather == 'none':
+            if 'weather_color' in entry:
+                fail(BIOME_FILE, f'{bid}: weather_color belongs to a weather kind — '
+                                 f'drop it, or set the band a weather')
+            wcolor = ''
+        else:
+            if 'weather_color' not in entry:
+                fail(BIOME_FILE, f'{bid}.weather_color is required when weather is {weather}')
+            wcolor = _txt(bid, 'weather_color', entry['weather_color'])
+            if not BIOME_HEX_RX.match(wcolor):
+                fail(BIOME_FILE, f'{bid}.weather_color must be a #rrggbb hex string')
+        for f in ('tint', 'torch', 'candle', 'vignette'):
+            v = _txt(bid, f, entry[f])
+            if not BIOME_RGBA_RX.match(v):
+                fail(BIOME_FILE, f'{bid}.{f} must be an rgba(r,g,b,0.a) string')
+        fl = entry['floors']
+        if not isinstance(fl, dict):
+            fail(BIOME_FILE, f'{bid}.floors must open start (and end)')
+        unknown = set(fl) - {'start', 'end'}
+        if unknown:
+            fail(BIOME_FILE, f'{bid}.floors takes start (and optional end), got {", ".join(sorted(unknown))}')
+        if 'start' not in fl:
+            fail(BIOME_FILE, f'{bid}.floors.start is required')
+        start = _floor(bid, 'start', fl['start'])
+        if start < 1:
+            fail(BIOME_FILE, f'{bid}.floors.start must be floor 1 or deeper, got {start}')
+        end = _floor(bid, 'end', fl['end']) if 'end' in fl else None
+        if end is not None and end < start:
+            fail(BIOME_FILE, f'{bid}.floors.end {end} precedes its start {start}')
+        pool = entry['mob_pool']
+        if not isinstance(pool, list) or not pool:
+            fail(BIOME_FILE, f'{bid}.mob_pool must list at least one foe chassis')
+        mobpool = []
+        for leaf in pool:
+            if not isinstance(leaf, tuple) or leaf[0] != 'str':
+                fail(BIOME_FILE, f'{bid}.mob_pool items are single-quoted chassis ids')
+            if leaf[1] not in BIOME_CHASSIS:
+                fail(BIOME_FILE, f'{bid}.mob_pool names {leaf[1]!r} — the pool chassis are '
+                                 f'{", ".join(BIOME_CHASSIS)} (the Mimic arrives through the chest roll, never a pool)')
+            mobpool.append(leaf[1])
+        bands.append({'id': bid, 'name': name, 'sub': sub, 'start': start, 'end': end,
+                      'art': art, 'tint': entry['tint'][1], 'torch': entry['torch'][1],
+                      'candle': entry['candle'][1], 'vignette': entry['vignette'][1],
+                      'weather': weather, 'wcolor': wcolor, 'mobpool': mobpool})
+
+    # the plan's acceptance criteria: every floor maps to exactly one band —
+    # the ranges tile the depths from floor 1, no gaps, no overlaps, and
+    # only the last band may run open-ended
+    bands.sort(key=lambda b: b['start'])
+    if bands[0]['start'] != 1:
+        fail(BIOME_FILE, f'the first band ({bands[0]["id"]}) must start at floor 1, '
+                         f'got {bands[0]["start"]}')
+    for prev, nxt in zip(bands, bands[1:]):
+        if prev['end'] is None:
+            fail(BIOME_FILE, f'{prev["id"]} runs open-ended — only the LAST band '
+                             f'may omit floors.end')
+        if nxt['start'] != prev['end'] + 1:
+            fail(BIOME_FILE, f'{nxt["id"]} starts at {nxt["start"]} but {prev["id"]} ends '
+                             f'at {prev["end"]} — the bands must tile the depths with no gap or overlap')
+
+    import json as _json
+    payload = [{'id': b['id'], 'name': b['name'], 'sub': b['sub'],
+                'start': b['start'], 'end': b['end'], 'art': b['art'],
+                'tint': b['tint'], 'torch': b['torch'], 'candle': b['candle'],
+                'vign': b['vignette'],
+                'fx': None if b['weather'] == 'none' else b['weather'],
+                'fxColor': b['wcolor'], 'mobPool': b['mobpool']} for b in bands]
+    return {'biomes': {'bands': {'payload': ('payload',
+            _json.dumps(payload, ensure_ascii=False, separators=(',', ':')))}}}
+
+
+
 def load_settings(used=None):
     """theme.yaml + characters.yaml + balance.yaml + layout.yaml +
-    enhancements.yaml + dm_interventions.yaml → the combined settings tree
-    the token resolver
+    enhancements.yaml + dm_interventions.yaml + biomes.yaml → the combined
+    settings tree the token resolver
     walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
     'pets': …, 'balance': …, 'layout': …, 'boons': …, 'golden_d20': …,
-    'forge': …, 'merchant': …}. theme leaves are plain strings (their
-    group carries the kind); every other leaf is a (kind, raw) tuple.
-    Also publishes the tree as the module-global SETTINGS that
-    token_value() resolves against (patch/release_check.py's settings
-    gates use the same entry point)."""
+    'forge': …, 'merchant': …, 'dm': …, 'biomes': …}. theme leaves are
+    plain strings (their group carries the kind); every other leaf is a
+    (kind, raw) tuple. Also publishes the tree as the module-global
+    SETTINGS that token_value() resolves against
+    (patch/release_check.py's settings gates use the same entry point)."""
     global SETTINGS
     SETTINGS = {'theme': load_theme(), **load_characters(),
                 'balance': load_balance(), 'layout': load_layout(),
                 **load_enhancements()}
-    SETTINGS.update(load_dm(SETTINGS, used))   # RPT0.2 — resolves {refs} to the loaded files
+    SETTINGS.update(load_dm(SETTINGS, used))     # RPT0.2 — resolves {refs} to the loaded files
+    SETTINGS.update(load_biomes(SETTINGS, used))  # RPT0.3 — the world table (same threading)
     return SETTINGS
 
 
@@ -1171,9 +1384,10 @@ def token_value(path, alpha=None, mod=None, used=None, where='', stack=None):
     if len(segs) != 3:
         fail(where or 'settings', f'{path} is not a settings path — tokens take file.group.name / group.id.field')
     if segs[0] not in SETTINGS:
-        fail(where or 'settings', f'{path} starts with {segs[0]!r} — the settings files are '
-                                       f'theme (theme.yaml), {", ".join(CHAR_GROUPS)} (characters.yaml), '
-                                       f'balance (balance.yaml) and layout (layout.yaml)')
+        fail(where or 'settings', f'{path} starts with {segs[0]!r} — the settings roots are '
+                                       f'{", ".join(sorted(SETTINGS))} (theme.yaml, characters.yaml, '
+                                       f'balance.yaml, layout.yaml, enhancements.yaml, '
+                                       f'dm_interventions.yaml, biomes.yaml)')
     node = SETTINGS
     for s in segs:
         if not isinstance(node, dict) or s not in node:
@@ -1415,14 +1629,16 @@ REPO_TREE = [
     ('.github/workflows/v26.12.26-PT1_patch.py', 'file', 'v26.12.26-PT1 patch builder twin'),
     ('.github/workflows/v26.12.26-PT2_patch.py', 'file', 'v26.12.26-PT2 patch builder twin'),
     ('.github/workflows/v26.12.26-PT3_patch.py', 'file', 'v26.12.26-PT3 patch builder twin'),
-    # settings/ — the six YAML files (R2-R4 + RPT0.1 + RPT0.2)
-    ('settings/', 'dir', 'the six YAML settings files (R2-R4, RPT0.1-2)'),
+    # settings/ — the seven YAML files (R2-R4 + RPT0.1-3) + the editor shortcut
+    ('settings/', 'dir', 'the seven YAML settings files (R2-R4, RPT0.1-3)'),
     ('settings/theme.yaml', 'file', 'fonts & colors — every repeated value (R2)'),
     ('settings/characters.yaml', 'file', 'the roster — names, icons, stats, costs, pets (R3)'),
     ('settings/balance.yaml', 'file', 'the shared numbers — cooldowns, curves, economy (R4)'),
     ('settings/layout.yaml', 'file', 'the stage plan — zones, slots, HUD anchors (R4)'),
     ('settings/enhancements.yaml', 'file', 'boons, golden d20 buffs, Forge perks, merchant (RPT0.1)'),
     ('settings/dm_interventions.yaml', 'file', 'the DM narrative — encounters, buffs, curses (RPT0.2)'),
+    ('settings/biomes.yaml', 'file', 'the world table — bands, floors, weather, pools (RPT0.3)'),
+    ('settings/GameForge.lnk', 'file', 'the GameForge editor shortcut (the owner\'s YAML tool)'),
     # src/ — the game source, one file per [SEC] section
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
     ('src/page/', 'dir', 'markup: document head, HUD, town, SVG tail'),
@@ -1546,6 +1762,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.28-PT9.html', 'file', 'the v26.12.28-PT9 build, backed up (PT1.11)'),
     ('tools/Backups/index_v26.12.29-PT1.html', 'file', 'the v26.12.29-PT1 build, backed up (RPT0.1)'),
     ('tools/Backups/index_v26.12.30-RPT0.1.html', 'file', 'the v26.12.30-RPT0.1 build, backed up (RPT0.2)'),
+    ('tools/Backups/index_v26.12.30-RPT0.2.html', 'file', 'the v26.12.30-RPT0.2 build, backed up (RPT0.3)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -1556,6 +1773,11 @@ REPO_TREE = [
     ('tools/Docs/Update_Planning.doc', 'file', 'the rolling update plan + status log'),
     ('tools/Docs/Update_Plans v26.12.24-PT2 - v26.12.29-PT1 archived.doc', 'file', 'the archived pre-RPT0 plans (reference)'),
     ('tools/Docs/Yaml Game file structure template.doc', 'file', 'the YAML file-structure template'),
+    # GameForge — the owner's desktop YAML editor (added by the owner at RPT0.3;
+    # reads/writes the settings/ YAMLs directly; not part of the build pipeline)
+    ('tools/Docs/GameForge/', 'dir', 'the GameForge editor source tree (not walked)'),
+    ('tools/Docs/GameForge README.md', 'file', 'the GameForge editor guide (the owner\'s YAML tool)'),
+    ('tools/Docs/GameForge.zip', 'file', 'the packaged GameForge editor (the owner\'s YAML tool)'),
     ('tools/Docs/New Game Library Templete Diagram.svg', 'file', 'new-game library template diagram'),
     ('tools/Docs/Tavern And Tyrants Referance Index.html', 'file', 'the T&T reference index (art reference)'),
     ('tools/Docs/math of idle games part i.pdf', 'file', 'idle-games math, part I (balance)'),
@@ -1600,7 +1822,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.28-PT9_PATCH_NOTES.md', 'file', 'v26.12.28-PT9 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.29-PT1_PATCH_NOTES.md', 'file', 'v26.12.29-PT1 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.1 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.2 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.2 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.3 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -1662,6 +1885,8 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.1/index.html', 'file', 'the v26.12.30-RPT0.1 release, archived'),
     ('version/v26.12.30-RPT0.2/', 'dir', 'the v26.12.30-RPT0.2 archive'),
     ('version/v26.12.30-RPT0.2/index.html', 'file', 'the v26.12.30-RPT0.2 release, archived'),
+    ('version/v26.12.30-RPT0.3/', 'dir', 'the v26.12.30-RPT0.3 archive'),
+    ('version/v26.12.30-RPT0.3/index.html', 'file', 'the v26.12.30-RPT0.3 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
@@ -1812,6 +2037,9 @@ def main():
     for g, sub in settings['dm'].items():
         for name in sub:
             leaves.add(('dm', g, name))
+    for g, sub in settings['biomes'].items():
+        for name in sub:
+            leaves.add(('biomes', g, name))
     dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
         raise BuildError(f'settings: {", ".join(dead)} referenced by no token in src/ '
@@ -1866,9 +2094,11 @@ def main():
     n_lay = sum(len(settings['layout'][g]) for g in LAYOUT_GROUPS)
     n_enh = sum(len(f) for g in ENH_GROUPS for f in settings[g].values())
     n_dm = sum(len(sub) for sub in settings['dm'].values())
+    import json as _json2
+    n_bio = len(_json2.loads(settings['biomes']['bands']['payload'][1]))
     print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}) + '
           f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}) + {ENH_FILE} ({n_enh}) + '
-          f'{DM_FILE} ({n_dm}), '
+          f'{DM_FILE} ({n_dm}) + {BIOME_FILE} ({n_bio} bands), '
           f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:

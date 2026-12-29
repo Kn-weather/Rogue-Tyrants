@@ -54,14 +54,23 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     reference (the plan's "missing effect IDs fail
                     validation" rule), the selection knobs — and every dm
                     token resolves and is live
- 10. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
+10. BIOMES (RPT0.3) settings/biomes.yaml parses and validates via the
+                    builder's own loader — the floor ranges tile the depths
+                    from floor 1 with no gaps or overlaps (the last band may
+                    run open-ended), every background key is a known level
+                    art (no silent fallback), every weather is registered
+                    with its hex color exactly when set, the grading strings
+                    are well-formed rgba/hex, and every mob_pool ref is a
+                    declared foe chassis — and the one biome token resolves
+                    and is live
+11. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
                     Contents.txt is the byte-copy of the release file's ToC
                     block, tools/Docs/Repo Tree Table Of Contents.txt is the
                     render of build.py's REPO_TREE registry at this version,
                     the registry matches the real tree (every declared path
                     exists; no undeclared file in a mapped folder), and the
                     two files cross-reference each other
- 11. REGRESSIONS    the full pt3_harness suite (95 checks — includes the test-save
+12. REGRESSIONS    the full pt3_harness suite (97 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -391,14 +400,16 @@ def check_balance_layout(root, html, quiet=False):
         for g in groups:
             for name in data[g]:
                 leaves.add((prefix, g, name))
-    # RPT0.2: the dm narrative file may {reference} balance/layout settings
-    # (Battle Fervor's cd_speed) — a textual scan counts those refs without
-    # loading the dm file (a broken dm file belongs to the DM gate below)
-    dm_path = os.path.join(root, 'settings', 'dm_interventions.yaml')
-    if os.path.isfile(dm_path):
-        for m in re.finditer(r'\{((?:balance|layout)\.[a-z0-9_]+\.[a-z0-9_]+)\}',
-                             open(dm_path, encoding='utf-8').read()):
-            used.add(tuple(m.group(1).split('.')))
+    # RPT0.2/RPT0.3: the later settings files (dm narrative, biome bands)
+    # may {reference} balance/layout settings (Battle Fervor's cd_speed) —
+    # a textual scan counts those refs without loading the files (a broken
+    # dm/biomes file belongs to its own gate below)
+    for fname in ('dm_interventions.yaml', 'biomes.yaml'):
+        fpath = os.path.join(root, 'settings', fname)
+        if os.path.isfile(fpath):
+            for m in re.finditer(r'\{((?:balance|layout)\.[a-z0-9_]+\.[a-z0-9_]+)\}',
+                                 open(fpath, encoding='utf-8').read()):
+                used.add(tuple(m.group(1).split('.')))
     dead = sorted('.'.join(p) for p in leaves if p not in used)
     if dead:
         fail('BALANCE/LAYOUT', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
@@ -507,7 +518,9 @@ def check_dm(root, html, quiet=False):
     the true attributes, the DCs, the registered effect fields, every
     buff/curse reference (the plan's "missing effect IDs fail validation"
     rule) and the selection knobs — every dm token resolves, every dm
-    setting is live, and the release file carries no unresolved token."""
+    setting is live, and the release file carries no unresolved token.
+    RPT0.3: biomes.yaml follows this gate (its own check loads it); this
+    one publishes only the files through dm."""
     import importlib.util
     bpath = os.path.join(root, 'build.py')
     if not os.path.isfile(bpath):
@@ -518,10 +531,15 @@ def check_dm(root, html, quiet=False):
         spec.loader.exec_module(build)
     except Exception as e:
         fail('DM INTERVENTIONS', f'build.py failed to import: {e}')
-    # the full settings tree — dm is the LAST settings gate, and its {refs}
-    # point at the earlier files (already proven by their own gates)
+    # publish the settings this gate owns + the earlier files its {refs}
+    # may point at (theme, characters, balance, layout, enhancements) — a
+    # broken biomes.yaml belongs to the BIOMES gate below, not this one
+    # (the same scoping rule every settings gate applies)
     try:
-        build.load_settings()
+        build.SETTINGS = {'theme': build.load_theme(), **build.load_characters(),
+                          'balance': build.load_balance(), 'layout': build.load_layout(),
+                          **build.load_enhancements()}
+        build.SETTINGS.update(build.load_dm(build.SETTINGS))
     except SystemExit:
         raise
     except Exception as e:
@@ -570,6 +588,82 @@ def check_dm(root, html, quiet=False):
             f'buffs, all validated (dm_NNN ids, true attributes, DCs, registered effects, '
             f'resolvable buff/curse references) · selection '
             f'{build.SETTINGS["dm"]["selection"]["mode"][1]}/{build.SETTINGS["dm"]["selection"]["repeat_cooldown"][1]} · '
+            f'{n_ref} token references in src/ · no unresolved tokens')
+
+
+def check_biomes(root, html, quiet=False):
+    """RPT0.3: settings/biomes.yaml parses and validates via the builder's
+    own loader — the floor ranges tile the depths from floor 1 with no gaps
+    or overlaps (the last band may run open-ended), every background key is
+    a known level art (no silent fallback to the template art), the weather
+    is a registered kind with its hex color exactly when set, the grading
+    strings are well-formed rgba/hex, and every mob_pool roster ref is a
+    declared foe chassis (the plan's "all mob references exist" rule; the
+    Mimic never joins a pool — it arrives through the chest roll; RPT0.4's
+    mobs.yaml will own the chassis). The band table is live (the one token
+    the world consumes resolves) and the release file carries no
+    unresolved token. Biomes is the LAST settings gate: it loads the full
+    settings tree — every earlier file has already been proven by its own
+    gate."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('BIOMES', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_bio', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('BIOMES', f'build.py failed to import: {e}')
+    # the full settings tree — biomes is the last settings gate
+    try:
+        build.load_settings()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('BIOMES', str(e).strip())
+    srcdir = os.path.join(root, 'src')
+    if not os.path.isdir(srcdir):
+        fail('BIOMES', f'no src/ tree at {srcdir}')
+    used, n_ref = set(), 0
+    for base, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if fn == 'ASSETS.md':
+                continue
+            try:
+                text = open(os.path.join(base, fn), encoding='utf-8').read()
+            except Exception:
+                continue
+            for m in build.TOKEN_RX.finditer(text):
+                path, alpha, mod = m.group(1), m.group(2), m.group(3)
+                if path.split('.')[0] != 'biomes':
+                    continue      # the other files belong to their own gates
+                n_ref += 1
+                try:
+                    build.token_value(path, alpha=alpha, mod=mod, used=used,
+                                      where=os.path.relpath(os.path.join(base, fn), root))
+                except SystemExit:
+                    raise
+                except Exception as e:
+                    fail('BIOMES', str(e).strip())
+    leaves = set()
+    for g, sub in build.SETTINGS['biomes'].items():
+        for name in sub:
+            leaves.add(('biomes', g, name))
+    dead = sorted('.'.join(p) for p in leaves if p not in used)
+    if dead:
+        fail('BIOMES', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
+    if '{{biomes.' in html:
+        fail('BIOMES', 'the built index.html still contains an unresolved biomes token')
+    if not quiet:
+        bands = json.loads(build.SETTINGS['biomes']['bands']['payload'][1])
+        span = (f'floors {bands[0]["start"]}–{bands[-2]["end"]} + {bands[-1]["start"]}+'
+                if len(bands) > 1 else f'floors {bands[0]["start"]}+')
+        n_foes = sum(len(b['mobPool']) for b in bands)
+        n_wx = sum(1 for b in bands if b['fx'])
+        ok('BIOMES', f'settings/biomes.yaml · {len(bands)} depth bands tiling {span} ({n_foes} '
+            f'foes pooled, {n_wx} weathered bands), all validated (contiguous ranges, known '
+            f'level art, registered weather + hex colors, rgba grading, chassis rosters) · '
             f'{n_ref} token references in src/ · no unresolved tokens')
 
 
@@ -667,6 +761,7 @@ def run_all(idx, quiet_version=False):
     check_balance_layout(root, html, quiet=quiet_version)
     check_enhancements(root, html, quiet=quiet_version)
     check_dm(root, html, quiet=quiet_version)
+    check_biomes(root, html, quiet=quiet_version)
     check_docs_pair(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
@@ -683,7 +778,7 @@ def selftest():
     caught = 0
     total = 0
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
-              bal_new=None, lay_new=None, enh_new=None, dm_new=None, html_toc_new=None, tree_new=None):
+              bal_new=None, lay_new=None, enh_new=None, dm_new=None, bio_new=None, html_toc_new=None, tree_new=None):
         d = os.path.join(base, name)
         # PT1.11: stage the gate + harness into patch/ — the owner's reorganize
         # moved them out of tests/, and the staged DOCS TOC PAIR refuses
@@ -711,6 +806,8 @@ def selftest():
             open(os.path.join(d, 'settings', 'enhancements.yaml'), 'w').write(enh_new)
         if dm_new is not None:
             open(os.path.join(d, 'settings', 'dm_interventions.yaml'), 'w').write(dm_new)
+        if bio_new is not None:
+            open(os.path.join(d, 'settings', 'biomes.yaml'), 'w').write(bio_new)
         # DOCS TOC PAIR (R6): the gate reads both docs copies and walks the
         # tree registry — stage the real pair, then placeholder every other
         # declared REPO_TREE path (the gate existence-checks them; only the
@@ -825,6 +922,15 @@ def selftest():
                   stage('b25', dm_new=dm_src.replace("          buff: 'insight'\n", "          buff: 'dread'\n", 1)), 'DM INTERVENTIONS')
     expect_caught('B26 DM id disagrees with its order (dm_002 says order 5)',
                   stage('b26', dm_new=dm_src.replace("  - id: 'dm_002'\n    order: 2\n", "  - id: 'dm_002'\n    order: 5\n", 1)), 'DM INTERVENTIONS')
+    bio_src = open(os.path.join(root, 'settings', 'biomes.yaml')).read()
+    expect_caught('B27 dangling biome pool chassis (the Fungal Hollows fields a dragon)',
+                  stage('b27', bio_new=bio_src.replace("      - 'mushroom'\n      - 'mushroom'\n",
+                                                       "      - 'mushroom'\n      - 'dragon'\n", 1)), 'BIOMES')
+    expect_caught('B28 biome floor range gap (the Sunless Gate ends at 19)',
+                  stage('b28', bio_new=bio_src.replace("      end: 20\n", "      end: 19\n", 1)), 'BIOMES')
+    expect_caught('B29 unknown level art (the Fungal Hollows draws level_band9)',
+                  stage('b29', bio_new=bio_src.replace("    background: 'level_band1'\n",
+                                                       "    background: 'level_band9'\n", 1)), 'BIOMES')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

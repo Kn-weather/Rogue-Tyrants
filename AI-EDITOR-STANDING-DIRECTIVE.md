@@ -27,7 +27,12 @@ the tavern's next-run buffs live in `settings/dm_interventions.yaml` —
 parsed, validated and embedded as generated data by the build (a new
 scenario is one YAML item), with the story engine — selection modes
 random / sequential (Meta.dmProgress) / weighted_random, a repeat
-cooldown and a min-floor gate — in code.*
+cooldown and a min-floor gate — in code. RPT0.3 (v26.12.30-RPT0.3) moved
+the world table: the six depth bands — id, name, flavor, explicit floor
+range, level art, light grading, weather and foe pool — live in
+`settings/biomes.yaml`, tiled from floor 1 and consumed through the one
+shared `biomeIndexOf()`; the block-YAML parser born in RPT0.2 is the
+shared engine both files ride.*
 
 ## The one rule
 
@@ -107,8 +112,8 @@ thrown away by the next build.
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings,
-   enhancement settings, DM narrative settings, the full 95-check
-   regression suite).
+   enhancement settings, DM narrative settings, biome settings, the full
+   97-check regression suite).
 
 ## What lives where
 
@@ -122,6 +127,7 @@ thrown away by the next build.
 | `settings/layout.yaml` | Stage plan (R4) — 22 settings across 5 groups: stage size, ZONES, WORLD anchors, raid slots, HUD anchors |
 | `settings/enhancements.yaml` | Enhancements (RPT0.1) — 160 settings across 44 save-key ids in 4 groups: boons, golden d20 buffs, Forge perks, merchant upgrades |
 | `settings/dm_interventions.yaml` | The DM narrative (RPT0.2) — the 6 tales + choices, the favor/curse vocabulary, the tavern buffs, the selection knobs; embedded as validated payloads |
+| `settings/biomes.yaml` | The world table (RPT0.3) — the 6 depth bands: names, flavor, floor ranges (tiled from 1), level art, light grading, weather, foe pools; one payload the shared `biomeIndexOf()` reads |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |

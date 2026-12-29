@@ -9,7 +9,7 @@ the build details live in `build.py`'s header. This is the map.*
 
 1. Edit files under `src/`, `settings/`, or `version.txt` — **never `index.html`** (it is generated; the next build throws hand edits away).
 2. `python build.py` (Windows: `build.cmd`).
-3. `python patch/release_check.py` — the full gate (11 checks). It never publishes.
+3. `python patch/release_check.py` — the full gate (12 checks). It never publishes.
 
 ## Task → file
 
@@ -19,6 +19,7 @@ the build details live in `build.py`'s header. This is the map.*
 | Rename or re-stat a hero, ally, special or pet | `settings/characters.yaml` | ids are the **permanent save keys** — rename display names, never ids; a NEW field must be declared in `build.py` (`CHAR_STR_FIELDS` / `CHAR_NUM_FIELDS`) first |
 | Tune a number (cooldown, curve, price, rate) | `settings/balance.yaml` | numbers go **bare**; a new setting must be declared in `build.py`'s `BAL_TYPES` first |
 | Add or re-word a DM scenario, choice, outcome or buff | `settings/dm_interventions.yaml` | ids read `dm_NNN` and the number IS the order; attributes are the four true ones; outcomes carry the registered effects (gold/heal/dmg/buff/curse) — a `buff:`/`curse:` id must exist in the file; a new scenario is ONE list item (no build.py declaration) |
+| Add, re-name or re-tune a depth band (name, floors, art, weather, foe mix) | `settings/biomes.yaml` | the bands must **tile the floors from 1** (gap/overlap fails the build; only the last band omits `end`); `background` must be a known level-art key; `weather_color` exactly when the weather is set; `mob_pool` refs are bat/skeleton/mushroom/orc (never the Mimic); a NEW band needs matching roster/boss/elite entries in `src/data/09.1-foes.js` until RPT0.4 |
 | Re-word / re-tier a boon, re-tune a golden d20 buff, re-price a perk or merchant upgrade | `settings/enhancements.yaml` | ids are the **permanent save keys** (declared in `build.py`'s `ENH_IDS`); a boon tier must be `iron`/`gold`/`pris`; every golden-d20 buff needs ≥ 1 effect field; a single quote writes twice (`'Titan''s Might'`); the effect formulas stay in code |
 | Move something on screen | `settings/layout.yaml` | stage, zones, world anchors, raid slots, HUD anchors; the same `BAL_TYPES`-style rules apply via `LAYOUT_TYPES` |
 | Change game behavior | the matching `src/` file | find it by its `[SEC-XX]` banner — `python build.py --check` prints the live line map |
@@ -66,8 +67,13 @@ boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
   setting name.
 - Version surfaces out of sync (version.txt, `GAME.version`, ToC header,
   source banner, file-header comment, the pt3 T1 pin).
+- **Biomes per the RPT0.3 rules** — floor ranges that don't tile the depths
+  from floor 1 (gaps, overlaps, a non-last open end), an unknown level-art
+  key (no silent fallback), an unregistered weather, a malformed rgba/hex
+  grading string, or a `mob_pool` naming anything but bat / skeleton /
+  mushroom / orc.
 
-`python patch/release_check.py --selftest` proves the gate catches 20
+`python patch/release_check.py --selftest` proves the gate catches 29
 deliberately broken builds; `build.py --verify REF` byte-compares a build.
 
 ## Docs & history
@@ -80,4 +86,7 @@ deliberately broken builds; `build.py --verify REF` byte-compares a build.
   `python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"`;
   new repo files are declared in build.py's `REPO_TREE` first).
 - `tools/Backups/` — the live `index.html` snapshot before each update push.
+- `tools/Docs/GameForge/` — the owner's desktop YAML editor for `settings/`
+  (value edits; cannot add/remove fields or list items; not part of the
+  build — the gate remains the authority).
 - `version/` — archived known-good builds (historical suites pin here).

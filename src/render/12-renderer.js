@@ -169,49 +169,20 @@ let bgT = 0;
 const TORCHES = [{ x: 490, y: 100 }];   /* PT3: left torch removed — it clipped the Gate's window */
 const CANDLES = [{ x: 188, y: 96 }, { x: 318, y: 152 }, { x: 544, y: 109 }];
 
-/* ═══════════ BIOMES — the depth changes face every 20 floors ═══════════
-   Each band has its own hand-built level art (level_band1..5, generated
-   in the template's assets/UI/Level.png style) — original template art for
-   floors 1–20, then fungal / frozen / ember / void / abyss art. Torchlight,
-   weather particles and vignette still re-lit per biome. The composed level
-   is pre-rendered once per biome into an offscreen canvas. */
-const BIOMES = [
-  { name: 'The Sunless Gate',   sub: 'Floors 1–20 · torchlit stone',
-    art: null,
-    tint: 'rgba(28,18,8,0.10)',
-    torch: 'rgba(255,150,50,0.16)', candle: 'rgba(255,190,90,0.13)',
-    vign: 'rgba(0,0,20,0.52)', fx: null, fxColor: '' },
-  { name: 'The Fungal Hollows', sub: 'Floors 21–40 · spore-choked dark',
-    art: 'level_band1',
-    tint: 'rgba(10,36,20,0.08)',
-    torch: 'rgba(150,255,160,0.15)', candle: 'rgba(190,255,200,0.12)',
-    vign: 'rgba(0,18,6,0.55)', fx: 'spores', fxColor: '#9fef7f' },
-  { name: 'The Frozen Hollows', sub: 'Floors 41–60 · the cold that hunts',
-    art: 'level_band2',
-    tint: 'rgba(24,48,84,0.08)',
-    torch: 'rgba(160,205,255,0.16)', candle: 'rgba(200,230,255,0.13)',
-    vign: 'rgba(0,8,28,0.55)', fx: 'snow', fxColor: '#e8f2ff' },
-  { name: 'The Ember Halls',    sub: 'Floors 61–80 · the forge-tyrants’ kiln',
-    art: 'level_band3',
-    tint: 'rgba(84,26,10,0.08)',
-    torch: 'rgba(255,95,40,0.19)', candle: 'rgba(255,160,80,0.15)',
-    vign: 'rgba(22,2,0,0.55)', fx: 'embers', fxColor: '#ffb45e' },
-  { name: 'The Void Sanctum',   sub: 'Floors 81–100 · where light forgets',
-    art: 'level_band4',
-    tint: 'rgba(40,20,64,0.10)',
-    torch: 'rgba(190,120,255,0.17)', candle: 'rgba(220,180,255,0.13)',
-    vign: 'rgba(10,0,26,0.58)', fx: 'motes', fxColor: '#b98cff' },
-  { name: 'The Abyssal Court',  sub: 'Floors 101+ · throne of the first Tyrant',
-    art: 'level_band5',
-    tint: 'rgba(8,3,16,0.22)',
-    torch: 'rgba(150,90,255,0.15)', candle: 'rgba(180,140,255,0.12)',
-    vign: 'rgba(4,0,12,0.62)', fx: 'motes', fxColor: '#8f6bd8' },
-];
+/* ═══════════ BIOMES — the depth changes face band by band ═══════════
+   RPT0.3: the band table is DATA now — settings/biomes.yaml (one band per
+   depth: id, name, flavor, floor range, level art, light grading, weather,
+   foe pool), emitted into [SEC-09.1] as the BIOMES payload this renderer
+   consumes. Each band draws its own level art ('level' for the Sunless
+   Gate, level_band1..5 — generated in the template's assets/UI/Level.png
+   style); torchlight, weather particles and vignette re-lit per band. The
+   composed level is pre-rendered once per biome into an offscreen canvas.
+   The floor → band mapping is the shared biomeIndexOf() ([SEC-09.1]) —
+   the hand-copied "/20" formula this file used to carry is gone. */
 const Bg = {
   idx: -1, canvas: null, _vin: null, fade: 0, fx: [], fxT: 0,
   biomeOf(floor) {
-    const idx = Math.min(Math.floor((floor - 1) / 20), BIOMES.length - 1);
-    return idx;
+    return biomeIndexOf(floor);
   },
   cur() { return BIOMES[Math.max(0, Math.min(this.idx, BIOMES.length - 1))]; },
   enter(floor, silent) {

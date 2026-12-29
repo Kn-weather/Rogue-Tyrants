@@ -12,18 +12,18 @@
 ## 2. Before Starting Any Update (Sync Check)
 Because changes are made outside this environment, previous conversations may be out of date. **Always verify the following first** to pick up from the latest state:
 1. Check `version.txt` in the repo root for the current live version.
-2. Check `CHANGELOG.md` and the latest patch notes (`tools/Docs/v{version}_PATCH_NOTES.md`).
+2. Check `CHANGELOG.md` and the latest patch notes (`tools/Docs/Patch Notes/v{version}_PATCH_NOTES.md`).
 3. Review update plans at `tools/Docs/Update_Planning.doc`.
 4. Read `AI_GUIDE.md` (repo root) — the one-page task-to-file map — and `AI-EDITOR-STANDING-DIRECTIVE.md` — the standing rule.
 
 ## 3. The Build-First Rule (since the v26.12.27-PT-R# restructure)
 - The game is **generated**: `python build.py` (Windows: `build.cmd`) combines `src/` + `settings/` + `version.txt` into the single self-contained `index.html`. **Never edit `index.html` directly** — the next build throws hand edits away.
 - **`settings/` is the edit surface** — one value, one place, every surface moves:
-  - `theme.yaml` — fonts & colors (R2) · `characters.yaml` — the roster: names, icons, stats, costs, pets (R3) · `balance.yaml` — the shared numbers (R4) · `layout.yaml` — the stage plan: zones, slots, HUD anchors (R4) · `enhancements.yaml` — boons, golden d20 buffs, Forge perks, merchant upgrades (RPT0.1, Reconstruction Part 2).
+  - `theme.yaml` — fonts & colors (R2) · `characters.yaml` — the roster: names, icons, stats, costs, pets (R3) · `balance.yaml` — the shared numbers (R4) · `layout.yaml` — the stage plan: zones, slots, HUD anchors (R4) · `enhancements.yaml` — boons, golden d20 buffs, Forge perks, merchant upgrades (RPT0.1) · `dm_interventions.yaml` — the DM narrative: tales, choices, outcomes, buffs/curses (RPT0.2) · `biomes.yaml` — the world table: depth bands, floor ranges, weather, foe pools (RPT0.3). (Reconstruction Part 2 series; adding a DM scenario or a depth band is one YAML item.)
   - IDs are the permanent save keys — rename display names freely, never the ids. A new balance/layout setting must be declared in `build.py`'s `BAL_TYPES` / `LAYOUT_TYPES` schema first (the R5 type check).
 - **The two release gates** (both must pass on the exact release file before any push):
   - `python build.py --check` — structure, ToC, tokens, settings.
-  - `python patch/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout / enhancements settings, the docs ToC pair, and the 92-check regression suite. It never publishes. (Identical twins of the gate + harnesses live in `.github/workflows/` — keep them in sync when a harness changes.)
+  - `python patch/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout / enhancements / DM narrative / biomes settings, the docs ToC pair, and the 97-check regression suite. It never publishes. (Identical twins of the gate + harnesses live in `.github/workflows/` — keep them in sync when a harness changes.)
 
 ## 4. Versioning Scheme (`vYY.MM.DD-PTn`)
 - Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`
@@ -34,14 +34,14 @@ Because changes are made outside this environment, previous conversations may be
 - The current version must always match in:
   - `version.txt` (repo root)
   - In-game UI (town screen footer, Records snapshot, version badge)
-- A version bump touches exactly three places, then rebuild — `version.txt`, the T1 pin in `tests/pt3_harness.py`, and the new `## [version]` section in `CHANGELOG.md`; the gate enforces that every stamped surface matches.
+- A version bump touches exactly three places, then rebuild — `version.txt`, the T1 pin in `patch/pt3_harness.py`, and the new `## [version]` section in `CHANGELOG.md`; the gate enforces that every stamped surface matches.
 - Known-good previous live builds are archived in `/version/{version #}`; the pre-update `index.html` is backed up to `/tools/Backups/index_{version}.html`.
 
 ## 5. Required Deliverables for Every Update
 - [ ] Update `version.txt` whenever the version changes.
 - [ ] Update `CHANGELOG.md` for all updates.
 - [ ] Update `README.md` whenever new features are added (and its current-version line on every version change).
-- [ ] Create patch notes for each patch version (`tools/Docs/v{version}_PATCH_NOTES.md`).
+- [ ] Create patch notes for each patch version (`tools/Docs/Patch Notes/v{version}_PATCH_NOTES.md`).
 - [ ] Always provide the updated `index.html`.
 - [ ] Run both gates on the exact release file (`python build.py --check`, `python patch/release_check.py`).
 - [ ] Back up the pre-update `index.html` to `tools/Backups/` and archive the release build to `version/{version}/`.
@@ -63,7 +63,8 @@ rogue-tyrants/
   CHANGELOG.md · README.md
   PWA icons · grove-map.webp · index OG.html (the original build)
   .github/workflows/   the historical PT1 release workflow
-  settings/       theme · characters · balance · layout (the four YAML files)
+  settings/       theme · characters · balance · layout · enhancements ·
+                  dm_interventions · biomes (the seven YAML files) + GameForge.lnk
   src/            the game source — 42 [SEC] section files in 9 folders
                   (page, styles, assets, core, data, combat, render, ui, town)
   patch/          release_check.py + the harnesses + the patch builders (build history)
@@ -76,7 +77,8 @@ rogue-tyrants/
   /Backups  — the last index.html before each update push
   /Character— hero, party allies, NPCs, monster & boss models and animations
   /Docs     — references, plans, phase reports, patch notes — and the ToC pair
-              (Html Table Of Contents.txt + Repo Tree Table Of Contents.txt)
+              (Html Table Of Contents.txt + Repo Tree Table Of Contents.txt) —
+              plus GameForge/ (the owner's desktop YAML editor for settings/)
   /Fonts    — game fonts
   /Items    — in-game items (e.g., arrows, coins)
   /Levels   — game biome / level backgrounds and tilesets

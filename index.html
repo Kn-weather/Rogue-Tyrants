@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.2 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.3 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the
      syntax of its own block: CSS blocks use slash-star comments, HTML markup
      uses angle-bracket comments, JavaScript uses double-slash comments. Each
@@ -28,31 +28,31 @@
      L1133-L1307  [SEC-14]    GAME CORE & UTILITIES · JS            source banner, GAME, fmt, rng, combat math
      L1308-L1316  [SEC-04.3]  ICONS · SHARED UI JS                  game-icons SVG registry + gi() helper
      L1317-L1343  [SEC-08.1]  UPGRADES & GEAR · JS DATA             merchant upgrade definitions
-     L1344-L1442  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
-     L1443-L1496  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
-     L1497-L1576  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
-     L1577-L1612  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
-     L1613-L1630  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
-     L1631-L1680  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
-     L1681-L1861  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
-     L1862-L2467  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
-     L2468-L2563  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
-     L2564-L3359  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L3360-L4082  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L4083-L4633  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4634-L4650  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4651-L4706  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4707-L4819  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4820-L4943  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4944-L4976  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4977-L5070  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L5071-L5272  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L5273-L5363  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L5364-L5391  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5392-L5615  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5616-L5874  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5875-L6187  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6188-L6193  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L1344-L1462  [SEC-09.1]  MONSTERS & COMBAT · JS DATA           enemy roster, tiers, boss flavor
+     L1463-L1516  [SEC-08.2]  UPGRADES & BOONS · JS DATA            eldritch augment definitions
+     L1517-L1596  [SEC-06.3]  MINIGAMES & DICE · JS DATA            DM encounters, die art, d20 wanderer buffs
+     L1597-L1632  [SEC-05.3]  TOWN & GUILD · JS DATA                renown perks, guild ventures
+     L1633-L1650  [SEC-07.3]  MARKET & ECONOMY · JS DATA            fighter market roster
+     L1651-L1700  [SEC-10]    AUDIO ENGINE · JS                     WebAudio synth, SFX + music playback
+     L1701-L1881  [SEC-11]    SAVE / LOAD · JS                      localStorage saves, snapshots, export/import
+     L1882-L2487  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
+     L2488-L2583  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
+     L2584-L3379  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
+     L3380-L4073  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L4074-L4624  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4625-L4641  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4642-L4697  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4698-L4810  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4811-L4934  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4935-L4967  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4968-L5061  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L5062-L5263  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L5264-L5354  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L5355-L5382  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L5383-L5606  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5607-L5865  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5866-L6178  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6179-L6184  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.30-RPT0.2 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.30-RPT0.3 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
      v26.12.30-RPT0.2 (Reconstruction Part 2, phase 2 — the Dungeon
      Master's narrative moves to YAML): the six encounters (now
      dm_001–dm_006, the id is the order), the favor/curse vocabulary and
@@ -1133,7 +1133,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.2
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.3
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -1143,7 +1143,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.30-RPT0.2',
+  version: 'v26.12.30-RPT0.3',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -1343,6 +1343,23 @@ const shopPriceMult = run => Math.max(0.55, 1 - statMod(run.stats.CHA) * 0.04);
 
 // [SEC-09.1] MONSTERS & COMBAT · JS DATA · enemy roster defs
 /* ── ENEMIES · template roster + D&D flavor ────────────────────────── */
+/* RPT0.3: the world table now lives in settings/biomes.yaml — one band per
+   depth of the Tyrants' pit (id, name, flavor, floor range, level art,
+   light grading, weather, foe pool), emitted by the build as the BIOMES
+   payload. The one shared index below replaces the three hand-copied
+   "(floor-1)/20" formulas this file and the renderer used to carry: the
+   ranges are data now. The per-biome foe NAMES and sprite models, the
+   boss pairs and the elite champions stay in this file until RPT0.4
+   (mobs.yaml) — keep their lengths in step with biomes.yaml until then. */
+const BIOMES = [{"id":"sunless_gate","name":"The Sunless Gate","sub":"Floors 1–20 · torchlit stone","start":1,"end":20,"art":"level","tint":"rgba(28,18,8,0.10)","torch":"rgba(255,150,50,0.16)","candle":"rgba(255,190,90,0.13)","vign":"rgba(0,0,20,0.52)","fx":null,"fxColor":"","mobPool":["skeleton","bat","skeleton","orc","mushroom"]},{"id":"fungal_hollows","name":"The Fungal Hollows","sub":"Floors 21–40 · spore-choked dark","start":21,"end":40,"art":"level_band1","tint":"rgba(10,36,20,0.08)","torch":"rgba(150,255,160,0.15)","candle":"rgba(190,255,200,0.12)","vign":"rgba(0,18,6,0.55)","fx":"spores","fxColor":"#9fef7f","mobPool":["mushroom","mushroom","skeleton","bat"]},{"id":"frozen_hollows","name":"The Frozen Hollows","sub":"Floors 41–60 · the cold that hunts","start":41,"end":60,"art":"level_band2","tint":"rgba(24,48,84,0.08)","torch":"rgba(160,205,255,0.16)","candle":"rgba(200,230,255,0.13)","vign":"rgba(0,8,28,0.55)","fx":"snow","fxColor":"#e8f2ff","mobPool":["bat","skeleton","orc","bat"]},{"id":"ember_halls","name":"The Ember Halls","sub":"Floors 61–80 · the forge-tyrants’ kiln","start":61,"end":80,"art":"level_band3","tint":"rgba(84,26,10,0.08)","torch":"rgba(255,95,40,0.19)","candle":"rgba(255,160,80,0.15)","vign":"rgba(22,2,0,0.55)","fx":"embers","fxColor":"#ffb45e","mobPool":["orc","mushroom","bat","orc"]},{"id":"void_sanctum","name":"The Void Sanctum","sub":"Floors 81–100 · where light forgets","start":81,"end":100,"art":"level_band4","tint":"rgba(40,20,64,0.10)","torch":"rgba(190,120,255,0.17)","candle":"rgba(220,180,255,0.13)","vign":"rgba(10,0,26,0.58)","fx":"motes","fxColor":"#b98cff","mobPool":["skeleton","bat","orc","skeleton"]},{"id":"abyssal_court","name":"The Abyssal Court","sub":"Floors 101+ · throne of the first Tyrant","start":101,"end":null,"art":"level_band5","tint":"rgba(8,3,16,0.22)","torch":"rgba(150,90,255,0.15)","candle":"rgba(180,140,255,0.12)","vign":"rgba(4,0,12,0.62)","fx":"motes","fxColor":"#8f6bd8","mobPool":["skeleton","skeleton","orc","mushroom"]}];
+function biomeIndexOf(floor) {
+  if (floor < 1) return -1;                    // the "no biome yet" sentinel
+  for (let i = 0; i < BIOMES.length; i++) {
+    const b = BIOMES[i];
+    if (floor >= b.start && (b.end == null || floor <= b.end)) return i;
+  }
+  return BIOMES.length - 1;                     // beyond the last end: the open band holds
+}
 const FOES = {
   bat:      { name:'Abyssal Creep',   hp:(f,p)=> 9 + 3*f + 2*p, dmg:f=> 2 + f,      spd:90, atk:1.1, gold:1, tier:1 },
   skeleton: { name:'Shadow Phantom',  hp:(f,p)=>16 + 5*f + 3*p, dmg:f=> 4 + f,     spd:55, atk:1.9, gold:1, tier:1 },
@@ -1360,24 +1377,27 @@ const FOES = {
    flavor-names the shared foe bodies, and every biome has its OWN boss pair.
    PT1.8: the mix is now a full VISUAL roster too — `sprites` maps each chassis
    to that biome's dedicated model (the tools/Character art library; chassis
-   stats, pools and floor gates are untouched — the plan's "preserve existing
-   combat statistics"). The Sunless Gate keeps the original 3D bodies (no
-   `sprites` map = the chassis keys), so the depths change face from floor 21. */
+   stats and floor gates are untouched — the plan's "preserve existing
+   combat statistics"). RPT0.3: the POOLS themselves are data now — each
+   entry reads its mix from the biomes.yaml payload above (the plan's
+   "encounter rules" per band); the names/sprites presentation follows in
+   RPT0.4. The Sunless Gate keeps the original 3D bodies (no `sprites` map =
+   the chassis keys), so the depths change face from floor 21. */
 const BIOME_FOES = [
-  { pool:['skeleton','bat','skeleton','orc','mushroom'], names:{} },
-  { pool:['mushroom','mushroom','skeleton','bat'],
+  { pool: BIOMES[0].mobPool, names:{} },
+  { pool: BIOMES[1].mobPool,
     names:{ mushroom:'Sporeback Brute', skeleton:'Rotshambler', bat:'Sporebat' },
     sprites:{ mushroom:'myc', skeleton:'cadaver', bat:'sporebat' } },
-  { pool:['bat','skeleton','orc','bat'],
+  { pool: BIOMES[2].mobPool,
     names:{ bat:'Rime Watcher', skeleton:'Rime Phantom', orc:'Jotunn Brute' },
     sprites:{ bat:'rimeye', skeleton:'frosts', orc:'icegolem' } },
-  { pool:['orc','mushroom','bat','orc'],
+  { pool: BIOMES[3].mobPool,
     names:{ orc:'Forgeborn Brute', mushroom:'Cinder Imp', bat:'Ember Wisp' },
     sprites:{ orc:'balor', mushroom:'cimp', bat:'felem' } },
-  { pool:['skeleton','bat','orc','skeleton'],
+  { pool: BIOMES[4].mobPool,
     names:{ skeleton:'Void Echo', bat:'Null Wisp', orc:'Rift Warbrute' },
     sprites:{ skeleton:'wskull', bat:'nwisp', orc:'dspawn' } },
-  { pool:['skeleton','skeleton','orc','mushroom'],
+  { pool: BIOMES[5].mobPool,
     names:{ skeleton:'Bone Courtier', orc:'Abyss Warden', mushroom:'Deep Warbeast' },
     sprites:{ skeleton:'dbones', orc:'stroll', mushroom:'thound' } },
 ];
@@ -1409,7 +1429,7 @@ const BIOME_ELITES = [
   { name:'Abyssal Ettin',      art:'ettin' },
 ];
 function eliteNameOf(floor) {
-  const bi = Math.min(Math.floor((floor - 1) / 20), BIOME_ELITES.length - 1);
+  const bi = Math.min(biomeIndexOf(floor), BIOME_ELITES.length - 1);
   return (BIOME_ELITES[Math.max(0, bi)] || {}).name || 'Elite';
 }
 function foeNameOf(type) {
@@ -1418,7 +1438,7 @@ function foeNameOf(type) {
   return (bf.names && bf.names[type]) || (FOES[type] ? FOES[type].name : type);
 }
 function bossNameOf(floor) {
-  const bi = Math.min(Math.floor((floor - 1) / 20), BIOME_BOSSES.length - 1);
+  const bi = Math.min(biomeIndexOf(floor), BIOME_BOSSES.length - 1);
   const bb = BIOME_BOSSES[Math.max(0, bi)] || {};
   return (floor % 20 === 0) ? (bb.zone || 'Zone Boss') : (floor % 20 === 10 ? (bb.major || 'Major Boss') : `Floor ${floor} Tyrant`);
 };
@@ -3528,49 +3548,20 @@ let bgT = 0;
 const TORCHES = [{ x: 490, y: 100 }];   /* PT3: left torch removed — it clipped the Gate's window */
 const CANDLES = [{ x: 188, y: 96 }, { x: 318, y: 152 }, { x: 544, y: 109 }];
 
-/* ═══════════ BIOMES — the depth changes face every 20 floors ═══════════
-   Each band has its own hand-built level art (level_band1..5, generated
-   in the template's assets/UI/Level.png style) — original template art for
-   floors 1–20, then fungal / frozen / ember / void / abyss art. Torchlight,
-   weather particles and vignette still re-lit per biome. The composed level
-   is pre-rendered once per biome into an offscreen canvas. */
-const BIOMES = [
-  { name: 'The Sunless Gate',   sub: 'Floors 1–20 · torchlit stone',
-    art: null,
-    tint: 'rgba(28,18,8,0.10)',
-    torch: 'rgba(255,150,50,0.16)', candle: 'rgba(255,190,90,0.13)',
-    vign: 'rgba(0,0,20,0.52)', fx: null, fxColor: '' },
-  { name: 'The Fungal Hollows', sub: 'Floors 21–40 · spore-choked dark',
-    art: 'level_band1',
-    tint: 'rgba(10,36,20,0.08)',
-    torch: 'rgba(150,255,160,0.15)', candle: 'rgba(190,255,200,0.12)',
-    vign: 'rgba(0,18,6,0.55)', fx: 'spores', fxColor: '#9fef7f' },
-  { name: 'The Frozen Hollows', sub: 'Floors 41–60 · the cold that hunts',
-    art: 'level_band2',
-    tint: 'rgba(24,48,84,0.08)',
-    torch: 'rgba(160,205,255,0.16)', candle: 'rgba(200,230,255,0.13)',
-    vign: 'rgba(0,8,28,0.55)', fx: 'snow', fxColor: '#e8f2ff' },
-  { name: 'The Ember Halls',    sub: 'Floors 61–80 · the forge-tyrants’ kiln',
-    art: 'level_band3',
-    tint: 'rgba(84,26,10,0.08)',
-    torch: 'rgba(255,95,40,0.19)', candle: 'rgba(255,160,80,0.15)',
-    vign: 'rgba(22,2,0,0.55)', fx: 'embers', fxColor: '#ffb45e' },
-  { name: 'The Void Sanctum',   sub: 'Floors 81–100 · where light forgets',
-    art: 'level_band4',
-    tint: 'rgba(40,20,64,0.10)',
-    torch: 'rgba(190,120,255,0.17)', candle: 'rgba(220,180,255,0.13)',
-    vign: 'rgba(10,0,26,0.58)', fx: 'motes', fxColor: '#b98cff' },
-  { name: 'The Abyssal Court',  sub: 'Floors 101+ · throne of the first Tyrant',
-    art: 'level_band5',
-    tint: 'rgba(8,3,16,0.22)',
-    torch: 'rgba(150,90,255,0.15)', candle: 'rgba(180,140,255,0.12)',
-    vign: 'rgba(4,0,12,0.62)', fx: 'motes', fxColor: '#8f6bd8' },
-];
+/* ═══════════ BIOMES — the depth changes face band by band ═══════════
+   RPT0.3: the band table is DATA now — settings/biomes.yaml (one band per
+   depth: id, name, flavor, floor range, level art, light grading, weather,
+   foe pool), emitted into [SEC-09.1] as the BIOMES payload this renderer
+   consumes. Each band draws its own level art ('level' for the Sunless
+   Gate, level_band1..5 — generated in the template's assets/UI/Level.png
+   style); torchlight, weather particles and vignette re-lit per band. The
+   composed level is pre-rendered once per biome into an offscreen canvas.
+   The floor → band mapping is the shared biomeIndexOf() ([SEC-09.1]) —
+   the hand-copied "/20" formula this file used to carry is gone. */
 const Bg = {
   idx: -1, canvas: null, _vin: null, fade: 0, fx: [], fxT: 0,
   biomeOf(floor) {
-    const idx = Math.min(Math.floor((floor - 1) / 20), BIOMES.length - 1);
-    return idx;
+    return biomeIndexOf(floor);
   },
   cur() { return BIOMES[Math.max(0, Math.min(this.idx, BIOMES.length - 1))]; },
   enter(floor, silent) {
