@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.28-PT9 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.29-PT1 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -7,7 +7,7 @@
      the repository around it. Both are refreshed by the builder:
          python build.py --toc-txt "tools/Docs/Html Table Of Contents.txt"
          python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"
-     and tests/release_check.py verifies the pair together on every release (the DOCS
+     and patch/release_check.py verifies the pair together on every release (the DOCS
      TOC PAIR check). The map is declare-first: every path below is registered in
      build.py's REPO_TREE — a registry path missing from the tree, or a real file in
      a mapped folder missing from this map, fails the refresh and the gate. The big
@@ -30,8 +30,31 @@ icon-512.png                                                        PWA icon, 51
 icon-maskable-512.png                                               PWA maskable icon, 512px (safe-zone padded)
 icon-monochrome-512.png                                             PWA monochrome icon, 512px
 .github/                                                            GitHub workflow config
-  workflows/                                                        the Actions workflows
+  workflows/                                                        the Actions workflows + the harness twin
     pt1-release.yml                                                 historical PT1 patch-and-release workflow
+    release_check.py                                                the release gate twin (identical to patch/)
+    pt3_harness.py                                                  the 89-check regression suite twin
+    pt7_sprites.py                                                  PT1.8 sprite generator twin
+    phase4_polish_harness.py                                        the polish harness twin
+    pt1_harness.py                                                  historical 12-check suite twin
+    pt2_harness.py                                                  historical 21-check suite twin
+    pt2-release.yml                                                 the PT2 release workflow (reference copy)
+    phase4_baseline.json                                            the phase-4 polish baselines twin
+    pt1_harness_results.json                                        recorded PT1 harness results twin
+    pt2_harness_results.json                                        recorded PT2 harness results twin
+    pt3_hashes.json                                                 the PT3 sprite pixel hashes twin
+    pt2_patch.py                                                    PT2 patch builder twin
+    pt3_patch.py                                                    PT3 patch builder twin
+    pt4_patch.py                                                    PT4/PT1-raid patch builder twin
+    v26.12.24-PT2_patch.py                                          v26.12.24-PT2 patch builder twin
+    v26.12.24-PT3_patch.py                                          v26.12.24-PT3 patch builder twin
+    v26.12.24-PT3.1_patch.py                                        v26.12.24-PT3.1 patch builder twin
+    v26.12.24-PT3.2_patch.py                                        v26.12.24-PT3.2 patch builder twin
+    v26.12.24-PT3.3_patch.py                                        v26.12.24-PT3.3 patch builder twin
+    v26.12.24-PT4_patch.py                                          v26.12.24-PT4 patch builder twin
+    v26.12.26-PT1_patch.py                                          v26.12.26-PT1 patch builder twin
+    v26.12.26-PT2_patch.py                                          v26.12.26-PT2 patch builder twin
+    v26.12.26-PT3_patch.py                                          v26.12.26-PT3 patch builder twin
 settings/                                                           the four YAML settings files (R2-R4)
   theme.yaml                                                        fonts & colors — every repeated value (R2)
   characters.yaml                                                   the roster — names, icons, stats, costs, pets (R3)
@@ -90,9 +113,12 @@ src/                                                                the game sou
     07.5-market-tab.js                                              [SEC-07.5] fighter market tab and ledger
     05.5-ventures.js                                                [SEC-05.5] guild ventures tab, offline income
     05.6-records-settings.js                                        [SEC-05.6] records, settings, welcome back
-tests/                                                              the release gate, the harnesses, the build history
+tests/                                                              the untouched test-save fixtures
+  test_saves/                                                       the untouched test-save fixtures
+    oldest_legacy.txt                                               the oldest legacy save fixture
+patch/                                                              the release gate, the harnesses, the patch builders
   release_check.py                                                  the release gate — 9 checks, never publishes
-  pt3_harness.py                                                    the 88-check regression suite (current release)
+  pt3_harness.py                                                    the 89-check regression suite (current release)
   pt7_sprites.py                                                    PT1.8 sprite generator (biome rosters/bosses)
   phase4_polish_harness.py                                          the polish harness — S0-S6 checks
   pt1_harness.py                                                    historical 12-check suite (pinned v26.12.26-PT1)
@@ -103,8 +129,6 @@ tests/                                                              the release 
   pt1_harness_results.json                                          recorded PT1 harness results
   pt2_harness_results.json                                          recorded PT2 harness results
   pt3_hashes.json                                                   the PT3 sprite pixel hashes
-  test_saves/                                                       the untouched test-save fixtures
-    oldest_legacy.txt                                               the oldest legacy save fixture
   pt2_patch.py                                                      PT2 patch builder (build history)
   pt3_patch.py                                                      PT3 patch builder (build history)
   pt4_patch.py                                                      PT4/PT1-raid patch builder (build history)
@@ -149,6 +173,7 @@ tools/                                                              non-build as
     index_v26.12.28-PT6.html                                        the v26.12.28-PT6 build, backed up (PT1.8)
     index_v26.12.28-PT7.html                                        the v26.12.28-PT7 build, backed up (PT1.9)
     index_v26.12.28-PT8.html                                        the v26.12.28-PT8 build, backed up (PT1.10)
+    index_v26.12.28-PT9.html                                        the v26.12.28-PT9 build, backed up (PT1.11)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -156,54 +181,50 @@ tools/                                                              non-build as
     Repo Tree Table Of Contents.txt                                 PAIR 2/2 — the repo around index.html
     Project Instructions.txt                                        the project instructions (rewritten for R6)
     Update_Planning.doc                                             the rolling update plan + status log
-    Update_Planning_Review updated.docx                             the PT3.3-vs-plan audit review
     Yaml Game file structure template.doc                           the YAML file-structure template
     New Game Library Templete Diagram.svg                           new-game library template diagram
     Tavern And Tyrants Referance Index.html                         the T&T reference index (art reference)
     math of idle games part i.pdf                                   idle-games math, part I (balance)
     math of idle games part ii.pdf                                  idle-games math, part II (balance)
     math of idle games part iii.pdf                                 idle-games math, part III (renown)
-    Phase4_Polish_Baseline.docx                                     the phase-4 polish baseline report
-    Phase6_Renown_Report.docx                                       the renown economy report
-    v26.12.26_Full_Review.docx                                      the full review of the PT1/PT2 builds
-    v26.12.23-PT4_PATCH_NOTES.md                                    v26.12.23-PT4 patch notes
-    v26.12.24-PT2_PATCH_NOTES.md                                    v26.12.24-PT2 patch notes
-    v26.12.24-PT3_PATCH_NOTES.md                                    v26.12.24-PT3 patch notes
-    v26.12.24-PT3.1_PATCH_NOTES.md                                  v26.12.24-PT3.1 patch notes
-    v26.12.24-PT3.2_PATCH_NOTES.md                                  v26.12.24-PT3.2 patch notes
-    v26.12.24-PT3.3_PATCH_NOTES.md                                  v26.12.24-PT3.3 patch notes
-    v26.12.26-PT1_PATCH_NOTES.md                                    v26.12.26-PT1 patch notes
-    v26.12.26-PT2_PATCH_NOTES.md                                    v26.12.26-PT2 patch notes
-    v26.12.26-PT3_PATCH_NOTES.md                                    v26.12.26-PT3 patch notes
-    v26.12.27-PT-R0_Inventory_and_Settings_List.docx                R0 — the inventory + settings list
-    v26.12.27-PT-R1_PATCH_NOTES.md                                  R1 patch notes
-    v26.12.27-PT-R1_Phase_Report.docx                               R1 phase report — the split
-    v26.12.27-PT-R2_PATCH_NOTES.md                                  R2 patch notes
-    v26.12.27-PT-R2_Phase_Report.docx                               R2 phase report — theme settings
-    v26.12.27-PT-R3_PATCH_NOTES.md                                  R3 patch notes
-    v26.12.27-PT-R3_Phase_Report.docx                               R3 phase report — characters & pets
-    v26.12.27-PT-R4_PATCH_NOTES.md                                  R4 patch notes
-    v26.12.27-PT-R4_Phase_Report.docx                               R4 phase report — balance & layout
-    v26.12.27-PT-R5_PATCH_NOTES.md                                  R5 patch notes
-    v26.12.27-PT-R5_Phase_Report.docx                               R5 phase report — guide & safeguards
-    v26.12.27-PT-R6_PATCH_NOTES.md                                  the R6 closeout patch notes
-    v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx          the after-update summary audit report
-    v26.12.28-PT0_PATCH_NOTES.md                                    v26.12.28-PT0 patch notes
-    v26.12.28-PT1_PATCH_NOTES.md                                    v26.12.28-PT1 patch notes
-    v26.12.28-PT2_PATCH_NOTES.md                                    v26.12.28-PT2 patch notes
-    v26.12.28-PT3_PATCH_NOTES.md                                    v26.12.28-PT3 patch notes
-    v26.12.28-PT4_PATCH_NOTES.md                                    v26.12.28-PT4 patch notes
-    v26.12.28-PT5_PATCH_NOTES.md                                    v26.12.28-PT5 patch notes
-    v26.12.28-PT6_PATCH_NOTES.md                                    v26.12.28-PT6 patch notes
-    v26.12.28-PT7_PATCH_NOTES.md                                    v26.12.28-PT7 patch notes
-    v26.12.28-PT8_PATCH_NOTES.md                                    v26.12.28-PT8 patch notes
-    v26.12.28-PT9_PATCH_NOTES.md                                    v26.12.28-PT9 patch notes — this update
-    PT4_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT4 bundle was applied (history)
-    PT5_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT5 bundle was applied (history)
-    PT6_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT6 bundle was applied (history)
-    PT7_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT7 bundle was applied (history)
-    PT8_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT8 bundle was applied (history)
-    PT9_SHIP_INSTRUCTIONS.md                                        how the v26.12.28-PT9 bundle is applied
+    Reports/                                                        the phase reports and reviews
+      Phase4_Polish_Baseline.docx                                   the phase-4 polish baseline report
+      Phase6_Renown_Report.docx                                     the renown economy report
+      v26.12.26_Full_Review.docx                                    the full review of the PT1/PT2 builds
+    Patch Notes/                                                    the patch notes, by version
+      v26.12.23-PT4_PATCH_NOTES.md                                  v26.12.23-PT4 patch notes
+      v26.12.24-PT2_PATCH_NOTES.md                                  v26.12.24-PT2 patch notes
+      v26.12.24-PT3_PATCH_NOTES.md                                  v26.12.24-PT3 patch notes
+      v26.12.24-PT3.1_PATCH_NOTES.md                                v26.12.24-PT3.1 patch notes
+      v26.12.24-PT3.2_PATCH_NOTES.md                                v26.12.24-PT3.2 patch notes
+      v26.12.24-PT3.3_PATCH_NOTES.md                                v26.12.24-PT3.3 patch notes
+      v26.12.26-PT1_PATCH_NOTES.md                                  v26.12.26-PT1 patch notes
+      v26.12.26-PT2_PATCH_NOTES.md                                  v26.12.26-PT2 patch notes
+      v26.12.26-PT3_PATCH_NOTES.md                                  v26.12.26-PT3 patch notes
+      v26.12.27-PT-R0_Inventory_and_Settings_List.docx              R0 — the inventory + settings list
+      v26.12.27-PT-R1_PATCH_NOTES.md                                R1 patch notes
+      v26.12.27-PT-R1_Phase_Report.docx                             R1 phase report — the split
+      v26.12.27-PT-R2_PATCH_NOTES.md                                R2 patch notes
+      v26.12.27-PT-R2_Phase_Report.docx                             R2 phase report — theme settings
+      v26.12.27-PT-R3_PATCH_NOTES.md                                R3 patch notes
+      v26.12.27-PT-R3_Phase_Report.docx                             R3 phase report — characters & pets
+      v26.12.27-PT-R4_PATCH_NOTES.md                                R4 patch notes
+      v26.12.27-PT-R4_Phase_Report.docx                             R4 phase report — balance & layout
+      v26.12.27-PT-R5_PATCH_NOTES.md                                R5 patch notes
+      v26.12.27-PT-R5_Phase_Report.docx                             R5 phase report — guide & safeguards
+      v26.12.27-PT-R6_PATCH_NOTES.md                                the R6 closeout patch notes
+      v26.12.27-PT-R6_After_Update_Summary_Audit_Report.docx        the after-update summary audit report
+      v26.12.28-PT0_PATCH_NOTES.md                                  v26.12.28-PT0 patch notes
+      v26.12.28-PT1_PATCH_NOTES.md                                  v26.12.28-PT1 patch notes
+      v26.12.28-PT2_PATCH_NOTES.md                                  v26.12.28-PT2 patch notes
+      v26.12.28-PT3_PATCH_NOTES.md                                  v26.12.28-PT3 patch notes
+      v26.12.28-PT4_PATCH_NOTES.md                                  v26.12.28-PT4 patch notes
+      v26.12.28-PT5_PATCH_NOTES.md                                  v26.12.28-PT5 patch notes
+      v26.12.28-PT6_PATCH_NOTES.md                                  v26.12.28-PT6 patch notes
+      v26.12.28-PT7_PATCH_NOTES.md                                  v26.12.28-PT7 patch notes
+      v26.12.28-PT8_PATCH_NOTES.md                                  v26.12.28-PT8 patch notes
+      v26.12.28-PT9_PATCH_NOTES.md                                  v26.12.28-PT9 patch notes
+      v26.12.29-PT1_PATCH_NOTES.md                                  v26.12.29-PT1 patch notes — this update
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
     index.html                                                      the original build, archived
@@ -257,6 +278,8 @@ version/                                                            archived kno
     index.html                                                      the v26.12.28-PT8 release, archived
   v26.12.28-PT9/                                                    the v26.12.28-PT9 archive
     index.html                                                      the v26.12.28-PT9 release, archived
+  v26.12.29-PT1/                                                    the v26.12.29-PT1 archive
+    index.html                                                      the v26.12.29-PT1 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     242 paths mapped (53 folders, 189 files) — regenerated from build.py REPO_TREE · v26.12.28-PT9
+     265 paths mapped (57 folders, 208 files) — regenerated from build.py REPO_TREE · v26.12.29-PT1
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

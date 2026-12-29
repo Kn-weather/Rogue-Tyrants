@@ -74,12 +74,16 @@ function handleTap(x, y) {
 /* PT5: charged attack — press & hold to charge, release to unleash.
    PT1.2: the charge is an explicit state machine — idle → pressed → charging
    → fully charged → released (a quick attack or the charged strike), with
-   the 90s cooldown economy unchanged. Every press is acknowledged
-   immediately: the quick swing now fires on the press itself (it always did
-   while the strike recharged); a hold simply continues from that opening
-   swing into the wind-up, which arms only past the charge threshold
-   (balance charge_attack.arm_ms — the PT1.2 timing table: 100/200/450 ms
-   holds stay plain attacks, a 1.5 s hold reaches full charge). Nothing can
+   the 90s cooldown economy unchanged. PT1.11: the swing waits for the
+   RELEASE — a hold to charge must not open with a quick attack (the owner's
+   bug: "a quick attack is being performed when triggering a charged
+   attack"). The press is acknowledged by the hold telegraph ring (from
+   200 ms in) and the wind-up pose at the charge threshold (balance
+   charge_attack.arm_ms — the PT1.2 timing table: 100/200/450 ms holds are
+   plain attacks paid on their release, a 1.5 s hold reaches full charge),
+   and the strike — quick or charged — lands on the release: a natural tap
+   (~100 ms) pays its swing the moment it lifts; a hold past the threshold
+   pays ONLY the charged strike. Nothing can
    stick: interruptions cancel safely, and a release outside the canvas
    resolves through the window listeners. Works with mouse AND touch. */
 let _press = null;
@@ -95,37 +99,34 @@ function pressStart(x, y) {
   if (_press) { handleTap(x, y); return; }   /* PT1.2: a press during a live hold (a second finger) is a plain swing — the original hold keeps its clock */
   const t = targetAt(x, y);
   if (t && (t.gd || t.chest)) { handleTap(x, y); return; }   // interactives fire instantly
-  /* PT1.2: the press swing — immediate input acknowledgment. The quick
-     attack fires on the press; a hold continues from that opening swing
-     into the wind-up (a charged release adds its strike on top). */
-  const before = Run.clickCount;
-  handleTap(x, y);
-  /* PT3: the charged attack starts on a 90s base cooldown (like every class
+  /* PT1.11: nothing fires on the press — the swing lands on the RELEASE, so
+     a hold that becomes a charge never opens with a quick attack (the
+     owner's PT1.11 bug). The press is acknowledged by the hold telegraph
+     ring from 200 ms in; a natural tap (~100 ms) lifts and pays its swing
+     the moment it does.
+     PT3: the charged attack starts on a 90s base cooldown (like every class
      ability), trimmed by the wielder's level, Battle Cadence / Quickened
      Sigils and ticking 2× under Battle Fervor. Taps still swing normally. */
-  if (Run.hero.chargeCd > 0 || Run.hero.stunUntil > now()) { Run.hero.chargeState = 'idle'; return; }
-  _press = { t0: now(), x, y, foe: (t && t.foe) || null, swung: Run.clickCount > before };
+  const canCharge = Run.hero.chargeCd <= 0 && Run.hero.stunUntil <= now();
+  _press = { t0: now(), x, y, foe: (t && t.foe) || null };
   Run.hero.charge = 0;      /* no pose until the hold arms at the threshold */
   Run.hero.charging = false;
-  Run.hero.chargeState = 'pressed';
+  Run.hero.chargeState = canCharge ? 'pressed' : 'idle';   /* not chargeable (the cooldown / a stun): the hold can never arm — the release still pays the quick swing */
 }
 function pressEnd() {
   if (!Run || !_press) return;
   const ch = Run.hero.charge;
   const foe = _press.foe && !_press.foe.dead ? _press.foe : null;
-  const swung = _press.swung;
   _press = null;
   Run.hero.charging = false;
   const settle = () => { Run.hero.charge = 0; Run.hero.chargeState = 'idle'; };
   if (Run.hero.dead || Run.endedBy || UI.modalOpen) { settle(); return; }   /* a safe, silent cancel */
   if (ch < {{balance.charge_attack.min_charge}}) {          // below the charge floor: a quick attack
-    /* the press already swung; this release path fires only when that swing
-       was throttled away, so a deliberate tap never lands nothing — and a
-       quick tap can never fire twice */
-    if (!swung) {
-      const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
-      if (front) heroAttack(front);
-    }
+    /* PT1.11: nothing fired on the press, so the quick swing lands HERE, on
+       the release — a deliberate tap never lands nothing, and a quick tap
+       can never fire twice */
+    const front = foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0];
+    if (front) heroAttack(front);
     settle(); return;
   }
   chargedAttack(foe || Run.enemies.filter(e => !e.dead).sort((a, b) => a.x - b.x)[0], ch);

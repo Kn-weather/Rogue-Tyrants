@@ -23,7 +23,7 @@ Because changes are made outside this environment, previous conversations may be
   - IDs are the permanent save keys — rename display names freely, never the ids. A new balance/layout setting must be declared in `build.py`'s `BAL_TYPES` / `LAYOUT_TYPES` schema first (the R5 type check).
 - **The two release gates** (both must pass on the exact release file before any push):
   - `python build.py --check` — structure, ToC, tokens, settings.
-  - `python tests/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout settings, the docs ToC pair, and the 88-check regression suite. It never publishes.
+  - `python patch/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout settings, the docs ToC pair, and the 89-check regression suite. It never publishes. (Identical twins of the gate + harnesses live in `.github/workflows/` — keep them in sync when a harness changes.)
 
 ## 4. Versioning Scheme (`vYY.MM.DD-PTn`)
 - Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`
@@ -43,7 +43,7 @@ Because changes are made outside this environment, previous conversations may be
 - [ ] Update `README.md` whenever new features are added (and its current-version line on every version change).
 - [ ] Create patch notes for each patch version (`tools/Docs/v{version}_PATCH_NOTES.md`).
 - [ ] Always provide the updated `index.html`.
-- [ ] Run both gates on the exact release file (`python build.py --check`, `python tests/release_check.py`).
+- [ ] Run both gates on the exact release file (`python build.py --check`, `python patch/release_check.py`).
 - [ ] Back up the pre-update `index.html` to `tools/Backups/` and archive the release build to `version/{version}/`.
 
 ## 6. The Tables of Contents Pair (R6)
@@ -66,7 +66,8 @@ rogue-tyrants/
   settings/       theme · characters · balance · layout (the four YAML files)
   src/            the game source — 42 [SEC] section files in 9 folders
                   (page, styles, assets, core, data, combat, render, ui, town)
-  tests/          release_check.py + the harnesses + the patch builders (build history)
+  patch/          release_check.py + the harnesses + the patch builders (build history)
+  tests/          the untouched test-save fixtures (the harnesses' twins in .github/workflows/)
   tools/          non-build assets (below)
   version/        archived known-good builds (the historical suites pin here)
 

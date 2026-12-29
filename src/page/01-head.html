@@ -12,6 +12,16 @@
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
 <!-- {{VERSION}} · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+     v26.12.29-PT1 (PT1.11 — final gameplay stabilization): the swing waits
+     for the release. A hold to charge no longer opens with a quick attack
+     (the owner's bug: "a quick attack is being performed when triggering a
+     charged attack") — the press is acknowledged by the hold telegraph ring
+     and the wind-up pose, the strike (quick OR charged) lands on the
+     release, and a charged release pays ONLY the charged strike. The full
+     PT1 series verifies together: combat, progression, interface, saves,
+     performance — the regression suite is 89 checks. The repo map follows
+     the owner's reorganize (the gate and harnesses now live in patch/ and
+     .github/workflows/).
      v26.12.28-PT9 (PT1.10 — achievement system): the saga remembers. Eight
      launch achievements — the first Tyrant felled, the first biome cleared,
      any Major Boss, any Zone Boss, the complete raid fielded (five allies
@@ -22,7 +32,7 @@
      dimmed but described — the pursuit list). A retroactive scan at boot,
      import and backup-restore pays past deeds from banked evidence only
      (trophies, best floor, delve history) — one consolidated toast that
-     never repeats on reload. Six regressions (A1-A6) join the suite; it is
+     never repeats on reload. Six regressions (A1-A6) join the suite; it was
      88 checks.
      v26.12.28-PT8 (PT1.9 — inventory, potions and trophies): the raid
      carries a satchel. Bosses drop consumable flasks — the everyday floor

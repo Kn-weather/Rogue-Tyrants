@@ -73,9 +73,9 @@ thrown away by the next build.
      rules apply via build.py's `LAYOUT_TYPES`.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
-   `python tests/release_check.py` (version sync, changelog, ToC integrity,
+   `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings, the full
-   88-check regression suite).
+   89-check regression suite).
 
 ## What lives where
 
@@ -90,8 +90,9 @@ thrown away by the next build.
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
-| `tests/` | pt1/pt2/pt3 + phase4 harnesses, `release_check.py` (9 checks incl. the docs ToC pair), test saves, and the patch builders (build history) |
-| `tools/` | Art, docs, backups, sounds, UI — non-build assets; the patch builders live in `tests/`, not here |
+| `patch/` | The release gate + pt1/pt2/pt3 + phase4 harnesses + the patch builders (build history) — the `tests/` successor; identical twins live in `.github/workflows/` (keep them in sync when a harness changes) |
+| `tests/` | The untouched test-save fixtures |
+| `tools/` | Art, docs, backups, sounds, UI — non-build assets; the patch builders live in `patch/`, not here |
 | `tools/Docs/` | References, plans, phase reports, patch notes — and the **ToC pair**: `Html Table Of Contents.txt` (the inside of `index.html`) + `Repo Tree Table Of Contents.txt` (the repo around it; declare-first in `REPO_TREE`) |
 | `index.html` | **Generated output** — do not touch |
 

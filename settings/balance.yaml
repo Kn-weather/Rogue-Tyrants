@@ -19,7 +19,7 @@ cooldowns:                     # abilityCd()/heroChargeCd() [SEC-09.2]
   floor: 12                    # never below 12 s
   battle_fervor_speed: 2       # cooldowns tick 2x under Battle Fervor
 charge_attack:                 # [SEC-16] + [SEC-09.4]
-  arm_ms: 500                  # PT1.2 charge threshold — hold this long before the wind-up arms (candidates 500/800/1500 ms evaluated; 500 selected — 100/200/450 ms holds stay quick attacks)
+  arm_ms: 500                  # PT1.2 charge threshold — hold this long before the wind-up arms (candidates 500/800/1500 ms evaluated; 500 selected — 100/200/450 ms holds stay quick attacks, paid on their release per PT1.11: a charge never opens with one)
   windup_s: 1.0                # armed-to-full charge time — full charge lands at a 1.5 s total hold
   min_charge: 0.12             # a release below this is a plain attack
   dmg_exponent: 0.85           # damage multiplier = 1 + dmg_bonus_max * ch^exp

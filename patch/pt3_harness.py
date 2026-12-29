@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.28-PT9) — Chromium
+"""Regression harness for the current release (v26.12.29-PT1) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
-the suite must never lag a release).
+the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
+moved it to patch/ (an identical twin lives in .github/workflows/).
 
 Re-runs every PT1 + PT2 test (plan rule 7) + the PT3 regression suite for the
 parked-delve save fix (plan rule 8 — every confirmed bug gets a permanent
@@ -38,10 +39,11 @@ regression test).
   N4  Android landscape 915x412: menu bar visible in-run, five cycles green
   N5  Android portrait 412x915: bar hidden by design, rail navigates,
       raid marches unharmed
-  R2  (rewritten PT1.2) charge debounce with real mouse events: 120/350ms
-      holds = plain press-fired attacks; an 800ms hold = charged strike + cd
+  R2  (rewritten PT1.2 + PT1.11) charge debounce with real mouse events:
+      120/350ms holds = plain attacks paid on the RELEASE; an 800ms hold =
+      charged strike ONLY (no quick attack) + cd
   C1  the PT1.2 quick table on the FROZEN clock — 100/200/450ms holds stay
-      plain attacks ('pressed', one press-fired swing, no charge, no cd)
+      plain attacks ('pressed', one release-fired swing, no charge, no cd)
   C2  the PT1.2 charge table on the frozen clock — 500ms arms at the
       threshold (below the charge floor, still a plain attack); 900ms is a
       charged strike; 1500ms reaches FULL charge (state 'full', the
@@ -58,6 +60,11 @@ regression test).
   C8  state machine integrity — a second press during a live hold (two
       finger) is a plain swing that preserves the original clock; presses
       during the 90s cooldown stay quick-only (the cooldown state)
+  C9  (PT1.11) the owner's bug, verbatim — "a quick attack is being performed
+      when triggering a charged attack": a full hold to a charged release
+      pays ONLY the strike (clickCount 0, exactly one damage event), while a
+      sub-threshold tap and an armed-but-below-floor release still pay their
+      quick attack on the release
   M1  the PT1.3 targeting ladder, three consecutive runs — living foes before
       Mimics before reward chests: with a foe + Mimic + chest up, the
       Grenadier's bomb and the companion's bite take the FOE; foe gone, both
@@ -244,7 +251,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.28-PT9' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.29-PT1' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -580,11 +587,12 @@ with sync_playwright() as p:
         const r = cv.getBoundingClientRect();
         return { x: r.left + r.width * (320/640), y: r.top + r.height * (180/360) };
     })()""")
-    # (a) quick click 120ms: no pose, no cd — and the swing fires ON the press
-    #     (immediate input acknowledgment, the PT1.2 state machine)
+    # (a) quick click 120ms: no pose, no cd — and NOTHING fires on the press
+    #     (PT1.11: the swing waits for the release — a hold to charge must
+    #     not open with a quick attack); the tap pays its swing on the lift
     page6.mouse.move(rect['x'], rect['y'])
     page6.mouse.down()
-    press_swing = page6.evaluate("Run.clickCount > 0")
+    press_silent = page6.evaluate("Run.clickCount === 0 && _press !== null")
     page6.wait_for_timeout(120)
     pose_quick = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, +Run.hero.charge.toFixed(2)]")
     page6.mouse.up()
@@ -608,17 +616,18 @@ with sync_playwright() as p:
     pose_charged = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, +Run.hero.charge.toFixed(2)]")
     page6.mouse.up()
     page6.wait_for_timeout(120)
-    after_charged = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, document.getElementById('log-lines').textContent.includes('Charged strike')]")
-    okr2 = (press_swing
+    after_charged = page6.evaluate("[Run.hero.chargeState, Run.hero.charging, Run.hero.chargeCd > 0, document.getElementById('log-lines').textContent.includes('Charged strike'), Run.clickCount]")
+    okr2 = (press_silent
             and pose_quick[0] == 'pressed' and not pose_quick[1]
             and after_quick[0] == 'idle' and not after_quick[2] and after_quick[3] == 1
             and pose_hold[0] == 'pressed' and not pose_hold[1] and pose_hold[2] == 0
             and after_hold[0] == 'idle' and not after_hold[2] and after_hold[3] == 1
             and pose_charged[0] == 'charging' and pose_charged[1] and 0.1 < pose_charged[2] < 0.6
             and after_charged[0] == 'idle' and not after_charged[1] and after_charged[2] and after_charged[3]
+            and after_charged[4] == 0
             and not errsR2)
-    record('R2 charge debounce (PT1.2): 120/350ms = plain press-fired attacks; 800ms hold = charged strike + cd',
-           okr2, f"pressSwing={press_swing} quick={pose_quick}/{after_quick} hold350={pose_hold}/{after_hold} hold800={pose_charged}/{after_charged}")
+    record('R2 charge debounce (PT1.2 + PT1.11): 120/350ms holds = plain attacks paid on the release; an 800ms hold = charged strike ONLY (no quick attack) + cd',
+           okr2, f"pressSilent={press_silent} quick={pose_quick}/{after_quick} hold350={pose_hold}/{after_hold} hold800={pose_charged}/{after_charged}")
 
     # ── C-suite (PT1.2): the charge state machine, deterministic ───────
     # The exact timing table (100/200/450/500/900/1500 ms) runs on the FROZEN
@@ -673,7 +682,8 @@ with sync_playwright() as p:
         return mid, after
 
     # C1: the quick rows of the PT1.2 table — 100/200/450ms holds are plain
-    #     attacks: 'pressed' throughout, one press-fired swing, no charge, no cd
+    #     attacks: 'pressed' throughout, one release-fired swing (PT1.11:
+    #     nothing fires on the press), no charge, no cd
     c1_rows = {}
     for ms in (100, 200, 450):
         c_reset(pageC)
@@ -683,7 +693,7 @@ with sync_playwright() as p:
                 and after[0] == 'idle' and after[1] is False and after[2] == 1
                 and after[3] == 1 and after[4] is False
                 for mid, after in c1_rows.values())
-    record('C1 frozen-clock quick table: 100/200/450ms holds = plain attacks (pressed, press-fired swing, no cd)',
+    record('C1 frozen-clock quick table: 100/200/450ms holds = plain attacks (pressed, one release-fired swing, no cd)',
            c1_ok and not errsC, '; '.join(f'{ms}ms={mid}/{a}' for ms, (mid, a) in c1_rows.items()))
 
     # C2: the charge rows — 500ms arms at the threshold (still below the
@@ -701,9 +711,11 @@ with sync_playwright() as p:
              and after500[0] == 'idle' and after500[1] is False and after500[4] is False
              and mid900[0] == 'charging' and mid900[1] and 0.35 <= mid900[2] <= 0.55
              and after900[0] == 'idle' and after900[1] and after900[4]
+             and after900[2] == 0 and after900[3] == 1
              and mid1500[0] == 'full' and mid1500[2] == 1.0 and full_cue == 1
-             and after1500[0] == 'idle' and after1500[1] and after1500[4] and pct100)
-    record('C2 frozen-clock charge table: 500ms arms (below floor, still plain); 900ms charged; 1500ms FULL charge + cue',
+             and after1500[0] == 'idle' and after1500[1] and after1500[4] and pct100
+             and after1500[2] == 0 and after1500[3] == 1)
+    record('C2 frozen-clock charge table: 500ms arms (below floor, still plain); 900ms charged; 1500ms FULL charge + cue — charged releases pay exactly ONE strike, ZERO quick attacks (PT1.11)',
            c2_ok and not errsC,
            f"500={mid500}/{after500} 900={mid900}/{after900} 1500={mid1500}/{after1500} fullCue={full_cue} pct100={pct100}")
 
@@ -791,7 +803,7 @@ with sync_playwright() as p:
     pageC.evaluate("RT.time.freeze();")
     pageC.mouse.down()
     t0 = pageC.evaluate("_press.t0")
-    pageC.evaluate("Run.clickThrottle = 0; pressStart(320, 180);")   # the opening swing's throttle must not eat the second press
+    pageC.evaluate("Run.clickThrottle = 0; pressStart(320, 180);")   # the second press's plain swing must not be eaten by a stray throttle
     c8a = pageC.evaluate("[Run.hero.chargeState, _press.t0 === %d, Run.clickCount]" % t0)
     pageC.evaluate("RT.time.travel(900); updateRun(0.4);")
     c8b = pageC.evaluate("[Run.hero.chargeState, Run.hero.charging]")
@@ -802,14 +814,39 @@ with sync_playwright() as p:
     pageC.evaluate("Run.clickThrottle = 0;")
     n0 = pageC.evaluate("Run.clickCount")
     pageC.mouse.down()
-    c8d = pageC.evaluate("[Run.hero.chargeState, _press === null, Run.clickCount > %d]" % n0)
+    c8d = pageC.evaluate("[Run.hero.chargeState, _press !== null, Run.clickCount]")   # PT1.11: a cooldown press never arms — its release still owes the swing
     pageC.mouse.up(); pageC.wait_for_timeout(60)
-    c8_ok = (c8a[0] == 'pressed' and c8a[1] and c8a[2] == 2
+    c8e = pageC.evaluate("[Run.hero.chargeState, _press === null, Run.clickCount > %d]" % n0)
+    c8_ok = (c8a[0] == 'pressed' and c8a[1] and c8a[2] == 1
              and c8b[0] == 'charging' and c8b[1]
              and c8c[0] == 'idle' and c8c[1] and c8c[2]
-             and c8d[0] == 'idle' and c8d[1] and c8d[2])
-    record('C8 state machine integrity: second press = plain swing (clock preserved); cooldown presses stay quick',
-           c8_ok and not errsC, f"second={c8a} armed={c8b} released={c8c} cdPress={c8d}")
+             and c8d == ['idle', True, n0]
+             and c8e[0] == 'idle' and c8e[1] and c8e[2])
+    record('C8 state machine integrity: second press = plain swing (clock preserved); cooldown presses stay quick — paid on their release (PT1.11)',
+           c8_ok and not errsC, f"second={c8a} armed={c8b} released={c8c} cdPress={c8d} cdRelease={c8e}")
+
+    # C9: the PT1.11 bug, verbatim — "a quick attack is being performed when
+    #     triggering a charged attack". The full hold-to-charge gesture pays
+    #     ONLY the charged strike: Run.clickCount (quick attacks only) never
+    #     moves, exactly ONE damage event lands, and the cooldown + log prove
+    #     the strike. The two neighboring rows prove the fix stole nothing:
+    #     a sub-threshold tap and an armed-but-below-floor release still pay
+    #     their quick attack on the release.
+    c_reset(pageC)
+    _, after_tap = c_frozen_hold(pageC, 120, 0)
+    c_reset(pageC)
+    _, after_floor = c_frozen_hold(pageC, 560, 0)
+    c_reset(pageC)
+    mid_full, after_full = c_frozen_hold(pageC, 1500, 1.0)
+    c9_ok = (after_tap[0] == 'idle' and after_tap[1] is False and after_tap[2] == 1
+             and after_tap[3] == 1 and after_tap[4] is False
+             and after_floor[0] == 'idle' and after_floor[1] is False and after_floor[2] == 1
+             and after_floor[3] == 1 and after_floor[4] is False
+             and mid_full[0] == 'full' and mid_full[2] == 1.0
+             and after_full[0] == 'idle' and after_full[1] and after_full[2] == 0
+             and after_full[3] == 1 and after_full[4])
+    record('C9 (PT1.11) a charged attack never opens with a quick attack: the full hold pays ONLY the strike (clickCount 0, one damage event); taps and below-floor releases still pay theirs',
+           c9_ok and not errsC, f"tap120={after_tap} floor560={after_floor} full1500={mid_full}/{after_full}")
     pageC.close()
 
     # ── R3 chest: survives phase turn + cracked open + manual bomb ─────

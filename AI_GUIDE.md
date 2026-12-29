@@ -9,7 +9,7 @@ the build details live in `build.py`'s header. This is the map.*
 
 1. Edit files under `src/`, `settings/`, or `version.txt` — **never `index.html`** (it is generated; the next build throws hand edits away).
 2. `python build.py` (Windows: `build.cmd`).
-3. `python tests/release_check.py` — the full gate. It never publishes.
+3. `python patch/release_check.py` — the full gate. It never publishes.
 
 ## Task → file
 
@@ -24,7 +24,7 @@ the build details live in `build.py`'s header. This is the map.*
 | Change styling | `src/styles/*.css` | file order IS the CSS cascade — never reorder |
 | Change art / audio data | `src/assets/13-assets.js` (+ `ASSETS.md`) | base64 pack — edit keys, not the blobs |
 | Find where something lives in the repo | `tools/Docs/Repo Tree Table Of Contents.txt` | the file-by-file repo map — every path, what lives in it; its pair `Html Table Of Contents.txt` maps the inside of index.html |
-| Bump the version | `version.txt` **and** the T1 pin in `tests/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match |
+| Bump the version | `version.txt` **and** the T1 pin in `patch/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match |
 | Add a balance / layout setting | `build.py` (`BAL_TYPES` / `LAYOUT_TYPES`) **first**, then the YAML, then a `{{balance.…}}` / `{{layout.…}}` token in `src/` | declare the type (`num` / `pct` / `array` / `object` / `text`) or the build refuses it |
 | Add a theme setting | `settings/theme.yaml` + a token in `src/` | dead settings (no token) fail the build |
 | Add a character field | `build.py` field sets **first**, then the YAML + token | ids are fixed; fields grow freely once declared |
@@ -62,7 +62,7 @@ boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
 - Version surfaces out of sync (version.txt, `GAME.version`, ToC header,
   source banner, file-header comment, the pt3 T1 pin).
 
-`python tests/release_check.py --selftest` proves the gate catches 20
+`python patch/release_check.py --selftest` proves the gate catches 20
 deliberately broken builds; `build.py --verify REF` byte-compares a build.
 
 ## Docs & history

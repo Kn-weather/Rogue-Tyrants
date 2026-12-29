@@ -6,9 +6,9 @@ changelog, regression tests, test saves and the final release file. It stops
 on any failure and never publishes automatically."
 
 Usage (from anywhere; paths resolve from the script location):
-  python3 tests/release_check.py                 # check the repo build
-  python3 tests/release_check.py --index PATH    # check a specific file
-  python3 tests/release_check.py --selftest      # prove it catches broken builds
+  python3 patch/release_check.py                 # check the repo build
+  python3 patch/release_check.py --index PATH    # check a specific file
+  python3 patch/release_check.py --selftest      # prove it catches broken builds
 
 Checks, fast-to-slow — stops at the FIRST failure:
   1. RELEASE FILE   index.html exists, sane size, DOCTYPE head, </html> tail
@@ -43,7 +43,7 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     the registry matches the real tree (every declared path
                     exists; no undeclared file in a mapped folder), and the
                     two files cross-reference each other
-  9. REGRESSIONS    the full pt3_harness suite (88 checks — includes the test-save
+  9. REGRESSIONS    the full pt3_harness suite (89 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -55,7 +55,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-PT(?:-R)?\d+(?:\.\d+)?')  # PTn and PT-Rn (restructure)
 
 def find_root():
-    """tests/release_check.py -> repo root (dir with version.txt)."""
+    """patch/release_check.py -> repo root (dir with version.txt)."""
     d = HERE
     for _ in range(4):
         if os.path.isfile(os.path.join(d, 'version.txt')):
@@ -494,13 +494,16 @@ def selftest():
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
               bal_new=None, lay_new=None, html_toc_new=None, tree_new=None):
         d = os.path.join(base, name)
-        os.makedirs(os.path.join(d, 'tests'), exist_ok=True)
+        # PT1.11: stage the gate + harness into patch/ — the owner's reorganize
+        # moved them out of tests/, and the staged DOCS TOC PAIR refuses
+        # undeclared files in the mapped tests/ folder (the B5 selftest miss)
+        os.makedirs(os.path.join(d, 'patch'), exist_ok=True)
         open(os.path.join(d, 'index.html'), 'w').write(html_new if html_new is not None else html)
         open(os.path.join(d, 'version.txt'), 'w').write(ver_new if ver_new is not None else open(os.path.join(root, 'version.txt')).read())
         cl = open(os.path.join(root, 'CHANGELOG.md')).read()
         open(os.path.join(d, 'CHANGELOG.md'), 'w').write(changelog_new if changelog_new is not None else cl)
-        shutil.copy(os.path.abspath(__file__), os.path.join(d, 'tests', 'release_check.py'))
-        shutil.copy(os.path.join(HERE, 'pt3_harness.py'), os.path.join(d, 'tests', 'pt3_harness.py'))
+        shutil.copy(os.path.abspath(__file__), os.path.join(d, 'patch', 'release_check.py'))
+        shutil.copy(os.path.join(HERE, 'pt3_harness.py'), os.path.join(d, 'patch', 'pt3_harness.py'))
         # THEME (R2): the gate reads the builder, the settings file and src/
         shutil.copy(os.path.join(root, 'build.py'), os.path.join(d, 'build.py'))
         shutil.copytree(os.path.join(root, 'settings'), os.path.join(d, 'settings'), dirs_exist_ok=True)
@@ -538,7 +541,7 @@ def selftest():
             else:
                 os.makedirs(os.path.dirname(_full), exist_ok=True)
                 open(_full, 'w').close()
-        return os.path.join(d, 'tests', 'release_check.py')
+        return os.path.join(d, 'patch', 'release_check.py')
 
     def expect_caught(name, script, gate):
         nonlocal caught, total
