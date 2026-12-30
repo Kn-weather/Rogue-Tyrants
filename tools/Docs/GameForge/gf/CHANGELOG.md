@@ -2,6 +2,18 @@
 
 Version numbers were assigned when this log was written. All versions date from December 2026.
 
+## 0.8
+- Added: `AI_CODER.md` — the guide for AI coding assistants using GameForge as the game's dev environment (data over code, IDs stable, the edit-save-build-play loop, the game's own gates).
+
+## 0.7
+- Added: Redo (Ctrl+Y).
+- Added: copy and paste — Ctrl+C copies the selected entry or field (and puts it on the clipboard as YAML text); Ctrl+V pastes it, with a suggested renamed ID for entries and a prompt when a field name clashes. Works across files.
+- Added: New file (a new tab) and Save a copy (Ctrl+Shift+S) — a second copy of the current file under a new name.
+
+## 0.6
+- Added: Browse pickers in Project — a folder picker for the build folder, a file picker for the play file. Both open where the field already points.
+- Added: Open folder starts at the folder you already have open.
+
 ## 0.5
 - Added: Project, Build (Ctrl+B) and Play (Ctrl+P) — the no-code loop: edit, save, build, play.
 - Added: the build runs the game's own command, streams its output into a panel, and on failure jumps to the file — and to the entry when the build reports a line.
@@ -33,8 +45,8 @@ Version numbers were assigned when this log was written. All versions date from 
 - `build_exe.bat` to build the Windows `.exe`, plus sample data.
 
 ## Testing
-0.5 was checked headless on Linux against a copy of the Rogue Tyrants repo —
-46 checks: tabs, labels, ID-first editing, the ref dialect, save byte-fidelity,
-backups, add/duplicate/delete/undo, and the full edit → save → `build.py` → play
-loop, including a deliberately broken build and its recovery. The `.exe` build
-was not re-tested.
+0.7 was checked headless on Linux against a copy of the Rogue Tyrants repo —
+69 checks: tabs, labels, ID-first editing, the ref dialect, save byte-fidelity,
+backups, add/duplicate/delete/undo, the full edit → save → `build.py` → play
+loop (including a deliberately broken build and its recovery), and the Project
+dialog's Browse pickers, and the 0.7 set (redo, copy/paste, new files, Save As). The `.exe` build was not re-tested.

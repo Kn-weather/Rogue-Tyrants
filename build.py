@@ -2320,6 +2320,8 @@ REPO_TREE = [
     ('tools/Levels/', 'dir', 'level / tileset packs and biome backgrounds'),
     ('tools/Map/', 'dir', 'game maps — the Grove Map source'),
     ('tools/Sounds/', 'dir', 'game sounds and music (ogg/wav sources)'),
+    ('tools/Scripts/', 'dir', 'the repo maintenance scripts'),
+    ('tools/Scripts/make_asset_inventory.py', 'file', 'generates the graphics + audio inventory docs'),
     ('tools/UI/', 'dir', 'game frames, bars, icons, VFX, buttons, tiles'),
     ('tools/Backups/', 'dir', 'the live index.html snapshot before each push'),
     ('tools/Backups/index OG.html', 'file', 'the original pre-release build (root copy too)'),
@@ -2361,6 +2363,9 @@ REPO_TREE = [
     ('tools/Docs/Repo Tree Table Of Contents.txt', 'file', 'PAIR 2/2 — the repo around index.html'),
     ('tools/Docs/Project Instructions.txt', 'file', 'the project instructions (rewritten for R6)'),
     ('tools/Docs/Update_Planning.doc', 'file', 'the rolling update plan + status log'),
+    ('tools/Docs/Update_Plans v26.12.29-RPT0 - v26.12.30-RPT0.7 archived.doc', 'file', 'the completed Reconstruction Part 2 plan, archived'),
+    ('tools/Docs/Game Graphics Inventory.txt', 'file', 'every sprite family/model/static: pack key + usage'),
+    ('tools/Docs/Game Audio Inventory.txt', 'file', 'every music + effects cue: pack key + trigger'),
     ('tools/Docs/Update_Plans v26.12.24-PT2 - v26.12.29-PT1 archived.doc', 'file', 'the archived pre-RPT0 plans (reference)'),
     ('tools/Docs/Yaml Game file structure template.doc', 'file', 'the YAML file-structure template'),
     # GameForge — the owner's desktop YAML editor (added by the owner at RPT0.3;

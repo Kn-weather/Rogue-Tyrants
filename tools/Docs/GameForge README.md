@@ -22,11 +22,12 @@ py gameforge.py sample
 
 | Button | Shortcut | What it does |
 |---|---|---|
-| Project | | Set the game name, build command, build folder, play file and drop-down lists |
+| Project | | Set the game name, build command, build folder, play file and drop-down lists — both path fields have a **Browse** picker |
 | Build | Ctrl+B | Save if asked, then run the game's own build command |
 | Play | Ctrl+P | Open the built game file |
 
 - Open a `settings` folder whose parent holds `build.py` and `index.html`, and the project fills itself in: build command `python build.py`, play file `index.html`. If your machine needs `py build.py` instead, change it once in Project.
+- The Browse pickers open where the field already points: the build folder picker at the build folder, the play file picker at the game file (offering `*.html` first, then anything).
 - Build output streams into the panel at the bottom. If the build fails, GameForge jumps to the file it complained about — and to the entry, when the build names a line.
 - Profile files live in `GameForge` in your user folder, never inside the game folder, so the game's repo checks stay green.
 - The last folder you opened is remembered for next time.
@@ -59,9 +60,14 @@ Some games read bare reference values, like `cd_speed: {balance.cooldowns.battle
 
 | Action | Shortcut | What it does |
 |---|---|---|
+| New file | | Create a new YAML file in the folder (a new tab) |
 | Open folder | Ctrl+O | Choose the folder to edit |
 | Save all | Ctrl+S | Back up the data files, then save every changed file |
+| Save a copy | Ctrl+Shift+S | Write a second copy of this file under a new name |
 | Undo | Ctrl+Z | Undo the last change in the current tab |
+| Redo | Ctrl+Y | Redo the last undone change in the current tab |
+| Copy | Ctrl+C | Copy the selected entry or field (also as YAML text to the clipboard) |
+| Paste | Ctrl+V | Paste what was copied — entries get a suggested renamed ID, a clashing field name is asked for |
 | Add | Ctrl+N | Create an entry with a new ID (blank fields; in a group, the first entry's layout) |
 | Duplicate | Ctrl+D | Copy the selected entry under a new ID |
 | Delete | | Remove the selected entry, after asking |
@@ -70,6 +76,8 @@ Some games read bare reference values, like `cd_speed: {balance.cooldowns.battle
 | Restore backup | | Copy a backup's files over the ones in your folder |
 | Reload | F5 | Read the folder from disk again |
 
+- Copy and paste work across files: copy an entry in one tab, paste it in another.
+- Ctrl+C inside a text box copies selected text, as usual — the entry clipboard is untouched.
 - The search box filters the current tab by ID, label or field value.
 - The editor opens with the read-only ID as the first row; the fields follow.
 - New entries are shown in green and changed ones in orange, until you reload.
@@ -88,7 +96,15 @@ Saved to `GameForgeBackups` in your user folder, one dated folder per save or re
 - Comments attached to edited or removed rows may move or disappear; everything else keeps its place — all nine Rogue Tyrants settings files round-trip byte-for-byte.
 - Deleting an ID doesn't update anything that refers to it.
 - A new entry only works if the game's build accepts it: duplicate a working entry and change its values, rather than adding from blank.
+- Rogue Tyrants declares its settings files: a new file or a saved copy in its `settings/` folder will fail the game's repo check. Keep copies elsewhere, or move one in deliberately when you mean it.
+
+## The AI coder's guide
+
+`AI_CODER.md` (beside this file) is written for AI coding assistants that work
+on the game: use GameForge as the dev environment, put every change you can
+into the YAML settings, keep IDs stable, and run the game's own gates before
+calling anything done. Hand it to any AI you enlist.
 
 ## Testing
 
-Version 0.5 was checked headless on Linux against a copy of the Rogue Tyrants repo: 46 checks covering tabs, labels, editing, the ref dialect, save byte-fidelity, backups, add/duplicate/delete/undo, and the full edit → save → `build.py` → play loop (including a deliberately broken build and recovery). The `.exe` build was not re-tested.
+Version 0.7 was checked headless on Linux against a copy of the Rogue Tyrants repo: 69 checks covering tabs, labels, editing, the ref dialect, save byte-fidelity, backups, add/duplicate/delete/undo, and the full edit → save → `build.py` → play loop (including a deliberately broken build and recovery), and the Project dialog's Browse pickers. The `.exe` build was not re-tested.

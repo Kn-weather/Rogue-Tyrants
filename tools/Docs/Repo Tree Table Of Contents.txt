@@ -158,6 +158,8 @@ tools/                                                              non-build as
   Levels/                                                           level / tileset packs and biome backgrounds
   Map/                                                              game maps — the Grove Map source
   Sounds/                                                           game sounds and music (ogg/wav sources)
+  Scripts/                                                          the repo maintenance scripts
+    make_asset_inventory.py                                         generates the graphics + audio inventory docs
   UI/                                                               game frames, bars, icons, VFX, buttons, tiles
   Backups/                                                          the live index.html snapshot before each push
     index OG.html                                                   the original pre-release build (root copy too)
@@ -198,6 +200,9 @@ tools/                                                              non-build as
     Repo Tree Table Of Contents.txt                                 PAIR 2/2 — the repo around index.html
     Project Instructions.txt                                        the project instructions (rewritten for R6)
     Update_Planning.doc                                             the rolling update plan + status log
+    Update_Plans v26.12.29-RPT0 - v26.12.30-RPT0.7 archived.doc     the completed Reconstruction Part 2 plan, archived
+    Game Graphics Inventory.txt                                     every sprite family/model/static: pack key + usage
+    Game Audio Inventory.txt                                        every music + effects cue: pack key + trigger
     Update_Plans v26.12.24-PT2 - v26.12.29-PT1 archived.doc         the archived pre-RPT0 plans (reference)
     Yaml Game file structure template.doc                           the YAML file-structure template
     GameForge/                                                      the GameForge editor source tree (not walked)
@@ -328,5 +333,5 @@ version/                                                            archived kno
   v26.12.31-DEV-PT0.1/                                              the v26.12.31-DEV-PT0.1 archive
     index.html                                                      the v26.12.31-DEV-PT0.1 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     312 paths mapped (66 folders, 246 files) — regenerated from build.py REPO_TREE · v26.12.31-DEV-PT0.1
+     317 paths mapped (67 folders, 250 files) — regenerated from build.py REPO_TREE · v26.12.31-DEV-PT0.1
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

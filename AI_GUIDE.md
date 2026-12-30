@@ -104,7 +104,11 @@ deliberately broken builds; `build.py --verify REF` byte-compares a build.
 - `tools/Backups/` — the live `index.html` snapshot before each update push.
 - `tools/Docs/Reports/` — the phase reports, including **Reconstruction Part 2
   Final Verification.docx** (RPT0.6 — the whole reconstruction on one page).
-- `tools/Docs/GameForge/` — the owner's desktop YAML editor for `settings/`
-  (value edits; cannot add/remove fields or list items; not part of the
-  build — the gate remains the authority).
+- `tools/Docs/GameForge/` — the owner's no-code YAML editor for `settings/`
+  (edit, add/duplicate/delete entities and fields, copy/paste, new files and
+  copies, Build + Play — see its README; `gf/AI_CODER.md` is the guide for AI
+  coding assistants using it as the dev environment).
+- `tools/Docs/Game Graphics Inventory.txt` + `Game Audio Inventory.txt` —
+  every sprite family / model / static / audio cue, its pack key and who uses
+  it (regenerate with `python tools/Scripts/make_asset_inventory.py`).
 - `version/` — archived known-good builds (historical suites pin here).

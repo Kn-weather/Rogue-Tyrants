@@ -1,0 +1,107 @@
+<!═════════════════════════════════════════════════════════════════════════════════════════════
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-PT0.1 · GAME GRAPHICS INVENTORY
+     ═════════════════════════════════════════════════════════════════════════════════════════════
+     Every graphic the game can draw, where it lives and who uses it —
+     generated from the repo (src/assets/13-assets.js + settings/sprites.yaml
+     + settings/mobs.yaml), so it never drifts from the real pack. The
+     chain: the pack is embedded at build (base64 inside index.html as
+     window.ASSETS.sprites), the catalog (settings/sprites.yaml) maps every
+     family / model / static onto it, and the runtime draws through the
+     catalog only — art is replaced by giving a pack key a new image,
+     never by touching code. The Dev-RPT0 plan (Update_Planning.doc) moves
+     the pack source to files + manifest so GameForge can swap it no-code.
+     ═════════════════════════════════════════════════════════════════════════════════════════════
+
+  1. THE PACK — window.ASSETS.sprites (src/assets/13-assets.js, [SEC-13])
+     745 keys · 2478 KB of base64 PNG ·
+     key naming: <family>_<clip>_<frame> for animation frames (bat_idle_1 …),
+     bare keys for statics and world art.
+
+  2. ANIMATION FAMILIES — settings/sprites.yaml (the catalog)
+     48 families · 149 clips ·
+     717 frames total.
+
+     FAMILY        FACING  CLIPS (frames)                       USED BY
+     ----------------------------------------------------------------------------------------
+     player         east    idle(15) attack(13) move(8)          party model hero
+     king           east    idle(12) attack(12)                  party model king
+     archer         east    idle(8) attack(10)                   party model archer
+     bard           east    idle(6) attack(6)                    party model cleric
+     mage           east    idle(6) attack(6)                    party model mage
+     engi           east    idle(6) attack(8)                    party model engineer
+     pet            east    idle(6) attack(8)                    party model phantom
+     wolf           east    idle(6) attack(8)                    party model wolf
+     golem          east    idle(6) attack(6)                    party model golem
+     bat            west    idle(8) hurt(3) death(4)             chassis bat
+     skeleton       west    idle(4) hurt(3) death(4)             chassis skeleton
+     mushroom       west    idle(4) walk(6) hurt(3) death(4)     chassis mushroom
+     orc            west    idle(4) walk(6) hurt(3) death(4)     chassis orc
+     boss           west    idle(4) walk(6) hurt(3) death(6)     zone boss · sunless_gate
+     myc            west    idle(4) hurt(3) death(4)             foe mushroom · fungal_hollows
+     cadaver        west    idle(4) hurt(3) death(4)             foe skeleton · fungal_hollows
+     sporebat       west    idle(4) hurt(3) death(4)             foe bat · fungal_hollows
+     rimeye         west    idle(4) hurt(3) death(4)             foe bat · frozen_hollows
+     icegolem       west    idle(4) hurt(3) death(4)             foe orc · frozen_hollows
+     balor          west    idle(4) hurt(3) death(4)             foe orc · ember_halls
+     cimp           west    idle(4) hurt(3) death(4)             foe mushroom · ember_halls
+     felem          west    idle(4) hurt(3) death(4)             foe bat · ember_halls
+     wskull         east    idle(4) hurt(3) death(4)             foe skeleton · void_sanctum
+     nwisp          east    idle(4) hurt(3) death(4)             foe bat · void_sanctum
+     dspawn         east    idle(4) hurt(3) death(4)             foe orc · void_sanctum
+     stroll         west    idle(4) hurt(3) death(4)             foe orc · abyssal_court
+     thound         west    idle(4) hurt(3) death(4)             foe mushroom · abyssal_court
+     shriek         east    idle(4) hurt(3) death(4)             elite champion · fungal_hollows
+     cyclops        east    idle(4) hurt(3) death(4)             elite champion · frozen_hollows
+     pyro           east    idle(4) hurt(3) death(4)             elite champion · ember_halls
+     owatcher       east    idle(4) hurt(3) death(4)             elite champion · void_sanctum
+     ettin          east    idle(4) hurt(3) death(4)             elite champion · abyssal_court
+     frosts         west    idle(6) walk(6) hurt(3) death(6)     foe skeleton · frozen_hollows
+     dbones         west    idle(6) walk(6) hurt(3) death(6)     foe skeleton · abyssal_court
+     vamp           east    idle(6) walk(6) hurt(3) death(6)     elite champion · sunless_gate
+     bmaj1          west    idle(4) walk(6) hurt(3) death(6)     major boss · sunless_gate
+     bmaj2          west    idle(4) walk(6) hurt(3) death(6)     major boss · fungal_hollows
+     bmaj3          west    idle(4) walk(6) hurt(3) death(6)     major boss · frozen_hollows
+     bmaj4          west    idle(4) walk(6) hurt(3) death(6)     major boss · ember_halls
+     bmaj5          west    idle(4) walk(6) hurt(3) death(6)     major boss · void_sanctum
+     bmaj6          west    idle(4) walk(6) hurt(3) death(6)     major boss · abyssal_court
+     bzone2         west    idle(4) walk(6) hurt(3) death(6)     zone boss · fungal_hollows
+     bzone3         west    idle(4) walk(6) hurt(3) death(6)     zone boss · frozen_hollows
+     bzone4         west    idle(4) walk(6) hurt(3) death(6)     zone boss · ember_halls
+     bzone5         west    idle(4) walk(6) hurt(3) death(6)     zone boss · void_sanctum
+     bzone6         west    idle(4) walk(6) hurt(3) death(6)     zone boss · abyssal_court
+     flame          west    flick(6)                             torch flicker (world FX)
+     candle         west    flick(6)                             town candle flicker (world FX)
+
+  3. PARTY MODELS — settings/sprites.yaml models (the runtime ids)
+     each model binds a runtime id to its pack family; every model carries
+     the idle + attack draw contract ([SEC-12] partyFam).
+
+     MODEL       FAMILY      DRAWS
+     ----------------------------------------------------
+     hero         player      the clicker — idle, attack, charge poses
+     king         king        rally banner
+     archer       archer      volley
+     cleric       bard        heal + raise
+     mage         mage        spellfire
+     engineer     engi        bombs
+     wolf         wolf        companion
+     golem        golem       companion
+     phantom      pet         companion
+
+  4. STATICS — the closed single-image catalog (key = the pack key)
+
+     arrow               bolt                bomb                boss_icon         
+     buildings           chest_destroyed     chest_hurt          chest_idle        
+     clouds              gold_1              gold_2              gold_3            
+     gold_4              gold_bag            gold_icon           hp_bar            
+     hp_bar_bg           level               level_band1         level_band2       
+     level_band3         level_band4         level_band5         moon_bg           
+     shard               small_bar           smoke               tiled_floor       
+
+  5. PACK KEYS OUTSIDE THE CATALOG — reachable only through code
+     (none — every pack key is catalogued: families + statics cover all 745 keys)
+
+     ═════════════════════════════════════════════════════════════════════════════════════════════
+     Generated by scripts/make_asset_inventory.py at v26.12.31-DEV-PT0.1 — regenerate after
+     any pack or catalog change.
+     ═════════════════════════════════════════════════════════════════════════════════════════════
