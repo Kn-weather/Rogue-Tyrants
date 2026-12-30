@@ -270,7 +270,7 @@ bands:
     elite:
       name: 'Nightstalker'
       art: 'vamp'
-      facing: 'west'
+      facing: 'east'
   fungal_hollows:
     foes:
       mushroom:
@@ -280,11 +280,11 @@ bands:
       skeleton:
         name: 'Rotshambler'
         sprite: 'cadaver'
-        facing: 'west'
+        facing: 'east'
       bat:
         name: 'Sporebat'
         sprite: 'sporebat'
-        facing: 'west'
+        facing: 'east'
     boss:
       major: 'The Spore Monarch'
       zone: 'Fungal Colossus'
@@ -293,21 +293,21 @@ bands:
     elite:
       name: 'Shrieker Matriarch'
       art: 'shriek'
-      facing: 'west'
+      facing: 'east'
   frozen_hollows:
     foes:
       bat:
         name: 'Rime Watcher'
         sprite: 'rimeye'
-        facing: 'west'
+        facing: 'east'
       skeleton:
         name: 'Rime Phantom'
         sprite: 'frosts'
-        facing: 'west'
+        facing: 'east'
       orc:
         name: 'Jotunn Brute'
         sprite: 'icegolem'
-        facing: 'west'
+        facing: 'east'
     boss:
       major: 'The Rimeward'
       zone: 'Hoarfrost Tyrant'
@@ -316,21 +316,21 @@ bands:
     elite:
       name: 'Hoarfrost Cyclops'
       art: 'cyclops'
-      facing: 'west'
+      facing: 'east'
   ember_halls:
     foes:
       orc:
         name: 'Forgeborn Brute'
         sprite: 'balor'
-        facing: 'west'
+        facing: 'east'
       mushroom:
         name: 'Cinder Imp'
         sprite: 'cimp'
-        facing: 'west'
+        facing: 'east'
       bat:
         name: 'Ember Wisp'
         sprite: 'felem'
-        facing: 'west'
+        facing: 'east'
     boss:
       major: 'The Kiln Marshal'
       zone: 'Forge Tyrant'
@@ -339,7 +339,7 @@ bands:
     elite:
       name: 'Kiln Pyromancer'
       art: 'pyro'
-      facing: 'west'
+      facing: 'east'
   void_sanctum:
     foes:
       skeleton:
@@ -372,11 +372,11 @@ bands:
       orc:
         name: 'Abyss Warden'
         sprite: 'stroll'
-        facing: 'west'
+        facing: 'east'
       mushroom:
         name: 'Deep Warbeast'
         sprite: 'thound'
-        facing: 'west'
+        facing: 'east'
     boss:
       major: 'The First Tyrant'
       zone: 'Abyssal Sovereign'
@@ -385,4 +385,4 @@ bands:
     elite:
       name: 'Abyssal Ettin'
       art: 'ettin'
-      facing: 'west'
+      facing: 'east'
