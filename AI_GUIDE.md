@@ -9,7 +9,7 @@ the build details live in `build.py`'s header. This is the map.*
 
 1. Edit files under `src/`, `settings/`, or `version.txt` — **never `index.html`** (it is generated; the next build throws hand edits away).
 2. `python build.py` (Windows: `build.cmd`).
-3. `python patch/release_check.py` — the full gate (13 checks). It never publishes.
+3. `python patch/release_check.py` — the full gate (14 checks). It never publishes.
 
 ## Task → file
 
@@ -20,7 +20,8 @@ the build details live in `build.py`'s header. This is the map.*
 | Tune a number (cooldown, curve, price, rate) | `settings/balance.yaml` | numbers go **bare**; a new setting must be declared in `build.py`'s `BAL_TYPES` first |
 | Add or re-word a DM scenario, choice, outcome or buff | `settings/dm_interventions.yaml` | ids read `dm_NNN` and the number IS the order; attributes are the four true ones; outcomes carry the registered effects (gold/heal/dmg/buff/curse) — a `buff:`/`curse:` id must exist in the file; a new scenario is ONE list item (no build.py declaration) |
 | Add, re-name or re-tune a depth band (name, floors, art, weather, foe mix) | `settings/biomes.yaml` | the bands must **tile the floors from 1** (gap/overlap fails the build; only the last band omits `end`); `background` must be a known level-art key; `weather_color` exactly when the weather is set; `mob_pool` refs are bat/skeleton/mushroom/orc (never the Mimic — the vocabulary is cross-checked by the MOBS gate); a NEW band needs its matching roster table (boss pair + elite) in `settings/mobs.yaml`, keyed by the same band id |
-| Re-stat, re-name or re-model an enemy, boss or elite; re-tune a foe curve | `settings/mobs.yaml` | chassis ids (`bat`/`skeleton`/`mushroom`/`orc`/`mimic`) are RUNTIME ids — keep them stable; the hp/dmg curves are bare coefficients (`hp: {base, floor, phase}` → `base + floor×f + phase×p` — formulas stay in code); `fly` is a flag, not an id; every `sprite` must exist in the embedded pack (idle/hurt/death, bosses also walk); `facing` must be `west` (the pack ships west-facing art); band blocks key by the **biomes.yaml band id** and must match it 1:1; the Mimic is category `mimic` and never joins a pool |
+| Re-stat, re-name or re-model an enemy, boss or elite; re-tune a foe curve | `settings/mobs.yaml` | chassis ids (`bat`/`skeleton`/`mushroom`/`orc`/`mimic`) are RUNTIME ids — keep them stable; the hp/dmg curves are bare coefficients (`hp: {base, floor, phase}` → `base + floor×f + phase×p` — formulas stay in code); `fly` is a flag, not an id; every `sprite` must exist in the embedded pack (idle/hurt/death, bosses also walk) **and be a declared `settings/sprites.yaml` family**; `facing` is `west`/`east` and must agree with the family's (RPT0.5); band blocks key by the **biomes.yaml band id** and must match it 1:1; the Mimic is category `mimic` and never joins a pool |
+| Re-time an animation, swap a character's pack, or add art to the embedded pack | `settings/sprites.yaml` | family ids ARE the pack prefixes (`bat` draws bat_idle_1…); clips are `idle`/`walk`/`hurt`/`death`/`attack`/`move`/`flick` with `frames`/`fps`/`first` (the hero attack ships frames 10–22 → `first: 10`); every frame key is walked against the real pack in order; `models:` binds the nine runtime ids to their pack families (hero→player, cleric→bard, phantom→pet — the legacy prefixes); `statics:` is CLOSED (a new pack key must be declared); `facing` `west`/`east` mirrors at draw ([SEC-12]) |
 | Re-word / re-tier a boon, re-tune a golden d20 buff, re-price a perk or merchant upgrade | `settings/enhancements.yaml` | ids are the **permanent save keys** (declared in `build.py`'s `ENH_IDS`); a boon tier must be `iron`/`gold`/`pris`; every golden-d20 buff needs ≥ 1 effect field; a single quote writes twice (`'Titan''s Might'`); the effect formulas stay in code |
 | Move something on screen | `settings/layout.yaml` | stage, zones, world anchors, raid slots, HUD anchors; the same `BAL_TYPES`-style rules apply via `LAYOUT_TYPES` |
 | Change game behavior | the matching `src/` file | find it by its `[SEC-XX]` banner — `python build.py --check` prints the live line map |
@@ -50,7 +51,8 @@ the build details live in `build.py`'s header. This is the map.*
 Feature shortcuts: cooldowns & charge attack 09.2/09.4/16 · merchant 08.1/07.4 ·
 boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
 07.1/07.2/07.3/07.5/15 · town & guild 05.1–05.6 · saves 11 (key
-`critical_elements_rogue_v1`) · PWA manifest 01.
+`critical_elements_rogue_v1`) · PWA manifest 01 · the sprite catalog
+settings/sprites.yaml → [SEC-12] (RPT0.5).
 
 ## What refuses to build (the safeguards)
 
@@ -74,11 +76,20 @@ boon draft 08.2/08.3 · tavern minigames 06.1/06.2/06.4/06.5 · fighter market
   grading string.
 - **Mobs per the RPT0.4 rules** — a chassis or band id that isn't snake_case,
   a model missing from the embedded pack (no silent substitution), a facing
-  that isn't `west`, a negative or non-numeric stat, a band that doesn't
+  outside `west`/`east`, a negative or non-numeric stat, a band that doesn't
   match biomes.yaml 1:1, a foes override naming the Mimic, or a biome pool
   naming anything but the category `normal` chassis.
+- **Sprites per the RPT0.5 rules** — a clip outside the registered
+  vocabulary (`idle`/`walk`/`hurt`/`death`/`attack`/`move`/`flick`), a frame
+  key missing from the embedded pack anywhere in a clip's walked range
+  (deterministic order, no silent substitution), a quoted / zero /
+  fractional frame count, `fps ≤ 0`, `first < 1`, an unregistered facing, a
+  models block that isn't exactly the nine runtime ids, a model family
+  without the idle+attack draw contract, a statics catalog that isn't
+  closed (every pack key a declared clip frame or a declared static), or a
+  family mobs.yaml names that isn't declared (with its facing in agreement).
 
-`python patch/release_check.py --selftest` proves the gate catches 32
+`python patch/release_check.py --selftest` proves the gate catches 36
 deliberately broken builds; `build.py --verify REF` byte-compares a build.
 
 ## Docs & history

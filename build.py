@@ -75,6 +75,27 @@ pack ships, the stats are well-typed, the band ids match biomes.yaml
 exactly 1:1, and every biome mob_pool names a normal chassis (the Mimic
 never joins a pool — the chest roll).
 
+RPT0.5 adds the ninth settings file, settings/sprites.yaml — the sprite
+& animation catalog. The 46 animation families [SEC-12]'s hand-built
+ANIMS table played (frame counts, playback rates, starting offsets —
+the template hero's attack ships frames 10-22 among them), the nine
+party bindings (runtime id -> pack family: hero -> player, cleric ->
+bard, phantom -> pet — the legacy prefixes), and the 28 static pack
+keys ride the one {{sprites.table.payload}} token [SEC-12] consumes.
+Validation holds the plan's acceptance criteria: every clip's frame
+keys resolve against the REAL embedded pack, walked IN ORDER from
+first for exactly frames (deterministic — no globbing, no silent
+substitution), the clip vocabulary is the registered set, the models
+are exactly the runtime ids and every model family carries the
+idle/attack draw contract, the statics catalog is CLOSED (every pack
+key is either a declared clip frame or a declared static — declare-
+first, like every registry in this repo), every foe family named by
+mobs.yaml is declared here with its facing in agreement (the facing
+vocabulary grows to west/east — [SEC-12] mirrors east-facing foe art
+at draw time, and a west-facing party family, so a differently-facing
+pack drops in without re-authoring a frame), and the two fixture
+flickers (flame/candle) ride the same grammar with bare-numbered keys.
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -1377,7 +1398,7 @@ def load_biomes(refs=None, used=None):
 # ── mobs.yaml (RPT0.4, the v26.12.29-RPT0 plan): the foe table ──────────────
 MOB_FILE = 'settings/mobs.yaml'
 MOB_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')   # a chassis or band id
-MOB_FACING = ('west',)   # the embedded pack ships west-facing art ([SEC-12] draws unmirrored)
+MOB_FACING = ('west', 'east')   # the art's native direction — [SEC-12] mirrors when it opposes the draw (RPT0.5)
 MOB_CATEGORY = ('normal', 'mimic')             # only normal chassis join a biome pool
 MOB_CHEST_ART = ('chest_idle', 'chest_hurt', 'chest_destroyed')   # the Mimic's borrowed body
 MOB_CHASSIS_FIELDS = ('name', 'sprite', 'facing', 'fly', 'category',
@@ -1388,19 +1409,31 @@ MOB_FOE_FIELDS = ('name', 'sprite', 'facing')   # a band's display override
 MOB_BOSS_FIELDS = ('major', 'zone', 'major_art', 'zone_art')
 MOB_ELITE_FIELDS = ('name', 'art', 'facing')
 
+# RPT0.5 — settings/sprites.yaml: the sprite & animation catalog
+SPR_FILE = 'settings/sprites.yaml'
+SPRITE_ID_RX = re.compile(r'^[a-z][a-z0-9_]*$')   # a family or model id
+SPRITE_FACING = ('west', 'east')   # west = drawn as the pack ships it; east = [SEC-12] mirrors foes (west mirrors the party)
+SPRITE_CLIPS = ('idle', 'walk', 'hurt', 'death', 'attack', 'move', 'flick')
+SPRITE_MODEL_IDS = ('hero', 'king', 'archer', 'cleric', 'mage', 'engineer',
+                    'wolf', 'golem', 'phantom')   # the runtime ids (permanent)
+SPRITE_MODEL_CLIPS = ('idle', 'attack')   # the draw contract every party family carries
+SPRITE_FOE_CLIPS = ('idle', 'hurt', 'death')   # a walking body — walk is optional (falls back to idle)
+SPRITE_BOSS_CLIPS = ('idle', 'walk', 'hurt', 'death')   # the boss shape also walks
 
-def _mob_sprite_keys():
+
+def _pack_sprite_keys():
     """The embedded sprite pack's key names, read straight out of [SEC-13]
     without decoding a byte — the REAL drawable vocabulary (loadSprites
-    fills SPR from exactly these keys, so a model referenced by
-    mobs.yaml must exist here: the plan's no-silent-substitution rule)."""
+    fills SPR from exactly these keys, so a frame referenced by
+    sprites.yaml or a model referenced by mobs.yaml must exist here:
+    the plan's no-silent-substitution rule)."""
     path = os.path.join(HERE, 'src/assets/13-assets.js')
     if not os.path.isfile(path):
-        fail(MOB_FILE, 'src/assets/13-assets.js is missing — the sprite vocabulary cannot be read')
+        fail(SPR_FILE, 'src/assets/13-assets.js is missing — the sprite vocabulary cannot be read')
     keys = set(re.findall(r'"([A-Za-z0-9_]+)":"data:image/',
                           open(path, encoding='utf-8').read()))
     if not keys:
-        fail(MOB_FILE, 'no sprite keys found in src/assets/13-assets.js — unexpected pack shape')
+        fail(SPR_FILE, 'no sprite keys found in src/assets/13-assets.js — unexpected pack shape')
     return keys
 
 
@@ -1429,7 +1462,7 @@ def load_mobs(refs=None, used=None):
     path = os.path.join(HERE, MOB_FILE)
     if not os.path.isfile(path):
         fail(MOB_FILE, 'missing — the mobs token under src/ cannot resolve without it')
-    spr = _mob_sprite_keys()
+    spr = _pack_sprite_keys()
     toks = _by_tokens(open(path, encoding='utf-8').read())
     if not toks:
         fail(MOB_FILE, 'the file is empty')
@@ -1472,9 +1505,10 @@ def load_mobs(refs=None, used=None):
     def _facing(mid, field, leaf):
         v = _txt(mid, field, leaf)
         if v not in MOB_FACING:
-            fail(MOB_FILE, f'{mid}.{field} {v!r} is not registered — every model in the '
-                           f'embedded pack ships {"/".join(MOB_FACING)}-facing ([SEC-12] draws them '
-                           f'unmirrored); RPT0.5\'s sprites.yaml extends the vocabulary')
+            fail(MOB_FILE, f'{mid}.{field} {v!r} is not registered — one of '
+                           f'{"/".join(MOB_FACING)} (the direction the named family\'s '
+                           f'art faces; [SEC-12] mirrors when it opposes the draw — the '
+                           f'family itself declares and must agree: settings/sprites.yaml)')
         return v
 
     def _require(mid, entry, fields):
@@ -1643,13 +1677,267 @@ def load_mobs(refs=None, used=None):
 
 
 
+def load_sprites(refs=None, used=None):
+    """Parse + validate settings/sprites.yaml and emit the game's sprite
+    & animation catalog — the 'sprites' settings subtree (one payload
+    token: the animation families + party bindings [SEC-12] consumes).
+    RPT0.5 of the plan moves the animation table out of JavaScript: the
+    frame counts, playback rates and starting offsets that lived in
+    [SEC-12]'s hand-built ANIMS, the runtime-id -> pack-family party
+    bindings (hero -> player, cleric -> bard, the companions), and the
+    static pack keys (environment, level art, the coin/chest/projectile
+    one-offs). Validation holds the plan's acceptance criteria: every
+    clip's frame keys resolve against the REAL embedded pack, walked in
+    order from `first` for exactly `frames` (deterministic ordering, no
+    globbing, no silent substitution — the plan's "reject missing
+    animation frames" rule), the clip vocabulary is the registered set,
+    the models are exactly the runtime ids and every model's family
+    carries the idle/attack draw contract ("required animations
+    exist"), the statics catalog is CLOSED (every pack key is either a
+    declared clip frame or a declared static — the plan's "reject
+    invalid asset paths"), every foe family named by settings/mobs.yaml
+    is declared here with its facing in agreement (mobs.yaml owns the
+    roster; this file owns the animation vocabulary — the same
+    ownership split RPT0.4 gave the pools), and frame dimensions are
+    never assumed uniform (the pixel packs are feet-anchored — see the
+    file header; the bottom-anchored draw keeps the ground line)."""
+    global BY_FILE
+    BY_FILE = SPR_FILE
+    if not refs or 'mobs' not in refs or 'table' not in refs.get('mobs', {}):
+        fail(SPR_FILE, 'settings/mobs.yaml must load first — its model references are cross-checked')
+    path = os.path.join(HERE, SPR_FILE)
+    if not os.path.isfile(path):
+        fail(SPR_FILE, 'missing — the sprites token under src/ cannot resolve without it')
+    spr = _pack_sprite_keys()
+    toks = _by_tokens(open(path, encoding='utf-8').read())
+    if not toks:
+        fail(SPR_FILE, 'the file is empty')
+
+    tree, i = {}, 0
+    while i < len(toks):
+        n, indent, txt = toks[i]
+        if indent != 0:
+            fail(SPR_FILE, f'line {n}: unexpected indent — the three groups sit at column 0')
+        m = BY_KEY_RX.match(txt)
+        if not m:
+            fail(SPR_FILE, f'line {n}: expected "key: value", got {txt!r}')
+        key, rest = m.group(1), m.group(2).strip()
+        if rest.startswith('#'):
+            rest = ''
+        if rest == '':
+            tree[key], i = _by_block_at(toks, i + 1, refs, used)
+        else:
+            tree[key] = _by_leaf(n, rest, refs, used)
+            i += 1
+    unknown = set(tree) - {'schema_version', 'families', 'models', 'statics'}
+    if unknown:
+        fail(SPR_FILE, f'unknown top-level key(s): {", ".join(sorted(unknown))}')
+    if tree.get('schema_version') != ('num', '1'):
+        fail(SPR_FILE, 'schema_version must be 1')
+
+    def _whole(mid, field, leaf, lo):
+        """A bare whole number with a floor (frames and first are counts)."""
+        if not isinstance(leaf, tuple) or leaf[0] != 'num':
+            fail(SPR_FILE, f'{mid}.{field} must be a bare number')
+        v = float(leaf[1])
+        if not v.is_integer():
+            fail(SPR_FILE, f'{mid}.{field} must be a whole number, got {leaf[1]}')
+        if v < lo:
+            fail(SPR_FILE, f'{mid}.{field} must be {lo} or more, got {leaf[1]}')
+        return int(v)
+
+    def _require(mid, entry, fields):
+        for f in fields:
+            if f not in entry:
+                fail(SPR_FILE, f'{mid}.{f} is required')
+
+    def _no_unknown(mid, entry, fields):
+        extra = set(entry) - set(fields)
+        if extra:
+            fail(SPR_FILE, f'{mid}: unknown field(s) {", ".join(sorted(extra))}')
+
+    def _clip_check(fam, clip, blk):
+        """One clip: {frames, fps, first?} — every frame key must exist in
+        the real pack, walked in order (deterministic, no substitution)."""
+        if not isinstance(blk, dict):
+            fail(SPR_FILE, f'families.{fam}.{clip} must open frames / fps')
+        _require(f'families.{fam}.{clip}', blk, ('frames', 'fps'))
+        _no_unknown(f'families.{fam}.{clip}', blk, ('frames', 'fps', 'first'))
+        frames = _whole(f'families.{fam}.{clip}', 'frames', blk['frames'], 1)
+        fpsleaf = blk['fps']
+        if not isinstance(fpsleaf, tuple) or fpsleaf[0] != 'num':
+            fail(SPR_FILE, f'families.{fam}.{clip}.fps must be a bare number')
+        fps = float(fpsleaf[1])
+        if fps <= 0:
+            fail(SPR_FILE, f'families.{fam}.{clip}.fps must be more than 0, got {fpsleaf[1]}')
+        fps = int(fps) if fps.is_integer() else fps
+        first = (_whole(f'families.{fam}.{clip}', 'first', blk['first'], 1)
+                 if 'first' in blk else 1)
+        keys = [(f'{fam}_{k}') if clip == 'flick' else (f'{fam}_{clip}_{k}')
+                for k in range(first, first + frames)]
+        return {'frames': frames, 'fps': fps, 'first': first}, keys
+
+    # ── families: the animation catalog, one block per pack family ────
+    fams_in = tree.get('families')
+    if not isinstance(fams_in, dict) or not fams_in:
+        fail(SPR_FILE, 'families: must open the catalog (at least one family)')
+    families, claimed = {}, set()
+    for fid, entry in fams_in.items():
+        if not SPRITE_ID_RX.match(fid):
+            fail(SPR_FILE, f'{fid!r} is not a family id — lowercase snake_case')
+        if not isinstance(entry, dict):
+            fail(SPR_FILE, f'{fid}: must be a block of clips')
+        facing = 'west'
+        if 'facing' in entry:
+            leaf = entry['facing']
+            if not isinstance(leaf, tuple) or leaf[0] != 'str':
+                fail(SPR_FILE, f'{fid}.facing must be quoted text')
+            if leaf[1] not in SPRITE_FACING:
+                fail(SPR_FILE, f'{fid}.facing {leaf[1]!r} is not registered — one of '
+                               f'{"/".join(SPRITE_FACING)} (the direction the art faces; '
+                               f'[SEC-12] mirrors when it opposes the draw)')
+            facing = leaf[1]
+        clips_in = {k: v for k, v in entry.items() if k != 'facing'}
+        if not clips_in:
+            fail(SPR_FILE, f'{fid}: must declare at least one clip')
+        unknown = set(clips_in) - set(SPRITE_CLIPS)
+        if unknown:
+            fail(SPR_FILE, f'{fid}: unknown clip(s) {", ".join(sorted(unknown))} — the '
+                           f'registered clips are {", ".join(SPRITE_CLIPS)}')
+        clips = {}
+        for clip in SPRITE_CLIPS:               # the vocabulary's order — deterministic
+            if clip not in clips_in:
+                continue
+            data, keys = _clip_check(fid, clip, clips_in[clip])
+            for k in keys:
+                if k not in spr:
+                    last = data['first'] + data['frames'] - 1
+                    fail(SPR_FILE, f'{fid}.{clip} names the frame {k!r} — it is not in the '
+                                   f'embedded pack (src/assets/13-assets.js): no silent '
+                                   f'substitution (the clip walks frames '
+                                   f'{data["first"]}-{last})')
+            claimed.update(keys)
+            clips[clip] = data
+        families[fid] = {'facing': facing, 'clips': clips}
+
+    # ── models: the party bindings, exactly the runtime ids ───────────
+    mods_in = tree.get('models')
+    if not isinstance(mods_in, dict) or not mods_in:
+        fail(SPR_FILE, 'models: must open the party bindings (one entry per runtime id)')
+    extra = set(mods_in) - set(SPRITE_MODEL_IDS)
+    missing = set(SPRITE_MODEL_IDS) - set(mods_in)
+    if extra or missing:
+        det = []
+        if extra:
+            det.append('unknown model id(s): ' + ', '.join(sorted(extra)))
+        if missing:
+            det.append('missing binding(s): ' + ', '.join(sorted(missing)))
+        fail(SPR_FILE, 'the models must be exactly the runtime ids — '
+                       + '; '.join(det) + f' (the set is {", ".join(SPRITE_MODEL_IDS)})')
+    models = {}
+    for mid, entry in mods_in.items():
+        if not isinstance(entry, dict):
+            fail(SPR_FILE, f'models.{mid}: must be a block of fields')
+        _no_unknown(f'models.{mid}', entry, ('family',))
+        _require(f'models.{mid}', entry, ('family',))
+        leaf = entry['family']
+        if not isinstance(leaf, tuple) or leaf[0] != 'str' or not leaf[1].strip():
+            fail(SPR_FILE, f'models.{mid}.family must be single-quoted text')
+        fam = leaf[1]
+        if fam not in families:
+            fail(SPR_FILE, f'models.{mid}.family names {fam!r} — it is not a declared '
+                           f'family (families: {", ".join(sorted(families))})')
+        for clip in SPRITE_MODEL_CLIPS:
+            if clip not in families[fam]['clips']:
+                fail(SPR_FILE, f'models.{mid}: the family {fam!r} has no {clip} clip — '
+                               f'the draw contract ([SEC-12]) requires '
+                               f'{" + ".join(SPRITE_MODEL_CLIPS)}')
+        models[mid] = {'family': fam}
+
+    # ── statics: the pack's non-frame keys — the catalog is CLOSED ────
+    stats_in = tree.get('statics')
+    if not isinstance(stats_in, dict) or not stats_in:
+        fail(SPR_FILE, 'statics: must open the static key list')
+    statics = set()
+    for k, leaf in stats_in.items():
+        if not isinstance(leaf, tuple) or leaf[0] != 'bool' or leaf[1] != 'true':
+            fail(SPR_FILE, f'statics.{k} must be a bare true (the list entry marks the key)')
+        statics.add(k)
+    for k in statics:
+        if k not in spr:
+            fail(SPR_FILE, f'statics names the key {k!r} — it is not in the embedded pack '
+                           f'(src/assets/13-assets.js): no silent substitution')
+    undeclared = spr - claimed - statics
+    overstated = statics - spr
+    if undeclared or overstated:
+        det = []
+        if undeclared:
+            det.append('pack key(s) claimed by no clip and declared static: '
+                       + ', '.join(sorted(undeclared)))
+        if overstated:
+            det.append('declared static(s) missing from the pack: '
+                       + ', '.join(sorted(overstated)))
+        fail(SPR_FILE, 'the statics catalog is closed — every pack key is either a '
+                       'declared clip frame or a declared static: ' + '; '.join(det))
+
+    # ── the mobs.yaml cross-check: models name declared families ──────
+    import json as _json
+    mobs = _json.loads(refs['mobs']['table']['payload'][1])
+
+    def _foe_family(where, fam, face):
+        if fam not in families:
+            fail(SPR_FILE, f'mobs.yaml {where} names the model {fam!r} — it is not a '
+                           f'declared family here (the catalog owns the animation '
+                           f'vocabulary since RPT0.5)')
+        for clip in SPRITE_FOE_CLIPS:
+            if clip not in families[fam]['clips']:
+                fail(SPR_FILE, f'mobs.yaml {where} names {fam!r} — the family has no '
+                               f'{clip} clip (a walking body requires '
+                               f'{" + ".join(SPRITE_FOE_CLIPS)}; walk is optional — '
+                               f'[SEC-12] falls back to idle)')
+        if face != families[fam]['facing']:
+            fail(SPR_FILE, f'mobs.yaml {where} declares facing {face!r} but the family '
+                           f'{fam!r} declares {families[fam]["facing"]!r} here — the two '
+                           f'files must agree (the family owns the art)')
+
+    def _boss_family(where, fam):
+        if fam not in families:
+            fail(SPR_FILE, f'mobs.yaml {where} names the boss model {fam!r} — it is not '
+                           f'a declared family here')
+        for clip in SPRITE_BOSS_CLIPS:
+            if clip not in families[fam]['clips']:
+                fail(SPR_FILE, f'mobs.yaml {where} names {fam!r} — the boss shape '
+                               f'requires {" + ".join(SPRITE_BOSS_CLIPS)}')
+
+    for cid, ch in mobs['chassis'].items():
+        if ch['category'] == 'mimic':
+            # the Mimic wears the chest's STATIC states (chest_idle/hurt/
+            # destroyed — [SEC-12] draws the chest branch), not a clip family
+            continue
+        _foe_family(f'chassis {cid}.sprite', ch['sprite'], ch['facing'])
+    for band in mobs['bands']:
+        for k, v in band['foes'].items():
+            _foe_family(f'band {band["id"]}.foes.{k}.sprite', v['sprite'], v['facing'])
+        _boss_family(f'band {band["id"]}.boss.major_art', band['boss']['majorArt'])
+        _boss_family(f'band {band["id"]}.boss.zone_art', band['boss']['zoneArt'])
+        _foe_family(f'band {band["id"]}.elite.art', band['elite']['art'],
+                    band['elite']['facing'])
+
+    payload = {'families': families, 'models': models,
+              'statics': sorted(statics)}
+    return {'sprites': {'table': {'payload': ('payload',
+            _json.dumps(payload, ensure_ascii=False, separators=(',', ':')))}}}
+
+
+
 def load_settings(used=None):
     """theme.yaml + characters.yaml + balance.yaml + layout.yaml +
-    enhancements.yaml + dm_interventions.yaml + biomes.yaml + mobs.yaml →
-    the combined settings tree the token resolver
+    enhancements.yaml + dm_interventions.yaml + biomes.yaml + mobs.yaml +
+    sprites.yaml → the combined settings tree the token resolver
     walks: {'theme': {colors/fonts}, 'characters': …, 'specials': …,
     'pets': …, 'balance': …, 'layout': …, 'boons': …, 'golden_d20': …,
-    'forge': …, 'merchant': …, 'dm': …, 'biomes': …, 'mobs': …}. theme
+    'forge': …, 'merchant': …, 'dm': …, 'biomes': …, 'mobs': …,
+    'sprites': …}. theme
     leaves are
     plain strings (their group carries the kind); every other leaf is a
     (kind, raw) tuple. Also publishes the tree as the module-global
@@ -1662,6 +1950,7 @@ def load_settings(used=None):
     SETTINGS.update(load_dm(SETTINGS, used))     # RPT0.2 — resolves {refs} to the loaded files
     SETTINGS.update(load_biomes(SETTINGS, used))  # RPT0.3 — the world table (same threading)
     SETTINGS.update(load_mobs(SETTINGS, used))   # RPT0.4 — the foe table (cross-reads the world table)
+    SETTINGS.update(load_sprites(SETTINGS, used))  # RPT0.5 — the sprite catalog (cross-reads the foe table)
     return SETTINGS
 
 
@@ -1677,7 +1966,8 @@ def token_value(path, alpha=None, mod=None, used=None, where='', stack=None):
         fail(where or 'settings', f'{path} starts with {segs[0]!r} — the settings roots are '
                                        f'{", ".join(sorted(SETTINGS))} (theme.yaml, characters.yaml, '
                                        f'balance.yaml, layout.yaml, enhancements.yaml, '
-                                       f'dm_interventions.yaml, biomes.yaml, mobs.yaml)')
+                                       f'dm_interventions.yaml, biomes.yaml, mobs.yaml, '
+                                       f'sprites.yaml)')
     node = SETTINGS
     for s in segs:
         if not isinstance(node, dict) or s not in node:
@@ -1919,8 +2209,8 @@ REPO_TREE = [
     ('.github/workflows/v26.12.26-PT1_patch.py', 'file', 'v26.12.26-PT1 patch builder twin'),
     ('.github/workflows/v26.12.26-PT2_patch.py', 'file', 'v26.12.26-PT2 patch builder twin'),
     ('.github/workflows/v26.12.26-PT3_patch.py', 'file', 'v26.12.26-PT3 patch builder twin'),
-    # settings/ — the eight YAML files (R2-R4 + RPT0.1-4) + the editor shortcut
-    ('settings/', 'dir', 'the eight YAML settings files (R2-R4, RPT0.1-4)'),
+    # settings/ — the nine YAML files (R2-R4 + RPT0.1-5) + the editor shortcut
+    ('settings/', 'dir', 'the nine YAML settings files (R2-R4, RPT0.1-5)'),
     ('settings/theme.yaml', 'file', 'fonts & colors — every repeated value (R2)'),
     ('settings/characters.yaml', 'file', 'the roster — names, icons, stats, costs, pets (R3)'),
     ('settings/balance.yaml', 'file', 'the shared numbers — cooldowns, curves, economy (R4)'),
@@ -1929,6 +2219,7 @@ REPO_TREE = [
     ('settings/dm_interventions.yaml', 'file', 'the DM narrative — encounters, buffs, curses (RPT0.2)'),
     ('settings/biomes.yaml', 'file', 'the world table — bands, floors, weather, pools (RPT0.3)'),
     ('settings/mobs.yaml', 'file', 'the foe table — chassis, bosses and elites (RPT0.4)'),
+    ('settings/sprites.yaml', 'file', 'the sprite catalog — families, models, statics (RPT0.5)'),
     ('settings/GameForge.lnk', 'file', 'the GameForge editor shortcut (the owner\'s YAML tool)'),
     # src/ — the game source, one file per [SEC] section
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
@@ -2055,6 +2346,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.30-RPT0.1.html', 'file', 'the v26.12.30-RPT0.1 build, backed up (RPT0.2)'),
     ('tools/Backups/index_v26.12.30-RPT0.2.html', 'file', 'the v26.12.30-RPT0.2 build, backed up (RPT0.3)'),
     ('tools/Backups/index_v26.12.30-RPT0.3.html', 'file', 'the v26.12.30-RPT0.3 build, backed up (RPT0.4)'),
+    ('tools/Backups/index_v26.12.30-RPT0.4.html', 'file', 'the v26.12.30-RPT0.4 build, backed up (RPT0.5)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2116,7 +2408,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.1 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.2 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.3 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.4_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.4 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.4_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.4 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.5_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.5 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2182,6 +2475,8 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.3/index.html', 'file', 'the v26.12.30-RPT0.3 release, archived'),
     ('version/v26.12.30-RPT0.4/', 'dir', 'the v26.12.30-RPT0.4 archive'),
     ('version/v26.12.30-RPT0.4/index.html', 'file', 'the v26.12.30-RPT0.4 release, archived'),
+    ('version/v26.12.30-RPT0.5/', 'dir', 'the v26.12.30-RPT0.5 archive'),
+    ('version/v26.12.30-RPT0.5/index.html', 'file', 'the v26.12.30-RPT0.5 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
@@ -2392,10 +2687,14 @@ def main():
     import json as _json2
     n_bio = len(_json2.loads(settings['biomes']['bands']['payload'][1]))
     _mobs = _json2.loads(settings['mobs']['table']['payload'][1])
+    _spr = _json2.loads(settings['sprites']['table']['payload'][1])
+    n_clips = sum(len(f['clips']) for f in _spr['families'].values())
     print(f'  settings: {THEME_FILE} ({n_theme}) + {CHARACTERS_FILE} ({n_chars}) + '
           f'{BAL_FILE} ({n_bal}) + {LAYOUT_FILE} ({n_lay}) + {ENH_FILE} ({n_enh}) + '
           f'{DM_FILE} ({n_dm}) + {BIOME_FILE} ({n_bio} bands) + '
-          f'{MOB_FILE} ({len(_mobs["chassis"])} chassis, {len(_mobs["bands"])} rosters), '
+          f'{MOB_FILE} ({len(_mobs["chassis"])} chassis, {len(_mobs["bands"])} rosters) + '
+          f'{SPR_FILE} ({len(_spr["families"])} families, {n_clips} clips, '
+          f'{len(_spr["models"])} models, {len(_spr["statics"])} statics), '
           f'{len(used)} settings in use across src/ tokens and {{refs}}')
     if verbose:
         for tag, name, _ in TOC_ROWS[1:]:

@@ -41,7 +41,19 @@ the Major/Zone boss pairs, the elite champions, keyed by the biomes.yaml
 band ids) now live in `settings/mobs.yaml`, emitted as the MOBS payload;
 every sprite reference validates against the real embedded pack
 (13-assets.js key names), the band ids match biomes.yaml 1:1, and the pool
-vocabulary cross-check rides the new MOBS gate, which owns the chassis.*
+vocabulary cross-check rides the MOBS gate, which owns the chassis.
+RPT0.5 (v26.12.30-RPT0.5) moved the sprite & animation catalog: the 48
+animation families [SEC-12]'s hand-built ANIMS table played (the clip
+vocabulary, frame counts, playback rates, starting offsets — the hero
+attack's frames 10–22 among them), the nine party bindings (the runtime
+ids over their legacy pack prefixes: hero→player, cleric→bard,
+phantom→pet), and the closed statics list (the 28 non-frame pack keys) now
+live in `settings/sprites.yaml`, emitted as the SPRITES payload; every
+frame key is walked against the real pack in order (deterministic, no
+silent substitution), the statics catalog is closed (declare-first),
+every family mobs.yaml names is declared with its facing in agreement
+(the vocabulary grew to west/east — [SEC-12] mirrors when the art opposes
+the draw), and the catalog gate (SPRITES) is the last settings gate.*
 
 ## The one rule
 
@@ -135,12 +147,27 @@ thrown away by the next build.
      (13-assets.js key names — idle/hurt/death required, bosses also walk):
      no silent substitution. The elite orc-chassis ride, boss
      HP/scale/summons and the floor gates stay in code.
+   - the sprite & animation catalog → **`settings/sprites.yaml`**
+     (RPT0.5). The animation families (the registered clips —
+     idle/walk/hurt/death/attack/move/flick — each with `frames`, `fps`
+     and the optional `first` starting frame; every frame key walked
+     against the real pack in order, no silent substitution), the party
+     bindings (`models:` — exactly the nine runtime ids over their pack
+     families, each family carrying the idle/attack draw contract; swap
+     a character's pack by pointing its model at a new family) and the
+     closed statics list (every non-frame pack key declared) live here,
+     emitted as the SPRITES payload [SEC-12] consumes. Per-family `facing`
+     grows the vocabulary RPT0.4 promised: `west`/`east` — [SEC-12]
+     mirrors when the art opposes the draw; it must agree with every
+     facing mobs.yaml declares for the family. The draw calls, anchors
+     and per-role attack windows stay in code.
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings,
    enhancement settings, DM narrative settings, biome settings, mob
-   settings, the docs ToC pair, the full 99-check regression suite).
+   settings, sprite settings, the docs ToC pair, the full 101-check
+   regression suite).
 
 ## What lives where
 
@@ -156,6 +183,7 @@ thrown away by the next build.
 | `settings/dm_interventions.yaml` | The DM narrative (RPT0.2) — the 6 tales + choices, the favor/curse vocabulary, the tavern buffs, the selection knobs; embedded as validated payloads |
 | `settings/biomes.yaml` | The world table (RPT0.3) — the 6 depth bands: names, flavor, floor ranges (tiled from 1), level art, light grading, weather, foe pools; one payload the shared `biomeIndexOf()` reads |
 | `settings/mobs.yaml` | The foe table (RPT0.4) — the 5 chassis (names, models, west facing, fly flags, categories, hp/dmg coefficients) + the 6 bands' roster tables (foe overrides, boss pairs, elite champions), keyed by the biomes.yaml band ids; one payload [SEC-09.1] consumes |
+| `settings/sprites.yaml` | The sprite & animation catalog (RPT0.5) — the 48 animation families (clips → frames/fps/first, facing west/east), the 9 party bindings (runtime ids → pack families, the legacy prefixes) and the closed statics list (28 keys); one payload [SEC-12] consumes |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
@@ -184,4 +212,4 @@ thrown away by the next build.
 *(R5 added `AI_GUIDE.md` — the one-page "which file to open for which
 task" map. Start there; this directive remains the standing rule. R6 added
 the docs ToC pair and made the release gate 9 checks; RPT0.4 added the MOBS
-gate, which made it 13.)*
+gate, which made it 13; RPT0.5 added the SPRITES gate, which made it 14.)*

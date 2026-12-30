@@ -1,76 +1,44 @@
 // [SEC-12] RENDERER & BIOMES · JS · canvas draw, biome bands
 /* ═════════════════ RENDERER ═══════════════ */
 const SPR = {};        // key -> Image
-const SPRITE_KEYS = [
-  'moon_bg','clouds','buildings','level','tiled_floor','smoke',
-  'level_band1','level_band2','level_band3','level_band4','level_band5',
-  'flame_1','flame_2','flame_3','flame_4','flame_5','flame_6',
-  'candle_1','candle_2','candle_3','candle_4','candle_5','candle_6',
-  'gold_1','gold_2','gold_3','gold_4','gold_bag','arrow',
-  'gold_icon','boss_icon','hp_bar','hp_bar_bg','small_bar',
-  'chest_idle','chest_hurt','chest_destroyed',
-];
-for (let i = 1; i <= 15; i++) SPRITE_KEYS.push('player_idle_' + i);
-for (let i = 1; i <= 22; i++) SPRITE_KEYS.push('player_attack_' + i);
-for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('player_move_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('skeleton_idle_' + i);
-for (let i = 1; i <= 3;  i++) SPRITE_KEYS.push('skeleton_hurt_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('skeleton_death_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('orc_idle_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('orc_walk_' + i);
-for (let i = 1; i <= 3;  i++) SPRITE_KEYS.push('orc_hurt_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('orc_death_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('mushroom_idle_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('mushroom_walk_' + i);
-for (let i = 1; i <= 3;  i++) SPRITE_KEYS.push('mushroom_hurt_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('mushroom_death_' + i);
-for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('bat_idle_' + i);
-for (let i = 1; i <= 3;  i++) SPRITE_KEYS.push('bat_hurt_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('bat_death_' + i);
-for (let i = 1; i <= 4;  i++) SPRITE_KEYS.push('boss_idle_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('boss_walk_' + i);
-for (let i = 1; i <= 3;  i++) SPRITE_KEYS.push('boss_hurt_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('boss_death_' + i);
-/* PT1.8 — the per-biome foe sets (16px pixel rosters: idle 4 / hurt 3 / death 4),
-   the full-strip sets (idle 6 / walk 6 / hurt 3 / death 6) and the eleven new
-   dedicated boss models (idle 4 / walk 6 / hurt 3 / death 6, the boss shape). */
-for (const p of ['myc','cadaver','sporebat','rimeye','icegolem','balor','cimp','felem',
-                 'wskull','nwisp','dspawn','stroll','thound',
-                 'shriek','cyclops','pyro','owatcher','ettin']) {
-  for (let i = 1; i <= 4; i++) SPRITE_KEYS.push(p + '_idle_' + i);
-  for (let i = 1; i <= 3; i++) SPRITE_KEYS.push(p + '_hurt_' + i);
-  for (let i = 1; i <= 4; i++) SPRITE_KEYS.push(p + '_death_' + i);
+/* RPT0.5: the sprite & animation catalog is DATA — settings/sprites.yaml
+   (families: clip -> frames / fps / first, the party bindings, the static
+   keys), validated by the build against the real embedded pack (every
+   frame key walked in order, no silent substitution) and emitted as the
+   SPRITES payload below. The hand-built ANIMS table and the SPRITE_KEYS
+   manifest moved there wholesale — loadSprites always filled SPR from the
+   whole pack, so the manifest was documentation only; the catalog's
+   closed statics list now carries it (see ASSETS.md). */
+const SPRITES = {{sprites.table.payload}};
+/* animation metadata rebuilt from the payload: [prefix, frames, fps, off] —
+   the same shape frameOf always read. The flick clip is the fixture shape:
+   its frames are the family's own bare-numbered keys (flame_1..6). */
+const ANIMS = {};
+for (const _fam of Object.keys(SPRITES.families)) {
+  const _famclips = SPRITES.families[_fam].clips;
+  for (const _clip of Object.keys(_famclips)) {
+    const _c = _famclips[_clip];
+    /* the prefix is the pack's own key shape: family_clip for the numbered
+       clips (archer_attack_N), the bare family for flick (flame_N) */
+    const _prefix = (_clip === 'flick') ? _fam : (_fam + '_' + _clip);
+    ANIMS[_fam + '_' + _clip] = [_prefix, _c.frames, _c.fps, _c.first];
+  }
 }
-for (const p of ['frosts','dbones','vamp']) {
-  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_idle_' + i);
-  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_walk_' + i);
-  for (let i = 1; i <= 3; i++) SPRITE_KEYS.push(p + '_hurt_' + i);
-  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_death_' + i);
+/* the family each runtime body draws, and the direction its ART faces.
+   Foe packs ship west-facing and draw as-is (the westward walk); an
+   east-facing family mirrors. The party faces east — a west-facing party
+   family mirrors. Every shipped pack matches its draw, so today nothing
+   flips: facing only begins to matter when a differently-facing
+   replacement pack lands (the RPT0.5 goal — swap the family, keep the
+   frames). */
+function famFacing(fam) {
+  const f = SPRITES.families[fam];
+  return f ? f.facing : 'west';
 }
-for (const p of ['bmaj1','bmaj2','bmaj3','bmaj4','bmaj5','bmaj6',
-                 'bzone2','bzone3','bzone4','bzone5','bzone6']) {
-  for (let i = 1; i <= 4; i++) SPRITE_KEYS.push(p + '_idle_' + i);
-  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_walk_' + i);
-  for (let i = 1; i <= 3; i++) SPRITE_KEYS.push(p + '_hurt_' + i);
-  for (let i = 1; i <= 6; i++) SPRITE_KEYS.push(p + '_death_' + i);
+function partyFam(id) {
+  const m = SPRITES.models[id];
+  return m ? m.family : id;
 }
-for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('archer_idle_' + i);
-for (let i = 1; i <= 10; i++) SPRITE_KEYS.push('archer_attack_' + i);
-for (let i = 1; i <= 12; i++) SPRITE_KEYS.push('king_idle_' + i);
-for (let i = 1; i <= 12; i++) SPRITE_KEYS.push('king_attack_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('bard_idle_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('bard_attack_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('mage_idle_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('mage_attack_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('engi_idle_' + i);
-for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('engi_attack_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('pet_idle_' + i);
-for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('pet_attack_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('wolf_idle_' + i);
-for (let i = 1; i <= 8;  i++) SPRITE_KEYS.push('wolf_attack_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('golem_idle_' + i);
-for (let i = 1; i <= 6;  i++) SPRITE_KEYS.push('golem_attack_' + i);
-SPRITE_KEYS.push('bolt', 'bomb', 'shard');
 
 function loadSprites(cb) {
   const keys = Object.keys(ASSETS.sprites || {});
@@ -85,74 +53,6 @@ function loadSprites(cb) {
   }
 }
 
-/* animation metadata: [prefix, frames, fps, zeroBased?] */
-const ANIMS = {
-  player_idle:   ['player_idle', 15, 7],
-  player_attack: ['player_attack', 13, 26, 10],   // template ships frames 10–22
-  player_move:   ['player_move', 8, 10],
-  skeleton_idle: ['skeleton_idle', 4, 6],
-  skeleton_hurt: ['skeleton_hurt', 3, 12, 1],
-  skeleton_death:['skeleton_death', 4, 7],
-  orc_idle:      ['orc_idle', 4, 6],
-  orc_walk:      ['orc_walk', 6, 10],
-  orc_hurt:      ['orc_hurt', 3, 12],
-  orc_death:     ['orc_death', 4, 7],
-  mushroom_idle: ['mushroom_idle', 4, 6],
-  mushroom_walk: ['mushroom_walk', 6, 10],
-  mushroom_hurt: ['mushroom_hurt', 3, 12],
-  mushroom_death:['mushroom_death', 4, 7],
-  bat_idle:      ['bat_idle', 8, 10],
-  bat_hurt:      ['bat_hurt', 3, 12],
-  bat_death:     ['bat_death', 4, 8],
-  boss_idle:     ['boss_idle', 4, 6],
-  boss_walk:     ['boss_walk', 6, 10],
-  boss_hurt:     ['boss_hurt', 3, 10],
-  boss_death:    ['boss_death', 6, 6],
-  archer_idle:   ['archer_idle', 8, 7],
-  archer_attack: ['archer_attack', 10, 16],
-  king_idle:     ['king_idle', 12, 8],
-  king_attack:   ['king_attack', 12, 16],
-  bard_idle:     ['bard_idle', 6, 6],
-  bard_attack:   ['bard_attack', 6, 10],
-  mage_idle:     ['mage_idle', 6, 6],
-  mage_attack:   ['mage_attack', 6, 10],
-  engi_idle:     ['engi_idle', 6, 7],
-  engi_attack:   ['engi_attack', 8, 10],
-  pet_idle:      ['pet_idle', 6, 7],
-  pet_attack:    ['pet_attack', 8, 14],
-  wolf_idle:     ['wolf_idle', 6, 8],
-  wolf_attack:   ['wolf_attack', 8, 16],
-  golem_idle:    ['golem_idle', 6, 5],
-  golem_attack:  ['golem_attack', 6, 10],
-  flame:         ['flame', 6, 11],
-  candle:        ['candle', 6, 8],
-};
-/* PT1.8 — the biome rosters, the elite champions and the dedicated boss
-   models, built in place (same shapes as the families above):
-     pixel rosters .... idle 4 / hurt 3 / death 4   (walk falls back to idle,
-                        exactly like the skeleton/bat chassis always has)
-     full-strip sets .. idle 6 / walk 6 / hurt 3 / death 6 (real frames)
-     boss models ...... idle 4 / walk 6 / hurt 3 / death 6 (the boss shape) */
-for (const p of ['myc','cadaver','sporebat','rimeye','icegolem','balor','cimp','felem',
-                 'wskull','nwisp','dspawn','stroll','thound',
-                 'shriek','cyclops','pyro','owatcher','ettin']) {
-  ANIMS[p + '_idle'] = [p + '_idle', 4, 6];
-  ANIMS[p + '_hurt'] = [p + '_hurt', 3, 12];
-  ANIMS[p + '_death'] = [p + '_death', 4, 7];
-}
-for (const p of ['frosts','dbones','vamp']) {
-  ANIMS[p + '_idle'] = [p + '_idle', 6, 6];
-  ANIMS[p + '_walk'] = [p + '_walk', 6, 10];
-  ANIMS[p + '_hurt'] = [p + '_hurt', 3, 12];
-  ANIMS[p + '_death'] = [p + '_death', 6, 7];
-}
-for (const p of ['bmaj1','bmaj2','bmaj3','bmaj4','bmaj5','bmaj6',
-                 'bzone2','bzone3','bzone4','bzone5','bzone6']) {
-  ANIMS[p + '_idle'] = [p + '_idle', 4, 6];
-  ANIMS[p + '_walk'] = [p + '_walk', 6, 10];
-  ANIMS[p + '_hurt'] = [p + '_hurt', 3, 10];
-  ANIMS[p + '_death'] = [p + '_death', 6, 6];
-}
 function frameOf(animName, t) {
   const a = ANIMS[animName];
   const frameCount = a[1], fps = a[2], off = a[3] || 1;
@@ -269,8 +169,8 @@ function render(dt) {
   const b = Bg.cur();
   const legacyDecor = Bg.idx === 0;
   if (legacyDecor) {
-    for (const t of TORCHES) { const f = frameOf('flame', bgT); if (f) ctx.drawImage(f, t.x, t.y); }
-    for (const c of CANDLES) { const f = frameOf('candle', bgT); if (f) ctx.drawImage(f, c.x, c.y); }
+    for (const t of TORCHES) { const f = frameOf('flame_flick', bgT); if (f) ctx.drawImage(f, t.x, t.y); }
+    for (const c of CANDLES) { const f = frameOf('candle_flick', bgT); if (f) ctx.drawImage(f, c.x, c.y); }
   }
 
   /* — chest — */
@@ -417,9 +317,16 @@ function drawEnemy(e) {
     ctx.beginPath(); ctx.ellipse(e.x, e.y + 2, Math.max(18, Math.round(w * 0.55)), 6, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
-  /* every foe is embedded in its native west-facing rotation (the 3D-style
-     packs ship 8 directions), so no runtime mirroring is needed anymore */
+  /* RPT0.5: the model's facing rides the sprites.yaml family — the shipped
+     packs are west-facing art drawn exactly as before (the 3D-style packs
+     ship 8 directions, embedded in their native west rotation); an east-
+     facing family mirrors around the foe's axis. Mirroring touches pixels
+     only: the telegraph flash is a symmetric rect and the HP bar draws
+     after the restore, so both stay put (no unintended mirroring). */
+  const _eastArt = famFacing(sk) === 'east';
+  if (_eastArt) { ctx.translate(e.x, 0); ctx.scale(-1, 1); ctx.translate(-e.x, 0); }
   ctx.drawImage(img, x, y, w, h);
+  if (_eastArt) { ctx.translate(e.x, 0); ctx.scale(-1, 1); ctx.translate(-e.x, 0); }
   ctx.filter = 'none';
   // telegraph flash
   if (e.state === 'attack' && !dying) {
@@ -449,13 +356,18 @@ function drawEnemy(e) {
 function drawHero() {
   const r = Run; if (!r) return;
   const stunned = r.hero.stunUntil > now();
-  /* PT2: while the strike is CHARGED the Hero holds the sword-raised pose
-     (attack frame 4 — the apex of the wind-up) and trembles with power;
+  /* RPT0.5: the hero's pack family rides the sprites.yaml models binding
+     (hero -> player as shipped). PT2: while the strike is CHARGED the Hero
+     holds the sword-raised pose — the attack clip's 4th frame (first + 3:
+     the template ships attack frames 10–22, so the pose is
+     player_attack_13, the apex of the wind-up) — and trembles with power;
      releasing resumes the baked swipe-down from that exact frame. */
+  const fam = partyFam('hero');
+  const _atk = ANIMS[fam + '_attack'];
   const charging = r.hero.charging && r.hero.charge > 0.06;
   const img = charging
-    ? (SPR.player_attack_13 || SPR.player_attack_10 || SPR.player_idle_1)
-    : (frameOf(r.hero.anim === 'attack' ? 'player_attack' : 'player_idle', r.hero.animT) || SPR.player_idle_1);
+    ? (SPR[fam + '_attack_' + (_atk[3] + 3)] || SPR[fam + '_attack_' + _atk[3]] || SPR[fam + '_idle_1'])
+    : (frameOf(r.hero.anim === 'attack' ? fam + '_attack' : fam + '_idle', r.hero.animT) || SPR[fam + '_idle_1']);
   if (!img) return;
   const x = WORLD.heroX - img.width / 2, y = WORLD.groundY - img.height - 8;   /* the hero art's 12px heel pad */
   const bob = (!charging && r.hero.anim !== 'attack') ? Math.sin(bgT * 2.6) * 1.3 : 0;   /* PT2: a living idle — the hero breathes */
@@ -464,7 +376,10 @@ function drawHero() {
   if (charging) ctx.filter = 'brightness(' + (1 + r.hero.charge * 0.55).toFixed(2) + ')';
   if (r.hero.hurtT > 0) ctx.filter = 'brightness(2.2) saturate(0.5)';
   if (stunned) ctx.filter = 'saturate(0.2) brightness(0.8)';
+  const _wm = famFacing(fam) === 'west';   /* a west-facing hero pack mirrors */
+  if (_wm) { ctx.translate(WORLD.heroX, 0); ctx.scale(-1, 1); ctx.translate(-WORLD.heroX, 0); }
   ctx.drawImage(img, x + tremble, y + bob);
+  if (_wm) { ctx.translate(WORLD.heroX, 0); ctx.scale(-1, 1); ctx.translate(-WORLD.heroX, 0); }
   ctx.filter = 'none';
   ctx.restore();
   if (stunned) hintPulse(WORLD.heroX, y - 16, 'dizzy');
@@ -541,30 +456,24 @@ function drawParty() {
 function drawAllyAt(id, m, x) {
   ctx.save();
   if (m.hurtT > 0) ctx.filter = 'brightness(2.2) saturate(0.5)';
-  if (id === 'king') {
-    const anim = m.animT < 0.5 ? 'king_attack' : 'king_idle';
-    const img = frameOf(anim, m.animT < 0.5 ? m.animT : bgT) || SPR.king_idle_1;
-    if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height);
-  } else if (id === 'archer') {
-    const img = frameOf(m.animT < 0.4 ? 'archer_attack' : 'archer_idle', m.animT < 0.4 ? m.animT : bgT) || SPR.archer_idle_1;
-    if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height);
-  } else if (id === 'cleric') {
-    const img = frameOf(m.animT < 0.4 ? 'bard_attack' : 'bard_idle', m.animT < 0.4 ? m.animT : bgT) || SPR.bard_idle_1;
-    if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height);
-  } else if (id === 'mage') {
-    const img = frameOf(m.animT < 0.35 ? 'mage_attack' : 'mage_idle', m.animT < 0.35 ? m.animT : bgT) || SPR.mage_idle_1;
-    if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height);
-  } else if (id === 'engineer') {
-    const img = frameOf(m.animT < 0.5 ? 'engi_attack' : 'engi_idle', m.animT < 0.5 ? m.animT : bgT) || SPR.engi_idle_1;
-    if (img) ctx.drawImage(img, x - img.width / 2, WORLD.groundY - img.height);
-  } else if (id === 'necro') {   // PT5: the active companion — Dire Wolf / Stone Golem / Shadow Phantom
-    const fam = (Run.raid.petType === 'golem') ? 'golem' : (Run.raid.petType === 'wolf' ? 'wolf' : 'pet');
-    const atk = m.animT < 0.45;
-    const img = frameOf(fam + (atk ? '_attack' : '_idle'), atk ? m.animT : bgT) || SPR[fam + '_idle_1'];
-    if (img) {
-      const dx = (m.lungeT > 0) ? 10 : 0;   // forward lunge while striking
-      ctx.drawImage(img, x + dx - img.width / 2, WORLD.groundY - img.height);
-    }
+  /* RPT0.5: the pack family rides the sprites.yaml models binding — the
+     save-key ids map their (sometimes legacy) pack prefixes: the cleric
+     draws the bard frames, the companion slot draws the active pet's
+     family (petType null falls back to the phantom, as before). The
+     attack windows stay in code — they are per-role timing, not sprite
+     data. */
+  const mid = (id === 'necro') ? (Run.raid.petType || 'phantom') : id;
+  const fam = partyFam(mid);
+  const win = id === 'king' ? 0.5 : (id === 'archer' || id === 'cleric') ? 0.4
+            : id === 'mage' ? 0.35 : (id === 'engineer' ? 0.5 : 0.45);
+  const atk = m.animT < win;
+  const img = frameOf(fam + (atk ? '_attack' : '_idle'), atk ? m.animT : bgT) || SPR[fam + '_idle_1'];
+  if (img) {
+    const dx = (id === 'necro' && m.lungeT > 0) ? 10 : 0;   // forward lunge while striking
+    const _wm = famFacing(fam) === 'west';                  // a west-facing pack mirrors
+    if (_wm) { ctx.translate(x + dx, 0); ctx.scale(-1, 1); ctx.translate(-(x + dx), 0); }
+    ctx.drawImage(img, x + dx - img.width / 2, WORLD.groundY - img.height);
+    if (_wm) { ctx.translate(x + dx, 0); ctx.scale(-1, 1); ctx.translate(-(x + dx), 0); }
   }
   ctx.filter = 'none';
   ctx.restore();

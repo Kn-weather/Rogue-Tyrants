@@ -8,8 +8,10 @@ is pure data). It is by far the largest part of the game (~5.5 MB of the
 
 - **745 PNG sprites + 16 audio clips** (14 OGG + 2 WAV), all base64 data URIs.
 - Two top-level groups: `sprites` (745 — 275 original + the 470 PT1.8 biome-roster/boss frames) and `audio` (16).
-- Consumers: the renderer (`src/render/12-renderer.js` — `SPRITE_KEYS` list +
-  `ANIMS` frame/rate table) and the audio engine (`src/core/10-audio.js`).
+- Consumers: the renderer (`src/render/12-renderer.js` — the animation
+  metadata now lives in **`settings/sprites.yaml`**, RPT0.5; this file is
+  the embedded data the catalog validates against) and the audio engine
+  (`src/core/10-audio.js`).
 - Credit: base template art + balance DNA from the **Idle Clicker Template**
   by Vegetato (purchased license — embedded with credit, not for re-use
   outside this game). The hero/ally/foe/boss frame packs were regenerated from
@@ -19,9 +21,13 @@ is pure data). It is by far the largest part of the game (~5.5 MB of the
   and lives in `src/ui/04.3-icons.js`, **not** in this pack.
 
 To change art or audio: replace the data URI for the key in
-`src/assets/13-assets.js` (keep the key name, or update `SPRITE_KEYS` /
-`ANIMS` in `src/render/12-renderer.js` to match), then rebuild
-(`python build.py`). Never edit `index.html` directly.
+`src/assets/13-assets.js` (keep the key name), then rebuild
+(`python build.py`). Animation metadata (frame counts, rates, starting
+offsets — the old `SPRITE_KEYS` manifest and the `ANIMS` table that lived
+in `src/render/12-renderer.js`) is DATA now: **`settings/sprites.yaml`**
+(RPT0.5) — a new pack key must be declared there (the `statics:` catalog
+is closed), and every frame a family claims must exist here by name.
+Never edit `index.html` directly.
 
 ## Sprites — environment & level art
 

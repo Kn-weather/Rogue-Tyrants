@@ -73,15 +73,29 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     embedded pack (no silent substitution), and every biome
                     mob_pool ref a declared normal chassis (the Mimic never
                     joins a pool) — and the one mobs token resolves and is
-                    live. The LAST settings gate: it loads the full tree
-12. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
+                    live. RPT0.5: mobs publishes only the files through mobs —
+                    a broken sprites.yaml belongs to the SPRITES gate below
+12. SPRITES (RPT0.5) settings/sprites.yaml parses and validates via the
+                    builder's own loader — the animation families (the clip
+                    vocabulary, frame counts, rates, starting offsets; every
+                    frame key walked IN ORDER against the real embedded
+                    pack), the party bindings (exactly the runtime ids, each
+                    family carrying the idle/attack draw contract), the
+                    statics catalog (CLOSED: every pack key is a declared
+                    clip frame or a declared static), the facing vocabulary
+                    (west/east — [SEC-12] mirrors when the art opposes the
+                    draw) in agreement with every family mobs.yaml names,
+                    and the one sprites token live — the LAST settings
+                    gate: it loads the full settings tree (and re-proves
+                    every earlier file's loader)
+13. DOCS TOC PAIR  the R6 docs pair is in sync: tools/Docs/Html Table Of
                     Contents.txt is the byte-copy of the release file's ToC
                     block, tools/Docs/Repo Tree Table Of Contents.txt is the
                     render of build.py's REPO_TREE registry at this version,
                     the registry matches the real tree (every declared path
                     exists; no undeclared file in a mapped folder), and the
                     two files cross-reference each other
-13. REGRESSIONS    the full pt3_harness suite (99 checks — includes the test-save
+14. REGRESSIONS    the full pt3_harness suite (101 checks — includes the test-save
                     fixtures and the failed-load/import/backup paths) passes on
                     the EXACT release file
 
@@ -702,9 +716,10 @@ def check_mobs(root, html, quiet=False):
     normal chassis (the plan's "reject references to nonexistent mobs";
     the Mimic never joins a pool — it arrives through the chest roll).
     The foe table is live (the one token [SEC-09.1] consumes resolves)
-    and the release file carries no unresolved token. Mobs is the LAST
-    settings gate: it loads the full settings tree — every earlier file
-    has already been proven by its own gate."""
+    and the release file carries no unresolved token. RPT0.5: mobs
+    publishes only the files through mobs — a broken sprites.yaml belongs
+    to the SPRITES gate below (the same scoping rule every settings gate
+    applies)."""
     import importlib.util
     bpath = os.path.join(root, 'build.py')
     if not os.path.isfile(bpath):
@@ -715,9 +730,17 @@ def check_mobs(root, html, quiet=False):
         spec.loader.exec_module(build)
     except Exception as e:
         fail('MOBS', f'build.py failed to import: {e}')
-    # the full settings tree — mobs is the last settings gate
+    # publish the settings this gate owns + the earlier files its {refs}
+    # may point at — a broken sprites.yaml belongs to the SPRITES gate
+    # below, not this one (the same scoping rule every settings gate
+    # applies); the families the roster names are cross-checked there
     try:
-        build.load_settings()
+        build.SETTINGS = {'theme': build.load_theme(), **build.load_characters(),
+                          'balance': build.load_balance(), 'layout': build.load_layout(),
+                          **build.load_enhancements()}
+        build.SETTINGS.update(build.load_dm(build.SETTINGS))
+        build.SETTINGS.update(build.load_biomes(build.SETTINGS))
+        build.SETTINGS.update(build.load_mobs(build.SETTINGS))
     except SystemExit:
         raise
     except Exception as e:
@@ -764,8 +787,90 @@ def check_mobs(root, html, quiet=False):
         ok('MOBS', f'settings/mobs.yaml · {n_ch} chassis ({n_pool} pooled + the Mimic) + '
             f'{n_bands} band rosters ({n_foes} foe renames, {n_bands} boss pairs, '
             f'{n_bands} elite champions), all validated (ids, pack-resolved sprite models, '
-            f'west facing, hp/dmg coefficients, 1:1 biomes.yaml band match, pool chassis '
-            f'cross-check) · {n_ref} token references in src/ · no unresolved tokens')
+            f'the west/east facing vocabulary, hp/dmg coefficients, 1:1 biomes.yaml band '
+            f'match, pool chassis cross-check) · {n_ref} token references in src/ · no unresolved tokens')
+
+
+
+def check_sprites(root, html, quiet=False):
+    """RPT0.5: settings/sprites.yaml parses and validates via the builder's
+    own loader — the animation families (ids, the clip vocabulary, frame
+    counts, playback rates, starting offsets; every frame key walked IN
+    ORDER from `first` for exactly `frames` against the REAL embedded
+    pack — deterministic, no silent substitution), the party bindings
+    (exactly the runtime ids, every model family carrying the
+    idle/attack draw contract), the statics catalog (CLOSED: every pack
+    key is a declared clip frame or a declared static — the plan's
+    "reject invalid asset paths"), the facing vocabulary (west/east —
+    [SEC-12] mirrors when the art opposes the draw) in agreement with
+    every family mobs.yaml names, and the fixture flickers under their
+    documented flick clip. The catalog is live (the one token [SEC-12]
+    consumes resolves) and the release file carries no unresolved token.
+    Sprites is the LAST settings gate: it loads the full settings tree —
+    every earlier file has already been proven by its own gate."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('SPRITES', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_spr', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('SPRITES', f'build.py failed to import: {e}')
+    # the full settings tree — sprites is the last settings gate
+    try:
+        build.load_settings()
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('SPRITES', str(e).strip())
+    srcdir = os.path.join(root, 'src')
+    if not os.path.isdir(srcdir):
+        fail('SPRITES', f'no src/ tree at {srcdir}')
+    used, n_ref = set(), 0
+    for base, _dirs, files in os.walk(srcdir):
+        for fn in files:
+            if fn == 'ASSETS.md':
+                continue
+            try:
+                text = open(os.path.join(base, fn), encoding='utf-8').read()
+            except Exception:
+                continue
+            for m in build.TOKEN_RX.finditer(text):
+                path, alpha, mod = m.group(1), m.group(2), m.group(3)
+                if path.split('.')[0] != 'sprites':
+                    continue      # the other files belong to their own gates
+                n_ref += 1
+                try:
+                    build.token_value(path, alpha=alpha, mod=mod, used=used,
+                                      where=os.path.relpath(os.path.join(base, fn), root))
+                except SystemExit:
+                    raise
+                except Exception as e:
+                    fail('SPRITES', str(e).strip())
+    leaves = set()
+    for g, sub in build.SETTINGS['sprites'].items():
+        for name in sub:
+            leaves.add(('sprites', g, name))
+    dead = sorted('.'.join(p) for p in leaves if p not in used)
+    if dead:
+        fail('SPRITES', 'dead settings (referenced by no token in src/): ' + ', '.join(dead))
+    if '{{sprites.' in html:
+        fail('SPRITES', 'the built index.html still contains an unresolved sprites token')
+    if not quiet:
+        spr = json.loads(build.SETTINGS['sprites']['table']['payload'][1])
+        n_fam = len(spr['families'])
+        n_clips = sum(len(f['clips']) for f in spr['families'].values())
+        n_mod = len(spr['models'])
+        ok('SPRITES', f'settings/sprites.yaml · {n_fam} animation families ({n_clips} clips: '
+            f'frames, rates, starting offsets — every frame pack-resolved in order), '
+            f'{n_mod} party bindings (the runtime ids over their pack families, the '
+            f'idle/attack draw contract), {len(spr["statics"])} statics (the closed '
+            f'catalog), all validated (clip vocabulary, pack-resolved frame ranges, '
+            f'exactly the runtime ids, the west/east facing vocabulary in agreement '
+            f'with every family mobs.yaml names) · {n_ref} token references in src/ · '
+            f'no unresolved tokens')
 
 
 def check_docs_pair(root, html, quiet=False):
@@ -864,6 +969,7 @@ def run_all(idx, quiet_version=False):
     check_dm(root, html, quiet=quiet_version)
     check_biomes(root, html, quiet=quiet_version)
     check_mobs(root, html, quiet=quiet_version)
+    check_sprites(root, html, quiet=quiet_version)
     check_docs_pair(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
@@ -881,7 +987,7 @@ def selftest():
     total = 0
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
               bal_new=None, lay_new=None, enh_new=None, dm_new=None, bio_new=None, mob_new=None,
-              html_toc_new=None, tree_new=None):
+              spr_new=None, html_toc_new=None, tree_new=None):
         d = os.path.join(base, name)
         # PT1.11: stage the gate + harness into patch/ — the owner's reorganize
         # moved them out of tests/, and the staged DOCS TOC PAIR refuses
@@ -913,6 +1019,8 @@ def selftest():
             open(os.path.join(d, 'settings', 'biomes.yaml'), 'w').write(bio_new)
         if mob_new is not None:
             open(os.path.join(d, 'settings', 'mobs.yaml'), 'w').write(mob_new)
+        if spr_new is not None:
+            open(os.path.join(d, 'settings', 'sprites.yaml'), 'w').write(spr_new)
         # DOCS TOC PAIR (R6): the gate reads both docs copies and walks the
         # tree registry — stage the real pair, then placeholder every other
         # declared REPO_TREE path (the gate existence-checks them; only the
@@ -1045,12 +1153,30 @@ def selftest():
     expect_caught('B30 dangling mob model (the Sporeback Brute wears mycc)',
                   stage('b30', mob_new=mob_src.replace("        name: 'Sporeback Brute'\n        sprite: 'myc'",
                                                        "        name: 'Sporeback Brute'\n        sprite: 'mycc'", 1)), 'MOBS')
-    expect_caught('B31 unregistered facing (the Abyssal Creep turns east)',
+    # RPT0.5: the facing vocabulary grew to west/east — a mobs.yaml 'east'
+    # now passes load_mobs and is caught by the SPRITES gate's agreement
+    # cross-check instead (the family 'bat' declares west: B16's sibling,
+    # re-attributed exactly like B27 was in RPT0.4)
+    expect_caught('B31 facing disagreement (the Abyssal Creep turns east — the family still ships west; cross-checked by the SPRITES gate)',
                   stage('b31', mob_new=mob_src.replace("  bat:\n    name: 'Abyssal Creep'\n    sprite: 'bat'\n    facing: 'west'",
-                                                       "  bat:\n    name: 'Abyssal Creep'\n    sprite: 'bat'\n    facing: 'east'", 1)), 'MOBS')
+                                                       "  bat:\n    name: 'Abyssal Creep'\n    sprite: 'bat'\n    facing: 'east'", 1)), 'SPRITES')
     expect_caught('B32 mobs band id disagrees with biomes.yaml (fungal_hollows misspelled)',
                   stage('b32', mob_new=mob_src.replace('  fungal_hollows:\n    foes:',
                                                        '  fungal_hollows2:\n    foes:', 1)), 'MOBS')
+    # RPT0.5: the sprites gate — a dangling frame range, a family mobs.yaml
+    # names that is not declared here, a broken statics closure, and a
+    # model binding that names an undeclared family.
+    spr_src = open(os.path.join(root, 'settings', 'sprites.yaml')).read()
+    expect_caught('B33 dangling frame range (the bat idle clip claims 9 frames)',
+                  stage('b33', spr_new=spr_src.replace('  bat:\n    idle:\n      frames: 8',
+                                                       '  bat:\n    idle:\n      frames: 9', 1)), 'SPRITES')
+    expect_caught('B34 family mobs.yaml names is undeclared (the Fungal Hollows roster loses myc)',
+                  stage('b34', spr_new=spr_src.replace('  myc:\n    idle:\n      frames: 4\n      fps: 6\n    hurt:\n      frames: 3\n      fps: 12\n    death:\n      frames: 4\n      fps: 7\n', '', 1)), 'SPRITES')
+    expect_caught('B35 broken statics closure (the declared static arrow missing from the catalog)',
+                  stage('b35', spr_new=spr_src.replace('  arrow: true\n', '', 1)), 'SPRITES')
+    expect_caught('B36 model binding names an undeclared family (the hero moves to player2)',
+                  stage('b36', spr_new=spr_src.replace("  hero:\n    family: 'player'",
+                                                       "  hero:\n    family: 'player2'", 1)), 'SPRITES')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)

@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.4 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.5 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -55,7 +55,7 @@ icon-monochrome-512.png                                             PWA monochro
     v26.12.26-PT1_patch.py                                          v26.12.26-PT1 patch builder twin
     v26.12.26-PT2_patch.py                                          v26.12.26-PT2 patch builder twin
     v26.12.26-PT3_patch.py                                          v26.12.26-PT3 patch builder twin
-settings/                                                           the eight YAML settings files (R2-R4, RPT0.1-4)
+settings/                                                           the nine YAML settings files (R2-R4, RPT0.1-5)
   theme.yaml                                                        fonts & colors — every repeated value (R2)
   characters.yaml                                                   the roster — names, icons, stats, costs, pets (R3)
   balance.yaml                                                      the shared numbers — cooldowns, curves, economy (R4)
@@ -64,6 +64,7 @@ settings/                                                           the eight YA
   dm_interventions.yaml                                             the DM narrative — encounters, buffs, curses (RPT0.2)
   biomes.yaml                                                       the world table — bands, floors, weather, pools (RPT0.3)
   mobs.yaml                                                         the foe table — chassis, bosses and elites (RPT0.4)
+  sprites.yaml                                                      the sprite catalog — families, models, statics (RPT0.5)
   GameForge.lnk                                                     the GameForge editor shortcut (the owner's YAML tool)
 src/                                                                the game source — 42 [SEC] section files in 9 folders
   page/                                                             markup: document head, HUD, town, SVG tail
@@ -184,6 +185,7 @@ tools/                                                              non-build as
     index_v26.12.30-RPT0.1.html                                     the v26.12.30-RPT0.1 build, backed up (RPT0.2)
     index_v26.12.30-RPT0.2.html                                     the v26.12.30-RPT0.2 build, backed up (RPT0.3)
     index_v26.12.30-RPT0.3.html                                     the v26.12.30-RPT0.3 build, backed up (RPT0.4)
+    index_v26.12.30-RPT0.4.html                                     the v26.12.30-RPT0.4 build, backed up (RPT0.5)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -242,7 +244,8 @@ tools/                                                              non-build as
       v26.12.30-RPT0.1_PATCH_NOTES.md                               v26.12.30-RPT0.1 patch notes
       v26.12.30-RPT0.2_PATCH_NOTES.md                               v26.12.30-RPT0.2 patch notes
       v26.12.30-RPT0.3_PATCH_NOTES.md                               v26.12.30-RPT0.3 patch notes
-      v26.12.30-RPT0.4_PATCH_NOTES.md                               v26.12.30-RPT0.4 patch notes — this update
+      v26.12.30-RPT0.4_PATCH_NOTES.md                               v26.12.30-RPT0.4 patch notes
+      v26.12.30-RPT0.5_PATCH_NOTES.md                               v26.12.30-RPT0.5 patch notes — this update
       v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx      RPT0.0 — the enhancement inventory + baseline
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
@@ -307,6 +310,8 @@ version/                                                            archived kno
     index.html                                                      the v26.12.30-RPT0.3 release, archived
   v26.12.30-RPT0.4/                                                 the v26.12.30-RPT0.4 archive
     index.html                                                      the v26.12.30-RPT0.4 release, archived
+  v26.12.30-RPT0.5/                                                 the v26.12.30-RPT0.5 archive
+    index.html                                                      the v26.12.30-RPT0.5 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     292 paths mapped (62 folders, 230 files) — regenerated from build.py REPO_TREE · v26.12.30-RPT0.4
+     297 paths mapped (63 folders, 234 files) — regenerated from build.py REPO_TREE · v26.12.30-RPT0.5
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

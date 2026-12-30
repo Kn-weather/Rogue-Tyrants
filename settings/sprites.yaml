@@ -1,0 +1,673 @@
+# settings/sprites.yaml — the sprite & animation catalog: families + models + statics
+# (Reconstruction Part 2, phase RPT0.5 of the v26.12.29-RPT0 plan:
+# "Sprites — list of sprites and animation images and locations; goal is
+# changing this location changes the sprite to the sprites in that
+# location (e.g. src/sprites/hero -> src/sprites/hero2)" — every frame
+# count, frame rate and starting-frame offset that lived in [SEC-12]'s
+# ANIMS table is data now, and the party's id -> pack-family bindings
+# follow it. The pack itself stays where it always was: the base64 keys
+# of src/assets/13-assets.js ARE the locations, so "hero -> hero2" means
+# one models.family edit here — see THE RULES.)
+#
+# WHO LIVES HERE
+#   families        the animation catalog, one block per pack family
+#                   (the id IS the frame-key prefix: family 'bat' draws
+#                   bat_idle_1..8, bat_hurt_1..3, bat_death_1..4):
+#     facing        OPTIONAL, default 'west' — the direction the ART
+#                   faces. 'west' foes walk toward the hero as drawn;
+#                   [SEC-12] mirrors an 'east' foe family at draw time
+#                   (and a 'west' party family), so an east-facing pack
+#                   drops in without re-authoring a single frame. The
+#                   party families below ship 'east' — the hero and the
+#                   allies look right, toward the foes.
+#     <clip>        one block per animation clip, from the registered
+#                   vocabulary idle / walk / hurt / death / attack /
+#                   move / flick:
+#                     frames   how many frames the clip plays (bare int)
+#                     fps      the playback rate in frames per second
+#                     first    OPTIONAL, default 1 — the first frame
+#                              NUMBER the pack ships (the template's
+#                              hero attack ships frames 10-22, so
+#                              first: 10; every other family starts
+#                              at 1). frameOf walks first..first+
+#                              frames-1 in order — deterministic, no
+#                              globbing.
+#                   The flick clip is the fixture shape: its frames are
+#                   the family's own bare-numbered keys (flame draws
+#                   flame_1..6 — no clip segment in the key).
+#                   NOT every pack ships the same clips or the same
+#                   frame shapes — walk is optional for a foe body
+#                   ([SEC-12] falls back to idle, exactly as the
+#                   skeleton/bat chassis always has), and frame
+#                   dimensions may vary inside a clip (the pixel packs
+#                   are feet-anchored, so the bottom-anchored draw
+#                   keeps every frame on the shared ground line —
+#                   never assume identical widths).
+#     a family is REFERENCED by its frame keys resolving against the
+#     real embedded pack — every key first..first+frames-1 must exist
+#     (no silent substitution: a misspelled family or a wrong count
+#     fails the build with the family, clip and key). Every foe model
+#     named by settings/mobs.yaml (chassis sprite, band override,
+#     boss pair, elite champion) must be a declared family here, and
+#     its facing there must agree with the family's facing here.
+#
+#   models          the party bindings — which pack family each RUNTIME
+#                   id draws (the ids are the permanent save keys; the
+#                   families are legacy pack prefixes that predate
+#                   them and never rename):
+#                     hero     -> player   the hero (idle/attack/move)
+#                     king     -> king     the Oathbound Knight
+#                     archer   -> archer   the Silverstorm Sentinel
+#                     cleric   -> bard     the Crimson Cleric (legacy
+#                                          'bard' prefix — the Wandering
+#                                          Bard era; save keys never
+#                                          rename)
+#                     mage     -> mage     the Oathbreaker Seraph
+#                     engineer -> engi     the Gothic Grenadier
+#                     wolf     -> wolf     the Dire Wolf companion
+#                     golem    -> golem    the Stone Golem companion
+#                     phantom  -> pet      the Shadow Phantom companion
+#                                          (legacy 'pet' prefix)
+#                   every model's family must declare idle + attack
+#                   (the draw contract [SEC-12] honors). To swap the
+#                   hero's pack: add the family (frames that exist in
+#                   src/assets/13-assets.js) and point hero at it —
+#                   the game draws it everywhere the hero appears.
+#
+#   statics         the pack keys that are not animation frames —
+#                   environment layers, level art, the coin/chest/
+#                   projectile one-offs. The catalog is CLOSED: every
+#                   key is declared here (a pack key claimed by no
+#                   clip and declared nowhere fails the build —
+#                   declare-first, like every registry in this repo),
+#                   and every declared key must exist in the pack.
+#                   These are drawn by name from code ([SEC-12]);
+#                   this block exists so a renamed pack key is caught
+#                   by the build, not by a blank screen.
+#
+# THE RULES (RPT0 plan, standing)
+#   - ids are permanent: family ids match the pack's key prefixes and
+#     the runtime reads them (famFacing, partyFam); rename display
+#     names in the other files, never these ids.
+#   - YAML carries data only: frame counts, rates, offsets, bindings.
+#     The draw code, the mirror math and the anchors stay in [SEC-12].
+#   - Re-tuning an animation is one edit: change fps here, rebuild,
+#     reload — the build fails loudly on a clip the pack can't play,
+#     a family mobs.yaml names that isn't declared here, or a facing
+#     the two files disagree on.
+
+schema_version: 1
+
+families:
+  # ── the party (save-key ids -> pack families; the packs face east) ──
+  player:
+    facing: 'east'
+    idle:
+      frames: 15
+      fps: 7
+    attack:
+      frames: 13
+      fps: 26
+      first: 10        # the template ships attack frames 10-22
+    move:
+      frames: 8
+      fps: 10
+  king:
+    facing: 'east'
+    idle:
+      frames: 12
+      fps: 8
+    attack:
+      frames: 12
+      fps: 16
+  archer:
+    facing: 'east'
+    idle:
+      frames: 8
+      fps: 7
+    attack:
+      frames: 10
+      fps: 16
+  bard:
+    facing: 'east'
+    idle:
+      frames: 6
+      fps: 6
+    attack:
+      frames: 6
+      fps: 10
+  mage:
+    facing: 'east'
+    idle:
+      frames: 6
+      fps: 6
+    attack:
+      frames: 6
+      fps: 10
+  engi:
+    facing: 'east'
+    idle:
+      frames: 6
+      fps: 7
+    attack:
+      frames: 8
+      fps: 10
+  pet:
+    facing: 'east'
+    idle:
+      frames: 6
+      fps: 7
+    attack:
+      frames: 8
+      fps: 14
+  wolf:
+    facing: 'east'
+    idle:
+      frames: 6
+      fps: 8
+    attack:
+      frames: 8
+      fps: 16
+  golem:
+    facing: 'east'
+    idle:
+      frames: 6
+      fps: 5
+    attack:
+      frames: 6
+      fps: 10
+
+  # ── the foe chassis (settings/mobs.yaml names these families) ──
+  bat:
+    idle:
+      frames: 8
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 8
+  skeleton:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  mushroom:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  orc:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+
+  # ── the Sunless Gate's Tyrant (the original 3D boss body) ──
+  boss:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+
+  # ── the PT1.8 pixel rosters (16 px sets: idle 4 / hurt 3 / death 4;
+  #    walk falls back to idle in the renderer) ──
+  myc:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  cadaver:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  sporebat:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  rimeye:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  icegolem:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  balor:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  cimp:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  felem:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  wskull:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  nwisp:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  dspawn:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  stroll:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  thound:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  shriek:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  cyclops:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  pyro:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  owatcher:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+  ettin:
+    idle:
+      frames: 4
+      fps: 6
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 4
+      fps: 7
+
+  # ── the full-strip sets (real walk frames: idle 6 / walk 6 /
+  #    hurt 3 / death 6) ──
+  frosts:
+    idle:
+      frames: 6
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 6
+      fps: 7
+  dbones:
+    idle:
+      frames: 6
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 6
+      fps: 7
+  vamp:
+    idle:
+      frames: 6
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 12
+    death:
+      frames: 6
+      fps: 7
+
+  # ── the dedicated boss models (idle 4 / walk 6 / hurt 3 / death 6,
+  #    the boss shape — settings/mobs.yaml's major_art / zone_art) ──
+  bmaj1:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bmaj2:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bmaj3:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bmaj4:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bmaj5:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bmaj6:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bzone2:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bzone3:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bzone4:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bzone5:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+  bzone6:
+    idle:
+      frames: 4
+      fps: 6
+    walk:
+      frames: 6
+      fps: 10
+    hurt:
+      frames: 3
+      fps: 10
+    death:
+      frames: 6
+      fps: 6
+
+  # ── the fixture flickers (flame_1..6 / candle_1..6 — the flick clip
+  #    plays the family's own bare-numbered keys) ──
+  flame:
+    flick:
+      frames: 6
+      fps: 11
+  candle:
+    flick:
+      frames: 6
+      fps: 8
+
+models:
+  hero:
+    family: 'player'
+  king:
+    family: 'king'
+  archer:
+    family: 'archer'
+  cleric:
+    family: 'bard'
+  mage:
+    family: 'mage'
+  engineer:
+    family: 'engi'
+  wolf:
+    family: 'wolf'
+  golem:
+    family: 'golem'
+  phantom:
+    family: 'pet'
+
+statics:
+  arrow: true
+  bolt: true
+  bomb: true
+  boss_icon: true
+  buildings: true
+  chest_destroyed: true
+  chest_hurt: true
+  chest_idle: true
+  clouds: true
+  gold_1: true
+  gold_2: true
+  gold_3: true
+  gold_4: true
+  gold_bag: true
+  gold_icon: true
+  hp_bar: true
+  hp_bar_bg: true
+  level: true
+  level_band1: true
+  level_band2: true
+  level_band3: true
+  level_band4: true
+  level_band5: true
+  moon_bg: true
+  shard: true
+  small_bar: true
+  smoke: true
+  tiled_floor: true

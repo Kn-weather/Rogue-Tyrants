@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.4) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.5) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -248,6 +248,21 @@ regression test).
       contract rides the chassis data, elites wear the champion art and
       never fly, and the milestone bosses keep their dedicated models,
       names and scales (everyday 1.0 / Major 1.35 / Zone 1.75)
+  Y11 (RPT0.5) the frozen sprite catalog — the payload rebuilds the exact
+      shipped ANIMS table (48 families, 149 clips: frame counts, rates,
+      starting offsets — the hero attack's frames 10-22 among them, and
+      the flame/candle flickers under their documented flick clip), the
+      nine party bindings are the runtime ids (hero->player, cleric->bard,
+      phantom->pet — the legacy prefixes), every anim's full frame range
+      loads in the page, the 28 statics are closed against the pack, and
+      every family mobs.yaml names is declared with its facing in
+      agreement
+  Y12 (RPT0.5) the live model identity — frameOf walks the payload math
+      (the hero attack's offset, the flick fixtures), the charged pose is
+      the attack clip's 4th frame through the binding, the party families
+      resolve through the models map on the real draw lookups, every foe
+      family the game can field draws west (nothing mirrors on shipped
+      data), every party family faces east, and every static key loads
 
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
@@ -304,7 +319,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.4' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.5' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -4011,6 +4026,153 @@ with sync_playwright() as p:
                   f"bossesOk={y10['bossesOk']} elite={y10['elite']} eliteNames={y10['eliteNames']} "
                   f"errors={errsY10[:3]}")
     pageY10.close()
+
+    # ── Y11 (RPT0.5) the frozen sprite catalog ──────────────────────
+    # The acceptance criterion is "all sprite references resolve" and the
+    # RPT0 freeze rule: the payload rebuilds the exact shipped ANIMS table
+    # (48 families / 149 clips — counts, rates, offsets; the flick rename
+    # is the one documented id change), the models are the runtime ids'
+    # legacy pack prefixes, every anim frame loads, the statics catalog is
+    # closed against the pack, and mobs.yaml's facing declarations agree
+    # with the families.
+    pageY11, errsY11 = fresh_page(ctx)
+    y11 = pageY11.evaluate("""(() => {
+        const out = {};
+        const F = SPRITES.families, M = SPRITES.models;
+        out.counts = [Object.keys(F).length, Object.keys(ANIMS).length,
+                      Object.keys(M).length, SPRITES.statics.length];
+        // the frozen table — spot checks across every family shape
+        const clip = (f, c) => (F[f] && F[f].clips[c]) || null;
+        out.frozen = [
+          JSON.stringify(clip('player','idle')) === '{"frames":15,"fps":7,"first":1}',
+          JSON.stringify(clip('player','attack')) === '{"frames":13,"fps":26,"first":10}',
+          JSON.stringify(clip('player','move')) === '{"frames":8,"fps":10,"first":1}',
+          JSON.stringify(clip('bat','idle')) === '{"frames":8,"fps":10,"first":1}',
+          JSON.stringify(clip('bat','death')) === '{"frames":4,"fps":8,"first":1}',
+          JSON.stringify(clip('boss','hurt')) === '{"frames":3,"fps":10,"first":1}',
+          JSON.stringify(clip('myc','death')) === '{"frames":4,"fps":7,"first":1}',
+          JSON.stringify(clip('dbones','walk')) === '{"frames":6,"fps":10,"first":1}',
+          JSON.stringify(clip('vamp','death')) === '{"frames":6,"fps":7,"first":1}',
+          JSON.stringify(clip('bzone5','walk')) === '{"frames":6,"fps":10,"first":1}',
+          JSON.stringify(clip('flame','flick')) === '{"frames":6,"fps":11,"first":1}',
+          JSON.stringify(clip('candle','flick')) === '{"frames":6,"fps":8,"first":1}',
+        ];
+        // the ANIMS rows the renderer reads: [prefix, frames, fps, off]
+        out.anims = [
+          JSON.stringify(ANIMS['player_attack']) === '["player_attack",13,26,10]',
+          JSON.stringify(ANIMS['flame_flick']) === '["flame",6,11,1]',
+          JSON.stringify(ANIMS['bat_idle']) === '["bat_idle",8,10,1]',
+          JSON.stringify(ANIMS['king_attack']) === '["king_attack",12,16,1]',
+        ];
+        // every anim's full frame range loads in the page
+        out.framesLoad = Object.keys(ANIMS).every(id => {
+          const a = ANIMS[id];
+          for (let i = a[3]; i < a[3] + a[1]; i++)
+            if (!SPR[`${a[0]}_${i}`]) return false;
+          return true;
+        });
+        // the party bindings: runtime ids -> legacy pack prefixes
+        out.models = JSON.stringify(M) ===
+          '{"hero":{"family":"player"},"king":{"family":"king"},"archer":{"family":"archer"},' +
+          '"cleric":{"family":"bard"},"mage":{"family":"mage"},"engineer":{"family":"engi"},' +
+          '"wolf":{"family":"wolf"},"golem":{"family":"golem"},"phantom":{"family":"pet"}}';
+        // the statics catalog is closed against the pack
+        const statics = new Set(SPRITES.statics);
+        const claimRx = /^([a-z0-9]+)_(idle|walk|hurt|death|attack|move)_(\\d+)$/;
+        const flickFams = Object.keys(F).filter(f => F[f].clips.flick);
+        const undeclared = [];
+        for (const k of Object.keys(ASSETS.sprites)) {
+          const m = k.match(claimRx);
+          if (m) continue;
+          if (flickFams.some(f => k.startsWith(f + '_') && /^\\d+$/.test(k.slice(f.length + 1)))) continue;
+          if (!statics.has(k)) undeclared.push(k);
+        }
+        out.staticsClosed = undeclared.length === 0 && SPRITES.statics.every(k => ASSETS.sprites[k]);
+        out.staticSpot = ['chest_idle', 'level_band5', 'arrow', 'gold_bag'].every(k => statics.has(k));
+        // mobs.yaml's facing declarations agree with the families
+        out.facingAgree = true;
+        for (const [cid, ch] of Object.entries(MOBS.chassis)) {
+          if (ch.category === 'mimic') continue;
+          if (F[ch.sprite].facing !== ch.facing) out.facingAgree = false;
+        }
+        for (const band of MOBS.bands) {
+          for (const v of Object.values(band.foes))
+            if (F[v.sprite].facing !== v.facing) out.facingAgree = false;
+          if (F[band.elite.art].facing !== band.elite.facing) out.facingAgree = false;
+          if (!F[band.boss.majorArt] || !F[band.boss.zoneArt]) out.facingAgree = false;
+        }
+        return out;
+    })()""")
+    y11_ok = (y11['counts'] == [48, 149, 9, 28] and all(y11['frozen']) and all(y11['anims'])
+              and y11['framesLoad'] and y11['models'] and y11['staticsClosed']
+              and y11['staticSpot'] and y11['facingAgree'] and not errsY11)
+    record('Y11 (RPT0.5) the frozen sprite catalog: the payload rebuilds the exact shipped ANIMS table (48 families, 149 clips — the hero attack\'s frames 10-22, the pixel rosters, the full strips, the boss shapes, the flame/candle flickers under their documented flick clip), the nine party bindings are the runtime ids over their legacy pack prefixes (hero->player, cleric->bard, phantom->pet), every anim\'s full frame range loads in the page, the 28 statics are closed against the pack, and every family mobs.yaml names declares its facing in agreement',
+           y11_ok, f"counts={y11['counts']} frozen={y11['frozen']} anims={y11['anims']} "
+                  f"framesLoad={y11['framesLoad']} models={y11['models']} "
+                  f"staticsClosed={y11['staticsClosed']} facingAgree={y11['facingAgree']} "
+                  f"errors={errsY11[:3]}")
+    pageY11.close()
+
+    # ── Y12 (RPT0.5) the live model identity ───────────────────────
+    # The acceptance criteria are "changing the sprite location changes
+    # the sprite" (the models binding drives every draw lookup) and "no
+    # unintended mirroring" (facing only mirrors when the family declares
+    # it; on the shipped data every foe family draws west, the party east).
+    pageY12, errsY12 = fresh_page(ctx)
+    y12 = pageY12.evaluate("""(() => {
+        const out = {};
+        RT.time.freeze(); Meta.settings.tutorial = false; startRun();
+        // frameOf walks the payload math: the offset clip, the flick fixtures
+        out.frameMath = [
+          frameOf('player_attack', 0.5) === SPR.player_attack_10,
+          frameOf('player_attack', 0.04) === SPR.player_attack_11,
+          frameOf('flame_flick', 0.09) === SPR.flame_1,
+          frameOf('candle_flick', 0.25) === SPR.candle_3,
+          frameOf('bat_idle', 0.15) === SPR.bat_idle_2,
+        ];
+        // the hero binding + the charged pose (attack clip frame 4: first+3)
+        const hfam = partyFam('hero');
+        out.hero = [hfam === 'player',
+                    SPR[hfam + '_attack_' + (ANIMS[hfam + '_attack'][3] + 3)] === SPR.player_attack_13,
+                    frameOf(hfam + '_idle', 0) === SPR.player_idle_1];
+        // the party families resolve through the models map
+        out.party = [partyFam('cleric') === 'bard', partyFam('engineer') === 'engi',
+                     partyFam('wolf') === 'wolf', partyFam('golem') === 'golem',
+                     partyFam('phantom') === 'pet', partyFam('king') === 'king',
+                     partyFam('archer') === 'archer', partyFam('mage') === 'mage'];
+        out.partyFrames = [frameOf('bard_attack', 0.05) === SPR.bard_attack_1,
+                           frameOf('wolf_idle', 0.1) === SPR.wolf_idle_1,
+                           frameOf('pet_attack', 0.1) === SPR.pet_attack_2];
+        // the companion slot falls back to the phantom family when unset
+        Run.raid.petType = null;
+        const famNull = partyFam(Run.raid.petType || 'phantom');
+        out.petFallback = famNull === 'pet';
+        // nothing mirrors on the shipped data: every foe family the game
+        // can field is west, every party family is east
+        const foeFams = new Set();
+        for (const ch of Object.values(MOBS.chassis))
+          if (ch.category !== 'mimic') foeFams.add(ch.sprite);
+        for (const band of MOBS.bands) {
+          for (const v of Object.values(band.foes)) foeFams.add(v.sprite);
+          foeFams.add(band.boss.majorArt); foeFams.add(band.boss.zoneArt);
+          foeFams.add(band.elite.art);
+        }
+        out.foesWest = [...foeFams].every(f => famFacing(f) === 'west');
+        out.partyEast = ['player','king','archer','bard','mage','engi','pet','wolf','golem']
+                        .every(f => famFacing(f) === 'east');
+        // every static key loads (the closed catalog is live in the page)
+        out.staticsLoad = SPRITES.statics.every(k => !!SPR[k]);
+        return out;
+    })()""")
+    y12_ok = (all(y12['frameMath']) and all(y12['hero']) and all(y12['party'])
+              and all(y12['partyFrames']) and y12['petFallback'] and y12['foesWest']
+              and y12['partyEast'] and y12['staticsLoad'] and not errsY12)
+    record('Y12 (RPT0.5) the live model identity: frameOf walks the payload math (the hero attack\'s offset clip, the flame/candle flick fixtures), the charged pose resolves through the models binding to the attack clip\'s 4th frame (player_attack_13), every party family resolves through the models map on the real draw lookups (cleric->bard, engineer->engi, the companions; petType null falls back to the phantom), every foe family the game can field draws west and every party family east (nothing mirrors on shipped data), and every static key loads',
+           y12_ok, f"frameMath={y12['frameMath']} hero={y12['hero']} party={y12['party']} "
+                  f"partyFrames={y12['partyFrames']} petFallback={y12['petFallback']} "
+                  f"foesWest={y12['foesWest']} partyEast={y12['partyEast']} "
+                  f"staticsLoad={y12['staticsLoad']} errors={errsY12[:3]}")
+    pageY12.close()
 
     browser.close()
 
