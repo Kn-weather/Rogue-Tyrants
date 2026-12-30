@@ -2,7 +2,49 @@
 
 All notable changes to this game are documented here.
 
-**Versioning scheme (from v26.12.23-PT1 on):** calendar versioning with a patch counter — `vYY.MM.DD-PTn`, where the date is the day the patch ships and `PTn` is the patch number that day (PT1, PT2, …). A new day starts a new date. The restructure series shipped as `vYY.MM.DD-PT-Rn`, the Reconstruction Part 2 series as `vYY.MM.DD-RPTn.m` (RPT0.1 …), and the dev-update series as `vYY.MM.DD-DEV-PTn.m` — all accepted by the builder and the gate alongside plain PTn. Earlier builds used internal `R#` revision labels; those entries are kept below for history. The current version always lives in `version.txt` in the repo root and in the game itself (town screen footer, Records snapshot, version badge).
+**Versioning scheme (from v26.12.23-PT1 on):** calendar versioning with a patch counter — `vYY.MM.DD-PTn`, where the date is the day the patch ships and `PTn` is the patch number that day (PT1, PT2, …). A new day starts a new date. The restructure series shipped as `vYY.MM.DD-PT-Rn`, the Reconstruction Part 2 series as `vYY.MM.DD-RPTn.m` (RPT0.1 …), the dev-update series as `vYY.MM.DD-DEV-PTn.m`, and the asset-pipeline reconstruction as `vYY.MM.DD-DEV-RPTn.m` — all accepted by the builder and the gate alongside plain PTn. Earlier builds used internal `R#` revision labels; those entries are kept below for history. The current version always lives in `version.txt` in the repo root and in the game itself (town screen footer, Records snapshot, version badge).
+
+---
+
+## [v26.12.31-DEV-RPT0.1] — 2026-12-31
+
+**The asset pipeline opens — the embedded pack's source moves to files + manifests, and [SEC-13] becomes generated.** Phase one of the Dev-RPT reconstruction. Every pack key keeps its name (pack keys are permanent IDs; the game still reads `window.ASSETS` untouched) — only the SOURCE of the embedded bytes moves: loose files in the repo, declared in two new manifests, embedded at build. Zero behavior change, proven by the byte-identical rebuild: extraction → `settings/graphics.yaml` + `settings/audio.yaml` → rebuild reproduces the v26.12.31-DEV-PT0.2 release **byte-for-byte** (`python build.py --verify`, 6,094,493 bytes, 6,389 lines).
+
+### Added
+- **`settings/graphics.yaml`** — the sprite manifest: all 745 pack keys in pack order, each → its source file (`file`), its byte size (`size`), its format (`format`). Strict dialect like every settings file; GameForge opens it as an ordinary tab (round-trip byte-clean, proven headlessly against the editor's own load/dump cycle with `preserve_quotes`).
+- **`settings/audio.yaml`** — the audio manifest: all 16 cues → file + size + format + **channel** (`music` / `effects`), with the **die_<chassis> composition rule** documented and now build-enforced: every POOLED `mobs.yaml` chassis (bat / skeleton / mushroom / orc) must carry its `die_<id>` cue — the Mimic is category `mimic` and ships no cue (silence on death, exactly as today).
+- **`assets_src/`** — the extracted pack source: 711 sprite files under `sprites/<family>/` (families in catalog order) + `sprites/statics/` (the 28 non-frame keys) + 4 audio cues, byte-exact decodes of the pack.
+- **`build.py --extract-assets`** — the one-time migration: decodes the current [SEC-13], **reconciles every key against the owner's `tools/` sources first** (byte-for-byte, sha256) and points the manifest at the existing source wherever a file matches — **34 sprites** (level art, gold, flames, candles, chest, bars, floor) and **12 of 16 cues** (all of `tools/Sounds`: `die_bat` → `BatDeath.ogg` — the audit's verified anchor — plus `die_skeleton/die_mushroom/die_orc`, `swing`, `gold`, `chest`, `upgrade`, `boss_roar`, `boss_die`, `archer`, `king`) resolve to the owner's own files; only the unmatched 715 keys extract to `assets_src/`. The extraction ends with its own round-trip check.
+- **Manifest validation on every build** — a missing file fails the build **with the key named** (`bat_idle_1: the file … does not exist`), a size mismatch too (`… is 2362 bytes but the manifest says '2363'`); formats/channels/paths are typed-checked; and the reverse-closure rule holds: every manifest sprite key must be a catalog clip frame, a model family frame or a declared static (a key the game can never draw fails the build).
+
+### Changed
+- **`src/assets/13-assets.js` is GENERATED now** — like `index.html`, never hand-edit it: every build re-reads the manifests, verifies the files and regenerates the blob byte-exactly (same keys, same order, same single-line shape). Swapping art = replace the file a manifest row points at, keep the key.
+- **The docs never lie about the workflow** — `ASSETS.md` rewritten from "how to edit the blob" to "how the pack is built"; `AI_GUIDE.md`'s task row "Change art / audio data" points at the two manifests; the standing directive's edit-path list and file map gain the manifests + the generated-blob rule; `gf/AI_CODER.md` names the manifests as the owner's asset surface.
+- **The version vocabulary grows**: `DEV-RPTn.m` joins PTn / PT-Rn / RPTn.m / DEV-PTn.m in the builder's and the gate's `VER_RX` (twins synced) — `version.txt`, the badge, the ToC stamp, T1 and the phase-4 S0 pin all read `v26.12.31-DEV-RPT0.1`.
+- **Y14's scripted delve made deterministic** (harness hardening, no check weakened or added): `frame()` integrates on the rAF timestamp, so on a loaded machine the world kept moving between the frozen-clock swings and the dying bat's coin could land before snapshot B (gold 1 vs 0 — twice in-gate, never standalone; the "transient observation" in the DEV-PT0.2 notes was this race). The swings park the rAF loop for their duration — the dive's own pumps are the only sim driver on both builds — and snapshot B reads before the resume. Proven identical on both builds at fast and loaded timings, repeated; twins synced.
+
+### Gates on the final release
+`python build.py --check` clean; `python build.py --verify` — the pre-phase build reproduced byte-for-byte (the round-trip proof); `python patch/release_check.py` all 14 checks (the docs ToC pair re-synced; the repo tree map +2 files); `python patch/pt3_harness.py` — **106/106, unchanged** (this phase neither needs new checks nor can fail the old ones); the GameForge round-trip proof green on both manifests.
+
+---
+
+## [v26.12.31-DEV-PT0.2] — 2026-12-31
+
+**The Delve menu-bar fix — the bar never vanishes mid-delve on desktop.** The triaged raw note: *"Menu Bar not visible in Delve in desktop view after update, Mobile View is unaffected."* Root cause, proven headlessly: `layoutMenuBar()` hid the entire bar whenever the letterboxed 16:9 stage left less than 54 px of left margin — which is the NORMAL case for every ≤16:9 desktop geometry (1920×1080 maximized/fullscreen, 1440×900, 1366×768…: zero margin). Mid-delve there was no path at all to Retreat, Mute, Options or the town peeks (the old corner rail was retired in PT3). The rule was byte-identical since the bar was born — a latent design hole the window geometry exposed, not a regression from RPT0/DEV-PT0.1.
+
+### Fixed
+- **The thin-margin collapse tier.** Below the 54 px threshold the in-run bar no longer hides: it COLLAPSES to a slim flush-left handle — 14 px wide, the delve/retreat slot with its swords icon — docked at the screen's left edge. Hover (desktop) expands the compact 40 px form the Android landscape tier already uses; a first tap (a trusted click that isn't a hover) only expands it — the sticky expansion folds again on the next click outside. Portrait, the full town screen and dead runs keep their exact old hide rules; wide margins keep today's look.
+
+### Added
+- **`hud.menu_bar_collapse_width_px`** (`settings/layout.yaml`, declared in `build.py`'s `LAYOUT_TYPES` first, per the R5 rule) — the collapse handle's width, consumed by token in the [SEC-05.1] collapse styles and [SEC-03.5]'s layout comment.
+- **Y17 added (105 → 106 checks)** — the desktop story pinned, the gap N4/N5 left: at 1920×1080 mid-delve the collapsed handle is present flush-left, hover expands the compact form, a real-mouse click on the slot ARMS RETREAT, a click away re-collapses it and Options opens from the expanded bar; at 1920×940 and 912×412 nothing changes; portrait 412×915 still hides by design. Synthetic clicks (the harness's own `sword.click()`) are never intercepted — automation keeps acting.
+
+### Changed
+- **T7's desktop row and P0-c re-pinned to the collapse contract** — they asserted the old hidden-at-16:9 rule (the very bug being fixed); they now assert the collapsed-not-hidden handle, flush-left and ≤16 px wide, while the portrait/margin rows keep their assertions. P0-c also re-boots hermetically first: P0-a leaves a live run on its page, and the old hide rule had masked the run behind the same `hidden` class the full town gets.
+- Documented observation (no change shipped): the Android landscape tier's 40 px width in [SEC-02.1] has been cascade-defeated by the later [SEC-05.1] base rule since R4 — Android landscape ships the 46 px bar today, which N4 pins as visible and Y17 pins as unchanged. The tier's *intent* lives on in the collapsed bar's expanded form (the same 40 px compact metrics).
+
+### Gates on the final release
+`python build.py --check` clean; `python patch/release_check.py` all 14 checks; `python patch/pt3_harness.py` — **106/106** (T1 re-pinned to the DEV-PT0.2 stamp; Y17 the new coverage; the phase-4 polish harness S0 re-pinned and green).
 
 ---
 

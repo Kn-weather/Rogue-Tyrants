@@ -113,7 +113,9 @@ thrown away by the next build.
      (`{{layout.stage.w}}`), the ZONES screen plan, the WORLD actor anchors,
      the raid slot map (`{{layout.raid_slots.x}}`, the foe stop offset,
      default slots) and the HUD CSS anchors (`{{layout.hud.banners_top}}`,
-     the party tray, toasts, the menu bar's width and hide margin, the
+     the party tray, toasts, the menu bar's width, hide margin and
+     thin-margin collapse width (DEV-PT0.2 — below the margin the in-run
+     bar collapses to the flush-left handle instead of hiding), the
      phone-tier log width). Responsive tiers that deliberately differ (40 px
      bar, 132 px log, 28% toasts) stay in the stylesheets. The same R5 type
      rules apply via build.py's `LAYOUT_TYPES`.
@@ -169,6 +171,17 @@ thrown away by the next build.
      mirrors when the art opposes the draw; it must agree with every
      facing mobs.yaml declares for the family. The draw calls, anchors
      and per-role attack windows stay in code.
+   - art / audio files → **`settings/graphics.yaml`** + **`settings/audio.yaml`**
+     (Dev-RPT0.1). The two manifests map every pack key to the FILE holding
+     its bytes (`file` + `size` + `format`, audio also `channel`) —
+     `assets_src/sprites/<family>/`, `assets_src/audio/`, or the owner's
+     existing `tools/` sources where the one-time `--extract-assets`
+     reconciliation matched them byte-for-byte. Pack keys are PERMANENT:
+     swap art by replacing the file a row points at, never by renaming a
+     key. The build verifies each file exists at the recorded size (the key
+     is named on any failure) and regenerates `src/assets/13-assets.js`
+     from the manifests — the blob is generated output, never hand-edited
+     (a missing die_<pooled chassis> cue fails the build too).
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
@@ -194,6 +207,9 @@ thrown away by the next build.
 | `settings/sprites.yaml` | The sprite & animation catalog (RPT0.5) — the 48 animation families (clips → frames/fps/first, facing west/east), the 9 party bindings (runtime ids → pack families, the legacy prefixes) and the closed statics list (28 keys); one payload [SEC-12] consumes |
 | `AI_GUIDE.md` | The one-page task → file map (R5) — start here |
 | `src/` | 42 section files in 9 folders: `page/`, `styles/`, `assets/`, `core/`, `data/`, `combat/`, `render/`, `ui/`, `town/` |
+| `settings/graphics.yaml` | The sprite manifest (Dev-RPT0.1) — every pack key to its source file + size + format; 34 keys point at the owner's `tools/` sources, the rest at `assets_src/sprites/` |
+| `settings/audio.yaml` | The audio manifest (Dev-RPT0.1) — every cue to its source + channel, with the die_<pooled chassis> rule build-enforced |
+| `src/assets/13-assets.js` | **GENERATED** (Dev-RPT0.1) — the embedded pack, rebuilt from the two manifests on every build; never hand-edit it |
 | `src/assets/ASSETS.md` | The embedded sprite + audio pack, documented by name |
 | `patch/` | The release gate + pt1/pt2/pt3 + phase4 harnesses + the patch builders (build history) — the `tests/` successor; identical twins live in `.github/workflows/` (keep them in sync when a harness changes) |
 | `tests/` | The untouched test-save fixtures |

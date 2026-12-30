@@ -37,5 +37,6 @@ hud:                           # CSS anchors, [SEC-03.x], [SEC-02.2], [SEC-05.1]
   banners_top: '20%'           # boss / zone-cleared banners on the wall
   toasts_top: '24%'
   menu_bar_width_px: 46        # 40 on the short landscape tiers (tier override stays in CSS)
-  menu_bar_min_margin_px: 54   # bar hides below this left margin (portrait)
+  menu_bar_min_margin_px: 54   # bar COLLAPSES below this left margin (DEV-PT0.2)
+  menu_bar_collapse_width_px: 14  # the flush-left handle the in-run bar collapses to instead of hiding
   combat_log_px: 150           # the <=480px-tall tier; 132 on the <=400 tier stays in CSS

@@ -1,0 +1,89 @@
+# settings/audio.yaml — the audio manifest (Dev-RPT0.1)
+# (Dev-RPT0.1: every pack key -> its source file + meta. Keys are
+#  PERMANENT IDs — swap art by replacing the file a row points at,
+#  never by renaming a key. The build verifies each file exists at the
+#  recorded size and regenerates src/assets/13-assets.js from these.)
+# The die_<chassis> rule: every POOLED mobs.yaml chassis composes
+# its death cue as die_<chassis id> (bat/skeleton/mushroom/orc).
+# The Mimic is category mimic — it ships no die_ cue (silence).
+audio:
+  music_ingame:
+    file: 'assets_src/audio/music_ingame.ogg'
+    size: 991099
+    format: 'ogg'
+    channel: 'music'
+  music_menu:
+    file: 'assets_src/audio/music_menu.ogg'
+    size: 995466
+    format: 'ogg'
+    channel: 'music'
+  swing:
+    file: 'tools/Sounds/swingWithAttack8.ogg'
+    size: 14933
+    format: 'ogg'
+    channel: 'effects'
+  boss_roar:
+    file: 'tools/Sounds/swingWithAttack9.ogg'
+    size: 15467
+    format: 'ogg'
+    channel: 'effects'
+  gold:
+    file: 'tools/Sounds/Gold.ogg'
+    size: 8230
+    format: 'ogg'
+    channel: 'effects'
+  chest:
+    file: 'tools/Sounds/ChestBreaking.ogg'
+    size: 26067
+    format: 'ogg'
+    channel: 'effects'
+  upgrade:
+    file: 'tools/Sounds/ClickOnUpgrade.ogg'
+    size: 9435
+    format: 'ogg'
+    channel: 'effects'
+  die_bat:
+    file: 'tools/Sounds/BatDeath.ogg'
+    size: 12721
+    format: 'ogg'
+    channel: 'effects'
+  die_skeleton:
+    file: 'tools/Sounds/SkullDeath2.ogg'
+    size: 5457
+    format: 'ogg'
+    channel: 'effects'
+  die_mushroom:
+    file: 'tools/Sounds/MushroomDeath.ogg'
+    size: 14494
+    format: 'ogg'
+    channel: 'effects'
+  die_orc:
+    file: 'tools/Sounds/OrcDeath.ogg'
+    size: 11953
+    format: 'ogg'
+    channel: 'effects'
+  boss_die:
+    file: 'tools/Sounds/BossDeath.ogg'
+    size: 13745
+    format: 'ogg'
+    channel: 'effects'
+  archer:
+    file: 'tools/Sounds/ArcherShooting.ogg'
+    size: 10964
+    format: 'ogg'
+    channel: 'effects'
+  king:
+    file: 'tools/Sounds/TheKingDamage.ogg'
+    size: 33787
+    format: 'ogg'
+    channel: 'effects'
+  mage:
+    file: 'assets_src/audio/mage.wav'
+    size: 13274
+    format: 'wav'
+    channel: 'effects'
+  engi:
+    file: 'assets_src/audio/engi.wav'
+    size: 22094
+    format: 'wav'
+    channel: 'effects'

@@ -1,10 +1,26 @@
 # ASSETS.md — the embedded asset pack (`src/assets/13-assets.js`, [SEC-13])
 
-The whole art and audio library lives in **one source file**: a single-line
+The whole art and audio library ships as **one generated file**: a single-line
 `window.ASSETS = {...}` object that `build.py` mounts inside its own
-`<script>` block (the wrapper tags are injected by the build — the file itself
-is pure data). It is by far the largest part of the game (~5.5 MB of the
-~6.0 MB build).
+`<script>` block. It is by far the largest part of the game (~5.5 MB of the
+~6.0 MB build) — and since **Dev-RPT0.1** it is **GENERATED on every build**
+from two manifests, exactly the way `index.html` is generated from `src/`:
+
+- **`settings/graphics.yaml`** — every one of the 745 sprite keys → its
+  source file + size + format. 34 keys point straight at the owner's own
+  `tools/` sources (level art, gold, flames, candles, chest, bars — matched
+  byte-for-byte by the one-time `--extract-assets` reconciliation); the other
+  711 live in `assets_src/sprites/<family>/` and `assets_src/sprites/statics/`.
+- **`settings/audio.yaml`** — all 16 cues → source file + size + format +
+  channel (`music` / `effects`), plus the die_<chassis> rule: every POOLED
+  `mobs.yaml` chassis composes its death cue as `die_<chassis id>`
+  (bat / skeleton / mushroom / orc — the Mimic ships no cue, silence as
+  shipped). 12 cues point at `tools/Sounds/*` (die_bat → BatDeath.ogg, the
+  audit's verified anchor); the 4 music/synthesized cues live in
+  `assets_src/audio/`.
+
+**Never hand-edit `src/assets/13-assets.js`** — the next build regenerates it
+and throws the edit away, exactly like `index.html`.
 
 - **745 PNG sprites + 16 audio clips** (14 OGG + 2 WAV), all base64 data URIs.
 - Two top-level groups: `sprites` (745 — 275 original + the 470 PT1.8 biome-roster/boss frames) and `audio` (16).
@@ -20,13 +36,14 @@ is pure data). It is by far the largest part of the game (~5.5 MB of the
   game-icons.net SVG (CC BY 3.0)
   and lives in `src/ui/04.3-icons.js`, **not** in this pack.
 
-To change art or audio: replace the data URI for the key in
-`src/assets/13-assets.js` (keep the key name), then rebuild
-(`python build.py`). Animation metadata (frame counts, rates, starting
-offsets — the old `SPRITE_KEYS` manifest and the `ANIMS` table that lived
-in `src/render/12-renderer.js`) is DATA now: **`settings/sprites.yaml`**
+To change art or audio: replace the FILE the manifest row points at
+(keep the pack key name — keys are permanent IDs), then rebuild
+(`python build.py`). The build verifies each file exists at the manifest's
+recorded size (a missing or resized file fails the build with the key named)
+and regenerates this file from the manifests. Animation metadata (frame
+counts, rates, starting offsets) is DATA too: **`settings/sprites.yaml`**
 (RPT0.5) — a new pack key must be declared there (the `statics:` catalog
-is closed), and every frame a family claims must exist here by name.
+is closed), and every frame a family claims must resolve against the pack.
 Never edit `index.html` directly.
 
 ## Sprites — environment & level art

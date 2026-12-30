@@ -139,6 +139,29 @@
     background:{{theme.colors.veil@f0}};border:1px solid {{theme.colors.gold_frame@44}};border-radius:7px;padding:4px 9px;pointer-events:none;z-index:60;}
   #menu-bar .mb-sep{width:26px;height:1px;background:{{theme.colors.gold_frame@2e}};margin:2px 0;}
   #menu-bar.hidden{display:none;}
+  /* DEV-PT0.2 — the thin-margin COLLAPSE TIER. At ≤16:9 desktop geometries
+     (1920×1080, 1440×900, 1366×768…) the letterboxed 16:9 stage leaves 0 px of
+     left margin, and the old rule hid the bar entirely mid-delve — no Retreat,
+     no Mute, no Options, no town peeks. layoutMenuBar() now collapses it
+     instead: a slim flush-left tab ({{layout.hud.menu_bar_collapse_width_px}} px,
+     the delve/retreat slot as the handle). Hover — or a first click/tap, which
+     raises the sticky .open — expands the compact 40 px form the Android
+     landscape tier already ships ([SEC-02.1]); a click outside re-collapses.
+     Portrait and the full town still hide by design (layoutMenuBar's rules). */
+  #menu-bar.collapsed{left:0;width:{{layout.hud.menu_bar_collapse_width_px}}px;padding:0;
+    border-left:none;border-radius:0 12px 12px 0;}
+  #menu-bar.collapsed .mb-btn{display:none;}
+  #menu-bar.collapsed .mb-sep{display:none;}
+  #menu-bar.collapsed .mb-btn[data-mb="delve"]{display:flex;
+    width:{{layout.hud.menu_bar_collapse_width_px}}px;height:42px;border-radius:0;}
+  #menu-bar.collapsed .mb-btn[data-mb="delve"] .gi{width:11px;height:11px;}
+  #menu-bar.collapsed:hover, #menu-bar.collapsed.open{width:40px;padding:4px 0;gap:2px;
+    border-radius:0 10px 10px 0;}
+  #menu-bar.collapsed:hover .mb-btn, #menu-bar.collapsed.open .mb-btn{display:flex;width:32px;height:28px;}
+  #menu-bar.collapsed:hover .mb-sep, #menu-bar.collapsed.open .mb-sep{display:block;}
+  #menu-bar.collapsed:hover .mb-btn .gi, #menu-bar.collapsed.open .mb-btn .gi{width:14px;height:14px;}
+  #menu-bar.collapsed:hover .mb-btn[data-mb="delve"],
+  #menu-bar.collapsed.open .mb-btn[data-mb="delve"]{width:32px;height:28px;border-radius:9px;}
   #hud-side{position:absolute;left:1.6%;top:16.5%;display:flex;flex-direction:column;gap:5px;align-items:stretch;
     width:38px;z-index:6;}
   #hud-side .btn{width:38px;height:34px;padding:0;font-size:14px;}

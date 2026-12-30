@@ -104,7 +104,7 @@ Never publishes. Exit 0 only when every check passes.
 import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT|DEV-PT)\d+(?:\.\d+)?')  # PTn · PT-Rn · RPTn.m · DEV-PTn.m
+VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT|DEV-PT|DEV-RPT)\d+(?:\.\d+)?')  # PTn · PT-Rn · RPTn.m · DEV-PTn.m · DEV-RPTn.m
 
 def find_root():
     """patch/release_check.py -> repo root (dir with version.txt)."""

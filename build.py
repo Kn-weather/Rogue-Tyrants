@@ -96,6 +96,22 @@ at draw time, and a west-facing party family, so a differently-facing
 pack drops in without re-authoring a frame), and the two fixture
 flickers (flame/candle) ride the same grammar with bare-numbered keys.
 
+  * Dev-RPT0.1 (v26.12.31-DEV-RPT0.1, the asset-pipeline reconstruction of
+    the Dev-RPT0 plan): the embedded pack's SOURCE moves out of the
+    hand-built [SEC-13] blob into loose files + two manifests, and the blob
+    becomes GENERATED. settings/graphics.yaml maps every sprite pack key to
+    its source file (assets_src/sprites/<family>/<key>.png, or the owner's
+    existing tools/ sources where they match byte-for-byte -- the one-time
+    --extract-assets reconciled the two) with per-key meta; settings/audio.yaml
+    does the same for the 16 cues (+ channel, + the die_<chassis> composition
+    rule). Every build re-reads the manifests, verifies each file exists at
+    the recorded size (a missing file fails the build with the key named) and
+    regenerates src/assets/13-assets.js byte-exactly: same keys, same order,
+    same single-line shape -- proven by the byte-identical rebuild. Pack keys
+    are permanent IDs; swap art by replacing the file a manifest row points
+    at, never by renaming a key. Hand-editing the blob is retired: the next
+    build overwrites it, exactly like index.html.
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -167,8 +183,15 @@ Usage:
   python build.py --tree-txt PATH # after building, also refresh the docs REPO
                                  #   TREE ToC copy at PATH (tools/Docs/...)
   python build.py --out PATH     # write the build somewhere else
+  python build.py --extract-assets
+                                 # ONE-TIME (Dev-RPT0.1): decode the current
+                                 #   [SEC-13] pack, reconcile every key against
+                                 #   the tools/ sources (byte-for-byte), extract
+                                 #   the rest to assets_src/, and generate
+                                 #   settings/graphics.yaml + settings/audio.yaml
 """
 import base64
+import hashlib
 import json
 import os
 import re
@@ -181,7 +204,7 @@ TOC_HEIGHT = 55          # the ToC block occupies L2-L56 — fixed height (PT3.3
 VERSION_TOKEN = '{{VERSION}}'
 # PTn, the restructure series PT-Rn, and the Reconstruction Part 2 series
 # RPTn(.m) (the v26.12.29-RPT0 plan: phases RPT0.1 … RPT0.6)
-VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT|DEV-PT)\d+(?:\.\d+)?')
+VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT|DEV-PT|DEV-RPT)\d+(?:\.\d+)?')
 
 # ── Settings layer (R2+R3+R4): theme + characters + balance + layout ─────
 THEME_FILE = 'settings/theme.yaml'
@@ -305,6 +328,9 @@ LAYOUT_TYPES = {
     'hud.info_cards_top': 'pct', 'hud.party_tray_top': 'pct',
     'hud.banners_top': 'pct', 'hud.toasts_top': 'pct',
     'hud.menu_bar_width_px': 'num', 'hud.menu_bar_min_margin_px': 'num',
+    # DEV-PT0.2: the thin-margin collapse width — below menu_bar_min_margin_px
+    # the in-run bar docks flush-left as this-wide handle instead of hiding
+    'hud.menu_bar_collapse_width_px': 'num',
     'hud.combat_log_px': 'num',
 }
 TYPE_SHAPES = {                       # quoted-value shapes (num needs none —
@@ -1438,6 +1464,317 @@ def _pack_sprite_keys():
     return keys
 
 
+# ── Dev-RPT0.1: the asset manifests + the generated [SEC-13] ────────────────
+# The pack's SOURCE lives in loose files now: settings/graphics.yaml maps
+# every sprite pack key to its file (assets_src/sprites/<family>/<key>.png or
+# a byte-matching tools/ source), settings/audio.yaml does the same for the
+# cues (+ channel). Every build re-reads them and REGENERATES
+# src/assets/13-assets.js — same keys, same order, same single-line shape —
+# so the game still reads window.ASSETS untouched. Pack keys are permanent
+# IDs; a missing file fails the build with the key named.
+GRAPHICS_FILE = 'settings/graphics.yaml'
+AUDIO_FILE = 'settings/audio.yaml'
+ASSETS_FILE = 'src/assets/13-assets.js'
+ASSETS_BANNER = '<!-- [SEC-13] EMBEDDED ASSETS · DATA · window.ASSETS base64 pack -->'
+ASSET_FMT_RX = {'sprites': ('png',), 'audio': ('ogg', 'wav')}
+AUDIO_CHANNELS = ('music', 'effects')
+MANIFEST_ID_RX = re.compile(r'^[a-z0-9_]+$')          # pack keys are snake_case
+MANIFEST_FIELD_RX = re.compile(
+    r"^([a-z0-9_]+):\s*(?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)?))\s*(?:#.*)?$")
+
+
+def _load_manifest(path, group, required):
+    """Parse one asset manifest in the same strict dialect as the other
+    settings files: a single group header at column 0, 2-space id lines,
+    4-space field lines (single-quoted text or a bare number). Returns an
+    ORDERED {id: {field: value}} — the file's key order IS the pack order."""
+    global BY_FILE
+    BY_FILE = path
+    if not os.path.isfile(os.path.join(HERE, path)):
+        fail(path, 'missing — run "python build.py --extract-assets" once '
+                   '(Dev-RPT0.1) to generate the manifests, or restore the file')
+    toks = _by_tokens(open(os.path.join(HERE, path), encoding='utf-8').read())
+    if not toks:
+        fail(path, 'the file is empty')
+    n, indent, txt = toks[0]
+    if indent != 0 or txt != group + ':':
+        fail(path, f'line {n}: expected the one group "{group}:" at column 0, got {txt!r}')
+    i, entries = 1, {}
+    while i < len(toks):
+        n, indent, txt = toks[i]
+        if indent != 2 or not txt.endswith(':'):
+            fail(path, f'line {n}: expected a two-space "key:" id line, got {txt!r}')
+        mid = txt[:-1]
+        if not MANIFEST_ID_RX.fullmatch(mid):
+            fail(path, f'line {n}: {mid!r} is not a snake_case pack key')
+        if mid in entries:
+            fail(path, f'line {n}: duplicate key {mid!r}')
+        i += 1
+        fields = {}
+        while i < len(toks) and toks[i][1] == 4:
+            fn, ftxt = toks[i][0], toks[i][2]
+            m = MANIFEST_FIELD_RX.match(ftxt)
+            if not m:
+                fail(path, f'line {fn}: expected "    field: \'value\'" (quoted) or '
+                           f'"    field: 123" (bare) at four spaces, got {ftxt!r}')
+            fname, sval, nval = m.group(1), m.group(2), m.group(3)
+            if fname in fields:
+                fail(path, f'line {fn}: duplicate field {fname!r} on key {mid!r}')
+            fields[fname] = nval if nval is not None else sval
+            i += 1
+        missing = [f for f in required if f not in fields]
+        if missing:
+            fail(path, f'line {n}: key {mid!r} is missing its {", ".join(missing)}')
+        entries[mid] = fields
+    if not entries:
+        fail(path, 'no keys under the group — the manifest cannot be empty')
+    return entries
+
+
+def _manifest_errors(group, entries, required_formats):
+    """Per-key validation shared by the build and the extractor: formats,
+    channels, sizes, and the file's existence (the key is named)."""
+    problems, existing = [], {}
+    for mid, fields in entries.items():
+        fmt = fields.get('format')
+        if fmt not in required_formats:
+            problems.append(f'{mid}: format {fmt!r} is not one of '
+                            f'{"/".join(required_formats)}')
+        if group == 'audio' and fields.get('channel') not in AUDIO_CHANNELS:
+            problems.append(f'{mid}: channel {fields.get("channel")!r} is not '
+                            f'music/effects')
+        rel = fields.get('file', '')
+        if not rel or '..' in rel.split('/') or rel.startswith('/') or '..' in rel:
+            problems.append(f'{mid}: file {rel!r} must be a repo-relative path')
+            continue
+        p = os.path.join(HERE, rel)
+        if os.path.isfile(p):
+            size = os.path.getsize(p)
+            try:
+                want = int(fields.get('size', '-1'))
+            except ValueError:
+                want = -1
+            if size != want:
+                problems.append(f'{mid}: the file at {rel} is {size} bytes but the '
+                                f'manifest says {fields.get("size")!r} — replace the '
+                                f'file or update the manifest')
+            if '.' in p and p.rsplit('.', 1)[1] != fmt:
+                problems.append(f'{mid}: the file at {rel} is not a .{fmt}')
+            existing[mid] = p
+        else:
+            problems.append(f'{mid}: the file {rel} named by the manifest does not '
+                            f'exist — restore it or point the key at a real source')
+    return problems, existing
+
+
+def _read_assets_blob():
+    """The current window.ASSETS object, ordered, straight out of [SEC-13]."""
+    path = os.path.join(HERE, ASSETS_FILE)
+    if not os.path.isfile(path):
+        fail(ASSETS_FILE, 'missing — the pack lives here (extraction reads it)')
+    lines = open(path, encoding='utf-8').read().split('\n')
+    if len(lines) < 2 or not lines[1].startswith('window.ASSETS = '):
+        fail(ASSETS_FILE, 'unexpected shape — expected the banner + one window.ASSETS line')
+    return json.loads(lines[1][len('window.ASSETS = '):].rstrip(';'))
+
+
+def _write_assets_blob(obj):
+    """Regenerate src/assets/13-assets.js byte-exactly: the banner, one
+    window.ASSETS line (pack order preserved), trailing newline."""
+    payload = json.dumps(obj, separators=(',', ':'))
+    content = ASSETS_BANNER + '\n' + 'window.ASSETS = ' + payload + ';\n'
+    path = os.path.join(HERE, ASSETS_FILE)
+    if os.path.isfile(path) and open(path, encoding='utf-8').read() == content:
+        return False                    # already current — no write needed
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(content)
+    return True
+
+
+def _b64_of(path):
+    with open(path, 'rb') as f:
+        return base64.b64encode(f.read()).decode('ascii')
+
+
+def regen_assets_file():
+    """Dev-RPT0.1 build step: read both manifests, validate every key's file
+    (existence + size, the key named on any failure), and regenerate
+    src/assets/13-assets.js from the FILES — the blob is generated output."""
+    gfx = _load_manifest(GRAPHICS_FILE, 'sprites', ('file', 'size', 'format'))
+    aud = _load_manifest(AUDIO_FILE, 'audio', ('file', 'size', 'format', 'channel'))
+    problems, _ = _manifest_errors('sprites', gfx, ASSET_FMT_RX['sprites'])
+    problems2, _ = _manifest_errors('audio', aud, ASSET_FMT_RX['audio'])
+    if problems or problems2:
+        fail(GRAPHICS_FILE if problems else AUDIO_FILE,
+             '; '.join((problems + problems2)[:3]) +
+             (' …' if len(problems + problems2) > 3 else ''))
+    obj = {'sprites': {k: 'data:image/' + m['format'] + ';base64,' + _b64_of(
+                os.path.join(HERE, m['file'])) for k, m in gfx.items()},
+           'audio': {k: 'data:audio/' + m['format'] + ';base64,' + _b64_of(
+                os.path.join(HERE, m['file'])) for k, m in aud.items()}}
+    _write_assets_blob(obj)
+    return gfx, aud
+
+
+def _assets_cross_checks(settings):
+    """The pack's integrity rules that need the other settings files: every
+    pooled mobs.yaml chassis composes its death cue as die_<chassis id> (the
+    audio manifest must carry it — the Mimic is category mimic and ships no
+    cue, silence on death, exactly as today), and the manifest's sprite keys
+    are exactly the pack the sprite catalog closed over (the SPRITES gate
+    already proves every catalog reference resolves; this proves the reverse
+    — no key the game can never draw)."""
+    gfx = _load_manifest(GRAPHICS_FILE, 'sprites', ('file', 'size', 'format'))
+    aud = _load_manifest(AUDIO_FILE, 'audio', ('file', 'size', 'format', 'channel'))
+    mobs = json.loads(settings['mobs']['table']['payload'][1])
+    pooled = [cid for cid, ch in mobs['chassis'].items() if ch.get('category') == 'normal']
+    missing = [f'die_{cid}' for cid in pooled if f'die_{cid}' not in aud]
+    if missing:
+        fail(AUDIO_FILE, 'the die_<chassis> composition rule is broken — no cue for '
+                         f'the pooled chassis: {", ".join(missing)} '
+                         f'(settings/audio.yaml must carry every die_<pooled id>)')
+    sprites = json.loads(settings['sprites']['table']['payload'][1])
+    catalog_keys = set(sprites['statics'])
+    for fam, meta in sprites['families'].items():
+        for clip, cmeta in meta['clips'].items():
+            first = cmeta.get('first', 1)
+            for k in range(first, first + cmeta['frames']):
+                catalog_keys.add(f'{fam}_{k}' if clip == 'flick'
+                                 else f'{fam}_{clip}_{k}')
+    for mid in sprites['models'].values():
+        catalog_keys.update(k for k in gfx if k.startswith(mid['family'] + '_'))
+    stray = sorted(set(gfx) - catalog_keys)
+    if stray:
+        fail(GRAPHICS_FILE, f'manifest sprite keys the catalog can never draw: '
+                            f'{", ".join(stray[:5])} — pack keys are permanent; a key '
+                            f'must be a clip frame, a model family frame or a declared static')
+    return gfx, aud
+
+
+def _classify_sprite_keys(settings):
+    """(families, statics) buckets for the extractor: each family's frame
+    keys by longest prefix, then the declared statics. Every pack key must
+    land in exactly one bucket (the closed catalog)."""
+    sprites = json.loads(settings['sprites']['table']['payload'][1])
+    gfx = _read_assets_blob()['sprites']
+    fam_ids = sorted(sprites['families'], key=len, reverse=True)
+    statics = set(sprites['statics'])
+    buckets, unsorted = {}, []
+    for key in gfx:
+        hit = next((f for f in fam_ids if key.startswith(f + '_')), None)
+        if hit is not None:
+            buckets.setdefault(hit, []).append(key)
+        elif key in statics:
+            buckets.setdefault('_statics', []).append(key)
+        else:
+            unsorted.append(key)
+    if unsorted:
+        fail(SPR_FILE, 'pack keys that are neither a family frame nor a declared '
+                       f'static: {", ".join(unsorted[:5])} — the catalog is closed')
+    return buckets
+
+
+def extract_assets(settings):
+    """ONE-TIME (Dev-RPT0.1): decode the current [SEC-13] pack, reconcile
+    every key against the owner's tools/ sources (byte-for-byte — the
+    manifest points THERE wherever a file matches), extract the rest to
+    assets_src/, and write the two manifests in pack order."""
+    obj = _read_assets_blob()
+    # hash-index the owner's source folders once
+    index = {}
+    for folder in ('tools/Art', 'tools/Character', 'tools/Fonts', 'tools/Items',
+                   'tools/Levels', 'tools/Map', 'tools/Sounds', 'tools/UI'):
+        root = os.path.join(HERE, folder)
+        if not os.path.isdir(root):
+            continue
+        for dirpath, _dirs, files in os.walk(root):
+            for fn in files:
+                fp = os.path.join(dirpath, fn)
+                try:
+                    size = os.path.getsize(fp)
+                    h = hashlib.sha256(open(fp, 'rb').read()).hexdigest()
+                except OSError:
+                    continue
+                index.setdefault((size, h), []).append(fp)
+    buckets = _classify_sprite_keys(settings)
+    gfx_rows, aud_rows = [], []
+    stats = {'matched': 0, 'extracted': 0}
+    for group, src in (('sprites', obj['sprites']), ('audio', obj['audio'])):
+        for key, uri in src.items():
+            head, b64 = uri.split(',', 1)
+            mime = head.split(':', 1)[1].split(';', 1)[0]
+            ext = mime.split('/', 1)[1]
+            blob = base64.b64decode(b64)
+            h = hashlib.sha256(blob).hexdigest()
+            stem = key.rsplit('_', 1)[0] if group == 'audio' else key
+            cands = index.get((len(blob), h), [])
+            if cands:
+                # a byte-identical owner source: prefer the same stem, then the
+                # shortest path (stable, deterministic)
+                cands.sort(key=lambda p: (0 if os.path.splitext(os.path.basename(p))[0].lower() == stem.lower() else 1, p))
+                rel = os.path.relpath(cands[0], HERE).replace(os.sep, '/')
+                stats['matched'] += 1
+            else:
+                if group == 'sprites':
+                    fam = next((f for f in buckets if key in buckets[f]), None)
+                    sub = 'statics' if fam == '_statics' else fam
+                else:
+                    sub = 'audio'
+                rel = f'assets_src/sprites/{sub}/{key}.{ext}' if group == 'sprites' else f'assets_src/audio/{key}.{ext}'
+                dest = os.path.join(HERE, rel)
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                with open(dest, 'wb') as f:
+                    f.write(blob)
+                stats['extracted'] += 1
+            row = {'file': rel, 'size': len(blob), 'format': ext}
+            if group == 'audio':
+                row['channel'] = 'music' if key.startswith('music_') else 'effects'
+            (gfx_rows if group == 'sprites' else aud_rows).append((key, row))
+    _write_manifest_yaml(GRAPHICS_FILE, 'sprites', gfx_rows,
+                         '# settings/graphics.yaml — the sprite manifest (Dev-RPT0.1)')
+    _write_manifest_yaml(AUDIO_FILE, 'audio', aud_rows,
+                         '# settings/audio.yaml — the audio manifest (Dev-RPT0.1)')
+    # the round-trip proof rides the extraction: rebuilding from the
+    # manifests must reproduce the blob byte-for-byte
+    regen_assets_file()
+    same = json.dumps(_read_assets_blob(), separators=(',', ':')) == \
+        json.dumps(obj, separators=(',', ':'))
+    print(f"extract-assets: {stats['matched']} keys matched a tools/ source, "
+          f"{stats['extracted']} extracted to assets_src/ · [SEC-13] regenerated · "
+          f"round-trip {'byte-identical' if same else 'DIVERGED'}")
+    if not same:
+        raise BuildError('extraction round-trip diverged — the manifests do not '
+                        'reproduce the pack; nothing else has been touched')
+    return 0
+
+
+def _write_manifest_yaml(path, group, rows, header):
+    """Write one manifest in the strict dialect: header comments, the group,
+    2-space ids in PACK ORDER, 4-space fields (quoted text, bare numbers)."""
+    lines = [header,
+             '# (Dev-RPT0.1: every pack key -> its source file + meta. Keys are',
+             '#  PERMANENT IDs — swap art by replacing the file a row points at,',
+             '#  never by renaming a key. The build verifies each file exists at the',
+             '#  recorded size and regenerates src/assets/13-assets.js from these.)']
+    if group == 'audio':
+        lines.append('# The die_<chassis> rule: every POOLED mobs.yaml chassis composes')
+        lines.append('# its death cue as die_<chassis id> (bat/skeleton/mushroom/orc).')
+        lines.append("# The Mimic is category mimic — it ships no die_ cue (silence).")
+    lines.append(group + ':')
+    for key, fields in rows:
+        lines.append(f'  {key}:')
+        for fname in ('file', 'size', 'format', 'channel'):
+            if fname not in fields:
+                continue
+            v = fields[fname]
+            if isinstance(v, int) or (isinstance(v, str) and v.isdigit()):
+                lines.append(f'    {fname}: {v}')
+            else:
+                lines.append(f"    {fname}: '{v}'")
+    with open(os.path.join(HERE, path), 'w', encoding='utf-8', newline='\n') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
 def load_mobs(refs=None, used=None):
     """Parse + validate settings/mobs.yaml and emit the game's foe table —
     the 'mobs' settings subtree (one payload token: the chassis stats +
@@ -2211,7 +2548,7 @@ REPO_TREE = [
     ('.github/workflows/v26.12.26-PT2_patch.py', 'file', 'v26.12.26-PT2 patch builder twin'),
     ('.github/workflows/v26.12.26-PT3_patch.py', 'file', 'v26.12.26-PT3 patch builder twin'),
     # settings/ — the nine YAML files (R2-R4 + RPT0.1-5) + the editor shortcut
-    ('settings/', 'dir', 'the nine YAML settings files (R2-R4, RPT0.1-5)'),
+    ('settings/', 'dir', 'the eleven YAML settings files (R2-RPT0.5 + Dev-RPT0.1)'),
     ('settings/theme.yaml', 'file', 'fonts & colors — every repeated value (R2)'),
     ('settings/characters.yaml', 'file', 'the roster — names, icons, stats, costs, pets (R3)'),
     ('settings/balance.yaml', 'file', 'the shared numbers — cooldowns, curves, economy (R4)'),
@@ -2221,9 +2558,12 @@ REPO_TREE = [
     ('settings/biomes.yaml', 'file', 'the world table — bands, floors, weather, pools (RPT0.3)'),
     ('settings/mobs.yaml', 'file', 'the foe table — chassis, bosses and elites (RPT0.4)'),
     ('settings/sprites.yaml', 'file', 'the sprite catalog — families, models, statics (RPT0.5)'),
+    ('settings/graphics.yaml', 'file', 'the sprite manifest — every key to its file (Dev-RPT0.1)'),
+    ('settings/audio.yaml', 'file', 'the audio manifest — every cue + channel (Dev-RPT0.1)'),
     ('settings/GameForge.lnk', 'file', 'the GameForge editor shortcut (the owner\'s YAML tool)'),
     ('settings/Settings Table Of Contents.txt', 'file', 'the settings-folder ToC (the owner\'s map)'),
     # src/ — the game source, one file per [SEC] section
+    ('assets_src/', 'dir', 'the asset pack source — the files the manifests point at'),
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
     ('src/page/', 'dir', 'markup: document head, HUD, town, SVG tail'),
     ('src/page/01-head.html', 'file', '[SEC-01] html head, meta, PWA manifest, fonts, icons'),
@@ -2242,7 +2582,7 @@ REPO_TREE = [
     ('src/styles/07.2-market-reskin.css', 'file', '[SEC-07.2] market reskin, companion cards (PT2)'),
     ('src/styles/02.2-responsive.css', 'file', '[SEC-02.2] portrait + Android tiers, head close'),
     ('src/assets/', 'dir', 'the embedded pack — edit keys, not the base64 blobs'),
-    ('src/assets/13-assets.js', 'file', '[SEC-13] the base64 sprite + audio pack (one line)'),
+    ('src/assets/13-assets.js', 'file', '[SEC-13] the base64 pack — GENERATED from the manifests'),
     ('src/assets/ASSETS.md', 'file', 'what every asset key shows, by name'),
     ('src/core/', 'dir', 'utilities, audio engine, save/load, services, boot'),
     ('src/core/14-core.js', 'file', '[SEC-14] GAME, fmt, rng, combat math'),
@@ -2355,6 +2695,8 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.30-RPT0.5.html', 'file', 'the v26.12.30-RPT0.5 build, backed up (RPT0.6)'),
     ('tools/Backups/index_v26.12.30-RPT0.6.html', 'file', 'the v26.12.30-RPT0.6 build, backed up (RPT0.7)'),
     ('tools/Backups/index_v26.12.30-RPT0.7.html', 'file', 'the v26.12.30-RPT0.7 build, backed up (DEV-PT0.1)'),
+    ('tools/Backups/index_v26.12.31-DEV-PT0.1.html', 'file', 'the v26.12.31-DEV-PT0.1 build, backed up (DEV-PT0.2)'),
+    ('tools/Backups/index_v26.12.31-DEV-PT0.2.html', 'file', 'the v26.12.31-DEV-PT0.2 build, backed up (DEV-RPT0.1)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2425,6 +2767,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.6_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.6 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.7_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.7 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.31-DEV-PT0.1_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-PT0.1 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.31-DEV-PT0.2_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-PT0.2 patch notes — the Delve menu-bar fix'),
+    ('tools/Docs/Patch Notes/v26.12.31-DEV-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-RPT0.1 patch notes — the asset tree'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2498,6 +2842,10 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.7/index.html', 'file', 'the v26.12.30-RPT0.7 release, archived'),
     ('version/v26.12.31-DEV-PT0.1/', 'dir', 'the v26.12.31-DEV-PT0.1 archive'),
     ('version/v26.12.31-DEV-PT0.1/index.html', 'file', 'the v26.12.31-DEV-PT0.1 release, archived'),
+    ('version/v26.12.31-DEV-PT0.2/', 'dir', 'the v26.12.31-DEV-PT0.2 archive'),
+    ('version/v26.12.31-DEV-PT0.2/index.html', 'file', 'the v26.12.31-DEV-PT0.2 release, archived'),
+    ('version/v26.12.31-DEV-RPT0.1/', 'dir', 'the v26.12.31-DEV-RPT0.1 archive'),
+    ('version/v26.12.31-DEV-RPT0.1/index.html', 'file', 'the v26.12.31-DEV-RPT0.1 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
@@ -2622,8 +2970,16 @@ def main():
     verbose = '--check' in args
 
     ver = load_version()
+    if '--extract-assets' in args:
+        used0 = set()
+        return extract_assets(load_settings(used0))
+    # Dev-RPT0.1: [SEC-13] is GENERATED — regenerate it from the manifests
+    # BEFORE the settings gates read the pack, then cross-check the pack's
+    # integrity rules that need the other settings files.
+    regen_assets_file()
     used = set()
     settings = load_settings(used)
+    _assets_cross_checks(settings)
     lines, pos = assemble(ver, settings, used)
     verify_banners(lines, pos)
     # the dead-setting rule: every setting in every settings file must be

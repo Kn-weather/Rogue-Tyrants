@@ -23,6 +23,16 @@ function buildMenuBar() {
     + `<div class="mb-btn" data-mb="mute" data-tip="Mute / unmute">${gi('speaker')}</div>`
     + `<div class="mb-btn" data-mb="options" data-tip="Options — settings & saves">${gi('gears')}</div>`;
   bar.addEventListener('click', e => {
+    /* DEV-PT0.2 — a REAL-user click (isTrusted) that arrives while the bar is
+       collapsed but not yet expanded (a touch tap or a keyboard press — a
+       real mouse is hovering it, so :hover is set and the click falls
+       through) only EXPANDS it; the handle is a disclosure tab, not a
+       button. Once open, clicks act; synthetic clicks (the harness's
+       sword.click()) always act, never expand. */
+    if (e.isTrusted && bar.classList.contains('collapsed') && !bar.classList.contains('open') && !bar.matches(':hover')) {
+      bar.classList.add('open');
+      return;
+    }
     const btn = e.target.closest('.mb-btn'); if (!btn) return;
     const id = btn.dataset.mb;
     if (id === 'mute') return menuMute();
@@ -38,6 +48,12 @@ function buildMenuBar() {
       return startRun(UI._snapshot || null);      // in town it is DELVE
     }
     menuTownPeek(id);                             // forge/tavern/market/guild/records
+  });
+  /* DEV-PT0.2 — a click anywhere outside the bar re-collapses a sticky
+     expansion (the .open the first tap raised). */
+  document.addEventListener('click', e => {
+    const b = document.getElementById('menu-bar');
+    if (b && b.classList.contains('open') && !e.target.closest('#menu-bar')) b.classList.remove('open');
   });
 }
 function menuMute() {
@@ -95,8 +111,18 @@ function layoutMenuBar() {
   // hidden entirely while the full town screen is up (its rail already navigates)
   const townFull = document.getElementById('town').classList.contains('open') && !document.getElementById('town').classList.contains('peek');
   const inRunOrPeek = (Run && !Run.endedBy) || document.getElementById('hud').style.display !== 'none';
-  if (portrait || townFull || leftSpace < {{layout.hud.menu_bar_min_margin_px}} || !inRunOrPeek) { bar.classList.add('hidden'); return; }
+  /* DEV-PT0.2 — the Delve menu-bar fix: portrait, the full town and a dead
+     run still hide the bar by design, but a thin LEFT MARGIN no longer does.
+     On ≤16:9 desktop geometries (1920×1080, 1440×900, 1366×768…) the letter-
+     boxed stage leaves 0 px of margin and the old rule vanished the bar
+     mid-delve — no Retreat, Mute, Options or town peeks at all. Now a live
+     run or peek COLLAPSES it to a slim flush-left handle (the delve slot,
+     {{layout.hud.menu_bar_collapse_width_px}} px) instead: hover or a first
+     click expands the compact form, a click outside re-collapses it. */
+  if (portrait || townFull || !inRunOrPeek) { bar.classList.add('hidden'); bar.classList.remove('collapsed', 'open'); return; }
   bar.classList.remove('hidden');
+  bar.classList.toggle('collapsed', leftSpace < {{layout.hud.menu_bar_min_margin_px}});
+  if (!bar.classList.contains('collapsed')) bar.classList.remove('open');
 }
 function syncMenuBar() {
   const btn = document.querySelector('#menu-bar [data-mb="delve"]');

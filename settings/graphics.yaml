@@ -1,0 +1,2986 @@
+# settings/graphics.yaml — the sprite manifest (Dev-RPT0.1)
+# (Dev-RPT0.1: every pack key -> its source file + meta. Keys are
+#  PERMANENT IDs — swap art by replacing the file a row points at,
+#  never by renaming a key. The build verifies each file exists at the
+#  recorded size and regenerates src/assets/13-assets.js from these.)
+sprites:
+  moon_bg:
+    file: 'assets_src/sprites/statics/moon_bg.png'
+    size: 15802
+    format: 'png'
+  clouds:
+    file: 'assets_src/sprites/statics/clouds.png'
+    size: 6582
+    format: 'png'
+  buildings:
+    file: 'assets_src/sprites/statics/buildings.png'
+    size: 21001
+    format: 'png'
+  level:
+    file: 'tools/Levels/Backgrounds/Level.png'
+    size: 49364
+    format: 'png'
+  tiled_floor:
+    file: 'tools/Items/NewTiledSprite.png'
+    size: 119
+    format: 'png'
+  smoke:
+    file: 'tools/UI/VFX/Smoke.png'
+    size: 20302
+    format: 'png'
+  gold_bag:
+    file: 'tools/Items/GoldBag5.png'
+    size: 473
+    format: 'png'
+  arrow:
+    file: 'tools/Items/ArcherArrow.png'
+    size: 172
+    format: 'png'
+  gold_icon:
+    file: 'tools/UI/Icons/GoldIcon.png'
+    size: 202
+    format: 'png'
+  boss_icon:
+    file: 'tools/UI/Buttons/BossIcon.png'
+    size: 226
+    format: 'png'
+  hp_bar:
+    file: 'tools/UI/Frames/health_bar.png'
+    size: 142
+    format: 'png'
+  hp_bar_bg:
+    file: 'tools/UI/Frames/bar_background.png'
+    size: 119
+    format: 'png'
+  small_bar:
+    file: 'tools/UI/Frames/SmallBar.png'
+    size: 720
+    format: 'png'
+  chest_idle:
+    file: 'tools/Character/2D/2D Characters/ChestIdle2.png'
+    size: 1083
+    format: 'png'
+  chest_hurt:
+    file: 'tools/Character/2D/2D Characters/ChestHurt.png'
+    size: 213
+    format: 'png'
+  chest_destroyed:
+    file: 'tools/Character/2D/2D Characters/ChestDestroyed2.png'
+    size: 770
+    format: 'png'
+  flame_1:
+    file: 'tools/Art/2D Art/BigFlame1.png'
+    size: 1581
+    format: 'png'
+  flame_2:
+    file: 'tools/Art/2D Art/BigFlame2.png'
+    size: 1582
+    format: 'png'
+  flame_3:
+    file: 'tools/Art/2D Art/BigFlame3.png'
+    size: 1600
+    format: 'png'
+  flame_4:
+    file: 'tools/Art/2D Art/BigFlame4.png'
+    size: 1616
+    format: 'png'
+  flame_5:
+    file: 'tools/Art/2D Art/BigFlame5.png'
+    size: 1633
+    format: 'png'
+  flame_6:
+    file: 'tools/Art/2D Art/BigFlame6.png'
+    size: 1614
+    format: 'png'
+  candle_1:
+    file: 'tools/Art/2D Art/candle_1_1.png'
+    size: 17529
+    format: 'png'
+  candle_2:
+    file: 'tools/Art/2D Art/candle_1_2.png'
+    size: 17514
+    format: 'png'
+  candle_3:
+    file: 'tools/Art/2D Art/candle_1_3.png'
+    size: 17540
+    format: 'png'
+  candle_4:
+    file: 'tools/Art/2D Art/candle_1_4.png'
+    size: 17538
+    format: 'png'
+  candle_5:
+    file: 'tools/Art/2D Art/candle_1_5.png'
+    size: 17541
+    format: 'png'
+  candle_6:
+    file: 'tools/Art/2D Art/candle_1_6.png'
+    size: 17539
+    format: 'png'
+  gold_1:
+    file: 'tools/Items/Gold1.png'
+    size: 181
+    format: 'png'
+  gold_2:
+    file: 'tools/Items/Gold2.png'
+    size: 177
+    format: 'png'
+  gold_3:
+    file: 'tools/Items/Gold3.png'
+    size: 140
+    format: 'png'
+  gold_4:
+    file: 'tools/Items/Gold4.png'
+    size: 166
+    format: 'png'
+  level_band1:
+    file: 'tools/Levels/Backgrounds/level_1_fungal.png'
+    size: 21841
+    format: 'png'
+  level_band2:
+    file: 'tools/Levels/Backgrounds/level_2_frozen.png'
+    size: 22095
+    format: 'png'
+  level_band3:
+    file: 'tools/Levels/Backgrounds/level_3_ember.png'
+    size: 21679
+    format: 'png'
+  level_band4:
+    file: 'tools/Levels/Backgrounds/level_4_void.png'
+    size: 20849
+    format: 'png'
+  level_band5:
+    file: 'tools/Levels/Backgrounds/level_5_abyss.png'
+    size: 20440
+    format: 'png'
+  player_idle_1:
+    file: 'assets_src/sprites/player/player_idle_1.png'
+    size: 2123
+    format: 'png'
+  player_idle_2:
+    file: 'assets_src/sprites/player/player_idle_2.png'
+    size: 2048
+    format: 'png'
+  player_idle_3:
+    file: 'assets_src/sprites/player/player_idle_3.png'
+    size: 2052
+    format: 'png'
+  player_idle_4:
+    file: 'assets_src/sprites/player/player_idle_4.png'
+    size: 2095
+    format: 'png'
+  player_idle_5:
+    file: 'assets_src/sprites/player/player_idle_5.png'
+    size: 2149
+    format: 'png'
+  player_idle_6:
+    file: 'assets_src/sprites/player/player_idle_6.png'
+    size: 2190
+    format: 'png'
+  player_idle_7:
+    file: 'assets_src/sprites/player/player_idle_7.png'
+    size: 2233
+    format: 'png'
+  player_idle_8:
+    file: 'assets_src/sprites/player/player_idle_8.png'
+    size: 2236
+    format: 'png'
+  player_idle_9:
+    file: 'assets_src/sprites/player/player_idle_9.png'
+    size: 2235
+    format: 'png'
+  player_idle_10:
+    file: 'assets_src/sprites/player/player_idle_10.png'
+    size: 2238
+    format: 'png'
+  player_idle_11:
+    file: 'assets_src/sprites/player/player_idle_11.png'
+    size: 2222
+    format: 'png'
+  player_idle_12:
+    file: 'assets_src/sprites/player/player_idle_12.png'
+    size: 2047
+    format: 'png'
+  player_idle_13:
+    file: 'assets_src/sprites/player/player_idle_13.png'
+    size: 2066
+    format: 'png'
+  player_idle_14:
+    file: 'assets_src/sprites/player/player_idle_14.png'
+    size: 2050
+    format: 'png'
+  player_idle_15:
+    file: 'assets_src/sprites/player/player_idle_15.png'
+    size: 2040
+    format: 'png'
+  player_attack_10:
+    file: 'assets_src/sprites/player/player_attack_10.png'
+    size: 2123
+    format: 'png'
+  player_attack_11:
+    file: 'assets_src/sprites/player/player_attack_11.png'
+    size: 1976
+    format: 'png'
+  player_attack_12:
+    file: 'assets_src/sprites/player/player_attack_12.png'
+    size: 2410
+    format: 'png'
+  player_attack_13:
+    file: 'assets_src/sprites/player/player_attack_13.png'
+    size: 2358
+    format: 'png'
+  player_attack_14:
+    file: 'assets_src/sprites/player/player_attack_14.png'
+    size: 2244
+    format: 'png'
+  player_attack_15:
+    file: 'assets_src/sprites/player/player_attack_15.png'
+    size: 2260
+    format: 'png'
+  player_attack_16:
+    file: 'assets_src/sprites/player/player_attack_16.png'
+    size: 2260
+    format: 'png'
+  player_attack_17:
+    file: 'assets_src/sprites/player/player_attack_17.png'
+    size: 2260
+    format: 'png'
+  player_attack_18:
+    file: 'assets_src/sprites/player/player_attack_18.png'
+    size: 2494
+    format: 'png'
+  player_attack_19:
+    file: 'assets_src/sprites/player/player_attack_19.png'
+    size: 3478
+    format: 'png'
+  player_attack_20:
+    file: 'assets_src/sprites/player/player_attack_20.png'
+    size: 2717
+    format: 'png'
+  player_attack_21:
+    file: 'assets_src/sprites/player/player_attack_21.png'
+    size: 2536
+    format: 'png'
+  player_attack_22:
+    file: 'assets_src/sprites/player/player_attack_22.png'
+    size: 2532
+    format: 'png'
+  player_move_1:
+    file: 'assets_src/sprites/player/player_move_1.png'
+    size: 2123
+    format: 'png'
+  player_move_2:
+    file: 'assets_src/sprites/player/player_move_2.png'
+    size: 2175
+    format: 'png'
+  player_move_3:
+    file: 'assets_src/sprites/player/player_move_3.png'
+    size: 2356
+    format: 'png'
+  player_move_4:
+    file: 'assets_src/sprites/player/player_move_4.png'
+    size: 2161
+    format: 'png'
+  player_move_5:
+    file: 'assets_src/sprites/player/player_move_5.png'
+    size: 2050
+    format: 'png'
+  player_move_6:
+    file: 'assets_src/sprites/player/player_move_6.png'
+    size: 2312
+    format: 'png'
+  player_move_7:
+    file: 'assets_src/sprites/player/player_move_7.png'
+    size: 2635
+    format: 'png'
+  player_move_8:
+    file: 'assets_src/sprites/player/player_move_8.png'
+    size: 2456
+    format: 'png'
+  bomb:
+    file: 'assets_src/sprites/statics/bomb.png'
+    size: 153
+    format: 'png'
+  king_idle_1:
+    file: 'assets_src/sprites/king/king_idle_1.png'
+    size: 3574
+    format: 'png'
+  king_idle_2:
+    file: 'assets_src/sprites/king/king_idle_2.png'
+    size: 3577
+    format: 'png'
+  king_idle_3:
+    file: 'assets_src/sprites/king/king_idle_3.png'
+    size: 3438
+    format: 'png'
+  king_idle_4:
+    file: 'assets_src/sprites/king/king_idle_4.png'
+    size: 3397
+    format: 'png'
+  king_idle_5:
+    file: 'assets_src/sprites/king/king_idle_5.png'
+    size: 3460
+    format: 'png'
+  king_idle_6:
+    file: 'assets_src/sprites/king/king_idle_6.png'
+    size: 3560
+    format: 'png'
+  king_idle_7:
+    file: 'assets_src/sprites/king/king_idle_7.png'
+    size: 3647
+    format: 'png'
+  king_idle_8:
+    file: 'assets_src/sprites/king/king_idle_8.png'
+    size: 3667
+    format: 'png'
+  king_idle_9:
+    file: 'assets_src/sprites/king/king_idle_9.png'
+    size: 3839
+    format: 'png'
+  king_idle_10:
+    file: 'assets_src/sprites/king/king_idle_10.png'
+    size: 3823
+    format: 'png'
+  king_idle_11:
+    file: 'assets_src/sprites/king/king_idle_11.png'
+    size: 3768
+    format: 'png'
+  king_idle_12:
+    file: 'assets_src/sprites/king/king_idle_12.png'
+    size: 3621
+    format: 'png'
+  king_attack_1:
+    file: 'assets_src/sprites/king/king_attack_1.png'
+    size: 4181
+    format: 'png'
+  king_attack_2:
+    file: 'assets_src/sprites/king/king_attack_2.png'
+    size: 3806
+    format: 'png'
+  king_attack_3:
+    file: 'assets_src/sprites/king/king_attack_3.png'
+    size: 3799
+    format: 'png'
+  king_attack_4:
+    file: 'assets_src/sprites/king/king_attack_4.png'
+    size: 3921
+    format: 'png'
+  king_attack_5:
+    file: 'assets_src/sprites/king/king_attack_5.png'
+    size: 3949
+    format: 'png'
+  king_attack_6:
+    file: 'assets_src/sprites/king/king_attack_6.png'
+    size: 3714
+    format: 'png'
+  king_attack_7:
+    file: 'assets_src/sprites/king/king_attack_7.png'
+    size: 3602
+    format: 'png'
+  king_attack_8:
+    file: 'assets_src/sprites/king/king_attack_8.png'
+    size: 3922
+    format: 'png'
+  king_attack_9:
+    file: 'assets_src/sprites/king/king_attack_9.png'
+    size: 3900
+    format: 'png'
+  king_attack_10:
+    file: 'assets_src/sprites/king/king_attack_10.png'
+    size: 3809
+    format: 'png'
+  king_attack_11:
+    file: 'assets_src/sprites/king/king_attack_11.png'
+    size: 3746
+    format: 'png'
+  king_attack_12:
+    file: 'assets_src/sprites/king/king_attack_12.png'
+    size: 3899
+    format: 'png'
+  archer_idle_1:
+    file: 'assets_src/sprites/archer/archer_idle_1.png'
+    size: 3101
+    format: 'png'
+  archer_idle_2:
+    file: 'assets_src/sprites/archer/archer_idle_2.png'
+    size: 3148
+    format: 'png'
+  archer_idle_3:
+    file: 'assets_src/sprites/archer/archer_idle_3.png'
+    size: 3179
+    format: 'png'
+  archer_idle_4:
+    file: 'assets_src/sprites/archer/archer_idle_4.png'
+    size: 3042
+    format: 'png'
+  archer_idle_5:
+    file: 'assets_src/sprites/archer/archer_idle_5.png'
+    size: 3161
+    format: 'png'
+  archer_idle_6:
+    file: 'assets_src/sprites/archer/archer_idle_6.png'
+    size: 3134
+    format: 'png'
+  archer_idle_7:
+    file: 'assets_src/sprites/archer/archer_idle_7.png'
+    size: 3169
+    format: 'png'
+  archer_idle_8:
+    file: 'assets_src/sprites/archer/archer_idle_8.png'
+    size: 3076
+    format: 'png'
+  archer_attack_1:
+    file: 'assets_src/sprites/archer/archer_attack_1.png'
+    size: 3209
+    format: 'png'
+  archer_attack_2:
+    file: 'assets_src/sprites/archer/archer_attack_2.png'
+    size: 3205
+    format: 'png'
+  archer_attack_3:
+    file: 'assets_src/sprites/archer/archer_attack_3.png'
+    size: 3627
+    format: 'png'
+  archer_attack_4:
+    file: 'assets_src/sprites/archer/archer_attack_4.png'
+    size: 3846
+    format: 'png'
+  archer_attack_5:
+    file: 'assets_src/sprites/archer/archer_attack_5.png'
+    size: 4464
+    format: 'png'
+  archer_attack_6:
+    file: 'assets_src/sprites/archer/archer_attack_6.png'
+    size: 4490
+    format: 'png'
+  archer_attack_7:
+    file: 'assets_src/sprites/archer/archer_attack_7.png'
+    size: 3788
+    format: 'png'
+  archer_attack_8:
+    file: 'assets_src/sprites/archer/archer_attack_8.png'
+    size: 3305
+    format: 'png'
+  archer_attack_9:
+    file: 'assets_src/sprites/archer/archer_attack_9.png'
+    size: 3272
+    format: 'png'
+  archer_attack_10:
+    file: 'assets_src/sprites/archer/archer_attack_10.png'
+    size: 3190
+    format: 'png'
+  bard_idle_1:
+    file: 'assets_src/sprites/bard/bard_idle_1.png'
+    size: 3335
+    format: 'png'
+  bard_idle_2:
+    file: 'assets_src/sprites/bard/bard_idle_2.png'
+    size: 3369
+    format: 'png'
+  bard_idle_3:
+    file: 'assets_src/sprites/bard/bard_idle_3.png'
+    size: 3294
+    format: 'png'
+  bard_idle_4:
+    file: 'assets_src/sprites/bard/bard_idle_4.png'
+    size: 3145
+    format: 'png'
+  bard_idle_5:
+    file: 'assets_src/sprites/bard/bard_idle_5.png'
+    size: 3146
+    format: 'png'
+  bard_idle_6:
+    file: 'assets_src/sprites/bard/bard_idle_6.png'
+    size: 3276
+    format: 'png'
+  bard_attack_1:
+    file: 'assets_src/sprites/bard/bard_attack_1.png'
+    size: 3379
+    format: 'png'
+  bard_attack_2:
+    file: 'assets_src/sprites/bard/bard_attack_2.png'
+    size: 3245
+    format: 'png'
+  bard_attack_3:
+    file: 'assets_src/sprites/bard/bard_attack_3.png'
+    size: 3162
+    format: 'png'
+  bard_attack_4:
+    file: 'assets_src/sprites/bard/bard_attack_4.png'
+    size: 3044
+    format: 'png'
+  bard_attack_5:
+    file: 'assets_src/sprites/bard/bard_attack_5.png'
+    size: 3151
+    format: 'png'
+  bard_attack_6:
+    file: 'assets_src/sprites/bard/bard_attack_6.png'
+    size: 3279
+    format: 'png'
+  mage_idle_1:
+    file: 'assets_src/sprites/mage/mage_idle_1.png'
+    size: 3394
+    format: 'png'
+  mage_idle_2:
+    file: 'assets_src/sprites/mage/mage_idle_2.png'
+    size: 4470
+    format: 'png'
+  mage_idle_3:
+    file: 'assets_src/sprites/mage/mage_idle_3.png'
+    size: 4519
+    format: 'png'
+  mage_idle_4:
+    file: 'assets_src/sprites/mage/mage_idle_4.png'
+    size: 3858
+    format: 'png'
+  mage_idle_5:
+    file: 'assets_src/sprites/mage/mage_idle_5.png'
+    size: 3285
+    format: 'png'
+  mage_idle_6:
+    file: 'assets_src/sprites/mage/mage_idle_6.png'
+    size: 3285
+    format: 'png'
+  mage_attack_1:
+    file: 'assets_src/sprites/mage/mage_attack_1.png'
+    size: 4236
+    format: 'png'
+  mage_attack_2:
+    file: 'assets_src/sprites/mage/mage_attack_2.png'
+    size: 3836
+    format: 'png'
+  mage_attack_3:
+    file: 'assets_src/sprites/mage/mage_attack_3.png'
+    size: 3335
+    format: 'png'
+  mage_attack_4:
+    file: 'assets_src/sprites/mage/mage_attack_4.png'
+    size: 3271
+    format: 'png'
+  mage_attack_5:
+    file: 'assets_src/sprites/mage/mage_attack_5.png'
+    size: 3285
+    format: 'png'
+  mage_attack_6:
+    file: 'assets_src/sprites/mage/mage_attack_6.png'
+    size: 3285
+    format: 'png'
+  engi_idle_1:
+    file: 'assets_src/sprites/engi/engi_idle_1.png'
+    size: 3487
+    format: 'png'
+  engi_idle_2:
+    file: 'assets_src/sprites/engi/engi_idle_2.png'
+    size: 3790
+    format: 'png'
+  engi_idle_3:
+    file: 'assets_src/sprites/engi/engi_idle_3.png'
+    size: 3574
+    format: 'png'
+  engi_idle_4:
+    file: 'assets_src/sprites/engi/engi_idle_4.png'
+    size: 3500
+    format: 'png'
+  engi_idle_5:
+    file: 'assets_src/sprites/engi/engi_idle_5.png'
+    size: 3495
+    format: 'png'
+  engi_idle_6:
+    file: 'assets_src/sprites/engi/engi_idle_6.png'
+    size: 3433
+    format: 'png'
+  engi_attack_1:
+    file: 'assets_src/sprites/engi/engi_attack_1.png'
+    size: 3806
+    format: 'png'
+  engi_attack_2:
+    file: 'assets_src/sprites/engi/engi_attack_2.png'
+    size: 3626
+    format: 'png'
+  engi_attack_3:
+    file: 'assets_src/sprites/engi/engi_attack_3.png'
+    size: 3550
+    format: 'png'
+  engi_attack_4:
+    file: 'assets_src/sprites/engi/engi_attack_4.png'
+    size: 3519
+    format: 'png'
+  engi_attack_5:
+    file: 'assets_src/sprites/engi/engi_attack_5.png'
+    size: 3512
+    format: 'png'
+  engi_attack_6:
+    file: 'assets_src/sprites/engi/engi_attack_6.png'
+    size: 3513
+    format: 'png'
+  engi_attack_7:
+    file: 'assets_src/sprites/engi/engi_attack_7.png'
+    size: 3504
+    format: 'png'
+  engi_attack_8:
+    file: 'assets_src/sprites/engi/engi_attack_8.png'
+    size: 3448
+    format: 'png'
+  pet_idle_1:
+    file: 'assets_src/sprites/pet/pet_idle_1.png'
+    size: 2044
+    format: 'png'
+  pet_idle_2:
+    file: 'assets_src/sprites/pet/pet_idle_2.png'
+    size: 1965
+    format: 'png'
+  pet_idle_3:
+    file: 'assets_src/sprites/pet/pet_idle_3.png'
+    size: 2018
+    format: 'png'
+  pet_idle_4:
+    file: 'assets_src/sprites/pet/pet_idle_4.png'
+    size: 2026
+    format: 'png'
+  pet_idle_5:
+    file: 'assets_src/sprites/pet/pet_idle_5.png'
+    size: 1937
+    format: 'png'
+  pet_idle_6:
+    file: 'assets_src/sprites/pet/pet_idle_6.png'
+    size: 1840
+    format: 'png'
+  pet_attack_1:
+    file: 'assets_src/sprites/pet/pet_attack_1.png'
+    size: 2018
+    format: 'png'
+  pet_attack_2:
+    file: 'assets_src/sprites/pet/pet_attack_2.png'
+    size: 2018
+    format: 'png'
+  pet_attack_3:
+    file: 'assets_src/sprites/pet/pet_attack_3.png'
+    size: 1955
+    format: 'png'
+  pet_attack_4:
+    file: 'assets_src/sprites/pet/pet_attack_4.png'
+    size: 1970
+    format: 'png'
+  pet_attack_5:
+    file: 'assets_src/sprites/pet/pet_attack_5.png'
+    size: 1874
+    format: 'png'
+  pet_attack_6:
+    file: 'assets_src/sprites/pet/pet_attack_6.png'
+    size: 1813
+    format: 'png'
+  pet_attack_7:
+    file: 'assets_src/sprites/pet/pet_attack_7.png'
+    size: 1836
+    format: 'png'
+  pet_attack_8:
+    file: 'assets_src/sprites/pet/pet_attack_8.png'
+    size: 1840
+    format: 'png'
+  wolf_idle_1:
+    file: 'assets_src/sprites/wolf/wolf_idle_1.png'
+    size: 4753
+    format: 'png'
+  wolf_idle_2:
+    file: 'assets_src/sprites/wolf/wolf_idle_2.png'
+    size: 4779
+    format: 'png'
+  wolf_idle_3:
+    file: 'assets_src/sprites/wolf/wolf_idle_3.png'
+    size: 4938
+    format: 'png'
+  wolf_idle_4:
+    file: 'assets_src/sprites/wolf/wolf_idle_4.png'
+    size: 4929
+    format: 'png'
+  wolf_idle_5:
+    file: 'assets_src/sprites/wolf/wolf_idle_5.png'
+    size: 4923
+    format: 'png'
+  wolf_idle_6:
+    file: 'assets_src/sprites/wolf/wolf_idle_6.png'
+    size: 4762
+    format: 'png'
+  wolf_attack_1:
+    file: 'assets_src/sprites/wolf/wolf_attack_1.png'
+    size: 4766
+    format: 'png'
+  wolf_attack_2:
+    file: 'assets_src/sprites/wolf/wolf_attack_2.png'
+    size: 4449
+    format: 'png'
+  wolf_attack_3:
+    file: 'assets_src/sprites/wolf/wolf_attack_3.png'
+    size: 4179
+    format: 'png'
+  wolf_attack_4:
+    file: 'assets_src/sprites/wolf/wolf_attack_4.png'
+    size: 3773
+    format: 'png'
+  wolf_attack_5:
+    file: 'assets_src/sprites/wolf/wolf_attack_5.png'
+    size: 4845
+    format: 'png'
+  wolf_attack_6:
+    file: 'assets_src/sprites/wolf/wolf_attack_6.png'
+    size: 4743
+    format: 'png'
+  wolf_attack_7:
+    file: 'assets_src/sprites/wolf/wolf_attack_7.png'
+    size: 4848
+    format: 'png'
+  wolf_attack_8:
+    file: 'assets_src/sprites/wolf/wolf_attack_8.png'
+    size: 4764
+    format: 'png'
+  golem_idle_1:
+    file: 'assets_src/sprites/golem/golem_idle_1.png'
+    size: 2745
+    format: 'png'
+  golem_idle_2:
+    file: 'assets_src/sprites/golem/golem_idle_2.png'
+    size: 2708
+    format: 'png'
+  golem_idle_3:
+    file: 'assets_src/sprites/golem/golem_idle_3.png'
+    size: 2673
+    format: 'png'
+  golem_idle_4:
+    file: 'assets_src/sprites/golem/golem_idle_4.png'
+    size: 2673
+    format: 'png'
+  golem_idle_5:
+    file: 'assets_src/sprites/golem/golem_idle_5.png'
+    size: 2708
+    format: 'png'
+  golem_idle_6:
+    file: 'assets_src/sprites/golem/golem_idle_6.png'
+    size: 2745
+    format: 'png'
+  golem_attack_1:
+    file: 'assets_src/sprites/golem/golem_attack_1.png'
+    size: 2751
+    format: 'png'
+  golem_attack_2:
+    file: 'assets_src/sprites/golem/golem_attack_2.png'
+    size: 2750
+    format: 'png'
+  golem_attack_3:
+    file: 'assets_src/sprites/golem/golem_attack_3.png'
+    size: 2715
+    format: 'png'
+  golem_attack_4:
+    file: 'assets_src/sprites/golem/golem_attack_4.png'
+    size: 2713
+    format: 'png'
+  golem_attack_5:
+    file: 'assets_src/sprites/golem/golem_attack_5.png'
+    size: 2753
+    format: 'png'
+  golem_attack_6:
+    file: 'assets_src/sprites/golem/golem_attack_6.png'
+    size: 2750
+    format: 'png'
+  skeleton_idle_1:
+    file: 'assets_src/sprites/skeleton/skeleton_idle_1.png'
+    size: 2363
+    format: 'png'
+  skeleton_idle_2:
+    file: 'assets_src/sprites/skeleton/skeleton_idle_2.png'
+    size: 2383
+    format: 'png'
+  skeleton_idle_3:
+    file: 'assets_src/sprites/skeleton/skeleton_idle_3.png'
+    size: 2362
+    format: 'png'
+  skeleton_idle_4:
+    file: 'assets_src/sprites/skeleton/skeleton_idle_4.png'
+    size: 2177
+    format: 'png'
+  skeleton_hurt_1:
+    file: 'assets_src/sprites/skeleton/skeleton_hurt_1.png'
+    size: 2260
+    format: 'png'
+  skeleton_hurt_2:
+    file: 'assets_src/sprites/skeleton/skeleton_hurt_2.png'
+    size: 2053
+    format: 'png'
+  skeleton_hurt_3:
+    file: 'assets_src/sprites/skeleton/skeleton_hurt_3.png'
+    size: 1804
+    format: 'png'
+  skeleton_death_1:
+    file: 'assets_src/sprites/skeleton/skeleton_death_1.png'
+    size: 2185
+    format: 'png'
+  skeleton_death_2:
+    file: 'assets_src/sprites/skeleton/skeleton_death_2.png'
+    size: 2200
+    format: 'png'
+  skeleton_death_3:
+    file: 'assets_src/sprites/skeleton/skeleton_death_3.png'
+    size: 2197
+    format: 'png'
+  skeleton_death_4:
+    file: 'assets_src/sprites/skeleton/skeleton_death_4.png'
+    size: 2205
+    format: 'png'
+  mushroom_idle_1:
+    file: 'assets_src/sprites/mushroom/mushroom_idle_1.png'
+    size: 3704
+    format: 'png'
+  mushroom_idle_2:
+    file: 'assets_src/sprites/mushroom/mushroom_idle_2.png'
+    size: 3463
+    format: 'png'
+  mushroom_idle_3:
+    file: 'assets_src/sprites/mushroom/mushroom_idle_3.png'
+    size: 3508
+    format: 'png'
+  mushroom_idle_4:
+    file: 'assets_src/sprites/mushroom/mushroom_idle_4.png'
+    size: 3560
+    format: 'png'
+  mushroom_walk_1:
+    file: 'assets_src/sprites/mushroom/mushroom_walk_1.png'
+    size: 3658
+    format: 'png'
+  mushroom_walk_2:
+    file: 'assets_src/sprites/mushroom/mushroom_walk_2.png'
+    size: 3226
+    format: 'png'
+  mushroom_walk_3:
+    file: 'assets_src/sprites/mushroom/mushroom_walk_3.png'
+    size: 3849
+    format: 'png'
+  mushroom_walk_4:
+    file: 'assets_src/sprites/mushroom/mushroom_walk_4.png'
+    size: 3987
+    format: 'png'
+  mushroom_walk_5:
+    file: 'assets_src/sprites/mushroom/mushroom_walk_5.png'
+    size: 3534
+    format: 'png'
+  mushroom_walk_6:
+    file: 'assets_src/sprites/mushroom/mushroom_walk_6.png'
+    size: 3991
+    format: 'png'
+  mushroom_hurt_1:
+    file: 'assets_src/sprites/mushroom/mushroom_hurt_1.png'
+    size: 3465
+    format: 'png'
+  mushroom_hurt_2:
+    file: 'assets_src/sprites/mushroom/mushroom_hurt_2.png'
+    size: 3153
+    format: 'png'
+  mushroom_hurt_3:
+    file: 'assets_src/sprites/mushroom/mushroom_hurt_3.png'
+    size: 2704
+    format: 'png'
+  mushroom_death_1:
+    file: 'assets_src/sprites/mushroom/mushroom_death_1.png'
+    size: 3507
+    format: 'png'
+  mushroom_death_2:
+    file: 'assets_src/sprites/mushroom/mushroom_death_2.png'
+    size: 3491
+    format: 'png'
+  mushroom_death_3:
+    file: 'assets_src/sprites/mushroom/mushroom_death_3.png'
+    size: 3494
+    format: 'png'
+  mushroom_death_4:
+    file: 'assets_src/sprites/mushroom/mushroom_death_4.png'
+    size: 3476
+    format: 'png'
+  orc_idle_1:
+    file: 'assets_src/sprites/orc/orc_idle_1.png'
+    size: 3783
+    format: 'png'
+  orc_idle_2:
+    file: 'assets_src/sprites/orc/orc_idle_2.png'
+    size: 3805
+    format: 'png'
+  orc_idle_3:
+    file: 'assets_src/sprites/orc/orc_idle_3.png'
+    size: 3870
+    format: 'png'
+  orc_idle_4:
+    file: 'assets_src/sprites/orc/orc_idle_4.png'
+    size: 3793
+    format: 'png'
+  orc_walk_1:
+    file: 'assets_src/sprites/orc/orc_walk_1.png'
+    size: 4136
+    format: 'png'
+  orc_walk_2:
+    file: 'assets_src/sprites/orc/orc_walk_2.png'
+    size: 4443
+    format: 'png'
+  orc_walk_3:
+    file: 'assets_src/sprites/orc/orc_walk_3.png'
+    size: 3763
+    format: 'png'
+  orc_walk_4:
+    file: 'assets_src/sprites/orc/orc_walk_4.png'
+    size: 4176
+    format: 'png'
+  orc_walk_5:
+    file: 'assets_src/sprites/orc/orc_walk_5.png'
+    size: 4212
+    format: 'png'
+  orc_walk_6:
+    file: 'assets_src/sprites/orc/orc_walk_6.png'
+    size: 3859
+    format: 'png'
+  orc_hurt_1:
+    file: 'assets_src/sprites/orc/orc_hurt_1.png'
+    size: 3566
+    format: 'png'
+  orc_hurt_2:
+    file: 'assets_src/sprites/orc/orc_hurt_2.png'
+    size: 3202
+    format: 'png'
+  orc_hurt_3:
+    file: 'assets_src/sprites/orc/orc_hurt_3.png'
+    size: 2738
+    format: 'png'
+  orc_death_1:
+    file: 'assets_src/sprites/orc/orc_death_1.png'
+    size: 3579
+    format: 'png'
+  orc_death_2:
+    file: 'assets_src/sprites/orc/orc_death_2.png'
+    size: 3573
+    format: 'png'
+  orc_death_3:
+    file: 'assets_src/sprites/orc/orc_death_3.png'
+    size: 3560
+    format: 'png'
+  orc_death_4:
+    file: 'assets_src/sprites/orc/orc_death_4.png'
+    size: 3544
+    format: 'png'
+  bat_idle_1:
+    file: 'assets_src/sprites/bat/bat_idle_1.png'
+    size: 2362
+    format: 'png'
+  bat_idle_2:
+    file: 'assets_src/sprites/bat/bat_idle_2.png'
+    size: 2410
+    format: 'png'
+  bat_idle_3:
+    file: 'assets_src/sprites/bat/bat_idle_3.png'
+    size: 2508
+    format: 'png'
+  bat_idle_4:
+    file: 'assets_src/sprites/bat/bat_idle_4.png'
+    size: 2426
+    format: 'png'
+  bat_idle_5:
+    file: 'assets_src/sprites/bat/bat_idle_5.png'
+    size: 2423
+    format: 'png'
+  bat_idle_6:
+    file: 'assets_src/sprites/bat/bat_idle_6.png'
+    size: 2428
+    format: 'png'
+  bat_idle_7:
+    file: 'assets_src/sprites/bat/bat_idle_7.png'
+    size: 2468
+    format: 'png'
+  bat_idle_8:
+    file: 'assets_src/sprites/bat/bat_idle_8.png'
+    size: 2388
+    format: 'png'
+  bat_hurt_1:
+    file: 'assets_src/sprites/bat/bat_hurt_1.png'
+    size: 2354
+    format: 'png'
+  bat_hurt_2:
+    file: 'assets_src/sprites/bat/bat_hurt_2.png'
+    size: 2187
+    format: 'png'
+  bat_hurt_3:
+    file: 'assets_src/sprites/bat/bat_hurt_3.png'
+    size: 1890
+    format: 'png'
+  bat_death_1:
+    file: 'assets_src/sprites/bat/bat_death_1.png'
+    size: 2318
+    format: 'png'
+  bat_death_2:
+    file: 'assets_src/sprites/bat/bat_death_2.png'
+    size: 2320
+    format: 'png'
+  bat_death_3:
+    file: 'assets_src/sprites/bat/bat_death_3.png'
+    size: 2319
+    format: 'png'
+  bat_death_4:
+    file: 'assets_src/sprites/bat/bat_death_4.png'
+    size: 2223
+    format: 'png'
+  boss_idle_1:
+    file: 'assets_src/sprites/boss/boss_idle_1.png'
+    size: 9389
+    format: 'png'
+  boss_idle_2:
+    file: 'assets_src/sprites/boss/boss_idle_2.png'
+    size: 9252
+    format: 'png'
+  boss_idle_3:
+    file: 'assets_src/sprites/boss/boss_idle_3.png'
+    size: 9386
+    format: 'png'
+  boss_idle_4:
+    file: 'assets_src/sprites/boss/boss_idle_4.png'
+    size: 9444
+    format: 'png'
+  boss_walk_1:
+    file: 'assets_src/sprites/boss/boss_walk_1.png'
+    size: 9962
+    format: 'png'
+  boss_walk_2:
+    file: 'assets_src/sprites/boss/boss_walk_2.png'
+    size: 9835
+    format: 'png'
+  boss_walk_3:
+    file: 'assets_src/sprites/boss/boss_walk_3.png'
+    size: 10657
+    format: 'png'
+  boss_walk_4:
+    file: 'assets_src/sprites/boss/boss_walk_4.png'
+    size: 9995
+    format: 'png'
+  boss_walk_5:
+    file: 'assets_src/sprites/boss/boss_walk_5.png'
+    size: 9943
+    format: 'png'
+  boss_walk_6:
+    file: 'assets_src/sprites/boss/boss_walk_6.png'
+    size: 10325
+    format: 'png'
+  boss_hurt_1:
+    file: 'assets_src/sprites/boss/boss_hurt_1.png'
+    size: 8652
+    format: 'png'
+  boss_hurt_2:
+    file: 'assets_src/sprites/boss/boss_hurt_2.png'
+    size: 7847
+    format: 'png'
+  boss_hurt_3:
+    file: 'assets_src/sprites/boss/boss_hurt_3.png'
+    size: 6604
+    format: 'png'
+  boss_death_1:
+    file: 'assets_src/sprites/boss/boss_death_1.png'
+    size: 9085
+    format: 'png'
+  boss_death_2:
+    file: 'assets_src/sprites/boss/boss_death_2.png'
+    size: 9094
+    format: 'png'
+  boss_death_3:
+    file: 'assets_src/sprites/boss/boss_death_3.png'
+    size: 9072
+    format: 'png'
+  boss_death_4:
+    file: 'assets_src/sprites/boss/boss_death_4.png'
+    size: 9086
+    format: 'png'
+  boss_death_5:
+    file: 'assets_src/sprites/boss/boss_death_5.png'
+    size: 9082
+    format: 'png'
+  boss_death_6:
+    file: 'assets_src/sprites/boss/boss_death_6.png'
+    size: 9062
+    format: 'png'
+  shard:
+    file: 'assets_src/sprites/statics/shard.png'
+    size: 119
+    format: 'png'
+  bolt:
+    file: 'assets_src/sprites/statics/bolt.png'
+    size: 150
+    format: 'png'
+  myc_idle_1:
+    file: 'assets_src/sprites/myc/myc_idle_1.png'
+    size: 555
+    format: 'png'
+  myc_idle_2:
+    file: 'assets_src/sprites/myc/myc_idle_2.png'
+    size: 540
+    format: 'png'
+  myc_idle_3:
+    file: 'assets_src/sprites/myc/myc_idle_3.png'
+    size: 541
+    format: 'png'
+  myc_idle_4:
+    file: 'assets_src/sprites/myc/myc_idle_4.png'
+    size: 543
+    format: 'png'
+  myc_hurt_1:
+    file: 'assets_src/sprites/myc/myc_hurt_1.png'
+    size: 580
+    format: 'png'
+  myc_hurt_2:
+    file: 'assets_src/sprites/myc/myc_hurt_2.png'
+    size: 572
+    format: 'png'
+  myc_hurt_3:
+    file: 'assets_src/sprites/myc/myc_hurt_3.png'
+    size: 547
+    format: 'png'
+  myc_death_1:
+    file: 'assets_src/sprites/myc/myc_death_1.png'
+    size: 558
+    format: 'png'
+  myc_death_2:
+    file: 'assets_src/sprites/myc/myc_death_2.png'
+    size: 562
+    format: 'png'
+  myc_death_3:
+    file: 'assets_src/sprites/myc/myc_death_3.png'
+    size: 560
+    format: 'png'
+  myc_death_4:
+    file: 'assets_src/sprites/myc/myc_death_4.png'
+    size: 561
+    format: 'png'
+  cadaver_idle_1:
+    file: 'assets_src/sprites/cadaver/cadaver_idle_1.png'
+    size: 369
+    format: 'png'
+  cadaver_idle_2:
+    file: 'assets_src/sprites/cadaver/cadaver_idle_2.png'
+    size: 363
+    format: 'png'
+  cadaver_idle_3:
+    file: 'assets_src/sprites/cadaver/cadaver_idle_3.png'
+    size: 361
+    format: 'png'
+  cadaver_idle_4:
+    file: 'assets_src/sprites/cadaver/cadaver_idle_4.png'
+    size: 350
+    format: 'png'
+  cadaver_hurt_1:
+    file: 'assets_src/sprites/cadaver/cadaver_hurt_1.png'
+    size: 380
+    format: 'png'
+  cadaver_hurt_2:
+    file: 'assets_src/sprites/cadaver/cadaver_hurt_2.png'
+    size: 389
+    format: 'png'
+  cadaver_hurt_3:
+    file: 'assets_src/sprites/cadaver/cadaver_hurt_3.png'
+    size: 372
+    format: 'png'
+  cadaver_death_1:
+    file: 'assets_src/sprites/cadaver/cadaver_death_1.png'
+    size: 370
+    format: 'png'
+  cadaver_death_2:
+    file: 'assets_src/sprites/cadaver/cadaver_death_2.png'
+    size: 371
+    format: 'png'
+  cadaver_death_3:
+    file: 'assets_src/sprites/cadaver/cadaver_death_3.png'
+    size: 370
+    format: 'png'
+  cadaver_death_4:
+    file: 'assets_src/sprites/cadaver/cadaver_death_4.png'
+    size: 369
+    format: 'png'
+  sporebat_idle_1:
+    file: 'assets_src/sprites/sporebat/sporebat_idle_1.png'
+    size: 352
+    format: 'png'
+  sporebat_idle_2:
+    file: 'assets_src/sprites/sporebat/sporebat_idle_2.png'
+    size: 332
+    format: 'png'
+  sporebat_idle_3:
+    file: 'assets_src/sprites/sporebat/sporebat_idle_3.png'
+    size: 321
+    format: 'png'
+  sporebat_idle_4:
+    file: 'assets_src/sprites/sporebat/sporebat_idle_4.png'
+    size: 352
+    format: 'png'
+  sporebat_hurt_1:
+    file: 'assets_src/sprites/sporebat/sporebat_hurt_1.png'
+    size: 349
+    format: 'png'
+  sporebat_hurt_2:
+    file: 'assets_src/sprites/sporebat/sporebat_hurt_2.png'
+    size: 321
+    format: 'png'
+  sporebat_hurt_3:
+    file: 'assets_src/sprites/sporebat/sporebat_hurt_3.png'
+    size: 312
+    format: 'png'
+  sporebat_death_1:
+    file: 'assets_src/sprites/sporebat/sporebat_death_1.png'
+    size: 353
+    format: 'png'
+  sporebat_death_2:
+    file: 'assets_src/sprites/sporebat/sporebat_death_2.png'
+    size: 352
+    format: 'png'
+  sporebat_death_3:
+    file: 'assets_src/sprites/sporebat/sporebat_death_3.png'
+    size: 354
+    format: 'png'
+  sporebat_death_4:
+    file: 'assets_src/sprites/sporebat/sporebat_death_4.png'
+    size: 350
+    format: 'png'
+  rimeye_idle_1:
+    file: 'assets_src/sprites/rimeye/rimeye_idle_1.png'
+    size: 450
+    format: 'png'
+  rimeye_idle_2:
+    file: 'assets_src/sprites/rimeye/rimeye_idle_2.png'
+    size: 441
+    format: 'png'
+  rimeye_idle_3:
+    file: 'assets_src/sprites/rimeye/rimeye_idle_3.png'
+    size: 420
+    format: 'png'
+  rimeye_idle_4:
+    file: 'assets_src/sprites/rimeye/rimeye_idle_4.png'
+    size: 443
+    format: 'png'
+  rimeye_hurt_1:
+    file: 'assets_src/sprites/rimeye/rimeye_hurt_1.png'
+    size: 451
+    format: 'png'
+  rimeye_hurt_2:
+    file: 'assets_src/sprites/rimeye/rimeye_hurt_2.png'
+    size: 439
+    format: 'png'
+  rimeye_hurt_3:
+    file: 'assets_src/sprites/rimeye/rimeye_hurt_3.png'
+    size: 417
+    format: 'png'
+  rimeye_death_1:
+    file: 'assets_src/sprites/rimeye/rimeye_death_1.png'
+    size: 450
+    format: 'png'
+  rimeye_death_2:
+    file: 'assets_src/sprites/rimeye/rimeye_death_2.png'
+    size: 448
+    format: 'png'
+  rimeye_death_3:
+    file: 'assets_src/sprites/rimeye/rimeye_death_3.png'
+    size: 452
+    format: 'png'
+  rimeye_death_4:
+    file: 'assets_src/sprites/rimeye/rimeye_death_4.png'
+    size: 449
+    format: 'png'
+  icegolem_idle_1:
+    file: 'assets_src/sprites/icegolem/icegolem_idle_1.png'
+    size: 552
+    format: 'png'
+  icegolem_idle_2:
+    file: 'assets_src/sprites/icegolem/icegolem_idle_2.png'
+    size: 549
+    format: 'png'
+  icegolem_idle_3:
+    file: 'assets_src/sprites/icegolem/icegolem_idle_3.png'
+    size: 541
+    format: 'png'
+  icegolem_idle_4:
+    file: 'assets_src/sprites/icegolem/icegolem_idle_4.png'
+    size: 549
+    format: 'png'
+  icegolem_hurt_1:
+    file: 'assets_src/sprites/icegolem/icegolem_hurt_1.png'
+    size: 552
+    format: 'png'
+  icegolem_hurt_2:
+    file: 'assets_src/sprites/icegolem/icegolem_hurt_2.png'
+    size: 548
+    format: 'png'
+  icegolem_hurt_3:
+    file: 'assets_src/sprites/icegolem/icegolem_hurt_3.png'
+    size: 515
+    format: 'png'
+  icegolem_death_1:
+    file: 'assets_src/sprites/icegolem/icegolem_death_1.png'
+    size: 555
+    format: 'png'
+  icegolem_death_2:
+    file: 'assets_src/sprites/icegolem/icegolem_death_2.png'
+    size: 551
+    format: 'png'
+  icegolem_death_3:
+    file: 'assets_src/sprites/icegolem/icegolem_death_3.png'
+    size: 549
+    format: 'png'
+  icegolem_death_4:
+    file: 'assets_src/sprites/icegolem/icegolem_death_4.png'
+    size: 547
+    format: 'png'
+  balor_idle_1:
+    file: 'assets_src/sprites/balor/balor_idle_1.png'
+    size: 391
+    format: 'png'
+  balor_idle_2:
+    file: 'assets_src/sprites/balor/balor_idle_2.png'
+    size: 376
+    format: 'png'
+  balor_idle_3:
+    file: 'assets_src/sprites/balor/balor_idle_3.png'
+    size: 368
+    format: 'png'
+  balor_idle_4:
+    file: 'assets_src/sprites/balor/balor_idle_4.png'
+    size: 376
+    format: 'png'
+  balor_hurt_1:
+    file: 'assets_src/sprites/balor/balor_hurt_1.png'
+    size: 423
+    format: 'png'
+  balor_hurt_2:
+    file: 'assets_src/sprites/balor/balor_hurt_2.png'
+    size: 427
+    format: 'png'
+  balor_hurt_3:
+    file: 'assets_src/sprites/balor/balor_hurt_3.png'
+    size: 397
+    format: 'png'
+  balor_death_1:
+    file: 'assets_src/sprites/balor/balor_death_1.png'
+    size: 390
+    format: 'png'
+  balor_death_2:
+    file: 'assets_src/sprites/balor/balor_death_2.png'
+    size: 399
+    format: 'png'
+  balor_death_3:
+    file: 'assets_src/sprites/balor/balor_death_3.png'
+    size: 395
+    format: 'png'
+  balor_death_4:
+    file: 'assets_src/sprites/balor/balor_death_4.png'
+    size: 395
+    format: 'png'
+  cimp_idle_1:
+    file: 'assets_src/sprites/cimp/cimp_idle_1.png'
+    size: 549
+    format: 'png'
+  cimp_idle_2:
+    file: 'assets_src/sprites/cimp/cimp_idle_2.png'
+    size: 533
+    format: 'png'
+  cimp_idle_3:
+    file: 'assets_src/sprites/cimp/cimp_idle_3.png'
+    size: 441
+    format: 'png'
+  cimp_idle_4:
+    file: 'assets_src/sprites/cimp/cimp_idle_4.png'
+    size: 533
+    format: 'png'
+  cimp_hurt_1:
+    file: 'assets_src/sprites/cimp/cimp_hurt_1.png'
+    size: 555
+    format: 'png'
+  cimp_hurt_2:
+    file: 'assets_src/sprites/cimp/cimp_hurt_2.png'
+    size: 538
+    format: 'png'
+  cimp_hurt_3:
+    file: 'assets_src/sprites/cimp/cimp_hurt_3.png'
+    size: 495
+    format: 'png'
+  cimp_death_1:
+    file: 'assets_src/sprites/cimp/cimp_death_1.png'
+    size: 552
+    format: 'png'
+  cimp_death_2:
+    file: 'assets_src/sprites/cimp/cimp_death_2.png'
+    size: 550
+    format: 'png'
+  cimp_death_3:
+    file: 'assets_src/sprites/cimp/cimp_death_3.png'
+    size: 553
+    format: 'png'
+  cimp_death_4:
+    file: 'assets_src/sprites/cimp/cimp_death_4.png'
+    size: 552
+    format: 'png'
+  felem_idle_1:
+    file: 'assets_src/sprites/felem/felem_idle_1.png'
+    size: 531
+    format: 'png'
+  felem_idle_2:
+    file: 'assets_src/sprites/felem/felem_idle_2.png'
+    size: 545
+    format: 'png'
+  felem_idle_3:
+    file: 'assets_src/sprites/felem/felem_idle_3.png'
+    size: 544
+    format: 'png'
+  felem_idle_4:
+    file: 'assets_src/sprites/felem/felem_idle_4.png'
+    size: 534
+    format: 'png'
+  felem_hurt_1:
+    file: 'assets_src/sprites/felem/felem_hurt_1.png'
+    size: 543
+    format: 'png'
+  felem_hurt_2:
+    file: 'assets_src/sprites/felem/felem_hurt_2.png'
+    size: 535
+    format: 'png'
+  felem_hurt_3:
+    file: 'assets_src/sprites/felem/felem_hurt_3.png'
+    size: 497
+    format: 'png'
+  felem_death_1:
+    file: 'assets_src/sprites/felem/felem_death_1.png'
+    size: 533
+    format: 'png'
+  felem_death_2:
+    file: 'assets_src/sprites/felem/felem_death_2.png'
+    size: 534
+    format: 'png'
+  felem_death_3:
+    file: 'assets_src/sprites/felem/felem_death_3.png'
+    size: 535
+    format: 'png'
+  felem_death_4:
+    file: 'assets_src/sprites/felem/felem_death_4.png'
+    size: 532
+    format: 'png'
+  wskull_idle_1:
+    file: 'assets_src/sprites/wskull/wskull_idle_1.png'
+    size: 425
+    format: 'png'
+  wskull_idle_2:
+    file: 'assets_src/sprites/wskull/wskull_idle_2.png'
+    size: 434
+    format: 'png'
+  wskull_idle_3:
+    file: 'assets_src/sprites/wskull/wskull_idle_3.png'
+    size: 425
+    format: 'png'
+  wskull_idle_4:
+    file: 'assets_src/sprites/wskull/wskull_idle_4.png'
+    size: 434
+    format: 'png'
+  wskull_hurt_1:
+    file: 'assets_src/sprites/wskull/wskull_hurt_1.png'
+    size: 432
+    format: 'png'
+  wskull_hurt_2:
+    file: 'assets_src/sprites/wskull/wskull_hurt_2.png'
+    size: 430
+    format: 'png'
+  wskull_hurt_3:
+    file: 'assets_src/sprites/wskull/wskull_hurt_3.png'
+    size: 397
+    format: 'png'
+  wskull_death_1:
+    file: 'assets_src/sprites/wskull/wskull_death_1.png'
+    size: 426
+    format: 'png'
+  wskull_death_2:
+    file: 'assets_src/sprites/wskull/wskull_death_2.png'
+    size: 431
+    format: 'png'
+  wskull_death_3:
+    file: 'assets_src/sprites/wskull/wskull_death_3.png'
+    size: 431
+    format: 'png'
+  wskull_death_4:
+    file: 'assets_src/sprites/wskull/wskull_death_4.png'
+    size: 429
+    format: 'png'
+  nwisp_idle_1:
+    file: 'assets_src/sprites/nwisp/nwisp_idle_1.png'
+    size: 378
+    format: 'png'
+  nwisp_idle_2:
+    file: 'assets_src/sprites/nwisp/nwisp_idle_2.png'
+    size: 390
+    format: 'png'
+  nwisp_idle_3:
+    file: 'assets_src/sprites/nwisp/nwisp_idle_3.png'
+    size: 397
+    format: 'png'
+  nwisp_idle_4:
+    file: 'assets_src/sprites/nwisp/nwisp_idle_4.png'
+    size: 411
+    format: 'png'
+  nwisp_hurt_1:
+    file: 'assets_src/sprites/nwisp/nwisp_hurt_1.png'
+    size: 389
+    format: 'png'
+  nwisp_hurt_2:
+    file: 'assets_src/sprites/nwisp/nwisp_hurt_2.png'
+    size: 381
+    format: 'png'
+  nwisp_hurt_3:
+    file: 'assets_src/sprites/nwisp/nwisp_hurt_3.png'
+    size: 375
+    format: 'png'
+  nwisp_death_1:
+    file: 'assets_src/sprites/nwisp/nwisp_death_1.png'
+    size: 387
+    format: 'png'
+  nwisp_death_2:
+    file: 'assets_src/sprites/nwisp/nwisp_death_2.png'
+    size: 387
+    format: 'png'
+  nwisp_death_3:
+    file: 'assets_src/sprites/nwisp/nwisp_death_3.png'
+    size: 389
+    format: 'png'
+  nwisp_death_4:
+    file: 'assets_src/sprites/nwisp/nwisp_death_4.png'
+    size: 384
+    format: 'png'
+  dspawn_idle_1:
+    file: 'assets_src/sprites/dspawn/dspawn_idle_1.png'
+    size: 409
+    format: 'png'
+  dspawn_idle_2:
+    file: 'assets_src/sprites/dspawn/dspawn_idle_2.png'
+    size: 393
+    format: 'png'
+  dspawn_idle_3:
+    file: 'assets_src/sprites/dspawn/dspawn_idle_3.png'
+    size: 369
+    format: 'png'
+  dspawn_idle_4:
+    file: 'assets_src/sprites/dspawn/dspawn_idle_4.png'
+    size: 393
+    format: 'png'
+  dspawn_hurt_1:
+    file: 'assets_src/sprites/dspawn/dspawn_hurt_1.png'
+    size: 426
+    format: 'png'
+  dspawn_hurt_2:
+    file: 'assets_src/sprites/dspawn/dspawn_hurt_2.png'
+    size: 425
+    format: 'png'
+  dspawn_hurt_3:
+    file: 'assets_src/sprites/dspawn/dspawn_hurt_3.png'
+    size: 408
+    format: 'png'
+  dspawn_death_1:
+    file: 'assets_src/sprites/dspawn/dspawn_death_1.png'
+    size: 414
+    format: 'png'
+  dspawn_death_2:
+    file: 'assets_src/sprites/dspawn/dspawn_death_2.png'
+    size: 400
+    format: 'png'
+  dspawn_death_3:
+    file: 'assets_src/sprites/dspawn/dspawn_death_3.png'
+    size: 400
+    format: 'png'
+  dspawn_death_4:
+    file: 'assets_src/sprites/dspawn/dspawn_death_4.png'
+    size: 400
+    format: 'png'
+  stroll_idle_1:
+    file: 'assets_src/sprites/stroll/stroll_idle_1.png'
+    size: 600
+    format: 'png'
+  stroll_idle_2:
+    file: 'assets_src/sprites/stroll/stroll_idle_2.png'
+    size: 566
+    format: 'png'
+  stroll_idle_3:
+    file: 'assets_src/sprites/stroll/stroll_idle_3.png'
+    size: 600
+    format: 'png'
+  stroll_idle_4:
+    file: 'assets_src/sprites/stroll/stroll_idle_4.png'
+    size: 563
+    format: 'png'
+  stroll_hurt_1:
+    file: 'assets_src/sprites/stroll/stroll_hurt_1.png'
+    size: 607
+    format: 'png'
+  stroll_hurt_2:
+    file: 'assets_src/sprites/stroll/stroll_hurt_2.png'
+    size: 578
+    format: 'png'
+  stroll_hurt_3:
+    file: 'assets_src/sprites/stroll/stroll_hurt_3.png'
+    size: 546
+    format: 'png'
+  stroll_death_1:
+    file: 'assets_src/sprites/stroll/stroll_death_1.png'
+    size: 603
+    format: 'png'
+  stroll_death_2:
+    file: 'assets_src/sprites/stroll/stroll_death_2.png'
+    size: 602
+    format: 'png'
+  stroll_death_3:
+    file: 'assets_src/sprites/stroll/stroll_death_3.png'
+    size: 603
+    format: 'png'
+  stroll_death_4:
+    file: 'assets_src/sprites/stroll/stroll_death_4.png'
+    size: 600
+    format: 'png'
+  thound_idle_1:
+    file: 'assets_src/sprites/thound/thound_idle_1.png'
+    size: 430
+    format: 'png'
+  thound_idle_2:
+    file: 'assets_src/sprites/thound/thound_idle_2.png'
+    size: 439
+    format: 'png'
+  thound_idle_3:
+    file: 'assets_src/sprites/thound/thound_idle_3.png'
+    size: 431
+    format: 'png'
+  thound_idle_4:
+    file: 'assets_src/sprites/thound/thound_idle_4.png'
+    size: 430
+    format: 'png'
+  thound_hurt_1:
+    file: 'assets_src/sprites/thound/thound_hurt_1.png'
+    size: 444
+    format: 'png'
+  thound_hurt_2:
+    file: 'assets_src/sprites/thound/thound_hurt_2.png'
+    size: 449
+    format: 'png'
+  thound_hurt_3:
+    file: 'assets_src/sprites/thound/thound_hurt_3.png'
+    size: 429
+    format: 'png'
+  thound_death_1:
+    file: 'assets_src/sprites/thound/thound_death_1.png'
+    size: 433
+    format: 'png'
+  thound_death_2:
+    file: 'assets_src/sprites/thound/thound_death_2.png'
+    size: 433
+    format: 'png'
+  thound_death_3:
+    file: 'assets_src/sprites/thound/thound_death_3.png'
+    size: 434
+    format: 'png'
+  thound_death_4:
+    file: 'assets_src/sprites/thound/thound_death_4.png'
+    size: 433
+    format: 'png'
+  frosts_idle_1:
+    file: 'assets_src/sprites/frosts/frosts_idle_1.png'
+    size: 440
+    format: 'png'
+  frosts_idle_2:
+    file: 'assets_src/sprites/frosts/frosts_idle_2.png'
+    size: 437
+    format: 'png'
+  frosts_idle_3:
+    file: 'assets_src/sprites/frosts/frosts_idle_3.png'
+    size: 473
+    format: 'png'
+  frosts_idle_4:
+    file: 'assets_src/sprites/frosts/frosts_idle_4.png'
+    size: 448
+    format: 'png'
+  frosts_idle_5:
+    file: 'assets_src/sprites/frosts/frosts_idle_5.png'
+    size: 448
+    format: 'png'
+  frosts_idle_6:
+    file: 'assets_src/sprites/frosts/frosts_idle_6.png'
+    size: 440
+    format: 'png'
+  frosts_walk_1:
+    file: 'assets_src/sprites/frosts/frosts_walk_1.png'
+    size: 401
+    format: 'png'
+  frosts_walk_2:
+    file: 'assets_src/sprites/frosts/frosts_walk_2.png'
+    size: 435
+    format: 'png'
+  frosts_walk_3:
+    file: 'assets_src/sprites/frosts/frosts_walk_3.png'
+    size: 420
+    format: 'png'
+  frosts_walk_4:
+    file: 'assets_src/sprites/frosts/frosts_walk_4.png'
+    size: 410
+    format: 'png'
+  frosts_walk_5:
+    file: 'assets_src/sprites/frosts/frosts_walk_5.png'
+    size: 323
+    format: 'png'
+  frosts_walk_6:
+    file: 'assets_src/sprites/frosts/frosts_walk_6.png'
+    size: 339
+    format: 'png'
+  frosts_hurt_1:
+    file: 'assets_src/sprites/frosts/frosts_hurt_1.png'
+    size: 440
+    format: 'png'
+  frosts_hurt_2:
+    file: 'assets_src/sprites/frosts/frosts_hurt_2.png'
+    size: 533
+    format: 'png'
+  frosts_hurt_3:
+    file: 'assets_src/sprites/frosts/frosts_hurt_3.png'
+    size: 440
+    format: 'png'
+  frosts_death_1:
+    file: 'assets_src/sprites/frosts/frosts_death_1.png'
+    size: 440
+    format: 'png'
+  frosts_death_2:
+    file: 'assets_src/sprites/frosts/frosts_death_2.png'
+    size: 519
+    format: 'png'
+  frosts_death_3:
+    file: 'assets_src/sprites/frosts/frosts_death_3.png'
+    size: 379
+    format: 'png'
+  frosts_death_4:
+    file: 'assets_src/sprites/frosts/frosts_death_4.png'
+    size: 371
+    format: 'png'
+  frosts_death_5:
+    file: 'assets_src/sprites/frosts/frosts_death_5.png'
+    size: 348
+    format: 'png'
+  frosts_death_6:
+    file: 'assets_src/sprites/frosts/frosts_death_6.png'
+    size: 321
+    format: 'png'
+  dbones_idle_1:
+    file: 'assets_src/sprites/dbones/dbones_idle_1.png'
+    size: 389
+    format: 'png'
+  dbones_idle_2:
+    file: 'assets_src/sprites/dbones/dbones_idle_2.png'
+    size: 400
+    format: 'png'
+  dbones_idle_3:
+    file: 'assets_src/sprites/dbones/dbones_idle_3.png'
+    size: 376
+    format: 'png'
+  dbones_idle_4:
+    file: 'assets_src/sprites/dbones/dbones_idle_4.png'
+    size: 376
+    format: 'png'
+  dbones_idle_5:
+    file: 'assets_src/sprites/dbones/dbones_idle_5.png'
+    size: 390
+    format: 'png'
+  dbones_idle_6:
+    file: 'assets_src/sprites/dbones/dbones_idle_6.png'
+    size: 389
+    format: 'png'
+  dbones_walk_1:
+    file: 'assets_src/sprites/dbones/dbones_walk_1.png'
+    size: 328
+    format: 'png'
+  dbones_walk_2:
+    file: 'assets_src/sprites/dbones/dbones_walk_2.png'
+    size: 383
+    format: 'png'
+  dbones_walk_3:
+    file: 'assets_src/sprites/dbones/dbones_walk_3.png'
+    size: 374
+    format: 'png'
+  dbones_walk_4:
+    file: 'assets_src/sprites/dbones/dbones_walk_4.png'
+    size: 388
+    format: 'png'
+  dbones_walk_5:
+    file: 'assets_src/sprites/dbones/dbones_walk_5.png'
+    size: 339
+    format: 'png'
+  dbones_walk_6:
+    file: 'assets_src/sprites/dbones/dbones_walk_6.png'
+    size: 320
+    format: 'png'
+  dbones_hurt_1:
+    file: 'assets_src/sprites/dbones/dbones_hurt_1.png'
+    size: 381
+    format: 'png'
+  dbones_hurt_2:
+    file: 'assets_src/sprites/dbones/dbones_hurt_2.png'
+    size: 390
+    format: 'png'
+  dbones_hurt_3:
+    file: 'assets_src/sprites/dbones/dbones_hurt_3.png'
+    size: 381
+    format: 'png'
+  dbones_death_1:
+    file: 'assets_src/sprites/dbones/dbones_death_1.png'
+    size: 381
+    format: 'png'
+  dbones_death_2:
+    file: 'assets_src/sprites/dbones/dbones_death_2.png'
+    size: 378
+    format: 'png'
+  dbones_death_3:
+    file: 'assets_src/sprites/dbones/dbones_death_3.png'
+    size: 318
+    format: 'png'
+  dbones_death_4:
+    file: 'assets_src/sprites/dbones/dbones_death_4.png'
+    size: 344
+    format: 'png'
+  dbones_death_5:
+    file: 'assets_src/sprites/dbones/dbones_death_5.png'
+    size: 334
+    format: 'png'
+  dbones_death_6:
+    file: 'assets_src/sprites/dbones/dbones_death_6.png'
+    size: 284
+    format: 'png'
+  vamp_idle_1:
+    file: 'assets_src/sprites/vamp/vamp_idle_1.png'
+    size: 474
+    format: 'png'
+  vamp_idle_2:
+    file: 'assets_src/sprites/vamp/vamp_idle_2.png'
+    size: 450
+    format: 'png'
+  vamp_idle_3:
+    file: 'assets_src/sprites/vamp/vamp_idle_3.png'
+    size: 482
+    format: 'png'
+  vamp_idle_4:
+    file: 'assets_src/sprites/vamp/vamp_idle_4.png'
+    size: 482
+    format: 'png'
+  vamp_idle_5:
+    file: 'assets_src/sprites/vamp/vamp_idle_5.png'
+    size: 480
+    format: 'png'
+  vamp_idle_6:
+    file: 'assets_src/sprites/vamp/vamp_idle_6.png'
+    size: 468
+    format: 'png'
+  vamp_walk_1:
+    file: 'assets_src/sprites/vamp/vamp_walk_1.png'
+    size: 498
+    format: 'png'
+  vamp_walk_2:
+    file: 'assets_src/sprites/vamp/vamp_walk_2.png'
+    size: 519
+    format: 'png'
+  vamp_walk_3:
+    file: 'assets_src/sprites/vamp/vamp_walk_3.png'
+    size: 475
+    format: 'png'
+  vamp_walk_4:
+    file: 'assets_src/sprites/vamp/vamp_walk_4.png'
+    size: 509
+    format: 'png'
+  vamp_walk_5:
+    file: 'assets_src/sprites/vamp/vamp_walk_5.png'
+    size: 488
+    format: 'png'
+  vamp_walk_6:
+    file: 'assets_src/sprites/vamp/vamp_walk_6.png'
+    size: 486
+    format: 'png'
+  vamp_hurt_1:
+    file: 'assets_src/sprites/vamp/vamp_hurt_1.png'
+    size: 474
+    format: 'png'
+  vamp_hurt_2:
+    file: 'assets_src/sprites/vamp/vamp_hurt_2.png'
+    size: 577
+    format: 'png'
+  vamp_hurt_3:
+    file: 'assets_src/sprites/vamp/vamp_hurt_3.png'
+    size: 474
+    format: 'png'
+  vamp_death_1:
+    file: 'assets_src/sprites/vamp/vamp_death_1.png'
+    size: 474
+    format: 'png'
+  vamp_death_2:
+    file: 'assets_src/sprites/vamp/vamp_death_2.png'
+    size: 578
+    format: 'png'
+  vamp_death_3:
+    file: 'assets_src/sprites/vamp/vamp_death_3.png'
+    size: 423
+    format: 'png'
+  vamp_death_4:
+    file: 'assets_src/sprites/vamp/vamp_death_4.png'
+    size: 371
+    format: 'png'
+  vamp_death_5:
+    file: 'assets_src/sprites/vamp/vamp_death_5.png'
+    size: 268
+    format: 'png'
+  vamp_death_6:
+    file: 'assets_src/sprites/vamp/vamp_death_6.png'
+    size: 239
+    format: 'png'
+  shriek_idle_1:
+    file: 'assets_src/sprites/shriek/shriek_idle_1.png'
+    size: 336
+    format: 'png'
+  shriek_idle_2:
+    file: 'assets_src/sprites/shriek/shriek_idle_2.png'
+    size: 323
+    format: 'png'
+  shriek_idle_3:
+    file: 'assets_src/sprites/shriek/shriek_idle_3.png'
+    size: 342
+    format: 'png'
+  shriek_idle_4:
+    file: 'assets_src/sprites/shriek/shriek_idle_4.png'
+    size: 340
+    format: 'png'
+  shriek_hurt_1:
+    file: 'assets_src/sprites/shriek/shriek_hurt_1.png'
+    size: 344
+    format: 'png'
+  shriek_hurt_2:
+    file: 'assets_src/sprites/shriek/shriek_hurt_2.png'
+    size: 350
+    format: 'png'
+  shriek_hurt_3:
+    file: 'assets_src/sprites/shriek/shriek_hurt_3.png'
+    size: 332
+    format: 'png'
+  shriek_death_1:
+    file: 'assets_src/sprites/shriek/shriek_death_1.png'
+    size: 339
+    format: 'png'
+  shriek_death_2:
+    file: 'assets_src/sprites/shriek/shriek_death_2.png'
+    size: 338
+    format: 'png'
+  shriek_death_3:
+    file: 'assets_src/sprites/shriek/shriek_death_3.png'
+    size: 339
+    format: 'png'
+  shriek_death_4:
+    file: 'assets_src/sprites/shriek/shriek_death_4.png'
+    size: 337
+    format: 'png'
+  cyclops_idle_1:
+    file: 'assets_src/sprites/cyclops/cyclops_idle_1.png'
+    size: 731
+    format: 'png'
+  cyclops_idle_2:
+    file: 'assets_src/sprites/cyclops/cyclops_idle_2.png'
+    size: 706
+    format: 'png'
+  cyclops_idle_3:
+    file: 'assets_src/sprites/cyclops/cyclops_idle_3.png'
+    size: 700
+    format: 'png'
+  cyclops_idle_4:
+    file: 'assets_src/sprites/cyclops/cyclops_idle_4.png'
+    size: 706
+    format: 'png'
+  cyclops_hurt_1:
+    file: 'assets_src/sprites/cyclops/cyclops_hurt_1.png'
+    size: 755
+    format: 'png'
+  cyclops_hurt_2:
+    file: 'assets_src/sprites/cyclops/cyclops_hurt_2.png'
+    size: 720
+    format: 'png'
+  cyclops_hurt_3:
+    file: 'assets_src/sprites/cyclops/cyclops_hurt_3.png'
+    size: 671
+    format: 'png'
+  cyclops_death_1:
+    file: 'assets_src/sprites/cyclops/cyclops_death_1.png'
+    size: 733
+    format: 'png'
+  cyclops_death_2:
+    file: 'assets_src/sprites/cyclops/cyclops_death_2.png'
+    size: 732
+    format: 'png'
+  cyclops_death_3:
+    file: 'assets_src/sprites/cyclops/cyclops_death_3.png'
+    size: 734
+    format: 'png'
+  cyclops_death_4:
+    file: 'assets_src/sprites/cyclops/cyclops_death_4.png'
+    size: 730
+    format: 'png'
+  pyro_idle_1:
+    file: 'assets_src/sprites/pyro/pyro_idle_1.png'
+    size: 624
+    format: 'png'
+  pyro_idle_2:
+    file: 'assets_src/sprites/pyro/pyro_idle_2.png'
+    size: 634
+    format: 'png'
+  pyro_idle_3:
+    file: 'assets_src/sprites/pyro/pyro_idle_3.png'
+    size: 616
+    format: 'png'
+  pyro_idle_4:
+    file: 'assets_src/sprites/pyro/pyro_idle_4.png'
+    size: 634
+    format: 'png'
+  pyro_hurt_1:
+    file: 'assets_src/sprites/pyro/pyro_hurt_1.png'
+    size: 619
+    format: 'png'
+  pyro_hurt_2:
+    file: 'assets_src/sprites/pyro/pyro_hurt_2.png'
+    size: 594
+    format: 'png'
+  pyro_hurt_3:
+    file: 'assets_src/sprites/pyro/pyro_hurt_3.png'
+    size: 560
+    format: 'png'
+  pyro_death_1:
+    file: 'assets_src/sprites/pyro/pyro_death_1.png'
+    size: 628
+    format: 'png'
+  pyro_death_2:
+    file: 'assets_src/sprites/pyro/pyro_death_2.png'
+    size: 630
+    format: 'png'
+  pyro_death_3:
+    file: 'assets_src/sprites/pyro/pyro_death_3.png'
+    size: 630
+    format: 'png'
+  pyro_death_4:
+    file: 'assets_src/sprites/pyro/pyro_death_4.png'
+    size: 626
+    format: 'png'
+  owatcher_idle_1:
+    file: 'assets_src/sprites/owatcher/owatcher_idle_1.png'
+    size: 466
+    format: 'png'
+  owatcher_idle_2:
+    file: 'assets_src/sprites/owatcher/owatcher_idle_2.png'
+    size: 466
+    format: 'png'
+  owatcher_idle_3:
+    file: 'assets_src/sprites/owatcher/owatcher_idle_3.png'
+    size: 491
+    format: 'png'
+  owatcher_idle_4:
+    file: 'assets_src/sprites/owatcher/owatcher_idle_4.png'
+    size: 517
+    format: 'png'
+  owatcher_hurt_1:
+    file: 'assets_src/sprites/owatcher/owatcher_hurt_1.png'
+    size: 499
+    format: 'png'
+  owatcher_hurt_2:
+    file: 'assets_src/sprites/owatcher/owatcher_hurt_2.png'
+    size: 476
+    format: 'png'
+  owatcher_hurt_3:
+    file: 'assets_src/sprites/owatcher/owatcher_hurt_3.png'
+    size: 438
+    format: 'png'
+  owatcher_death_1:
+    file: 'assets_src/sprites/owatcher/owatcher_death_1.png'
+    size: 476
+    format: 'png'
+  owatcher_death_2:
+    file: 'assets_src/sprites/owatcher/owatcher_death_2.png'
+    size: 482
+    format: 'png'
+  owatcher_death_3:
+    file: 'assets_src/sprites/owatcher/owatcher_death_3.png'
+    size: 483
+    format: 'png'
+  owatcher_death_4:
+    file: 'assets_src/sprites/owatcher/owatcher_death_4.png'
+    size: 481
+    format: 'png'
+  ettin_idle_1:
+    file: 'assets_src/sprites/ettin/ettin_idle_1.png'
+    size: 661
+    format: 'png'
+  ettin_idle_2:
+    file: 'assets_src/sprites/ettin/ettin_idle_2.png'
+    size: 641
+    format: 'png'
+  ettin_idle_3:
+    file: 'assets_src/sprites/ettin/ettin_idle_3.png'
+    size: 674
+    format: 'png'
+  ettin_idle_4:
+    file: 'assets_src/sprites/ettin/ettin_idle_4.png'
+    size: 674
+    format: 'png'
+  ettin_hurt_1:
+    file: 'assets_src/sprites/ettin/ettin_hurt_1.png'
+    size: 683
+    format: 'png'
+  ettin_hurt_2:
+    file: 'assets_src/sprites/ettin/ettin_hurt_2.png'
+    size: 662
+    format: 'png'
+  ettin_hurt_3:
+    file: 'assets_src/sprites/ettin/ettin_hurt_3.png'
+    size: 626
+    format: 'png'
+  ettin_death_1:
+    file: 'assets_src/sprites/ettin/ettin_death_1.png'
+    size: 663
+    format: 'png'
+  ettin_death_2:
+    file: 'assets_src/sprites/ettin/ettin_death_2.png'
+    size: 662
+    format: 'png'
+  ettin_death_3:
+    file: 'assets_src/sprites/ettin/ettin_death_3.png'
+    size: 664
+    format: 'png'
+  ettin_death_4:
+    file: 'assets_src/sprites/ettin/ettin_death_4.png'
+    size: 662
+    format: 'png'
+  bmaj1_idle_1:
+    file: 'assets_src/sprites/bmaj1/bmaj1_idle_1.png'
+    size: 3757
+    format: 'png'
+  bmaj1_idle_2:
+    file: 'assets_src/sprites/bmaj1/bmaj1_idle_2.png'
+    size: 3734
+    format: 'png'
+  bmaj1_idle_3:
+    file: 'assets_src/sprites/bmaj1/bmaj1_idle_3.png'
+    size: 3803
+    format: 'png'
+  bmaj1_idle_4:
+    file: 'assets_src/sprites/bmaj1/bmaj1_idle_4.png'
+    size: 3757
+    format: 'png'
+  bmaj1_walk_1:
+    file: 'assets_src/sprites/bmaj1/bmaj1_walk_1.png'
+    size: 4071
+    format: 'png'
+  bmaj1_walk_2:
+    file: 'assets_src/sprites/bmaj1/bmaj1_walk_2.png'
+    size: 4038
+    format: 'png'
+  bmaj1_walk_3:
+    file: 'assets_src/sprites/bmaj1/bmaj1_walk_3.png'
+    size: 4090
+    format: 'png'
+  bmaj1_walk_4:
+    file: 'assets_src/sprites/bmaj1/bmaj1_walk_4.png'
+    size: 3769
+    format: 'png'
+  bmaj1_walk_5:
+    file: 'assets_src/sprites/bmaj1/bmaj1_walk_5.png'
+    size: 3941
+    format: 'png'
+  bmaj1_walk_6:
+    file: 'assets_src/sprites/bmaj1/bmaj1_walk_6.png'
+    size: 4019
+    format: 'png'
+  bmaj1_hurt_1:
+    file: 'assets_src/sprites/bmaj1/bmaj1_hurt_1.png'
+    size: 3325
+    format: 'png'
+  bmaj1_hurt_2:
+    file: 'assets_src/sprites/bmaj1/bmaj1_hurt_2.png'
+    size: 2896
+    format: 'png'
+  bmaj1_hurt_3:
+    file: 'assets_src/sprites/bmaj1/bmaj1_hurt_3.png'
+    size: 2034
+    format: 'png'
+  bmaj1_death_1:
+    file: 'assets_src/sprites/bmaj1/bmaj1_death_1.png'
+    size: 3750
+    format: 'png'
+  bmaj1_death_2:
+    file: 'assets_src/sprites/bmaj1/bmaj1_death_2.png'
+    size: 3694
+    format: 'png'
+  bmaj1_death_3:
+    file: 'assets_src/sprites/bmaj1/bmaj1_death_3.png'
+    size: 3683
+    format: 'png'
+  bmaj1_death_4:
+    file: 'assets_src/sprites/bmaj1/bmaj1_death_4.png'
+    size: 3713
+    format: 'png'
+  bmaj1_death_5:
+    file: 'assets_src/sprites/bmaj1/bmaj1_death_5.png'
+    size: 3659
+    format: 'png'
+  bmaj1_death_6:
+    file: 'assets_src/sprites/bmaj1/bmaj1_death_6.png'
+    size: 3707
+    format: 'png'
+  bmaj2_idle_1:
+    file: 'assets_src/sprites/bmaj2/bmaj2_idle_1.png'
+    size: 1954
+    format: 'png'
+  bmaj2_idle_2:
+    file: 'assets_src/sprites/bmaj2/bmaj2_idle_2.png'
+    size: 1957
+    format: 'png'
+  bmaj2_idle_3:
+    file: 'assets_src/sprites/bmaj2/bmaj2_idle_3.png'
+    size: 1954
+    format: 'png'
+  bmaj2_idle_4:
+    file: 'assets_src/sprites/bmaj2/bmaj2_idle_4.png'
+    size: 1957
+    format: 'png'
+  bmaj2_walk_1:
+    file: 'assets_src/sprites/bmaj2/bmaj2_walk_1.png'
+    size: 1954
+    format: 'png'
+  bmaj2_walk_2:
+    file: 'assets_src/sprites/bmaj2/bmaj2_walk_2.png'
+    size: 1946
+    format: 'png'
+  bmaj2_walk_3:
+    file: 'assets_src/sprites/bmaj2/bmaj2_walk_3.png'
+    size: 1969
+    format: 'png'
+  bmaj2_walk_4:
+    file: 'assets_src/sprites/bmaj2/bmaj2_walk_4.png'
+    size: 1946
+    format: 'png'
+  bmaj2_walk_5:
+    file: 'assets_src/sprites/bmaj2/bmaj2_walk_5.png'
+    size: 1954
+    format: 'png'
+  bmaj2_walk_6:
+    file: 'assets_src/sprites/bmaj2/bmaj2_walk_6.png'
+    size: 1938
+    format: 'png'
+  bmaj2_hurt_1:
+    file: 'assets_src/sprites/bmaj2/bmaj2_hurt_1.png'
+    size: 1880
+    format: 'png'
+  bmaj2_hurt_2:
+    file: 'assets_src/sprites/bmaj2/bmaj2_hurt_2.png'
+    size: 1616
+    format: 'png'
+  bmaj2_hurt_3:
+    file: 'assets_src/sprites/bmaj2/bmaj2_hurt_3.png'
+    size: 1106
+    format: 'png'
+  bmaj2_death_1:
+    file: 'assets_src/sprites/bmaj2/bmaj2_death_1.png'
+    size: 1931
+    format: 'png'
+  bmaj2_death_2:
+    file: 'assets_src/sprites/bmaj2/bmaj2_death_2.png'
+    size: 1882
+    format: 'png'
+  bmaj2_death_3:
+    file: 'assets_src/sprites/bmaj2/bmaj2_death_3.png'
+    size: 1884
+    format: 'png'
+  bmaj2_death_4:
+    file: 'assets_src/sprites/bmaj2/bmaj2_death_4.png'
+    size: 1905
+    format: 'png'
+  bmaj2_death_5:
+    file: 'assets_src/sprites/bmaj2/bmaj2_death_5.png'
+    size: 1863
+    format: 'png'
+  bmaj2_death_6:
+    file: 'assets_src/sprites/bmaj2/bmaj2_death_6.png'
+    size: 1911
+    format: 'png'
+  bmaj3_idle_1:
+    file: 'assets_src/sprites/bmaj3/bmaj3_idle_1.png'
+    size: 1842
+    format: 'png'
+  bmaj3_idle_2:
+    file: 'assets_src/sprites/bmaj3/bmaj3_idle_2.png'
+    size: 1843
+    format: 'png'
+  bmaj3_idle_3:
+    file: 'assets_src/sprites/bmaj3/bmaj3_idle_3.png'
+    size: 1840
+    format: 'png'
+  bmaj3_idle_4:
+    file: 'assets_src/sprites/bmaj3/bmaj3_idle_4.png'
+    size: 1843
+    format: 'png'
+  bmaj3_walk_1:
+    file: 'assets_src/sprites/bmaj3/bmaj3_walk_1.png'
+    size: 1842
+    format: 'png'
+  bmaj3_walk_2:
+    file: 'assets_src/sprites/bmaj3/bmaj3_walk_2.png'
+    size: 1798
+    format: 'png'
+  bmaj3_walk_3:
+    file: 'assets_src/sprites/bmaj3/bmaj3_walk_3.png'
+    size: 1802
+    format: 'png'
+  bmaj3_walk_4:
+    file: 'assets_src/sprites/bmaj3/bmaj3_walk_4.png'
+    size: 1798
+    format: 'png'
+  bmaj3_walk_5:
+    file: 'assets_src/sprites/bmaj3/bmaj3_walk_5.png'
+    size: 1842
+    format: 'png'
+  bmaj3_walk_6:
+    file: 'assets_src/sprites/bmaj3/bmaj3_walk_6.png'
+    size: 1788
+    format: 'png'
+  bmaj3_hurt_1:
+    file: 'assets_src/sprites/bmaj3/bmaj3_hurt_1.png'
+    size: 1841
+    format: 'png'
+  bmaj3_hurt_2:
+    file: 'assets_src/sprites/bmaj3/bmaj3_hurt_2.png'
+    size: 1654
+    format: 'png'
+  bmaj3_hurt_3:
+    file: 'assets_src/sprites/bmaj3/bmaj3_hurt_3.png'
+    size: 1167
+    format: 'png'
+  bmaj3_death_1:
+    file: 'assets_src/sprites/bmaj3/bmaj3_death_1.png'
+    size: 1840
+    format: 'png'
+  bmaj3_death_2:
+    file: 'assets_src/sprites/bmaj3/bmaj3_death_2.png'
+    size: 1773
+    format: 'png'
+  bmaj3_death_3:
+    file: 'assets_src/sprites/bmaj3/bmaj3_death_3.png'
+    size: 1835
+    format: 'png'
+  bmaj3_death_4:
+    file: 'assets_src/sprites/bmaj3/bmaj3_death_4.png'
+    size: 1835
+    format: 'png'
+  bmaj3_death_5:
+    file: 'assets_src/sprites/bmaj3/bmaj3_death_5.png'
+    size: 1801
+    format: 'png'
+  bmaj3_death_6:
+    file: 'assets_src/sprites/bmaj3/bmaj3_death_6.png'
+    size: 1783
+    format: 'png'
+  bmaj4_idle_1:
+    file: 'assets_src/sprites/bmaj4/bmaj4_idle_1.png'
+    size: 1785
+    format: 'png'
+  bmaj4_idle_2:
+    file: 'assets_src/sprites/bmaj4/bmaj4_idle_2.png'
+    size: 1788
+    format: 'png'
+  bmaj4_idle_3:
+    file: 'assets_src/sprites/bmaj4/bmaj4_idle_3.png'
+    size: 1786
+    format: 'png'
+  bmaj4_idle_4:
+    file: 'assets_src/sprites/bmaj4/bmaj4_idle_4.png'
+    size: 1788
+    format: 'png'
+  bmaj4_walk_1:
+    file: 'assets_src/sprites/bmaj4/bmaj4_walk_1.png'
+    size: 1785
+    format: 'png'
+  bmaj4_walk_2:
+    file: 'assets_src/sprites/bmaj4/bmaj4_walk_2.png'
+    size: 1694
+    format: 'png'
+  bmaj4_walk_3:
+    file: 'assets_src/sprites/bmaj4/bmaj4_walk_3.png'
+    size: 1723
+    format: 'png'
+  bmaj4_walk_4:
+    file: 'assets_src/sprites/bmaj4/bmaj4_walk_4.png'
+    size: 1694
+    format: 'png'
+  bmaj4_walk_5:
+    file: 'assets_src/sprites/bmaj4/bmaj4_walk_5.png'
+    size: 1785
+    format: 'png'
+  bmaj4_walk_6:
+    file: 'assets_src/sprites/bmaj4/bmaj4_walk_6.png'
+    size: 1741
+    format: 'png'
+  bmaj4_hurt_1:
+    file: 'assets_src/sprites/bmaj4/bmaj4_hurt_1.png'
+    size: 1865
+    format: 'png'
+  bmaj4_hurt_2:
+    file: 'assets_src/sprites/bmaj4/bmaj4_hurt_2.png'
+    size: 1709
+    format: 'png'
+  bmaj4_hurt_3:
+    file: 'assets_src/sprites/bmaj4/bmaj4_hurt_3.png'
+    size: 1275
+    format: 'png'
+  bmaj4_death_1:
+    file: 'assets_src/sprites/bmaj4/bmaj4_death_1.png'
+    size: 1750
+    format: 'png'
+  bmaj4_death_2:
+    file: 'assets_src/sprites/bmaj4/bmaj4_death_2.png'
+    size: 1676
+    format: 'png'
+  bmaj4_death_3:
+    file: 'assets_src/sprites/bmaj4/bmaj4_death_3.png'
+    size: 1784
+    format: 'png'
+  bmaj4_death_4:
+    file: 'assets_src/sprites/bmaj4/bmaj4_death_4.png'
+    size: 1777
+    format: 'png'
+  bmaj4_death_5:
+    file: 'assets_src/sprites/bmaj4/bmaj4_death_5.png'
+    size: 1724
+    format: 'png'
+  bmaj4_death_6:
+    file: 'assets_src/sprites/bmaj4/bmaj4_death_6.png'
+    size: 1729
+    format: 'png'
+  bmaj5_idle_1:
+    file: 'assets_src/sprites/bmaj5/bmaj5_idle_1.png'
+    size: 1854
+    format: 'png'
+  bmaj5_idle_2:
+    file: 'assets_src/sprites/bmaj5/bmaj5_idle_2.png'
+    size: 1853
+    format: 'png'
+  bmaj5_idle_3:
+    file: 'assets_src/sprites/bmaj5/bmaj5_idle_3.png'
+    size: 1853
+    format: 'png'
+  bmaj5_idle_4:
+    file: 'assets_src/sprites/bmaj5/bmaj5_idle_4.png'
+    size: 1853
+    format: 'png'
+  bmaj5_walk_1:
+    file: 'assets_src/sprites/bmaj5/bmaj5_walk_1.png'
+    size: 1854
+    format: 'png'
+  bmaj5_walk_2:
+    file: 'assets_src/sprites/bmaj5/bmaj5_walk_2.png'
+    size: 1828
+    format: 'png'
+  bmaj5_walk_3:
+    file: 'assets_src/sprites/bmaj5/bmaj5_walk_3.png'
+    size: 1849
+    format: 'png'
+  bmaj5_walk_4:
+    file: 'assets_src/sprites/bmaj5/bmaj5_walk_4.png'
+    size: 1828
+    format: 'png'
+  bmaj5_walk_5:
+    file: 'assets_src/sprites/bmaj5/bmaj5_walk_5.png'
+    size: 1854
+    format: 'png'
+  bmaj5_walk_6:
+    file: 'assets_src/sprites/bmaj5/bmaj5_walk_6.png'
+    size: 1831
+    format: 'png'
+  bmaj5_hurt_1:
+    file: 'assets_src/sprites/bmaj5/bmaj5_hurt_1.png'
+    size: 1926
+    format: 'png'
+  bmaj5_hurt_2:
+    file: 'assets_src/sprites/bmaj5/bmaj5_hurt_2.png'
+    size: 1769
+    format: 'png'
+  bmaj5_hurt_3:
+    file: 'assets_src/sprites/bmaj5/bmaj5_hurt_3.png'
+    size: 1254
+    format: 'png'
+  bmaj5_death_1:
+    file: 'assets_src/sprites/bmaj5/bmaj5_death_1.png'
+    size: 1811
+    format: 'png'
+  bmaj5_death_2:
+    file: 'assets_src/sprites/bmaj5/bmaj5_death_2.png'
+    size: 1777
+    format: 'png'
+  bmaj5_death_3:
+    file: 'assets_src/sprites/bmaj5/bmaj5_death_3.png'
+    size: 1858
+    format: 'png'
+  bmaj5_death_4:
+    file: 'assets_src/sprites/bmaj5/bmaj5_death_4.png'
+    size: 1854
+    format: 'png'
+  bmaj5_death_5:
+    file: 'assets_src/sprites/bmaj5/bmaj5_death_5.png'
+    size: 1823
+    format: 'png'
+  bmaj5_death_6:
+    file: 'assets_src/sprites/bmaj5/bmaj5_death_6.png'
+    size: 1780
+    format: 'png'
+  bmaj6_idle_1:
+    file: 'assets_src/sprites/bmaj6/bmaj6_idle_1.png'
+    size: 3158
+    format: 'png'
+  bmaj6_idle_2:
+    file: 'assets_src/sprites/bmaj6/bmaj6_idle_2.png'
+    size: 3214
+    format: 'png'
+  bmaj6_idle_3:
+    file: 'assets_src/sprites/bmaj6/bmaj6_idle_3.png'
+    size: 3051
+    format: 'png'
+  bmaj6_idle_4:
+    file: 'assets_src/sprites/bmaj6/bmaj6_idle_4.png'
+    size: 3019
+    format: 'png'
+  bmaj6_walk_1:
+    file: 'assets_src/sprites/bmaj6/bmaj6_walk_1.png'
+    size: 3077
+    format: 'png'
+  bmaj6_walk_2:
+    file: 'assets_src/sprites/bmaj6/bmaj6_walk_2.png'
+    size: 3551
+    format: 'png'
+  bmaj6_walk_3:
+    file: 'assets_src/sprites/bmaj6/bmaj6_walk_3.png'
+    size: 3194
+    format: 'png'
+  bmaj6_walk_4:
+    file: 'assets_src/sprites/bmaj6/bmaj6_walk_4.png'
+    size: 3585
+    format: 'png'
+  bmaj6_walk_5:
+    file: 'assets_src/sprites/bmaj6/bmaj6_walk_5.png'
+    size: 3626
+    format: 'png'
+  bmaj6_walk_6:
+    file: 'assets_src/sprites/bmaj6/bmaj6_walk_6.png'
+    size: 3051
+    format: 'png'
+  bmaj6_hurt_1:
+    file: 'assets_src/sprites/bmaj6/bmaj6_hurt_1.png'
+    size: 2835
+    format: 'png'
+  bmaj6_hurt_2:
+    file: 'assets_src/sprites/bmaj6/bmaj6_hurt_2.png'
+    size: 2490
+    format: 'png'
+  bmaj6_hurt_3:
+    file: 'assets_src/sprites/bmaj6/bmaj6_hurt_3.png'
+    size: 1843
+    format: 'png'
+  bmaj6_death_1:
+    file: 'assets_src/sprites/bmaj6/bmaj6_death_1.png'
+    size: 3183
+    format: 'png'
+  bmaj6_death_2:
+    file: 'assets_src/sprites/bmaj6/bmaj6_death_2.png'
+    size: 3129
+    format: 'png'
+  bmaj6_death_3:
+    file: 'assets_src/sprites/bmaj6/bmaj6_death_3.png'
+    size: 3102
+    format: 'png'
+  bmaj6_death_4:
+    file: 'assets_src/sprites/bmaj6/bmaj6_death_4.png'
+    size: 3146
+    format: 'png'
+  bmaj6_death_5:
+    file: 'assets_src/sprites/bmaj6/bmaj6_death_5.png'
+    size: 3091
+    format: 'png'
+  bmaj6_death_6:
+    file: 'assets_src/sprites/bmaj6/bmaj6_death_6.png'
+    size: 3171
+    format: 'png'
+  bzone2_idle_1:
+    file: 'assets_src/sprites/bzone2/bzone2_idle_1.png'
+    size: 4183
+    format: 'png'
+  bzone2_idle_2:
+    file: 'assets_src/sprites/bzone2/bzone2_idle_2.png'
+    size: 4125
+    format: 'png'
+  bzone2_idle_3:
+    file: 'assets_src/sprites/bzone2/bzone2_idle_3.png'
+    size: 4129
+    format: 'png'
+  bzone2_idle_4:
+    file: 'assets_src/sprites/bzone2/bzone2_idle_4.png'
+    size: 4106
+    format: 'png'
+  bzone2_walk_1:
+    file: 'assets_src/sprites/bzone2/bzone2_walk_1.png'
+    size: 4097
+    format: 'png'
+  bzone2_walk_2:
+    file: 'assets_src/sprites/bzone2/bzone2_walk_2.png'
+    size: 4426
+    format: 'png'
+  bzone2_walk_3:
+    file: 'assets_src/sprites/bzone2/bzone2_walk_3.png'
+    size: 4756
+    format: 'png'
+  bzone2_walk_4:
+    file: 'assets_src/sprites/bzone2/bzone2_walk_4.png'
+    size: 4628
+    format: 'png'
+  bzone2_walk_5:
+    file: 'assets_src/sprites/bzone2/bzone2_walk_5.png'
+    size: 4120
+    format: 'png'
+  bzone2_walk_6:
+    file: 'assets_src/sprites/bzone2/bzone2_walk_6.png'
+    size: 3961
+    format: 'png'
+  bzone2_hurt_1:
+    file: 'assets_src/sprites/bzone2/bzone2_hurt_1.png'
+    size: 3822
+    format: 'png'
+  bzone2_hurt_2:
+    file: 'assets_src/sprites/bzone2/bzone2_hurt_2.png'
+    size: 3412
+    format: 'png'
+  bzone2_hurt_3:
+    file: 'assets_src/sprites/bzone2/bzone2_hurt_3.png'
+    size: 2301
+    format: 'png'
+  bzone2_death_1:
+    file: 'assets_src/sprites/bzone2/bzone2_death_1.png'
+    size: 4297
+    format: 'png'
+  bzone2_death_2:
+    file: 'assets_src/sprites/bzone2/bzone2_death_2.png'
+    size: 4180
+    format: 'png'
+  bzone2_death_3:
+    file: 'assets_src/sprites/bzone2/bzone2_death_3.png'
+    size: 4050
+    format: 'png'
+  bzone2_death_4:
+    file: 'assets_src/sprites/bzone2/bzone2_death_4.png'
+    size: 4220
+    format: 'png'
+  bzone2_death_5:
+    file: 'assets_src/sprites/bzone2/bzone2_death_5.png'
+    size: 4016
+    format: 'png'
+  bzone2_death_6:
+    file: 'assets_src/sprites/bzone2/bzone2_death_6.png'
+    size: 4295
+    format: 'png'
+  bzone3_idle_1:
+    file: 'assets_src/sprites/bzone3/bzone3_idle_1.png'
+    size: 2776
+    format: 'png'
+  bzone3_idle_2:
+    file: 'assets_src/sprites/bzone3/bzone3_idle_2.png'
+    size: 2688
+    format: 'png'
+  bzone3_idle_3:
+    file: 'assets_src/sprites/bzone3/bzone3_idle_3.png'
+    size: 2684
+    format: 'png'
+  bzone3_idle_4:
+    file: 'assets_src/sprites/bzone3/bzone3_idle_4.png'
+    size: 2767
+    format: 'png'
+  bzone3_walk_1:
+    file: 'assets_src/sprites/bzone3/bzone3_walk_1.png'
+    size: 3031
+    format: 'png'
+  bzone3_walk_2:
+    file: 'assets_src/sprites/bzone3/bzone3_walk_2.png'
+    size: 2997
+    format: 'png'
+  bzone3_walk_3:
+    file: 'assets_src/sprites/bzone3/bzone3_walk_3.png'
+    size: 3140
+    format: 'png'
+  bzone3_walk_4:
+    file: 'assets_src/sprites/bzone3/bzone3_walk_4.png'
+    size: 3057
+    format: 'png'
+  bzone3_walk_5:
+    file: 'assets_src/sprites/bzone3/bzone3_walk_5.png'
+    size: 3053
+    format: 'png'
+  bzone3_walk_6:
+    file: 'assets_src/sprites/bzone3/bzone3_walk_6.png'
+    size: 3136
+    format: 'png'
+  bzone3_hurt_1:
+    file: 'assets_src/sprites/bzone3/bzone3_hurt_1.png'
+    size: 2559
+    format: 'png'
+  bzone3_hurt_2:
+    file: 'assets_src/sprites/bzone3/bzone3_hurt_2.png'
+    size: 2271
+    format: 'png'
+  bzone3_hurt_3:
+    file: 'assets_src/sprites/bzone3/bzone3_hurt_3.png'
+    size: 1769
+    format: 'png'
+  bzone3_death_1:
+    file: 'assets_src/sprites/bzone3/bzone3_death_1.png'
+    size: 2750
+    format: 'png'
+  bzone3_death_2:
+    file: 'assets_src/sprites/bzone3/bzone3_death_2.png'
+    size: 2724
+    format: 'png'
+  bzone3_death_3:
+    file: 'assets_src/sprites/bzone3/bzone3_death_3.png'
+    size: 2707
+    format: 'png'
+  bzone3_death_4:
+    file: 'assets_src/sprites/bzone3/bzone3_death_4.png'
+    size: 2726
+    format: 'png'
+  bzone3_death_5:
+    file: 'assets_src/sprites/bzone3/bzone3_death_5.png'
+    size: 2690
+    format: 'png'
+  bzone3_death_6:
+    file: 'assets_src/sprites/bzone3/bzone3_death_6.png'
+    size: 2746
+    format: 'png'
+  bzone4_idle_1:
+    file: 'assets_src/sprites/bzone4/bzone4_idle_1.png'
+    size: 3339
+    format: 'png'
+  bzone4_idle_2:
+    file: 'assets_src/sprites/bzone4/bzone4_idle_2.png'
+    size: 3368
+    format: 'png'
+  bzone4_idle_3:
+    file: 'assets_src/sprites/bzone4/bzone4_idle_3.png'
+    size: 3362
+    format: 'png'
+  bzone4_idle_4:
+    file: 'assets_src/sprites/bzone4/bzone4_idle_4.png'
+    size: 3302
+    format: 'png'
+  bzone4_walk_1:
+    file: 'assets_src/sprites/bzone4/bzone4_walk_1.png'
+    size: 3724
+    format: 'png'
+  bzone4_walk_2:
+    file: 'assets_src/sprites/bzone4/bzone4_walk_2.png'
+    size: 3308
+    format: 'png'
+  bzone4_walk_3:
+    file: 'assets_src/sprites/bzone4/bzone4_walk_3.png'
+    size: 3131
+    format: 'png'
+  bzone4_walk_4:
+    file: 'assets_src/sprites/bzone4/bzone4_walk_4.png'
+    size: 2680
+    format: 'png'
+  bzone4_walk_5:
+    file: 'assets_src/sprites/bzone4/bzone4_walk_5.png'
+    size: 2731
+    format: 'png'
+  bzone4_walk_6:
+    file: 'assets_src/sprites/bzone4/bzone4_walk_6.png'
+    size: 3214
+    format: 'png'
+  bzone4_hurt_1:
+    file: 'assets_src/sprites/bzone4/bzone4_hurt_1.png'
+    size: 3028
+    format: 'png'
+  bzone4_hurt_2:
+    file: 'assets_src/sprites/bzone4/bzone4_hurt_2.png'
+    size: 2572
+    format: 'png'
+  bzone4_hurt_3:
+    file: 'assets_src/sprites/bzone4/bzone4_hurt_3.png'
+    size: 1914
+    format: 'png'
+  bzone4_death_1:
+    file: 'assets_src/sprites/bzone4/bzone4_death_1.png'
+    size: 3441
+    format: 'png'
+  bzone4_death_2:
+    file: 'assets_src/sprites/bzone4/bzone4_death_2.png'
+    size: 3294
+    format: 'png'
+  bzone4_death_3:
+    file: 'assets_src/sprites/bzone4/bzone4_death_3.png'
+    size: 3263
+    format: 'png'
+  bzone4_death_4:
+    file: 'assets_src/sprites/bzone4/bzone4_death_4.png'
+    size: 3381
+    format: 'png'
+  bzone4_death_5:
+    file: 'assets_src/sprites/bzone4/bzone4_death_5.png'
+    size: 3237
+    format: 'png'
+  bzone4_death_6:
+    file: 'assets_src/sprites/bzone4/bzone4_death_6.png'
+    size: 3422
+    format: 'png'
+  bzone5_idle_1:
+    file: 'assets_src/sprites/bzone5/bzone5_idle_1.png'
+    size: 3862
+    format: 'png'
+  bzone5_idle_2:
+    file: 'assets_src/sprites/bzone5/bzone5_idle_2.png'
+    size: 3752
+    format: 'png'
+  bzone5_idle_3:
+    file: 'assets_src/sprites/bzone5/bzone5_idle_3.png'
+    size: 3767
+    format: 'png'
+  bzone5_idle_4:
+    file: 'assets_src/sprites/bzone5/bzone5_idle_4.png'
+    size: 3834
+    format: 'png'
+  bzone5_walk_1:
+    file: 'assets_src/sprites/bzone5/bzone5_walk_1.png'
+    size: 3985
+    format: 'png'
+  bzone5_walk_2:
+    file: 'assets_src/sprites/bzone5/bzone5_walk_2.png'
+    size: 4182
+    format: 'png'
+  bzone5_walk_3:
+    file: 'assets_src/sprites/bzone5/bzone5_walk_3.png'
+    size: 3843
+    format: 'png'
+  bzone5_walk_4:
+    file: 'assets_src/sprites/bzone5/bzone5_walk_4.png'
+    size: 3464
+    format: 'png'
+  bzone5_walk_5:
+    file: 'assets_src/sprites/bzone5/bzone5_walk_5.png'
+    size: 3662
+    format: 'png'
+  bzone5_walk_6:
+    file: 'assets_src/sprites/bzone5/bzone5_walk_6.png'
+    size: 3949
+    format: 'png'
+  bzone5_hurt_1:
+    file: 'assets_src/sprites/bzone5/bzone5_hurt_1.png'
+    size: 3368
+    format: 'png'
+  bzone5_hurt_2:
+    file: 'assets_src/sprites/bzone5/bzone5_hurt_2.png'
+    size: 2944
+    format: 'png'
+  bzone5_hurt_3:
+    file: 'assets_src/sprites/bzone5/bzone5_hurt_3.png'
+    size: 1986
+    format: 'png'
+  bzone5_death_1:
+    file: 'assets_src/sprites/bzone5/bzone5_death_1.png'
+    size: 3870
+    format: 'png'
+  bzone5_death_2:
+    file: 'assets_src/sprites/bzone5/bzone5_death_2.png'
+    size: 3794
+    format: 'png'
+  bzone5_death_3:
+    file: 'assets_src/sprites/bzone5/bzone5_death_3.png'
+    size: 3757
+    format: 'png'
+  bzone5_death_4:
+    file: 'assets_src/sprites/bzone5/bzone5_death_4.png'
+    size: 3822
+    format: 'png'
+  bzone5_death_5:
+    file: 'assets_src/sprites/bzone5/bzone5_death_5.png'
+    size: 3751
+    format: 'png'
+  bzone5_death_6:
+    file: 'assets_src/sprites/bzone5/bzone5_death_6.png'
+    size: 3872
+    format: 'png'
+  bzone6_idle_1:
+    file: 'assets_src/sprites/bzone6/bzone6_idle_1.png'
+    size: 2907
+    format: 'png'
+  bzone6_idle_2:
+    file: 'assets_src/sprites/bzone6/bzone6_idle_2.png'
+    size: 2917
+    format: 'png'
+  bzone6_idle_3:
+    file: 'assets_src/sprites/bzone6/bzone6_idle_3.png'
+    size: 2880
+    format: 'png'
+  bzone6_idle_4:
+    file: 'assets_src/sprites/bzone6/bzone6_idle_4.png'
+    size: 2860
+    format: 'png'
+  bzone6_walk_1:
+    file: 'assets_src/sprites/bzone6/bzone6_walk_1.png'
+    size: 3072
+    format: 'png'
+  bzone6_walk_2:
+    file: 'assets_src/sprites/bzone6/bzone6_walk_2.png'
+    size: 3609
+    format: 'png'
+  bzone6_walk_3:
+    file: 'assets_src/sprites/bzone6/bzone6_walk_3.png'
+    size: 3166
+    format: 'png'
+  bzone6_walk_4:
+    file: 'assets_src/sprites/bzone6/bzone6_walk_4.png'
+    size: 3067
+    format: 'png'
+  bzone6_walk_5:
+    file: 'assets_src/sprites/bzone6/bzone6_walk_5.png'
+    size: 3445
+    format: 'png'
+  bzone6_walk_6:
+    file: 'assets_src/sprites/bzone6/bzone6_walk_6.png'
+    size: 3001
+    format: 'png'
+  bzone6_hurt_1:
+    file: 'assets_src/sprites/bzone6/bzone6_hurt_1.png'
+    size: 2661
+    format: 'png'
+  bzone6_hurt_2:
+    file: 'assets_src/sprites/bzone6/bzone6_hurt_2.png'
+    size: 2423
+    format: 'png'
+  bzone6_hurt_3:
+    file: 'assets_src/sprites/bzone6/bzone6_hurt_3.png'
+    size: 1836
+    format: 'png'
+  bzone6_death_1:
+    file: 'assets_src/sprites/bzone6/bzone6_death_1.png'
+    size: 2923
+    format: 'png'
+  bzone6_death_2:
+    file: 'assets_src/sprites/bzone6/bzone6_death_2.png'
+    size: 2866
+    format: 'png'
+  bzone6_death_3:
+    file: 'assets_src/sprites/bzone6/bzone6_death_3.png'
+    size: 2845
+    format: 'png'
+  bzone6_death_4:
+    file: 'assets_src/sprites/bzone6/bzone6_death_4.png'
+    size: 2884
+    format: 'png'
+  bzone6_death_5:
+    file: 'assets_src/sprites/bzone6/bzone6_death_5.png'
+    size: 2830
+    format: 'png'
+  bzone6_death_6:
+    file: 'assets_src/sprites/bzone6/bzone6_death_6.png'
+    size: 2912
+    format: 'png'

@@ -7,6 +7,13 @@ is the contract between your work and their editing surface.
 
 ## The one rule
 
+Art and audio ride the same principle since Dev-RPT0.1: the pack keys live in
+`settings/graphics.yaml` (745 sprite keys) and `settings/audio.yaml` (16
+cues + channels), each row pointing at the file that holds the bytes
+(`assets_src/…`, or the owner's `tools/…` sources where they matched
+byte-for-byte). The build regenerates the embedded pack from these manifests
+— swap art by replacing the file a row points at, never by renaming a key.
+
 **Every change you can put in a YAML settings file, you must.** Code lives in
 `src/`; data lives in `settings/*.yaml`. If you find yourself hardcoding a name,
 a number, a color, a roster entry or a cooldown into JavaScript, stop — add the

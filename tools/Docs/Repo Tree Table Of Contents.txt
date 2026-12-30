@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-PT0.1 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-RPT0.1 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -55,7 +55,7 @@ icon-monochrome-512.png                                             PWA monochro
     v26.12.26-PT1_patch.py                                          v26.12.26-PT1 patch builder twin
     v26.12.26-PT2_patch.py                                          v26.12.26-PT2 patch builder twin
     v26.12.26-PT3_patch.py                                          v26.12.26-PT3 patch builder twin
-settings/                                                           the nine YAML settings files (R2-R4, RPT0.1-5)
+settings/                                                           the eleven YAML settings files (R2-RPT0.5 + Dev-RPT0.1)
   theme.yaml                                                        fonts & colors — every repeated value (R2)
   characters.yaml                                                   the roster — names, icons, stats, costs, pets (R3)
   balance.yaml                                                      the shared numbers — cooldowns, curves, economy (R4)
@@ -65,8 +65,11 @@ settings/                                                           the nine YAM
   biomes.yaml                                                       the world table — bands, floors, weather, pools (RPT0.3)
   mobs.yaml                                                         the foe table — chassis, bosses and elites (RPT0.4)
   sprites.yaml                                                      the sprite catalog — families, models, statics (RPT0.5)
+  graphics.yaml                                                     the sprite manifest — every key to its file (Dev-RPT0.1)
+  audio.yaml                                                        the audio manifest — every cue + channel (Dev-RPT0.1)
   GameForge.lnk                                                     the GameForge editor shortcut (the owner's YAML tool)
   Settings Table Of Contents.txt                                    the settings-folder ToC (the owner's map)
+assets_src/                                                         the asset pack source — the files the manifests point at
 src/                                                                the game source — 42 [SEC] section files in 9 folders
   page/                                                             markup: document head, HUD, town, SVG tail
     01-head.html                                                    [SEC-01] html head, meta, PWA manifest, fonts, icons
@@ -85,7 +88,7 @@ src/                                                                the game sou
     07.2-market-reskin.css                                          [SEC-07.2] market reskin, companion cards (PT2)
     02.2-responsive.css                                             [SEC-02.2] portrait + Android tiers, head close
   assets/                                                           the embedded pack — edit keys, not the base64 blobs
-    13-assets.js                                                    [SEC-13] the base64 sprite + audio pack (one line)
+    13-assets.js                                                    [SEC-13] the base64 pack — GENERATED from the manifests
     ASSETS.md                                                       what every asset key shows, by name
   core/                                                             utilities, audio engine, save/load, services, boot
     14-core.js                                                      [SEC-14] GAME, fmt, rng, combat math
@@ -193,6 +196,8 @@ tools/                                                              non-build as
     index_v26.12.30-RPT0.5.html                                     the v26.12.30-RPT0.5 build, backed up (RPT0.6)
     index_v26.12.30-RPT0.6.html                                     the v26.12.30-RPT0.6 build, backed up (RPT0.7)
     index_v26.12.30-RPT0.7.html                                     the v26.12.30-RPT0.7 build, backed up (DEV-PT0.1)
+    index_v26.12.31-DEV-PT0.1.html                                  the v26.12.31-DEV-PT0.1 build, backed up (DEV-PT0.2)
+    index_v26.12.31-DEV-PT0.2.html                                  the v26.12.31-DEV-PT0.2 build, backed up (DEV-RPT0.1)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -260,6 +265,8 @@ tools/                                                              non-build as
       v26.12.30-RPT0.6_PATCH_NOTES.md                               v26.12.30-RPT0.6 patch notes
       v26.12.30-RPT0.7_PATCH_NOTES.md                               v26.12.30-RPT0.7 patch notes
       v26.12.31-DEV-PT0.1_PATCH_NOTES.md                            v26.12.31-DEV-PT0.1 patch notes — this update
+      v26.12.31-DEV-PT0.2_PATCH_NOTES.md                            v26.12.31-DEV-PT0.2 patch notes — the Delve menu-bar fix
+      v26.12.31-DEV-RPT0.1_PATCH_NOTES.md                           v26.12.31-DEV-RPT0.1 patch notes — the asset tree
       v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx      RPT0.0 — the enhancement inventory + baseline
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
@@ -332,6 +339,10 @@ version/                                                            archived kno
     index.html                                                      the v26.12.30-RPT0.7 release, archived
   v26.12.31-DEV-PT0.1/                                              the v26.12.31-DEV-PT0.1 archive
     index.html                                                      the v26.12.31-DEV-PT0.1 release, archived
+  v26.12.31-DEV-PT0.2/                                              the v26.12.31-DEV-PT0.2 archive
+    index.html                                                      the v26.12.31-DEV-PT0.2 release, archived
+  v26.12.31-DEV-RPT0.1/                                             the v26.12.31-DEV-RPT0.1 archive
+    index.html                                                      the v26.12.31-DEV-RPT0.1 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     317 paths mapped (67 folders, 250 files) — regenerated from build.py REPO_TREE · v26.12.31-DEV-PT0.1
+     328 paths mapped (70 folders, 258 files) — regenerated from build.py REPO_TREE · v26.12.31-DEV-RPT0.1
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

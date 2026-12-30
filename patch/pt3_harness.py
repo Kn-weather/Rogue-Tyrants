@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.31-DEV-PT0.1) — Chromium
+"""Regression harness for the current release (v26.12.31-DEV-RPT0.1) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -331,7 +331,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.31-DEV-PT0.1' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.31-DEV-RPT0.1' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -567,10 +567,17 @@ with sync_playwright() as p:
             }
             const bar = document.getElementById('menu-bar');
             const br = bar.getBoundingClientRect();
-            if (portrait || fr.left < 54) {
+            if (portrait) {
                 if (!bar.classList.contains('hidden')) bad.push('menu-bar:should-be-hidden');
+            } else if (fr.left < 54) {
+                /* DEV-PT0.2: margin-thin desktop — the in-run bar COLLAPSES to
+                   the flush-left handle instead of hiding (the fixed bug) */
+                if (bar.classList.contains('hidden')) bad.push('menu-bar:should-be-collapsed');
+                else if (!bar.classList.contains('collapsed')) bad.push('menu-bar:should-collapse');
+                else if (br.x < -1 || br.x + br.width > 16) bad.push('menu-bar:handle-not-flush-left');
             } else {
                 if (bar.classList.contains('hidden')) bad.push('menu-bar:should-be-visible');
+                else if (bar.classList.contains('collapsed')) bad.push('menu-bar:should-not-collapse');
                 else if (br.x + br.width > fr.left + 1) bad.push('menu-bar:overlaps-frame');
             }
             return bad;
@@ -1095,19 +1102,27 @@ with sync_playwright() as p:
     p0c = page10.evaluate("""(() => {
         const bar = document.getElementById('menu-bar');
         const btns = [...bar.querySelectorAll('.mb-btn')].map(b => b.dataset.mb);
+        // DEV-PT0.2: re-boot hermetically FIRST — P0-a left a live run on
+        // this page, and the old ≤16:9 hide rule masked the run behind the
+        // same 'hidden' class the full town gets; the collapse contract
+        // demands the two states be observed separately.
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
         const inTownHidden = bar.classList.contains('hidden');   // full town → hidden
-        // enter a run and check it appears (desktop full-width → hidden by design)
+        // enter a run and check it appears (desktop full-width → DEV-PT0.2:
+        // the bar COLLAPSES to the flush-left handle instead of hiding)
         document.getElementById('town').classList.remove('open','peek');
         document.getElementById('hud').style.display = '';
         if (!Run || Run.endedBy) newRun({});
         layoutMenuBar();
-        const inRunDesktop = bar.classList.contains('hidden');
-        return { btns, inTownHidden, inRunDesktop,
+        const inRunCollapsed = bar.classList.contains('collapsed') && !bar.classList.contains('hidden');
+        return { btns, inTownHidden, inRunCollapsed,
                  hasDelive: btns.includes('delve'), hasMute: btns.includes('mute'), hasOptions: btns.includes('options') };
     })()""")
-    okp0c = (p0c['inTownHidden'] and p0c['inRunDesktop']
+    okp0c = (p0c['inTownHidden'] and p0c['inRunCollapsed']
              and p0c['hasDelive'] and p0c['hasMute'] and p0c['hasOptions'])
-    record('P0-c menu bar: built with delve/mute/options, hidden in town + full-width desktop',
+    record('P0-c menu bar: built with delve/mute/options, hidden in town + collapsed flush-left on full-width desktop',
            okp0c, str(p0c))
 
     # ── P0-d DM dice callback resolves with a forced roll ────────────────
@@ -4294,15 +4309,28 @@ with sync_playwright() as p:
                          wave: Run.enemies.map(e => [e.type, e.hp, e.sprite]),
                          band: Bg.cur().name, nTales: enc.length };
             })()""")
-            # 15 frozen-clock quick swings — real pointer events, real pipeline
+            # 15 frozen-clock quick swings — real pointer events, real pipeline.
+            # The rAF loop is PAUSED for the swings: frame() integrates on the
+            # rAF timestamp (REAL time), so on a loaded machine the world keeps
+            # moving between the dispatches and the dying bat's coin can land
+            # before snapshot B (one in-gate run measured gold 1 vs 0 — the
+            # coin magnet won a real-time race the check never meant to run).
+            # With rAF parked, the dive's own pumps are the only sim driver on
+            # BOTH builds — the deterministic delve the check was designed as.
+            page.evaluate("window.__rAF = requestAnimationFrame; window.__kept = []; "
+                          "requestAnimationFrame = cb => { window.__kept.push(cb); return 0; };")
             for _ in range(15):
                 page.mouse.down()
                 page.evaluate("RT.time.travel(200); for (let i = 0; i < 4; i++) updateRun(0.05);")
                 page.mouse.up()
+            # snapshot B is read while rAF is still parked — the resume's real
+            # frames would otherwise race the corpse cleanup (deathT 0.80 is one
+            # frame away from removal) on whatever the machine's timing is
             b = page.evaluate("""(() => ({
                 gold: Run.gold, hp: Run.hero.hp, clicks: Run.clickCount,
                 alive: Run.enemies.filter(e => !e.dead).length,
                 kills: Run.enemies.filter(e => e.dead).length }))()""")
+            page.evaluate("requestAnimationFrame = window.__rAF; requestAnimationFrame(frame);")
             # the floor-20 zone boss (identity + the milestone formulas)
             c = page.evaluate("""(() => {
                 Run.floor = 20; Run.phase = 10; beginPhase();
@@ -4441,6 +4469,101 @@ with sync_playwright() as p:
     record('Y16 (DEV-PT0.1) the dev update: Options carries the Dev card; the console opens with the boot version line; the perf overlay toggles on as a translucent top-layer element and off; graceful lookups degrade (unknown foe id → the bat chassis + a logged warning, a missing clip draws fallback frames without throwing, NaN stats clamp to 1) and the window error hook captures page errors',
            y16_ok, f"card={card} modal={modal} overlay={overlay} graceful={graceful} errors={errs_before_probe[:3]}")
     pageY16.close()
+
+    # ── Y17 (v26.12.31-DEV-PT0.2) the Delve menu-bar fix ───────────────
+    # The triaged raw note: "Menu Bar not visible in Delve in desktop view
+    # after update, Mobile View is unaffected." Root cause — layoutMenuBar()
+    # hid the whole bar whenever the letterboxed 16:9 stage left < 54 px of
+    # left margin, i.e. EVERY ≤16:9 desktop (1920×1080, 1440×900, 1366×768…):
+    # mid-delve there was no path to Retreat, Mute, Options or the town
+    # peeks. Now the in-run bar COLLAPSES to a slim flush-left handle (the
+    # delve slot) instead of vanishing: hover expands the compact form and
+    # clicks act; a first tap only expands (sticky .open) and a click
+    # outside re-collapses it. Portrait, the full town and wide margins
+    # keep their exact old stories (N4/N5/T7 pin those). One context, one
+    # page, four viewport switches — the bar re-layouts on resize.
+    ctx17 = browser.new_context(viewport={'width': 1920, 'height': 1080})
+    page17, errs17 = fresh_page(ctx17)
+    page17.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.floor = 4; Run.gold = 321; Run.kills = 9; Run.phase = 2;
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        if (Run.enemies[0]) { Run.enemies[0].x = 300; Run.enemies[0].hp = 9999; }
+        Run.snapshotOk = false;
+        layoutMenuBar();
+        return true;
+    })()""")
+    d1080 = page17.evaluate("""(() => {
+        const bar = document.getElementById('menu-bar');
+        const handle = document.querySelector('#menu-bar [data-mb="delve"]');
+        const options = document.querySelector('#menu-bar [data-mb="options"]');
+        const fr = document.getElementById('frame').getBoundingClientRect();
+        const br = bar.getBoundingClientRect(), hr = handle.getBoundingClientRect(), or_ = options.getBoundingClientRect();
+        return { shown: !bar.classList.contains('hidden'),
+                 collapsed: bar.classList.contains('collapsed'),
+                 flushLeft: Math.round(br.x) === 0,
+                 w: Math.round(br.width),
+                 handleVisible: hr.width > 0 && hr.height > 0,
+                 optionsHidden: or_.width === 0 && or_.height === 0,
+                 margin: Math.round(fr.left) };
+    })()""")
+    # real-mouse story: hover expands, the slot click ARMS RETREAT (the :hover
+    # is set, so the click acts — a trusted tap without hover would only
+    # expand), a click away folds it, and Options opens from the expanded bar
+    page17.hover('#menu-bar')
+    hover17 = page17.evaluate("""(() => {
+        const bar = document.getElementById('menu-bar');
+        const br = bar.getBoundingClientRect();
+        const opts = document.querySelector('#menu-bar [data-mb="options"]').getBoundingClientRect();
+        return { w: Math.round(br.width), allShown: opts.width > 0 };
+    })()""")
+    page17.click('#menu-bar [data-mb="delve"]')
+    arm17 = page17.evaluate("(() => { const s = document.querySelector('#menu-bar [data-mb=\"delve\"]'); return { armed: !!s.dataset.armed }; })()")
+    page17.mouse.click(1500, 200)                    # away from the bar → hover gone, folds
+    outside17 = page17.evaluate("(() => { const b = document.getElementById('menu-bar'); const br = b.getBoundingClientRect(); return { open: b.classList.contains('open'), w: Math.round(br.width) }; })()")
+    page17.hover('#menu-bar')
+    page17.click('#menu-bar [data-mb="options"]')
+    opts17 = page17.evaluate("(() => { const v = document.querySelector('.modal-veil'); const open = !!v; if (open) UI.closeModal(); return { open }; })()")
+    # 1920×940 (124 px margin) — the normal full bar, unchanged
+    page17.set_viewport_size({'width': 1920, 'height': 940})
+    page17.wait_for_timeout(400)
+    d940 = page17.evaluate("""(() => {
+        const bar = document.getElementById('menu-bar');
+        const br = bar.getBoundingClientRect();
+        const fr = document.getElementById('frame').getBoundingClientRect();
+        return { shown: !bar.classList.contains('hidden'), collapsed: bar.classList.contains('collapsed'),
+                 w: Math.round(br.width), noOverlap: br.x + br.width <= fr.x + 1, margin: Math.round(fr.x) };
+    })()""")
+    # 912×412 Android landscape — the shipped bar, unchanged (N4's story)
+    page17.set_viewport_size({'width': 912, 'height': 412})
+    page17.wait_for_timeout(400)
+    d912 = page17.evaluate("""(() => {
+        const bar = document.getElementById('menu-bar');
+        const br = bar.getBoundingClientRect();
+        return { shown: !bar.classList.contains('hidden'), collapsed: bar.classList.contains('collapsed'),
+                 w: Math.round(br.width) };
+    })()""")
+    # 412×915 portrait — hidden by design (N5's story)
+    page17.set_viewport_size({'width': 412, 'height': 915})
+    page17.wait_for_timeout(400)
+    d412 = page17.evaluate("document.getElementById('menu-bar').classList.contains('hidden')")
+    page17.close(); ctx17.close()
+    y17_ok = (d1080['shown'] and d1080['collapsed'] and d1080['flushLeft'] and d1080['w'] == 14
+              and d1080['handleVisible'] and d1080['optionsHidden'] and d1080['margin'] == 0
+              and hover17['w'] == 40 and hover17['allShown']
+              and arm17['armed']
+              and (not outside17['open']) and outside17['w'] == 14
+              and opts17['open']
+              and d940['shown'] and not d940['collapsed'] and d940['w'] == 46 and d940['noOverlap'] and d940['margin'] >= 54
+              and d912['shown'] and not d912['collapsed'] and d912['w'] == 46
+              and d412
+              and not errs17)
+    record('Y17 (DEV-PT0.2) the Delve menu-bar fix: at 1920×1080 mid-delve the bar COLLAPSES to a 14 px flush-left handle (margin 0 px — the old rule hid it), hover expands the compact 40 px form, a real-mouse click on the slot ARMS RETREAT, a click away re-collapses it, and Options opens from the expanded bar; at 1920×940 nothing changes (the full 46 px bar, no overlap), at 912×412 nothing changes (the shipped landscape bar), and portrait 412×915 still hides by design',
+           y17_ok, f"1080={d1080} hover={hover17} arm={arm17} outside={outside17} opts={opts17} 940={d940} 912={d912} portraitHidden={d412} errors={errs17[:3]}")
 
     browser.close()
 

@@ -27,7 +27,7 @@ the build details live in `build.py`'s header. This is the map.*
 | Change game behavior | the matching `src/` file | find it by its `[SEC-XX]` banner — `python build.py --check` prints the live line map |
 | Change markup | `src/page/*.html` | wrappers (`<style>`/`<script>`/`<body>`) are injected by the build — don't add them |
 | Change styling | `src/styles/*.css` | file order IS the CSS cascade — never reorder |
-| Change art / audio data | `src/assets/13-assets.js` (+ `ASSETS.md`) | base64 pack — edit keys, not the blobs |
+| Change art / audio data | `settings/graphics.yaml` + `settings/audio.yaml` (+ `assets_src/`) | pack keys are PERMANENT — replace the file a row points at, never the key; `src/assets/13-assets.js` is GENERATED from the manifests (never hand-edit it); every file is verified at the manifest's recorded size (Dev-RPT0.1) |
 | Find where something lives in the repo | `tools/Docs/Repo Tree Table Of Contents.txt` | the file-by-file repo map — every path, what lives in it; its pair `Html Table Of Contents.txt` maps the inside of index.html |
 | Bump the version | `version.txt` **and** the T1 pin in `patch/pt3_harness.py` **and** a new `CHANGELOG.md` section | then rebuild; the gate enforces all stamped surfaces match (`PTn`, `PT-Rn`, `RPTn.m` labels all accepted) |
 | Add a balance / layout setting | `build.py` (`BAL_TYPES` / `LAYOUT_TYPES`) **first**, then the YAML, then a `{{balance.…}}` / `{{layout.…}}` token in `src/` | declare the type (`num` / `pct` / `array` / `object` / `text`) or the build refuses it |
