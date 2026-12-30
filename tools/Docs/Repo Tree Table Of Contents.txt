@@ -1,5 +1,5 @@
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.5 · REPO TREE TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.6 · REPO TREE TABLE OF CONTENTS
      This is the REPOSITORY table of contents: every folder and file that ships in the
      repo, in tree order, with what lives in each. It is the sibling and pair of "Html
      Table Of Contents.txt" in this same folder — THAT file maps the inside of the built
@@ -186,6 +186,7 @@ tools/                                                              non-build as
     index_v26.12.30-RPT0.2.html                                     the v26.12.30-RPT0.2 build, backed up (RPT0.3)
     index_v26.12.30-RPT0.3.html                                     the v26.12.30-RPT0.3 build, backed up (RPT0.4)
     index_v26.12.30-RPT0.4.html                                     the v26.12.30-RPT0.4 build, backed up (RPT0.5)
+    index_v26.12.30-RPT0.5.html                                     the v26.12.30-RPT0.5 build, backed up (RPT0.6)
     pt4-ship.zip                                                    the PT4 ship bundle
     Html Table Of Contents.txt                                      a historical ToC copy (tools/Docs is live)
   Docs/                                                             references, plans, reports — and the ToC pair
@@ -207,6 +208,7 @@ tools/                                                              non-build as
       Phase4_Polish_Baseline.docx                                   the phase-4 polish baseline report
       Phase6_Renown_Report.docx                                     the renown economy report
       v26.12.26_Full_Review.docx                                    the full review of the PT1/PT2 builds
+      Reconstruction Part 2 Final Verification.docx                 the RPT0.6 final verification report
     Patch Notes/                                                    the patch notes, by version
       v26.12.23-PT4_PATCH_NOTES.md                                  v26.12.23-PT4 patch notes
       v26.12.24-PT2_PATCH_NOTES.md                                  v26.12.24-PT2 patch notes
@@ -245,7 +247,8 @@ tools/                                                              non-build as
       v26.12.30-RPT0.2_PATCH_NOTES.md                               v26.12.30-RPT0.2 patch notes
       v26.12.30-RPT0.3_PATCH_NOTES.md                               v26.12.30-RPT0.3 patch notes
       v26.12.30-RPT0.4_PATCH_NOTES.md                               v26.12.30-RPT0.4 patch notes
-      v26.12.30-RPT0.5_PATCH_NOTES.md                               v26.12.30-RPT0.5 patch notes — this update
+      v26.12.30-RPT0.5_PATCH_NOTES.md                               v26.12.30-RPT0.5 patch notes
+      v26.12.30-RPT0.6_PATCH_NOTES.md                               v26.12.30-RPT0.6 patch notes — this update
       v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx      RPT0.0 — the enhancement inventory + baseline
 version/                                                            archived known-good builds (suites pin here)
   vOG/                                                              the original build
@@ -312,6 +315,8 @@ version/                                                            archived kno
     index.html                                                      the v26.12.30-RPT0.4 release, archived
   v26.12.30-RPT0.5/                                                 the v26.12.30-RPT0.5 archive
     index.html                                                      the v26.12.30-RPT0.5 release, archived
+  v26.12.30-RPT0.6/                                                 the v26.12.30-RPT0.6 archive
+    index.html                                                      the v26.12.30-RPT0.6 release, archived
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
-     297 paths mapped (63 folders, 234 files) — regenerated from build.py REPO_TREE · v26.12.30-RPT0.5
+     302 paths mapped (64 folders, 238 files) — regenerated from build.py REPO_TREE · v26.12.30-RPT0.6
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════

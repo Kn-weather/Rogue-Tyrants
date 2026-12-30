@@ -102,6 +102,8 @@ deliberately broken builds; `build.py --verify REF` byte-compares a build.
   `python build.py --tree-txt "tools/Docs/Repo Tree Table Of Contents.txt"`;
   new repo files are declared in build.py's `REPO_TREE` first).
 - `tools/Backups/` — the live `index.html` snapshot before each update push.
+- `tools/Docs/Reports/` — the phase reports, including **Reconstruction Part 2
+  Final Verification.docx** (RPT0.6 — the whole reconstruction on one page).
 - `tools/Docs/GameForge/` — the owner's desktop YAML editor for `settings/`
   (value edits; cannot add/remove fields or list items; not part of the
   build — the gate remains the authority).

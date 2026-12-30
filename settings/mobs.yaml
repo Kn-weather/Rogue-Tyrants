@@ -1,86 +1,169 @@
-# settings/mobs.yaml — the foe table: chassis + band rosters
-# (Reconstruction Part 2, phase RPT0.4 of the v26.12.29-RPT0 plan:
-# "Mob definitions — enemy statistics, boss identities, sprite names,
-# facing direction" — every chassis stat line, roster rename, boss pair
-# and elite champion that lived in [SEC-09.1] is data now. The formulas
-# stay in code, expressed as bare coefficients — see THE RULES.)
-#
-# WHO LIVES HERE
-#   chassis          the five shared bodies the waves field, keyed by
-#                    their RUNTIME id (bat / skeleton / mushroom / orc /
-#                    mimic — the spawn code and the audio cues read
-#                    these keys; keep them stable):
-#     name          the template display name (the band rosters below
-#                   rename it per depth; foeNameOf falls back to this)
-#     sprite        the model key the renderer draws — the chassis'
-#                   own family for the four pooled bodies ('bat' draws
-#                   bat_idle/hurt/death), and the chest family for the
-#                   Mimic ('chest' — a blood-tinted chest that walks;
-#                   the build checks the chest_idle/hurt/destroyed set)
-#     facing        every model in the embedded pack ships in its
-#                   native WEST-facing rotation ([SEC-12] drawEnemy
-#                   draws them unmirrored) — 'west' is the whole
-#                   vocabulary until RPT0.5's sprites.yaml lands
-#                   east-facing packs
-#     fly           true = the body hovers with a shadow beneath
-#                   (the bat's wobble); the renderer + spawn code read
-#                   this flag, not the id
-#     category      normal = may join a biome pool; mimic = NEVER
-#                   joins a pool — it arrives through the wave's chest
-#                   roll instead (balance chests.mimic_share)
-#     hp            the HP curve as bare coefficients:
-#                     base + floor x f + phase x p
-#                   where f is the floor and p the zero-based phase —
-#                   the exact shipped formulas ([SEC-09.3] calls
-#                     cf.hp(r.floor, r.phase - 1))
-#     dmg           the damage curve: base + floor x f
-#     spd           walk speed (px/s — the boss's fixed 20 stays code)
-#     atk           the attack period in seconds (the telegraph rate)
-#     gold          the base gold drop (floor growth + multipliers
-#                   stay in code)
-#     tier          the bounty tier (the shop bounty multiplier rides it)
-#
-#   bands           the six roster tables, one per depth band, keyed by
-#                   the SAME id as settings/biomes.yaml (the build
-#                   refuses a band that does not match 1:1 — the order
-#                   follows biomes.yaml's floor ranges, and profile
-#                   saves key boss trophies by band INDEX, so ids and
-#                   count must stay in step):
-#     foes          OPTIONAL per-band display overrides, keyed by
-#                   chassis id: { name, sprite, facing }. Absent = the
-#                   chassis' own name/model (the Sunless Gate keeps the
-#                   original 3D bodies). A key may name any chassis —
-#                   even one outside the band's pool — because a
-#                   Tyrant's shriek summons bats everywhere ([SEC-09.4])
-#     boss          the band's milestone identities:
-#                     major / major_art  the floor %20 == 10 model (scale 1.35)
-#                     zone / zone_art    the floor %20 == 0 finale (scale 1.75)
-#                                        AND the band's everyday Tyrants
-#                   all four fields required — every art key must be a
-#                   boss-shaped family (idle/walk/hurt/death)
-#     elite         the band's rare champion (the wave's first-foe
-#                   slot, balance elites.*): { name, art, facing }
-#
-# THE RULES
-#   * This is a data move, not a rebalance (RPT0 rule): every value is
-#     the shipped v26.12.30-RPT0.3 value, byte-checked by the Y9
-#     regression. The hp/dmg curves are the shipped formulas expressed
-#     as coefficients — the engine re-composes them at load
-#     ([SEC-09.1]); nothing is applied twice (biome difficulty lives in
-#     the floor scaling, which is code).
-#   * Every sprite reference is validated against the REAL embedded
-#     pack (src/assets/13-assets.js): a model must carry its idle/hurt/
-#     death frames (bosses also walk) — a misspelled key fails the
-#     build with the file, line and band name. No silent substitution.
-#   * Behavior stays in code: the elite champion rides the orc chassis
-#     through balance.elites.*; boss HP/scale/summon mechanics and the
-#     boss milestones (%20) live in [SEC-09.3]; the early-floor gates
-#     (mushroom >= 2, orc >= 3) stay code too.
-#   * Change a value, run `python build.py`, reload. The build fails on
-#     an unknown field, a wrong type, a value out of range, a facing
-#     that is not 'west', a model missing from the pack, a band that
-#     does not match biomes.yaml, or a biomes.yaml pool naming anything
-#     but the normal chassis.
+# settings/mobs.yaml — the foe table: chassis + band rosters
+
+# (Reconstruction Part 2, phase RPT0.4 of the v26.12.29-RPT0 plan:
+
+# "Mob definitions — enemy statistics, boss identities, sprite names,
+
+# facing direction" — every chassis stat line, roster rename, boss pair
+
+# and elite champion that lived in [SEC-09.1] is data now. The formulas
+
+# stay in code, expressed as bare coefficients — see THE RULES.)
+
+#
+
+# WHO LIVES HERE
+
+#   chassis          the five shared bodies the waves field, keyed by
+
+#                    their RUNTIME id (bat / skeleton / mushroom / orc /
+
+#                    mimic — the spawn code and the audio cues read
+
+#                    these keys; keep them stable):
+
+#     name          the template display name (the band rosters below
+
+#                   rename it per depth; foeNameOf falls back to this)
+
+#     sprite        the model key the renderer draws — the chassis'
+
+#                   own family for the four pooled bodies ('bat' draws
+
+#                   bat_idle/hurt/death), and the chest family for the
+
+#                   Mimic ('chest' — a blood-tinted chest that walks;
+
+#                   the build checks the chest_idle/hurt/destroyed set)
+
+#     facing        every model in the embedded pack ships in its
+
+#                   native WEST-facing rotation ([SEC-12] drawEnemy
+
+#                   draws them unmirrored) — 'west' is the whole
+
+#                   vocabulary until RPT0.5's sprites.yaml lands
+
+#                   east-facing packs
+
+#     fly           true = the body hovers with a shadow beneath
+
+#                   (the bat's wobble); the renderer + spawn code read
+
+#                   this flag, not the id
+
+#     category      normal = may join a biome pool; mimic = NEVER
+
+#                   joins a pool — it arrives through the wave's chest
+
+#                   roll instead (balance chests.mimic_share)
+
+#     hp            the HP curve as bare coefficients:
+
+#                     base + floor x f + phase x p
+
+#                   where f is the floor and p the zero-based phase —
+
+#                   the exact shipped formulas ([SEC-09.3] calls
+
+#                     cf.hp(r.floor, r.phase - 1))
+
+#     dmg           the damage curve: base + floor x f
+
+#     spd           walk speed (px/s — the boss's fixed 20 stays code)
+
+#     atk           the attack period in seconds (the telegraph rate)
+
+#     gold          the base gold drop (floor growth + multipliers
+
+#                   stay in code)
+
+#     tier          the bounty tier (the shop bounty multiplier rides it)
+
+#
+
+#   bands           the six roster tables, one per depth band, keyed by
+
+#                   the SAME id as settings/biomes.yaml (the build
+
+#                   refuses a band that does not match 1:1 — the order
+
+#                   follows biomes.yaml's floor ranges, and profile
+
+#                   saves key boss trophies by band INDEX, so ids and
+
+#                   count must stay in step):
+
+#     foes          OPTIONAL per-band display overrides, keyed by
+
+#                   chassis id: { name, sprite, facing }. Absent = the
+
+#                   chassis' own name/model (the Sunless Gate keeps the
+
+#                   original 3D bodies). A key may name any chassis —
+
+#                   even one outside the band's pool — because a
+
+#                   Tyrant's shriek summons bats everywhere ([SEC-09.4])
+
+#     boss          the band's milestone identities:
+
+#                     major / major_art  the floor %20 == 10 model (scale 1.35)
+
+#                     zone / zone_art    the floor %20 == 0 finale (scale 1.75)
+
+#                                        AND the band's everyday Tyrants
+
+#                   all four fields required — every art key must be a
+
+#                   boss-shaped family (idle/walk/hurt/death)
+
+#     elite         the band's rare champion (the wave's first-foe
+
+#                   slot, balance elites.*): { name, art, facing }
+
+#
+
+# THE RULES
+
+#   * This is a data move, not a rebalance (RPT0 rule): every value is
+
+#     the shipped v26.12.30-RPT0.3 value, byte-checked by the Y9
+
+#     regression. The hp/dmg curves are the shipped formulas expressed
+
+#     as coefficients — the engine re-composes them at load
+
+#     ([SEC-09.1]); nothing is applied twice (biome difficulty lives in
+
+#     the floor scaling, which is code).
+
+#   * Every sprite reference is validated against the REAL embedded
+
+#     pack (src/assets/13-assets.js): a model must carry its idle/hurt/
+
+#     death frames (bosses also walk) — a misspelled key fails the
+
+#     build with the file, line and band name. No silent substitution.
+
+#   * Behavior stays in code: the elite champion rides the orc chassis
+
+#     through balance.elites.*; boss HP/scale/summon mechanics and the
+
+#     boss milestones (%20) live in [SEC-09.3]; the early-floor gates
+
+#     (mushroom >= 2, orc >= 3) stay code too.
+
+#   * Change a value, run `python build.py`, reload. The build fails on
+
+#     an unknown field, a wrong type, a value out of range, a facing
+
+#     that is not 'west', a model missing from the pack, a band that
+
+#     does not match biomes.yaml, or a biomes.yaml pool naming anything
+
+#     but the normal chassis.
+
 
 schema_version: 1
 
@@ -153,8 +236,10 @@ chassis:
     atk: 2.1
     gold: 3
     tier: 2
-  # the owner's "chest monster" — never rolls from a biome pool: it
-  # spawns from the wave's chest roll and wears the chest's own art
+  # the owner's "chest monster" — never rolls from a biome pool: it
+
+  # spawns from the wave's chest roll and wears the chest's own art
+
   mimic:
     name: 'Mimic'
     sprite: 'chest'
@@ -174,7 +259,8 @@ chassis:
     tier: 2
 
 bands:
-  # the Sunless Gate keeps the original 3D bodies — no foes overrides
+  # the Sunless Gate keeps the original 3D bodies — no foes overrides
+
   sunless_gate:
     boss:
       major: 'The Gate Warden'
@@ -184,21 +270,21 @@ bands:
     elite:
       name: 'Nightstalker'
       art: 'vamp'
-      facing: 'East'
+      facing: 'west'
   fungal_hollows:
     foes:
       mushroom:
         name: 'Sporeback Brute'
         sprite: 'myc'
-        facing: 'east'
+        facing: 'west'
       skeleton:
         name: 'Rotshambler'
         sprite: 'cadaver'
-        facing: 'east'
+        facing: 'west'
       bat:
         name: 'Sporebat'
         sprite: 'sporebat'
-        facing: 'east'
+        facing: 'west'
     boss:
       major: 'The Spore Monarch'
       zone: 'Fungal Colossus'

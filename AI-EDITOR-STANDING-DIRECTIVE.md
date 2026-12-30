@@ -53,7 +53,15 @@ frame key is walked against the real pack in order (deterministic, no
 silent substitution), the statics catalog is closed (declare-first),
 every family mobs.yaml names is declared with its facing in agreement
 (the vocabulary grew to west/east — [SEC-12] mirrors when the art opposes
-the draw), and the catalog gate (SPRITES) is the last settings gate.*
+the draw), and the catalog gate (SPRITES) is the last settings gate.
+RPT0.6 (v26.12.30-RPT0.6) closed the series with the final verification:
+the whole-reconstruction legacy-save check (Y13 — one pre-RPT0.1-shape
+save exercising every migrated family), the deterministic cross-build
+delve against the pre-reconstruction v26.12.29-PT1 archive (Y14 — the same
+scripted run on both builds, every state snapshot identical), and the
+final verification report in tools/Docs/Reports/. The nine settings files
+are the edit surface; the build validates all of them and embeds the
+data.*
 
 ## The one rule
 
@@ -166,7 +174,7 @@ thrown away by the next build.
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings,
    enhancement settings, DM narrative settings, biome settings, mob
-   settings, sprite settings, the docs ToC pair, the full 101-check
+   settings, sprite settings, the docs ToC pair, the full 103-check
    regression suite).
 
 ## What lives where

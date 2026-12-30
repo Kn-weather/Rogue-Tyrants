@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.5) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.6) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -236,6 +236,14 @@ regression test).
       once and switches the level art (every art key resolves in the
       sprite pack), and each band's waves field their own roster through
       the real beginPhase
+  Y13 (RPT0.6) the whole-reconstruction legacy save — a pre-RPT0.1-shape
+      save carrying perks, trophies, a tavern buff and attributes across
+      every migrated family at once boots through the real path with all
+      systems reading their YAML values live
+  Y14 (RPT0.6) the deterministic cross-build delve — the same scripted
+      delve (forced dice, fixed rng, frozen-clock swings) on the
+      v26.12.29-PT1 archive and on this release: every state snapshot
+      matches (waves, combat, boss, band, draft, DM, retreat)
   Y9  (RPT0.4) the frozen foe table — all five chassis (template names,
       models, west facing, fly flags, categories, hp/dmg coefficients)
       and all six bands' roster tables (foe display overrides, boss pairs,
@@ -319,7 +327,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.5' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.6' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -1150,7 +1158,7 @@ with sync_playwright() as p:
         Meta.nextRunBuffs = [{ id:'fervor', name:'STALE NAME', icon:'x', desc:'stale', cdSpeed:99, dur:77 }];
         saveGame(true);
     })()""")
-    pageF1.reload(); pageF1.wait_for_timeout(900)
+    pageF1.reload(wait_until='domcontentloaded'); pageF1.wait_for_timeout(900)
     f1a = pageF1.evaluate("""(() => {
         const preview = document.getElementById('tn-body').innerHTML.includes('Battle Fervor');
         const stale = document.getElementById('tn-body').innerHTML.includes('STALE NAME');
@@ -1176,7 +1184,7 @@ with sync_playwright() as p:
         const p = JSON.parse(localStorage.getItem(GAME.saveKey));
         return { n, saved: JSON.stringify(p.meta.nextRunBuffs) };
     })()""")
-    pageF1.reload(); pageF1.wait_for_timeout(900)
+    pageF1.reload(wait_until='domcontentloaded'); pageF1.wait_for_timeout(900)
     f1b2 = pageF1.evaluate("""(() => {
         const preview = document.getElementById('tn-body').innerHTML.includes('Battle Hymn');
         document.getElementById('town').classList.remove('open','peek');
@@ -1203,7 +1211,7 @@ with sync_playwright() as p:
           nextBoutAt: now() + 50000, tick: 0, log: ['old log'] };
         saveGame(true);
     })()""")
-    pageF2.reload(); pageF2.wait_for_timeout(900)
+    pageF2.reload(wait_until='domcontentloaded'); pageF2.wait_for_timeout(900)
     f2a = pageF2.evaluate("""(() => {
         const m = ensureMarket();
         const b = m.fighters[0];
@@ -1247,7 +1255,7 @@ with sync_playwright() as p:
             if (!Run || Run.endedBy) newRun({});
             Run.floor = 2; Run.gold = 77; Run.snapshotOk = true; saveGame(true);
         })()""")
-        page.reload(); page.wait_for_timeout(900)
+        page.reload(wait_until='domcontentloaded'); page.wait_for_timeout(900)
 
     # ── W1 parked delve survives a direct town saveGame(true) ───────────
     pageW1, errsW1 = fresh_page(ctx)
@@ -1294,7 +1302,7 @@ with sync_playwright() as p:
     pageW4, errsW4 = fresh_page(ctx)
     build_parked(pageW4)
     pageW4.evaluate("RT.time.freeze(); saveGame(true);")   # town save first
-    pageW4.reload(); pageW4.wait_for_timeout(900)
+    pageW4.reload(wait_until='domcontentloaded'); pageW4.wait_for_timeout(900)
     w4 = pageW4.evaluate("""(() => {
         const cardUp = !!UI._snapshot && !Run
             && document.getElementById('tn-body').innerHTML.includes('RESUME THE DELVE');
@@ -1349,7 +1357,7 @@ with sync_playwright() as p:
         if (!Run || Run.endedBy) newRun({});
         Run.floor = 3; Run.snapshotOk = true; saveGame(true);   // parked at floor 3
     })()""")
-    pageW7.reload(); pageW7.wait_for_timeout(900)
+    pageW7.reload(wait_until='domcontentloaded'); pageW7.wait_for_timeout(900)
     w7 = pageW7.evaluate("""(() => {
         const parkedBefore = !!UI._snapshot && !Run
             && JSON.parse(localStorage.getItem(GAME.saveKey)).run != null;
@@ -4173,6 +4181,175 @@ with sync_playwright() as p:
                   f"foesWest={y12['foesWest']} partyEast={y12['partyEast']} "
                   f"staticsLoad={y12['staticsLoad']} errors={errsY12[:3]}")
     pageY12.close()
+
+    # ── Y13 (RPT0.6) the whole-reconstruction legacy save ───────────────
+    # The plan's final phase protects saves: ONE save in the PRE-reconstruction
+    # shape (the v26.12.29-PT1 meta — no dmProgress, the keys PT1 wrote) carries
+    # state across every migrated family at once — perks (enhancements),
+    # trophies (biomes+mobs), the tavern's next-run buff (dm town_buffs),
+    # attributes — and boots through the real path into the current build with
+    # every system reading its YAML values live.
+    ctxY13 = browser.new_context(viewport={'width': 1280, 'height': 720})
+    ctxY13.add_init_script("""(() => {
+        const meta = { renown: 42, wallet: 300,
+                       perks: { quickdraw: 2, hardened: 1 },
+                       trophies: { zone_0: 1, major_1: 2 }, ventures: {},
+                       nextRunBuffs: ['lucky'],
+                       stats: { totalRuns: 5 },
+                       attrs: { STR: 18, DEX: 10, CON: 10, CHA: 10, granted: 8, nextMilestone: 4, built: true } };
+        localStorage.setItem('critical_elements_rogue_v1',
+            JSON.stringify({ v: 1, savedAt: Date.now(), meta, run: null }));
+    })();""")
+    pageY13, errsY13 = fresh_page(ctxY13)
+    y13 = pageY13.evaluate("""(() => {
+        const out = { perks: JSON.stringify(Meta.perks), trophies: JSON.stringify(Meta.trophies),
+                      dmDefault: Meta.dmProgress, version: GAME.version };
+        Meta.settings.tutorial = false;
+        RT.reset(); RT.time.freeze(); RT.rng.fixed(0.5);   // reset FIRST — it restores time+rng
+        startRun();                     // the real boot reads the legacy save
+        out.allySpeed = Run.calc.allySpeed;          // quickdraw 2 -> 1 + 0.25 x 2 = 1.5
+        out.tavernBuff = (Run.buffs[0] || {});        // 'lucky' -> Keeper's Respect, +1 crit range
+        out.critT = Run.calc.critT;                   // 20 -> 19 (the buff widens the crit range)
+        // the band + its roster live (biomes + mobs payloads)
+        Run.floor = 21; Run.phase = 1; beginPhase();
+        Bg.enter(21);
+        out.band = Bg.cur().name;
+        out.wave = Run.queue.map(q => q.type);
+        out.roster = BIOME_FOES[1].names;
+        // the boss identities the trophies key by index (mobs payload)
+        out.trophyNames = [BIOME_BOSSES[0].zone, BIOME_BOSSES[1].major];
+        // the DM tale resolves through the modal on this run (dm payload)
+        UI.dmEvent(DM_INTERVENTIONS[0]); RT.dice.queue(20);
+        return out;
+    })()""")
+    pageY13.wait_for_timeout(300)
+    pageY13.click('[data-choice]')
+    pageY13.wait_for_timeout(900)
+    y13b = pageY13.evaluate("""(() => {
+        const res = document.getElementById('dm-result').innerText;
+        document.getElementById('dm-continue').click();
+        return { success: res.includes('SUCCESS'), gold: Run.gold,
+                 flavor: res.includes('You ghost between the coin-heaps') };
+    })()""")
+    y13_ok = (y13['perks'] == '{"quickdraw":2,"hardened":1}'
+              and json.loads(y13['trophies']) == {'zone_0': 1, 'major_1': 2}
+              and y13['dmDefault'] == 0
+              and abs(y13['allySpeed'] - 1.5) < 1e-9
+              and y13['tavernBuff'].get('id') == 'lucky' and y13['tavernBuff'].get('critPlus') == 1
+              and y13['critT'] == 19
+              and y13['band'] == 'The Fungal Hollows'
+              and y13['roster'].get('mushroom') == 'Sporeback Brute'
+              and y13['trophyNames'] == ['Tyrant of the Sunless Gate', 'The Spore Monarch']
+              and y13b['success'] and y13b['flavor'] and not errsY13)
+    record('Y13 (RPT0.6) the whole-reconstruction legacy save: a pre-RPT0.1-shape save (perks {quickdraw:2,hardened:1}, trophies {zone_0,major_1}, the tavern buff [lucky], STR 18 — no dmProgress key) boots through the real path; quickdraw 2 reads the YAML ranks (ally speed 1.5×), Keeper\'s Respect applies through the dm town_buff vocabulary (critPlus 1 — the crit threshold drops 20 to 19, recalc honors it), dmProgress adopts its default 0, the floor-21 wave fields the Fungal Hollows roster (Sporeback Brute) from the biomes+mobs payloads, the trophy indexes read the mobs.yaml boss identities (Tyrant of the Sunless Gate / The Spore Monarch), and the DM modal resolves on this run with its flavor line — one save, every family',
+           y13_ok, f"y13={json.dumps(y13, default=str)[:260]} b={json.dumps(y13b)[:120]} errors={errsY13[:3]}")
+    pageY13.close()
+    ctxY13.close()
+
+    # ── Y14 (RPT0.6) the deterministic cross-build delve ────────────────
+    # The reconstruction's capstone proof: the SAME scripted delve — same
+    # forced dice, the same fixed rng, the same frozen-clock swings — runs on
+    # the PRE-reconstruction build (the v26.12.29-PT1 archive) and on this
+    # release, and every state snapshot must match: wave composition and foe
+    # stats, click-combat outcomes and gold, the boss identity, the band
+    # switch, the draft, the DM resolution and the retreat's renown. Any
+    # migrated formula that drifted would surface here as a divergence.
+    pt1 = os.path.join(os.path.dirname(os.path.abspath(BUILD)) if os.path.basename(BUILD) == 'index.html' else os.path.dirname(os.path.abspath(BUILD)),
+                       'version', 'v26.12.29-PT1', 'index.html')
+    if not os.path.isfile(pt1):
+        record('Y14 (RPT0.6) the deterministic cross-build delve', False,
+               f'the pre-reconstruction archive is missing at {pt1}')
+    else:
+        def page_for(ctx, path):
+            p = ctx.new_page()
+            e = []
+            p.on('console', lambda m: e.append(m.text) if m.type == 'error' else None)
+            p.on('pageerror', lambda ex: e.append(str(ex)))
+            try:
+                p.goto('file://' + os.path.abspath(path), wait_until='domcontentloaded')
+            except PWTimeoutError:
+                p.goto('file://' + os.path.abspath(path), wait_until='domcontentloaded', timeout=60000)
+            p.wait_for_timeout(900)
+            return p, e
+
+        def delve(page):
+            """One deterministic delve; returns the state snapshots."""
+            a = page.evaluate("""(() => {
+                Meta.settings.tutorial = false;
+                RT.reset(); RT.time.freeze(); RT.rng.fixed(0.5);   // reset FIRST — it restores time+rng
+                startRun();
+                // the delve drives phases manually — neutralize dmGate so no stray
+                // real-time phase timer can open a modal mid-probe on either build
+                dmGate = function () {};
+                for (let i = 0; i < 25; i++) updateRun(0.1);      // let the wave's spawn delays fire
+                const enc = (typeof DM_INTERVENTIONS !== 'undefined') ? DM_INTERVENTIONS : ENCOUNTERS;
+                return { clickBase: Run.calc.clickBase, heroHp: Run.hero.hp,
+                         wave: Run.enemies.map(e => [e.type, e.hp, e.sprite]),
+                         band: Bg.cur().name, nTales: enc.length };
+            })()""")
+            # 15 frozen-clock quick swings — real pointer events, real pipeline
+            for _ in range(15):
+                page.mouse.down()
+                page.evaluate("RT.time.travel(200); for (let i = 0; i < 4; i++) updateRun(0.05);")
+                page.mouse.up()
+            b = page.evaluate("""(() => ({
+                gold: Run.gold, hp: Run.hero.hp, clicks: Run.clickCount,
+                alive: Run.enemies.filter(e => !e.dead).length,
+                kills: Run.enemies.filter(e => e.dead).length }))()""")
+            # the floor-20 zone boss (identity + the milestone formulas)
+            c = page.evaluate("""(() => {
+                Run.floor = 20; Run.phase = 10; beginPhase();
+                for (let i = 0; i < 25; i++) updateRun(0.1);      // let the boss spawn fire
+                const e = Run.enemies[0];
+                return { name: bossNameOf(20), hp: e.hp, sprite: e.sprite,
+                         zone: e.zone, scale: e.scale }; })()""")
+            # the band switch at 21 + its roster
+            d = page.evaluate("""(() => {
+                Run.floor = 21; Run.phase = 1; beginPhase();
+                Bg.enter(21);
+                for (let i = 0; i < 25; i++) updateRun(0.1);      // let the wave's spawn delays fire
+                return { bi: Bg.biomeOf(21), band: Bg.cur().name, art: Bg.cur().art || 'level',
+                         fx: Bg.cur().fx, wave: Run.enemies.map(e => [e.type, e.hp]) };
+            })()""")
+            # a forced draft through the real handler (titan first)
+            e_ = page.evaluate("""(() => { UI.draft([augById('titan'), augById('tempo')]); return true; })()""")
+            page.click('[data-draft="0"]')
+            page.wait_for_timeout(700)
+            page.evaluate("if (UI.modalOpen) UI.closeModal();")
+            e_snap = page.evaluate("""(() => ({ augs: Run.augments.join(','),
+                                                clickBase: Run.calc.clickBase }))()""")
+            # the DM tale, forced, won with a queued natural 20
+            page.evaluate("""(() => {
+                const enc = (typeof DM_INTERVENTIONS !== 'undefined') ? DM_INTERVENTIONS : ENCOUNTERS;
+                UI.dmEvent(enc[0]); RT.dice.queue(20); })()""")
+            page.wait_for_timeout(250)
+            page.click('[data-choice]')
+            page.wait_for_timeout(900)
+            f = page.evaluate("""(() => ({
+                result: ((document.getElementById('dm-result') || {}).innerText || '').split('\\n')[0],
+                gold: Run.gold, buffs: Run.buffs.map(x => x.id).join(',') }))()""")
+            page.evaluate("document.getElementById('dm-continue').click();")
+            page.wait_for_timeout(400)
+            # the retreat banks the run
+            g = page.evaluate("""(() => {
+                const r0 = Meta.renown, w0 = Meta.wallet;
+                runEnd('retreat');
+                return { renown: Meta.renown - r0, wallet: Meta.wallet - w0,
+                         trophies: Object.keys(Meta.trophies).sort().join(','),
+                         legend: +(Meta.stats.legend || 0).toFixed(4) }; })()""")
+            return {'A': a, 'B': b, 'C': c, 'D': d, 'E': e_snap, 'F': f, 'G': g}
+
+        pageOld, errsOld = page_for(ctx, pt1)
+        pageNew, errsNew = page_for(ctx, BUILD)
+        dOld, dNew = delve(pageOld), delve(pageNew)
+        diffs = [k for k in dOld if json.dumps(dOld[k], sort_keys=True, default=str)
+                 != json.dumps(dNew[k], sort_keys=True, default=str)]
+        y14_ok = (not diffs and not errsOld and not errsNew)
+        record('Y14 (RPT0.6) the deterministic cross-build delve: the SAME scripted delve — forced nat-20 dice, rng fixed at 0.5, fifteen frozen-clock quick swings — runs on the pre-reconstruction v26.12.29-PT1 archive and on this release, and every snapshot matches: the opening wave\'s composition and foe stats, the click-combat outcomes (gold, hero hp, accepted swings, kills), the floor-20 zone boss (name, HP formula, model, scale), the floor-21 band switch and its roster, the forced titan draft (augments + click damage), the DM tale won through the real roll (gold, result), and the retreat\'s renown/wallet/trophies — the whole reconstruction leaves the shipped trajectory byte-identical',
+               y14_ok,
+               f"diverging snapshots: {diffs or 'none'} · old={json.dumps(dOld, default=str)[:220]} · new={json.dumps(dNew, default=str)[:220]} · errors old/new: {len(errsOld)}/{len(errsNew)}")
+        pageOld.close()
+        pageNew.close()
 
     browser.close()
 

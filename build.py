@@ -2347,6 +2347,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.30-RPT0.2.html', 'file', 'the v26.12.30-RPT0.2 build, backed up (RPT0.3)'),
     ('tools/Backups/index_v26.12.30-RPT0.3.html', 'file', 'the v26.12.30-RPT0.3 build, backed up (RPT0.4)'),
     ('tools/Backups/index_v26.12.30-RPT0.4.html', 'file', 'the v26.12.30-RPT0.4 build, backed up (RPT0.5)'),
+    ('tools/Backups/index_v26.12.30-RPT0.5.html', 'file', 'the v26.12.30-RPT0.5 build, backed up (RPT0.6)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2371,6 +2372,7 @@ REPO_TREE = [
     ('tools/Docs/Reports/Phase4_Polish_Baseline.docx', 'file', 'the phase-4 polish baseline report'),
     ('tools/Docs/Reports/Phase6_Renown_Report.docx', 'file', 'the renown economy report'),
     ('tools/Docs/Reports/v26.12.26_Full_Review.docx', 'file', 'the full review of the PT1/PT2 builds'),
+    ('tools/Docs/Reports/Reconstruction Part 2 Final Verification.docx', 'file', 'the RPT0.6 final verification report'),
     ('tools/Docs/Patch Notes/', 'dir', 'the patch notes, by version'),
     ('tools/Docs/Patch Notes/v26.12.23-PT4_PATCH_NOTES.md', 'file', 'v26.12.23-PT4 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.24-PT2_PATCH_NOTES.md', 'file', 'v26.12.24-PT2 patch notes'),
@@ -2409,7 +2411,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.2 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.3 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.4_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.4 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.5_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.5 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.5_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.5 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.6_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.6 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2477,6 +2480,8 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.4/index.html', 'file', 'the v26.12.30-RPT0.4 release, archived'),
     ('version/v26.12.30-RPT0.5/', 'dir', 'the v26.12.30-RPT0.5 archive'),
     ('version/v26.12.30-RPT0.5/index.html', 'file', 'the v26.12.30-RPT0.5 release, archived'),
+    ('version/v26.12.30-RPT0.6/', 'dir', 'the v26.12.30-RPT0.6 archive'),
+    ('version/v26.12.30-RPT0.6/index.html', 'file', 'the v26.12.30-RPT0.6 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126
