@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.31-DEV-RPT0.1) — Chromium
+"""Regression harness for the current release (v26.12.31-DEV-RPT0.2) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -331,7 +331,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.31-DEV-RPT0.1' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.31-DEV-RPT0.2' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────

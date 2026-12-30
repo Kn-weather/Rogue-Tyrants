@@ -19,11 +19,11 @@ Because changes are made outside this environment, previous conversations may be
 ## 3. The Build-First Rule (since the v26.12.27-PT-R# restructure)
 - The game is **generated**: `python build.py` (Windows: `build.cmd`) combines `src/` + `settings/` + `version.txt` into the single self-contained `index.html`. **Never edit `index.html` directly** — the next build throws hand edits away.
 - **`settings/` is the edit surface** — one value, one place, every surface moves:
-  - `theme.yaml` — fonts & colors (R2) · `characters.yaml` — the roster: names, icons, stats, costs, pets (R3) · `balance.yaml` — the shared numbers (R4) · `layout.yaml` — the stage plan: zones, slots, HUD anchors (R4) · `enhancements.yaml` — boons, golden d20 buffs, Forge perks, merchant upgrades (RPT0.1) · `dm_interventions.yaml` — the DM narrative: tales, choices, outcomes, buffs/curses (RPT0.2) · `biomes.yaml` — the world table: depth bands, floor ranges, weather, foe pools (RPT0.3) · `mobs.yaml` — the foe table: chassis, band rosters, boss pairs, elites (RPT0.4) · `sprites.yaml` — the sprite & animation catalog: families, party bindings, statics (RPT0.5). (Reconstruction Part 2 series; adding a DM scenario or a depth band is one YAML item.)
+  - `theme.yaml` — fonts & colors (R2) · `characters.yaml` — the roster: names, icons, stats, costs, pets (R3) · `balance.yaml` — the shared numbers (R4) · `layout.yaml` — the stage plan: zones, slots, HUD anchors (R4) · `enhancements.yaml` — boons, golden d20 buffs, Forge perks, merchant upgrades (RPT0.1) · `dm_interventions.yaml` — the DM narrative: tales, choices, outcomes, buffs/curses (RPT0.2) · `biomes.yaml` — the world table: depth bands, floor ranges, weather, foe pools (RPT0.3) · `mobs.yaml` — the foe table: chassis, band rosters, boss pairs, elites (RPT0.4) · `sprites.yaml` — the sprite & animation catalog: families, party bindings, statics (RPT0.5) · `graphics.yaml` — the sprite manifest: every pack key to its source file (Dev-RPT0.1) · `audio.yaml` — the audio manifest: every cue to its source + channel (Dev-RPT0.1). (Reconstruction Part 2 series + the Dev-RPT asset pipeline; adding a DM scenario or a depth band is one YAML item — and since GameForge 0.9 (Dev-RPT0.2), swapping art or a sound is its Assets page: Replace file…, Save all, Build.)
   - IDs are the permanent save keys — rename display names freely, never the ids. A new balance/layout setting must be declared in `build.py`'s `BAL_TYPES` / `LAYOUT_TYPES` schema first (the R5 type check).
 - **The two release gates** (both must pass on the exact release file before any push):
   - `python build.py --check` — structure, ToC, tokens, settings.
-  - `python patch/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout / enhancements / DM narrative / biomes / mobs / sprites settings, the docs ToC pair, and the 103-check regression suite. It never publishes. (Identical twins of the gate + harnesses live in `.github/workflows/` — keep them in sync when a harness changes.)
+  - `python patch/release_check.py` — version sync, changelog, ToC integrity, theme / characters / balance+layout / enhancements / DM narrative / biomes / mobs / sprites settings, the docs ToC pair, and the 106-check regression suite. It never publishes. (Identical twins of the gate + harnesses live in `.github/workflows/` — keep them in sync when a harness changes.)
 
 ## 4. Versioning Scheme (`vYY.MM.DD-PTn`)
 - Starting from `v26.12.23-PT1`, use calendar versioning with a patch counter: `vYY.MM.DD-PTn`
@@ -64,7 +64,8 @@ rogue-tyrants/
   PWA icons · grove-map.webp · index OG.html (the original build)
   .github/workflows/   the historical PT1 release workflow
   settings/       theme · characters · balance · layout · enhancements ·
-                  dm_interventions · biomes · mobs · sprites (the nine YAML files) + GameForge.lnk
+                  dm_interventions · biomes · mobs · sprites · graphics · audio
+                  (the eleven YAML files) + GameForge.lnk
   src/            the game source — 42 [SEC] section files in 9 folders
                   (page, styles, assets, core, data, combat, render, ui, town)
   patch/          release_check.py + the harnesses + the patch builders (build history)
@@ -78,7 +79,8 @@ rogue-tyrants/
   /Character— hero, party allies, NPCs, monster & boss models and animations
   /Docs     — references, plans, phase reports, patch notes — and the ToC pair
               (Html Table Of Contents.txt + Repo Tree Table Of Contents.txt) —
-              plus GameForge/ (the owner's desktop YAML editor for settings/)
+              plus GameForge/ (the owner's desktop YAML editor for settings/ —
+              0.9 adds its Assets page: the no-code art & sound swap)
   /Fonts    — game fonts
   /Items    — in-game items (e.g., arrows, coins)
   /Levels   — game biome / level backgrounds and tilesets
@@ -87,6 +89,3 @@ rogue-tyrants/
   /UI       — game frames, bars, icons, VFX, buttons, sliders, tiles, etc.
 ```
 The full file-by-file map, with a description of every file, is **`tools/Docs/Repo Tree Table Of Contents.txt`** — kept current by the builder and the gate.
-
-GameForge Repo Created 
-https://github.com/Kn-weather/GameForge

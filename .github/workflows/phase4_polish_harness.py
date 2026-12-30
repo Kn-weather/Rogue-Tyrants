@@ -184,7 +184,7 @@ with sync_playwright() as p:
     # ── S0 boot sanity ─────────────────────────────────────────────────
     ctx, page, errs = fresh_ctx(p)
     ver = page.evaluate("GAME.version")
-    record('S0 boot: version badge, zero console errors', ver == 'v26.12.31-DEV-RPT0.1' and not errs,
+    record('S0 boot: version badge, zero console errors', ver == 'v26.12.31-DEV-RPT0.2' and not errs,
            f'ver={ver} errors={errs[:3]}')
 
     # ── S1 + S2 + S3: one combat session ─────────────────────────────

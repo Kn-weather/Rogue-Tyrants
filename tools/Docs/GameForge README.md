@@ -1,6 +1,6 @@
 # GameForge
 
-A no-code editor for game data stored in YAML files. Point it at a folder: each file becomes a tab, each top-level entry appears in the list, and you edit its fields on the right. The Build and Play buttons close the loop — edit, save, build, play, without writing code or hand-editing YAML.
+A no-code editor for game data stored in YAML files. Point it at a folder: each file becomes a tab, each top-level entry appears in the list, and you edit its fields on the right. The Build and Play buttons close the loop — edit, save, build, play, without writing code or hand-editing YAML. And since 0.9, when the folder is the **Rogue Tyrants** `settings/` folder, an **Assets** tab turns the game's art & sound manifest into the same no-code loop: pick a key, replace its file, build, play.
 
 It was built for Rogue Tyrants (`settings/` folder), but works on any folder of block-style YAML data.
 
@@ -31,6 +31,22 @@ py gameforge.py sample
 - Build output streams into the panel at the bottom. If the build fails, GameForge jumps to the file it complained about — and to the entry, when the build names a line.
 - Profile files live in `GameForge` in your user folder, never inside the game folder, so the game's repo checks stay green.
 - The last folder you opened is remembered for next time.
+
+## The Assets page (0.9 — art & sound, no code)
+
+Open the Rogue Tyrants `settings/` folder and the last tab is **Assets**: the whole embedded pack — 745 sprite keys and 16 audio cues — grouped the way the game's own inventory docs group them.
+
+- **The tree**: 48 sprite families (each labelled with its clips and frame counts, every frame a leaf), 9 party models (each bound family's frames), 28 statics, and audio split into music and effects. The search box filters it like any tab; a new key lists green and a swapped row orange.
+- **The panel**: pick a key and see its read-only ID, the file its bytes come from, the size, the format (+ channel for cues) and a live sprite preview with real dimensions. Group nodes explain themselves and carry the Add button.
+
+| Button | What it does |
+|---|---|
+| Replace file… | Pick the new PNG/OGG/WAV. GameForge checks the file's real bytes (a renamed or broken file is refused before anything is written), shows the old → new sizes — warning when the new file is over 4× the old or 256 KB — then copies it into `assets_src/` under the key's own path and moves the manifest row with it. **The key never changes**; keys that pointed at the game's `tools/` sources are repointed at their own `assets_src/` copy, so the library files are never overwritten. |
+| Add new key… | Three shapes, each under the game build's own name rules: a new last frame for a family's clip (the key is computed, and the sprite catalog's frame count grows with it), a new static (snake_case, no collisions, no family-prefixed names), or a new audio cue (channel picked, format read from the bytes). |
+
+- The loop is the same one: Replace → **Save all (Ctrl+S)** → **Build (Ctrl+B)** → **Play (Ctrl+P)**. The game's build embeds the new bytes and regenerates the pack; a failed build that names a manifest key jumps straight to that key on the Assets page.
+- Undo (Ctrl+Z) on the Assets tab steps back the manifest edits. A swapped file stays on disk (unreferenced, harmless) — if the row and the file disagree, the key's panel says so and the game's build names the key. Replace again to settle it.
+- The game's build is the authority: every file must exist at the manifest's recorded size **and** its bytes must really decode as the declared format — a broken image fails the build with the key named, so bad art can't ship silently.
 
 ## Your data files
 
@@ -68,7 +84,7 @@ Some games read bare reference values, like `cd_speed: {balance.cooldowns.battle
 | Redo | Ctrl+Y | Redo the last undone change in the current tab |
 | Copy | Ctrl+C | Copy the selected entry or field (also as YAML text to the clipboard) |
 | Paste | Ctrl+V | Paste what was copied — entries get a suggested renamed ID, a clashing field name is asked for |
-| Add | Ctrl+N | Create an entry with a new ID (blank fields; in a group, the first entry's layout) |
+| Add | Ctrl+N | Create an entry with a new ID (blank fields; in a group, the first entry's layout) — on the Assets tab it opens Add new key… instead |
 | Duplicate | Ctrl+D | Copy the selected entry under a new ID |
 | Delete | | Remove the selected entry, after asking |
 | Add field | Ctrl+Shift+N | Add to the entry, or inside the selected group or list |
@@ -93,10 +109,11 @@ Saved to `GameForgeBackups` in your user folder, one dated folder per save or re
 ## Limits
 
 - No schema checks or linked-ID dropdowns. Value dropdowns offer values already in the file, plus any you list in Project.
-- Comments attached to edited or removed rows may move or disappear; everything else keeps its place — all nine Rogue Tyrants settings files round-trip byte-for-byte.
+- Comments attached to edited or removed rows may move or disappear; everything else keeps its place — all eleven Rogue Tyrants settings files round-trip byte-for-byte.
 - Deleting an ID doesn't update anything that refers to it.
 - A new entry only works if the game's build accepts it: duplicate a working entry and change its values, rather than adding from blank.
 - Rogue Tyrants declares its settings files: a new file or a saved copy in its `settings/` folder will fail the game's repo check. Keep copies elsewhere, or move one in deliberately when you mean it.
+- On the Assets page, the entity tools (Duplicate, Delete, Add field, Copy, Paste) don't act — the page edits art through its own buttons. A brand-new animation family is still a catalog edit: duplicate a family on the Sprites tab, then add its frames with Add new key….
 
 ## The AI coder's guide
 
@@ -107,4 +124,4 @@ calling anything done. Hand it to any AI you enlist.
 
 ## Testing
 
-Version 0.7 was checked headless on Linux against a copy of the Rogue Tyrants repo: 69 checks covering tabs, labels, editing, the ref dialect, save byte-fidelity, backups, add/duplicate/delete/undo, and the full edit → save → `build.py` → play loop (including a deliberately broken build and recovery), and the Project dialog's Browse pickers. The `.exe` build was not re-tested.
+Version 0.9 was checked headless on Linux against a copy of the Rogue Tyrants repo: 85 checks — the 0.7 set (redo, copy/paste, new files, Save As, the Browse pickers, tabs, labels, the ref dialect, save byte-fidelity, backups, and the full edit → save → `build.py` → play loop including a deliberately broken build and recovery) plus the Assets page: the grouped tree and its counts, previews, the search filter, Replace refusals (non-PNG, broken PNG, wrong audio format) and the tools/ repoint, all three Add-new-key shapes with their refusal paths, the undo semantics, the build-error jump to the named key, and the game build's own refusal of a hand-corrupted image and audio file. A real swap (the level background + the bat death cue) was built and played in a live delve, then reverted byte-for-byte. The `.exe` build was not re-tested.

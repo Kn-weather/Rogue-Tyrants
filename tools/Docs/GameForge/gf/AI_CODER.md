@@ -13,6 +13,15 @@ cues + channels), each row pointing at the file that holds the bytes
 (`assets_src/…`, or the owner's `tools/…` sources where they matched
 byte-for-byte). The build regenerates the embedded pack from these manifests
 — swap art by replacing the file a row points at, never by renaming a key.
+Since GameForge 0.9 (Dev-RPT0.2) the owner swaps art through its **Assets
+page** without you: Replace file… copies the new art into `assets_src/`
+under the key's own path (the `tools/` sources are repointed, never
+overwritten) and moves the manifest row; Add new key… lands a new clip
+frame, static or cue under the build's own name rules. Your job on art
+tasks is the plumbing around that loop (a new family or model binding,
+draw-path changes, the build's validation) — not the bytes. And the build
+polices the loop: a file whose bytes don't decode as the declared format
+fails the build with the key named, so bad art can't ship silently.
 
 **Every change you can put in a YAML settings file, you must.** Code lives in
 `src/`; data lives in `settings/*.yaml`. If you find yourself hardcoding a name,

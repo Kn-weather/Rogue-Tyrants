@@ -112,6 +112,14 @@ flickers (flame/candle) ride the same grammar with bare-numbered keys.
     at, never by renaming a key. Hand-editing the blob is retired: the next
     build overwrites it, exactly like index.html.
 
+  * Dev-RPT0.2 (v26.12.31-DEV-RPT0.2, phase two of the Dev-RPT plan): the
+    no-silent-bad-art net — every manifest file's BYTES must really decode as
+    the format the row declares (PNG signature + IHDR for sprites, OggS /
+    RIFF-WAVE for audio). A renamed or truncated file fails the build with
+    the key named, before it can reach the embedded pack; GameForge 0.9's
+    Assets page checks the same magic at the picker and copies swaps into
+    assets_src/ under the key's own path (the key never changes).
+
   * One command creates one index.html. The files are concatenated in their
     ORIGINAL section order (the MANIFEST below) — never alphabetical, never
     re-ordered: CSS cascade order and JS load order are load-bearing.
@@ -1531,9 +1539,37 @@ def _load_manifest(path, group, required):
     return entries
 
 
+def _content_ok(fmt, path):
+    """The no-silent-bad-art net (Dev-RPT0.2): the file's bytes must really
+    decode as the format the manifest row declares — a renamed, truncated or
+    corrupt file fails the build with the key named, before it can reach the
+    embedded pack. PNG: the signature + a readable IHDR with real dimensions
+    (the same check GameForge 0.9's picker runs); OGG: the OggS capture
+    pattern; WAV: RIFF/WAVE."""
+    try:
+        with open(path, 'rb') as f:
+            head = f.read(24)
+    except OSError:
+        return False
+    if fmt == 'png':
+        if len(head) < 24 or not head.startswith(b'\x89PNG\r\n\x1a\n'):
+            return False
+        if head[12:16] != b'IHDR':           # the first chunk must be the header
+            return False
+        w = int.from_bytes(head[16:20], 'big')
+        h = int.from_bytes(head[20:24], 'big')
+        return w > 0 and h > 0
+    if fmt == 'ogg':
+        return head[:4] == b'OggS'
+    if fmt == 'wav':
+        return head[:4] == b'RIFF' and head[8:12] == b'WAVE'
+    return True
+
+
 def _manifest_errors(group, entries, required_formats):
     """Per-key validation shared by the build and the extractor: formats,
-    channels, sizes, and the file's existence (the key is named)."""
+    channels, sizes, the file's existence, and (Dev-RPT0.2) that the bytes
+    really decode as the declared format (the key is named)."""
     problems, existing = [], {}
     for mid, fields in entries.items():
         fmt = fields.get('format')
@@ -1560,6 +1596,10 @@ def _manifest_errors(group, entries, required_formats):
                                 f'file or update the manifest')
             if '.' in p and p.rsplit('.', 1)[1] != fmt:
                 problems.append(f'{mid}: the file at {rel} is not a .{fmt}')
+            if not _content_ok(fmt, p):
+                problems.append(f'{mid}: the file at {rel} does not decode as a '
+                                f'readable .{fmt} (its bytes are broken or renamed) '
+                                f'— no silent bad art: replace the file again or fix it')
             existing[mid] = p
         else:
             problems.append(f'{mid}: the file {rel} named by the manifest does not '
@@ -2697,6 +2737,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.30-RPT0.7.html', 'file', 'the v26.12.30-RPT0.7 build, backed up (DEV-PT0.1)'),
     ('tools/Backups/index_v26.12.31-DEV-PT0.1.html', 'file', 'the v26.12.31-DEV-PT0.1 build, backed up (DEV-PT0.2)'),
     ('tools/Backups/index_v26.12.31-DEV-PT0.2.html', 'file', 'the v26.12.31-DEV-PT0.2 build, backed up (DEV-RPT0.1)'),
+    ('tools/Backups/index_v26.12.31-DEV-RPT0.1.html', 'file', 'the v26.12.31-DEV-RPT0.1 build, backed up (DEV-RPT0.2)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2769,6 +2810,7 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.31-DEV-PT0.1_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-PT0.1 patch notes — this update'),
     ('tools/Docs/Patch Notes/v26.12.31-DEV-PT0.2_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-PT0.2 patch notes — the Delve menu-bar fix'),
     ('tools/Docs/Patch Notes/v26.12.31-DEV-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-RPT0.1 patch notes — the asset tree'),
+    ('tools/Docs/Patch Notes/v26.12.31-DEV-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-RPT0.2 patch notes — the Assets page'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2846,6 +2888,8 @@ REPO_TREE = [
     ('version/v26.12.31-DEV-PT0.2/index.html', 'file', 'the v26.12.31-DEV-PT0.2 release, archived'),
     ('version/v26.12.31-DEV-RPT0.1/', 'dir', 'the v26.12.31-DEV-RPT0.1 archive'),
     ('version/v26.12.31-DEV-RPT0.1/index.html', 'file', 'the v26.12.31-DEV-RPT0.1 release, archived'),
+    ('version/v26.12.31-DEV-RPT0.2/', 'dir', 'the v26.12.31-DEV-RPT0.2 archive'),
+    ('version/v26.12.31-DEV-RPT0.2/index.html', 'file', 'the v26.12.31-DEV-RPT0.2 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

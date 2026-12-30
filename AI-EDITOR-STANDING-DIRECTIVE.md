@@ -178,16 +178,23 @@ thrown away by the next build.
      existing `tools/` sources where the one-time `--extract-assets`
      reconciliation matched them byte-for-byte. Pack keys are PERMANENT:
      swap art by replacing the file a row points at, never by renaming a
-     key. The build verifies each file exists at the recorded size (the key
-     is named on any failure) and regenerates `src/assets/13-assets.js`
-     from the manifests — the blob is generated output, never hand-edited
-     (a missing die_<pooled chassis> cue fails the build too).
+     key. The owner's no-code path is GameForge 0.9's Assets page
+     (Dev-RPT0.2): Replace file… copies the new art into `assets_src/`
+     under the key's own path (the `tools/` sources are repointed, never
+     overwritten) and moves the manifest row with it; Add new key… lands a
+     new clip frame, static or cue under the build's own name rules. The
+     build verifies each file exists at the recorded size AND that its
+     bytes really decode as the declared format — a broken image fails the
+     build with the key named (the no-silent-bad-art net) — and
+     regenerates `src/assets/13-assets.js` from the manifests — the blob
+     is generated output, never hand-edited (a missing die_<pooled
+     chassis> cue fails the build too).
 2. **Rebuild:** `python build.py` (Windows: `build.cmd`).
 3. **Verify:** `python build.py --check` (structure) and the release gate
    `python patch/release_check.py` (version sync, changelog, ToC integrity,
    theme settings, character settings, balance + layout settings,
    enhancement settings, DM narrative settings, biome settings, mob
-   settings, sprite settings, the docs ToC pair, the full 103-check
+   settings, sprite settings, the docs ToC pair, the full 106-check
    regression suite).
 
 ## What lives where
