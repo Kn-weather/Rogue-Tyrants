@@ -58,6 +58,7 @@ d20 attack rolls, crits and fumbles, ability scores (STR/DEX/CON/CHA), combo win
 
 - **One self-contained `index.html`** (~5.0 MB): game code + all pixel art and audio embedded as base64 — zero *runtime* dependencies, works from `file://` or any static host. The file is **generated** from the `src/` tree by `build.py` (see below) — never edit it by hand.
 - **Installable** (PWA): Chrome/Edge *Install app*, iOS *Add to Home Screen*.
+- **Dev menu** (Options → Dev, since DEV-PT0.1): a version/info/warning/error **log console with export**, and a **perf overlay** (FPS + memory) that floats translucent and draggable over the game until toggled off. Under it, graceful data handling — an unknown id, clip or stat degrades to a logged fallback instead of a crash (the build's schema gate still refuses bad settings at build time).
 - UI styled after *Tavern & Tyrants*: antique-gold trim on warm bronze panels, Cinzel display type, JetBrains Mono numbers.
 - All UI icons are embedded **game-icons.net** SVGs (CC BY 3.0).
 - **Save format `critical_elements_rogue_v1`** (localStorage) — fully independent from the original game's save.
@@ -118,7 +119,7 @@ index.html    GENERATED — do not edit
 
 ## Versioning
 
-- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series shipped as **`vYY.MM.DD-PT-Rn`** (R0–R6, complete); the Reconstruction Part 2 series ships as **`vYY.MM.DD-RPTn.m`** (RPT0.1 = the enhancements YAML, RPT0.2 = the DM narrative, RPT0.3 = the biome world table, RPT0.4 = the foe table, RPT0.5 = the sprite & animation catalog, RPT0.6 = the final verification — the series is complete). Current version: **`v26.12.30-RPT0.6`**.
+- Calendar versioning with a patch counter: **`vYY.MM.DD-PTn`** — the date the patch ships plus the patch number that day (PT1, PT2, …). The restructure series shipped as **`vYY.MM.DD-PT-Rn`** (R0–R6, complete); the Reconstruction Part 2 series shipped as **`vYY.MM.DD-RPTn.m`** (RPT0.1 = the enhancements YAML, RPT0.2 = the DM narrative, RPT0.3 = the biome world table, RPT0.4 = the foe table, RPT0.5 = the sprite & animation catalog, RPT0.6 = the final verification — the series is complete), and the dev-update series ships as **`vYY.MM.DD-DEV-PTn.m`** (DEV-PT0.1 = graceful data handling + the in-game dev menu). Current version: **`v26.12.31-DEV-PT0.1`**.
 - The current version lives in three places that always match: [`version.txt`](version.txt) (repo root), the game itself (town screen footer, Records snapshot, version badge), and the [releases page](https://github.com/Kn-weather/Rogue-Tyrants/releases).
 - Every release is documented in [`CHANGELOG.md`](CHANGELOG.md).
 

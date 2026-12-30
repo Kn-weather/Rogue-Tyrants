@@ -2,7 +2,28 @@
 
 All notable changes to this game are documented here.
 
-**Versioning scheme (from v26.12.23-PT1 on):** calendar versioning with a patch counter — `vYY.MM.DD-PTn`, where the date is the day the patch ships and `PTn` is the patch number that day (PT1, PT2, …). A new day starts a new date. The restructure series shipped as `vYY.MM.DD-PT-Rn` and the Reconstruction Part 2 series ships as `vYY.MM.DD-RPTn.m` (RPT0.1 …) — both accepted by the builder and the gate alongside plain PTn. Earlier builds used internal `R#` revision labels; those entries are kept below for history. The current version always lives in `version.txt` in the repo root and in the game itself (town screen footer, Records snapshot, version badge).
+**Versioning scheme (from v26.12.23-PT1 on):** calendar versioning with a patch counter — `vYY.MM.DD-PTn`, where the date is the day the patch ships and `PTn` is the patch number that day (PT1, PT2, …). A new day starts a new date. The restructure series shipped as `vYY.MM.DD-PT-Rn`, the Reconstruction Part 2 series as `vYY.MM.DD-RPTn.m` (RPT0.1 …), and the dev-update series as `vYY.MM.DD-DEV-PTn.m` — all accepted by the builder and the gate alongside plain PTn. Earlier builds used internal `R#` revision labels; those entries are kept below for history. The current version always lives in `version.txt` in the repo root and in the game itself (town screen footer, Records snapshot, version badge).
+
+---
+
+## [v26.12.31-DEV-PT0.1] — 2026-12-31
+
+**The dev update — stability + an in-game dev menu.** Two halves, one series. First, **graceful error handling of ids, fields and values**: the build's schema gate still refuses bad settings at BUILD time (nothing ships broken) — this patch adds the RUNTIME net under hand-edited or future data, so a missing id, clip or stat degrades to a logged fallback instead of an exception mid-wave. Second, the **dev menu under Options**: a version/info/warning/error log console with export, and an FPS + memory graph that floats over the game (slightly transparent, draggable anywhere) and stays through the delve and every menu page until toggled off.
+
+### Added
+- **[SEC-17] DEV TOOLS · JS** — a new section (42 → 43 code sections): `DEVLOG` (the game's own log — version/info/warning/error, ring-buffered at 500 entries), `DEV` (the perf overlay + `DEV.step`, the frame guard), and the graceful lookups (`foeChassisOf`, `devAnimFallback`, `devStat`) with once-per-key warning throttling — a broken roster says itself once, not once per frame.
+- **The dev console (Options → Dev).** A filterable view of the log (All / version / info / warning / error, with counts), live-refreshing while open, with **Export** (a timestamped `.txt` — version banner + one line per entry) and Clear. The log's first line is the boot version stamp, so every export says what it came from.
+- **The perf overlay.** A 150×62 canvas fixed to the top layer at 0.82 opacity: rolling frame-time bars (green ≥ 45 fps, amber ≥ 25, red below), the FPS number, and JS heap MB (where the browser exposes `performance.memory` — Safari says n/a and still gets the frame story). Drag it anywhere — the position persists in `localStorage`; it survives delve, town, menus and modals until toggled off.
+- **Y16 added (104 → 105 checks)** — the dev update's regression coverage: the Dev card renders, the console opens with the boot version line, the overlay toggles on translucent/top-layer and off, the graceful lookups degrade exactly as specified (unknown foe id → the bat chassis + a logged warning; a missing clip draws fallback frames without throwing; NaN stats clamp to 1), and the window error hook captures page errors.
+
+### Changed
+- **The frame loop runs inside the net.** `frame()` wraps its update and render stages in `DEV.step` — an exception is logged (once per message) and the loop keeps its next beat; a fault is a readable line, not a frozen tab. `window.onerror` and `unhandledrejection` feed the same log.
+- **The chokepoints degrade, explicitly.** `spawnEnemy` resolves its chassis through `foeChassisOf` (an unknown pool id spawns the bat — the wave still fields) and clamps its HP through `devStat`; `frameOf` falls back to the catalog's first family for a missing clip. Boss arts and name lookups already fell back and stay as they were.
+- **The version series opens:** `DEV-PTn.m` joins PTn / PT-Rn / RPTn.m in the builder's and the gate's `VER_RX` (build.py + release_check.py, twins synced) — `version.txt`, the in-game badge, the ToC stamp and the harness T1 all read `v26.12.31-DEV-PT0.1`.
+- **The ToC map keeps its fixed 55-line height** (the PT3.3 rule): the new [SEC-17] row is paid for by re-flowing the map's prose, one line shorter, same content.
+
+### Gates on the final release
+`python build.py --check` clean; `python patch/release_check.py` all 14 checks; `python patch/pt3_harness.py` — **105/105** (T1 re-pinned to the DEV stamp; Y16 the new coverage).
 
 ---
 

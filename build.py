@@ -181,7 +181,7 @@ TOC_HEIGHT = 55          # the ToC block occupies L2-L56 — fixed height (PT3.3
 VERSION_TOKEN = '{{VERSION}}'
 # PTn, the restructure series PT-Rn, and the Reconstruction Part 2 series
 # RPTn(.m) (the v26.12.29-RPT0 plan: phases RPT0.1 … RPT0.6)
-VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT)\d+(?:\.\d+)?')
+VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT|DEV-PT)\d+(?:\.\d+)?')
 
 # ── Settings layer (R2+R3+R4): theme + characters + balance + layout ─────
 THEME_FILE = 'settings/theme.yaml'
@@ -334,19 +334,18 @@ MANIFEST_DATA_RX = re.compile(r'(data:application/manifest\+json;base64,)([A-Za-
 TOC_TOP    = '<!-- ' + '═' * 93
 TOC_TITLE  = '     CRITICAL ELEMENTS: ROGUE TYRANTS · {ver} · TABLE OF CONTENTS'
 TOC_PROSE = [
-    '     Every section opens with a one-line [SEC-XX] banner comment written in the',
-    '     syntax of its own block: CSS blocks use slash-star comments, HTML markup',
-    '     uses angle-bracket comments, JavaScript uses double-slash comments. Each',
-    '     range below INCLUDES its banner line and runs to the line just above the',
-    '     next banner (L1 above this block is the DOCTYPE). Decimal sub-tags tie the',
-    '     CSS, markup and JS parts of one feature together; line numbers are',
-    '     verified line-for-line. The repo tree: tools/Docs/"Repo Tree Table Of Contents.txt".',
+    '     Every section opens with a one-line [SEC-XX] banner comment written in the syntax of its',
+    '     own block: CSS blocks use slash-star comments, HTML markup uses angle-bracket comments,',
+    '     JavaScript uses double-slash comments. Each range below INCLUDES its banner line and',
+    '     runs to the line just above the next banner (L1 above this block is the DOCTYPE).',
+    '     Decimal sub-tags tie the CSS, markup and JS parts of one feature together; line numbers',
+    '     are verified line-for-line. The repo tree: tools/Docs/"Repo Tree Table Of Contents.txt".',
 ]
 TOC_SEP    = '     ' + '═' * 93
 TOC_HEADER = '     LINES        TAG         SECTION                               WHAT LIVES HERE'
 TOC_BOTTOM = '     ' + '═' * 93 + ' -->'
 
-# ── The 43 ToC rows: [SEC-00] (this map) + the 42 code sections, in build order.
+# ── The 44 ToC rows: [SEC-00] (this map) + the 43 code sections, in build order.
 #    (tag, SECTION column, WHAT LIVES HERE column) — original text, kept verbatim.
 TOC_ROWS = [
     ('00',    'TABLE OF CONTENTS · THIS MAP', 'the navigation block you are reading'),
@@ -390,6 +389,7 @@ TOC_ROWS = [
     ('05.5',  'TOWN & GUILD · JS VENTURES', 'guild ventures tab, offline income'),
     ('05.6',  'TOWN & GUILD · JS RECORDS/SETTINGS', 'records, settings, welcome back'),
     ('15',    'RUN SERVICES · JS', 'market sim ticks, combat log, coach, achievements'),
+    ('17',    'DEV TOOLS · JS', 'dev log, perf overlay, graceful data (dev update)'),
     ('16',    'GAME LOOP, INPUT & BOOT · JS', 'run start, input, buttons, main loop, boot'),
     ('06.5',  'MINIGAMES & DICE · SVG DEFS & TAIL', 'golden dice SVG defs, body/html close'),
 ]
@@ -440,6 +440,7 @@ MANIFEST = [
     ('05.5', 'src/town/05.5-ventures.js',        [], []),
     ('05.6', 'src/town/05.6-records-settings.js', [], []),
     ('15',   'src/core/15-run-services.js',      [], []),
+    ('17',   'src/core/17-dev-tools.js',          [], []),
     ('16',   'src/core/16-loop-boot.js',         [], ['</script>']),
     ('06.5', 'src/page/06.5-svg-defs-tail.html', [], []),
 ]
@@ -2249,6 +2250,7 @@ REPO_TREE = [
     ('src/core/11-saveload.js', 'file', '[SEC-11] localStorage saves, export/import'),
     ('src/core/15-run-services.js', 'file', '[SEC-15] market sim, combat log, coach, achievements'),
     ('src/core/16-loop-boot.js', 'file', '[SEC-16] run start, input, main loop, boot'),
+    ('src/core/17-dev-tools.js', 'file', '[SEC-17] dev log, perf overlay, graceful data'),
     ('src/data/', 'dir', 'the data tables behind shop, foes, boons, market'),
     ('src/data/08.1-shop.js', 'file', '[SEC-08.1] merchant upgrade definitions'),
     ('src/data/09.1-foes.js', 'file', '[SEC-09.1] enemy roster, tiers, boss flavor'),
@@ -2350,6 +2352,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.30-RPT0.4.html', 'file', 'the v26.12.30-RPT0.4 build, backed up (RPT0.5)'),
     ('tools/Backups/index_v26.12.30-RPT0.5.html', 'file', 'the v26.12.30-RPT0.5 build, backed up (RPT0.6)'),
     ('tools/Backups/index_v26.12.30-RPT0.6.html', 'file', 'the v26.12.30-RPT0.6 build, backed up (RPT0.7)'),
+    ('tools/Backups/index_v26.12.30-RPT0.7.html', 'file', 'the v26.12.30-RPT0.7 build, backed up (DEV-PT0.1)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2415,7 +2418,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.4_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.4 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.5_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.5 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.6_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.6 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.7_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.7 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.7_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.7 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.31-DEV-PT0.1_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-PT0.1 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2487,6 +2491,8 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.6/index.html', 'file', 'the v26.12.30-RPT0.6 release, archived'),
     ('version/v26.12.30-RPT0.7/', 'dir', 'the v26.12.30-RPT0.7 archive'),
     ('version/v26.12.30-RPT0.7/index.html', 'file', 'the v26.12.30-RPT0.7 release, archived'),
+    ('version/v26.12.31-DEV-PT0.1/', 'dir', 'the v26.12.31-DEV-PT0.1 archive'),
+    ('version/v26.12.31-DEV-PT0.1/index.html', 'file', 'the v26.12.31-DEV-PT0.1 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

@@ -1,12 +1,11 @@
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.7 · TABLE OF CONTENTS
-     Every section opens with a one-line [SEC-XX] banner comment written in the
-     syntax of its own block: CSS blocks use slash-star comments, HTML markup
-     uses angle-bracket comments, JavaScript uses double-slash comments. Each
-     range below INCLUDES its banner line and runs to the line just above the
-     next banner (L1 above this block is the DOCTYPE). Decimal sub-tags tie the
-     CSS, markup and JS parts of one feature together; line numbers are
-     verified line-for-line. The repo tree: tools/Docs/"Repo Tree Table Of Contents.txt".
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-PT0.1 · TABLE OF CONTENTS
+     Every section opens with a one-line [SEC-XX] banner comment written in the syntax of its
+     own block: CSS blocks use slash-star comments, HTML markup uses angle-bracket comments,
+     JavaScript uses double-slash comments. Each range below INCLUDES its banner line and
+     runs to the line just above the next banner (L1 above this block is the DOCTYPE).
+     Decimal sub-tags tie the CSS, markup and JS parts of one feature together; line numbers
+     are verified line-for-line. The repo tree: tools/Docs/"Repo Tree Table Of Contents.txt".
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
@@ -37,19 +36,20 @@
      L1875-L2480  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
      L2481-L2579  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
      L2580-L3375  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L3376-L3978  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3979-L4529  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4530-L4546  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4547-L4602  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4603-L4715  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4716-L4839  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4840-L4872  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4873-L4966  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4967-L5168  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L5169-L5259  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L5260-L5287  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5288-L5511  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5512-L5770  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5771-L6083  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6084-L6089  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L3376-L3979  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3980-L4530  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4531-L4547  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4548-L4603  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4604-L4716  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4717-L4840  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4841-L4873  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4874-L4967  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4968-L5169  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L5170-L5260  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L5261-L5288  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L5289-L5588  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5589-L5847  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5848-L6021  [SEC-17]    DEV TOOLS · JS                        dev log, perf overlay, graceful data (dev update)
+     L6022-L6334  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6335-L6340  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->

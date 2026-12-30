@@ -1,13 +1,12 @@
 <!DOCTYPE html>
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.7 · TABLE OF CONTENTS
-     Every section opens with a one-line [SEC-XX] banner comment written in the
-     syntax of its own block: CSS blocks use slash-star comments, HTML markup
-     uses angle-bracket comments, JavaScript uses double-slash comments. Each
-     range below INCLUDES its banner line and runs to the line just above the
-     next banner (L1 above this block is the DOCTYPE). Decimal sub-tags tie the
-     CSS, markup and JS parts of one feature together; line numbers are
-     verified line-for-line. The repo tree: tools/Docs/"Repo Tree Table Of Contents.txt".
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-PT0.1 · TABLE OF CONTENTS
+     Every section opens with a one-line [SEC-XX] banner comment written in the syntax of its
+     own block: CSS blocks use slash-star comments, HTML markup uses angle-bracket comments,
+     JavaScript uses double-slash comments. Each range below INCLUDES its banner line and
+     runs to the line just above the next banner (L1 above this block is the DOCTYPE).
+     Decimal sub-tags tie the CSS, markup and JS parts of one feature together; line numbers
+     are verified line-for-line. The repo tree: tools/Docs/"Repo Tree Table Of Contents.txt".
      ═════════════════════════════════════════════════════════════════════════════════════════════
      LINES        TAG         SECTION                               WHAT LIVES HERE
      L0002-L0056  [SEC-00]    TABLE OF CONTENTS · THIS MAP          the navigation block you are reading
@@ -38,21 +37,22 @@
      L1875-L2480  [SEC-09.2]  MONSTERS & COMBAT · RUN ENGINE JS     run state, ZONES, raid slots, pets, recalc
      L2481-L2579  [SEC-09.3]  MONSTERS & COMBAT · SPAWNING JS       phases, waves, floor flow, boss spawns
      L2580-L3375  [SEC-09.4]  MONSTERS & COMBAT · CORE JS           clicks, damage, coins, allies, AI, d20, run end
-     L3376-L3978  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
-     L3979-L4529  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
-     L4530-L4546  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
-     L4547-L4602  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
-     L4603-L4715  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
-     L4716-L4839  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
-     L4840-L4872  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
-     L4873-L4966  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
-     L4967-L5168  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
-     L5169-L5259  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
-     L5260-L5287  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5288-L5511  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5512-L5770  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5771-L6083  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6084-L6089  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L3376-L3979  [SEC-12]    RENDERER & BIOMES · JS                canvas draw, sprites, biome bands
+     L3980-L4530  [SEC-03.5]  HUD & LAYOUT · JS                     menu bar, HUD render, party tray, toasts, log
+     L4531-L4547  [SEC-04.2]  SHARED UI & MODALS · JS               modal veil/card core helpers
+     L4548-L4603  [SEC-08.3]  UPGRADES & BOONS · JS DRAFT MODAL     post-boss augment draft (1-of-3)
+     L4604-L4716  [SEC-07.4]  MARKET & GEAR SHOP · JS               between-floor merchant shop
+     L4717-L4840  [SEC-06.4]  MINIGAMES & DICE · JS DM MODAL        DM intervention modal + d20 roll
+     L4841-L4873  [SEC-09.5]  MONSTERS & COMBAT · JS RUN END        run end, death and victory screens
+     L4874-L4967  [SEC-05.4]  TOWN & GUILD · JS TOWN UI             town shell, rail tabs, header
+     L4968-L5169  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
+     L5170-L5260  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
+     L5261-L5288  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
+     L5289-L5588  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5589-L5847  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5848-L6021  [SEC-17]    DEV TOOLS · JS                        dev log, perf overlay, graceful data (dev update)
+     L6022-L6334  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6335-L6340  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->
 <!-- [SEC-01] DOCUMENT HEAD & IDENTITY · MARKUP · meta, PWA links, fonts, icon data -->
 <html lang="en">
@@ -67,7 +67,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rogue Tyrants">
 <title>Critical Elements: Rogue Tyrants</title>
-<!-- v26.12.30-RPT0.7 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
+<!-- v26.12.31-DEV-PT0.1 · Built on the Idle Clicker Template by Vegetato (assets + balance DNA), reimagined as a Critical Elements roguelite. Standalone game — the original Tavern &amp; Tyrants lives in its own repo.
      v26.12.30-RPT0.2 (Reconstruction Part 2, phase 2 — the Dungeon
      Master's narrative moves to YAML): the six encounters (now
      dm_001–dm_006, the id is the order), the favor/curse vocabulary and
@@ -1133,7 +1133,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 <!-- [SEC-14] GAME CORE & UTILITIES · JS · GAME, fmt, rng, combat math -->
 <script>
 /* ═══════════════════════════════════════════════════════════════════════
-   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.30-RPT0.7
+   CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-PT0.1
    A run-based roguelite clicker — the Critical Elements lineage rebuilt on
    the Idle Clicker Template (by Vegetato) presentation + balance DNA.
    Structure: CORE (this) → RUN → RENDER → UI/TOWN → MAIN
@@ -1143,7 +1143,7 @@ window.ASSETS = {"sprites":{"moon_bg":"data:image/png;base64,iVBORw0KGgoAAAANSUh
 /* ── version / identity ─────────────────────────────────────────────── */
 const GAME = {
   name: 'Critical Elements: Rogue Tyrants',
-  version: 'v26.12.30-RPT0.7',
+  version: 'v26.12.31-DEV-PT0.1',
   backupKey: 'critical_elements_rogue_v1_backup',   // PT1: pre-import safety copy
   saveKey: 'critical_elements_rogue_v1',
   legacyKey: 'critical_elements_save_v1',       // Tavern & Tyrants
@@ -2533,10 +2533,10 @@ function spawnEnemy(type, elite) {
   /* PT1.8: elites ride the orc chassis (the standard top tier) through the
      declared multipliers; their art is the biome's champion model. */
   const chassis = elite ? 'orc' : type;
-  const cf = FOES[chassis];
+  const cf = foeChassisOf(chassis);          /* [SEC-17] an unknown id degrades to the bat, logged once */
   const bi = Bg.biomeOf(r.floor);
   const bmap = (BIOME_FOES[bi] && BIOME_FOES[bi].sprites) || {};
-  const hp = Math.round(cf.hp(r.floor, r.phase - 1) * (elite ? 2.0 : 1));
+  const hp = devStat(Math.round(cf.hp(r.floor, r.phase - 1) * (elite ? 2.0 : 1)), 'hp:' + chassis);
   r.enemies.push({
     type: chassis, x: WORLD.spawnX, y: WORLD.enemyY, hp, max: hp,
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,
@@ -3429,7 +3429,8 @@ function loadSprites(cb) {
 }
 
 function frameOf(animName, t) {
-  const a = ANIMS[animName];
+  const a = ANIMS[animName] || devAnimFallback(animName);   /* [SEC-17] a missing clip degrades, logged once */
+  if (!a) return null;
   const frameCount = a[1], fps = a[2], off = a[3] || 1;
   const i = Math.floor(t * fps) % frameCount;
   return SPR[`${a[0]}_${i + off}`];
@@ -5408,9 +5409,80 @@ const UI = {
           </div>
           <button class="btn btn-blood btn-sm mt-2" id="set-reset">${gi('warning')} Hard reset (wipe everything)</button>
         </div>
+        <div class="perk-card">
+          <div class="text-[12px] font-semibold mb-2">${gi('chart')} Dev — diagnostics &amp; logs</div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn btn-sm" id="dev-console">${gi('scroll')} Dev console</button>
+            <button class="btn btn-sm" id="dev-perf">${gi('chart')} ${DEV.perfOn() ? 'Hide' : 'Show'} perf overlay</button>
+          </div>
+          <div class="text-[10px] text-zinc-600 mt-1">The console logs <b>version</b>, info, warnings and errors (exportable). The perf overlay (FPS + memory) floats slightly transparent over the game — drag it anywhere; it stays through delve and menus until toggled off.</div>
+        </div>
         <div class="text-[10px] text-zinc-600">Version badge: <b>${GAME.version}</b> · auto-saves every 10s and between floors.</div>
       </div>
     </div>`;
+  },
+  /* The dev console ([SEC-17]) — a filterable, exportable view of DEVLOG
+     (version / info / warning / error). While open it refreshes itself;
+     the interval steps down the moment its panel leaves the DOM, so the
+     closed console costs nothing. */
+  devConsole() {
+    const CLS = { version: 'text-emerald-300', info: 'text-stone-300', warning: 'text-amber-300', error: 'text-red-400' };
+    const TAG = { version: 'VERS', info: 'INFO', warning: 'WARN', error: 'ERRO' };
+    let filter = 'all';
+    const linesBox = () => document.getElementById('devlog-lines');
+    const render = () => {
+      if (!linesBox()) return;
+      const counts = {};
+      for (const l of DEVLOG.all()) counts[l.level] = (counts[l.level] || 0) + 1;
+      document.getElementById('devlog-counts').textContent =
+        `${counts.version || 0}v · ${counts.info || 0}i · ${counts.warning || 0}w · ${counts.error || 0}e`;
+      const rows = DEVLOG.all().filter(l => filter === 'all' || l.level === filter).slice(-250).reverse();
+      linesBox().innerHTML = rows.length ? rows.map(l =>
+        `<div class="font-mono2 text-[10px] leading-relaxed ${CLS[l.level]}"><span class="text-zinc-600">${l.at.slice(11, 19)}</span> <b>${TAG[l.level]}</b> ${l.msg}</div>`).join('')
+        : '<div class="text-[11px] text-stone-500">No entries at this level yet.</div>';
+    };
+    const html = `
+      <div class="p-5" style="width:620px;max-width:92vw;">
+        <div class="font-display text-[15px] text-amber-200">${gi('scroll')} DEV CONSOLE <span id="devlog-counts" class="text-[10px] text-stone-500 font-mono2"></span></div>
+        <div class="flex gap-1 mt-2 flex-wrap">
+          ${['all', 'version', 'info', 'warning', 'error'].map(f =>
+            `<button class="btn btn-ghost btn-xs" data-devlog-f="${f}">${f === 'all' ? 'All' : f}</button>`).join('')}
+          <span class="flex-1"></span>
+          <button class="btn btn-ghost btn-xs" id="devlog-export">${gi('download')} Export</button>
+          <button class="btn btn-ghost btn-xs" id="devlog-clear">${gi('xmark')} Clear</button>
+        </div>
+        <div id="devlog-lines" class="mt-2 rounded-lg bg-black/50 border border-zinc-700 p-2" style="height:300px;overflow-y:auto;"></div>
+        <div class="text-[10px] text-zinc-600 mt-1">${GAME.name} ${GAME.version} — the last 500 entries persist for the session. Export writes a timestamped .txt.</div>
+      </div>`;
+    this.openModal(html, true);
+    const wire = () => {
+      document.querySelectorAll('[data-devlog-f]').forEach(b => b.onclick = () => {
+        filter = b.dataset.devlogF;
+        document.querySelectorAll('[data-devlog-f]').forEach(x => x.classList.toggle('btn-gold', x === b));
+        render();
+      });
+      document.getElementById('devlog-export').onclick = () => this.devLogExport();
+      document.getElementById('devlog-clear').onclick = () => { DEVLOG.clear(); render(); };
+    };
+    wire();
+    const tick = setInterval(() => {
+      if (!linesBox()) { clearInterval(tick); return; }   /* the modal closed: stop refreshing */
+      render();
+    }, 700);
+    render();
+  },
+  /* The log export ([SEC-17]) — a plain-text file: one line per entry, the
+     version banner first, safe even when the log is empty. */
+  devLogExport() {
+    const text = [`${GAME.name} ${GAME.version} — dev log export`,
+                  `exported ${new Date().toISOString()}`, ''].concat(DEVLOG.all().map(l => `${l.at} [${l.level}] ${l.msg}`)).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = `rogue-tyrants-devlog-${new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    DEVLOG.info('log exported: ' + a.download);
+    this.toast('Dev log exported.', 'success');
   },
   mountSettings() {
     document.querySelectorAll('[data-vol]').forEach(inp => inp.oninput = () => {
@@ -5453,6 +5525,11 @@ const UI = {
       const rd = new FileReader();
       rd.onload = () => importSave(String(rd.result));
       rd.readAsText(f);
+    };
+    document.getElementById('dev-console').onclick = () => this.devConsole();
+    document.getElementById('dev-perf').onclick = e => {
+      DEV.perfToggle();
+      e.currentTarget.innerHTML = `${gi('chart')} ${DEV.perfOn() ? 'Hide' : 'Show'} perf overlay`;
     };
     document.getElementById('set-reset').onclick = e => {
       const b = e.target;
@@ -5768,6 +5845,180 @@ const Coach = {
 };
 
 
+// [SEC-17] DEV TOOLS · JS · dev log, perf overlay, graceful data
+/* v26.12.31-DEV-PT0.1 — the dev update. Three pieces, all runtime-safe:
+   (1) DEVLOG — the game's own log (version / info / warning / error), ring-
+   buffered for the in-game dev console under Options; page errors and
+   unhandled rejections land here too, so a fault in the depths is a
+   readable line instead of a frozen tab. (2) DEV — the perf overlay (an
+   FPS + memory graph: slightly transparent, draggable anywhere, it lives
+   over the delve and every menu page until toggled off — its position
+   persists) and DEV.step, the frame() guard that keeps the loop alive
+   through a throwing update or render. (3) graceful data lookups — the
+   build's schema gate still refuses bad settings at BUILD time (nothing
+   ships broken); this is the runtime net under hand-edited or future
+   data: a missing id, clip or stat degrades to a logged fallback instead
+   of an exception mid-wave — an unknown pool id spawns the bat chassis,
+   a missing clip draws the first family's frames, a bad stat clamps to 1.
+   Warnings are throttled per key: a broken roster says itself ONCE, not
+   once per frame. */
+const DEVLOG = (() => {
+  const MAX = 500;                     // roughly a full session's diagnostic tail
+  const buf = [];
+  const boot = performance.now();
+  const stamp = () => ((performance.now() - boot) / 1000).toFixed(1);
+  function push(level, msg) {
+    const c = (level === 'version' || level === 'info') ? 'log' : level === 'warning' ? 'warn' : 'error';
+    try { console[c]('[DEV:' + level + ']', msg); } catch (e) {}
+    buf.push({ level: level, msg: String(msg), t: stamp(), at: new Date().toISOString() });
+    if (buf.length > MAX) buf.shift();
+    if (typeof DevUI !== 'undefined' && DevUI.live) DevUI.renderLog();
+    return msg;
+  }
+  return {
+    version: m => push('version', m),
+    info:    m => push('info', m),
+    warn:    m => push('warning', m),
+    error:   m => push('error', m),
+    all:   () => buf.slice(),
+    clear: () => { buf.length = 0; },
+  };
+})();
+
+/* ── graceful data lookups (ids, fields, values) ────────────────────── */
+const _devWarned = {};
+function devWarnOnce(key, msg) {
+  if (_devWarned[key]) return;
+  _devWarned[key] = true;
+  DEVLOG.warn(msg);
+}
+/* the spawn table lookup — an unknown chassis id degrades to the bat,
+   the shallowest body in the pool, so a typo'd roster still fields a
+   wave (and says so in the console) instead of throwing on spawn. */
+function foeChassisOf(id) {
+  const c = (typeof FOES !== 'undefined') && FOES[id];
+  if (c) return c;
+  devWarnOnce('foe:' + id, `unknown foe id '${id}' — spawning the bat chassis instead (check settings/mobs.yaml)`);
+  return (typeof FOES !== 'undefined') ? (FOES.bat || Object.values(FOES)[0]) : null;
+}
+/* a missing clip falls back to the catalog's first family — the foe still
+   animates (some frames), the log names the gap. */
+function devAnimFallback(animName) {
+  devWarnOnce('anim:' + animName, `no clip '${animName}' in settings/sprites.yaml — drawing the first family's frames instead`);
+  return Object.values(ANIMS)[0] || ['bat_idle', 1, 1, 1];
+}
+/* a stat that computed to NaN/Infinity (a bad coefficient, a broken ref)
+   clamps to 1 — the foe stays killable, never a NaN-hp immortal. */
+function devStat(v, what) {
+  if (isFinite(v)) return v;
+  devWarnOnce('stat:' + what, `stat '${what}' is not a finite number (${v}) — clamped to 1`);
+  return 1;
+}
+
+/* ── DEV: the frame guard + the perf overlay ───────────────────────── */
+const DEV = (() => {
+  /* frame(): run a stage inside the net — an exception lands in the log
+     once per message and the loop keeps its next beat (rAF is already
+     scheduled when frame() runs, so the game never freezes on one fault;
+     the guard turns a console-only crash into a logged, survivable one). */
+  const step = (label, fn) => {
+    try { return fn(); }
+    catch (e) {
+      const msg = label + ': ' + ((e && e.message) ? e.message : e);
+      devWarnOnce('frame:' + msg, msg);
+      DEVLOG.error(msg);
+      return undefined;
+    }
+  };
+
+  /* the perf overlay — a translucent, draggable FPS + memory graph that
+     floats over everything (fixed, top layer) and survives every screen
+     change until toggled off; its drop position is remembered. */
+  let el = null, ctx = null, on = false, raf = 0, last = 0;
+  const hist = new Array(120).fill(0);
+  const W = 150, H = 62;
+  const pos = { x: 12, y: 12 };
+  try { const saved = JSON.parse(localStorage.getItem('rt_dev_perf_pos') || 'null'); if (saved && isFinite(saved.x)) Object.assign(pos, saved); } catch (e) {}
+  function ensure() {
+    if (el) return;
+    el = document.createElement('canvas');
+    el.id = 'dev-perf-overlay';   /* distinct from the Options button id: getElementById must find the canvas, not the button */
+    el.width = W * 2; el.height = H * 2;
+    el.style.cssText = `position:fixed;left:${pos.x}px;top:${pos.y}px;width:${W}px;height:${H}px;`
+      + 'z-index:99999;opacity:.82;background:rgba(12,10,8,.6);border:1px solid rgba(138,114,32,.55);'
+      + 'border-radius:8px;touch-action:none;cursor:grab;';
+    document.body.appendChild(el);
+    ctx = el.getContext('2d');
+    ctx.scale(2, 2);
+    let drag = null;
+    el.addEventListener('pointerdown', ev => {
+      drag = { x: ev.clientX - pos.x, y: ev.clientY - pos.y };
+      el.setPointerCapture(ev.pointerId);
+      el.style.cursor = 'grabbing';
+    });
+    el.addEventListener('pointermove', ev => {
+      if (!drag) return;
+      pos.x = Math.max(0, Math.min(window.innerWidth - W, ev.clientX - drag.x));
+      pos.y = Math.max(0, Math.min(window.innerHeight - H, ev.clientY - drag.y));
+      el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
+    });
+    const drop = () => {
+      if (!drag) return;
+      drag = null;
+      el.style.cursor = 'grab';
+      try { localStorage.setItem('rt_dev_perf_pos', JSON.stringify(pos)); } catch (e) {}
+    };
+    el.addEventListener('pointerup', drop);
+    el.addEventListener('pointercancel', drop);
+  }
+  function draw(fps, mem) {
+    ctx.clearRect(0, 0, W, H);
+    /* the rolling frame-time bars: green ≥ 45 fps, amber ≥ 25, red below
+       — a glance tells the story of the last two seconds. */
+    const bw = (W - 8) / hist.length;
+    for (let i = 0; i < hist.length; i++) {
+      const dt = hist[i];
+      if (!dt) continue;
+      const h = Math.min(1, dt / 50);
+      ctx.fillStyle = (1000 / dt >= 45) ? '#4ade80' : (1000 / dt >= 25 ? '#f59e0b' : '#dc2626');
+      ctx.globalAlpha = 0.75;
+      ctx.fillRect(4 + i * bw, H - 16 - h * (H - 26), Math.max(1, bw - 0.5), h * (H - 26));
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#f0d68a';
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(`FPS ${Math.round(fps)}`, 5, 11);
+    if (mem) ctx.fillText(`HEAP ${mem}`, 52, 11);
+    else ctx.fillText('HEAP n/a', 52, 11);   /* Safari hides performance.memory — the graph still tells the frame story */
+    ctx.font = '8px monospace';
+    ctx.fillStyle = '#e7d5b0';
+    ctx.fillText('DEV · drag me · Options to hide', 5, H - 5);
+  }
+  function loop() {
+    if (!on) return;
+    raf = requestAnimationFrame(loop);
+    const t = performance.now();
+    const dt = t - last; last = t;
+    hist.push(dt); if (hist.length > 120) hist.shift();
+    let mem = '';
+    if (performance.memory) mem = (performance.memory.usedJSHeapSize / 1048576).toFixed(1) + ' MB';
+    draw(1000 / (dt || 16.7), mem);
+  }
+  function start() {
+    ensure(); on = true; el.style.display = ''; last = performance.now(); loop();
+    DEVLOG.info('perf overlay on — drag it anywhere; it stays over delve and menus until toggled off.');
+  }
+  function stop() {
+    on = false; cancelAnimationFrame(raf);
+    if (el) el.style.display = 'none';
+    DEVLOG.info('perf overlay off.');
+  }
+  window.addEventListener('error', ev => {
+    if (ev && ev.message) DEVLOG.error('page: ' + ev.message + (ev.filename ? ' (' + String(ev.filename).split('/').pop() + ':' + ev.lineno + ')' : ''));
+  });
+  window.addEventListener('unhandledrejection', ev => DEVLOG.error('promise: ' + ((ev.reason && ev.reason.message) ? ev.reason.message : ev.reason)));
+  return { step: step, perfOn: () => on, perfToggle: () => on ? stop() : start() };
+})();
 // [SEC-16] GAME LOOP, INPUT & BOOT · JS · run start, input, loop, boot
 /* ═════════════════ MAIN · INPUT · BOOT ═════════════════ */
 
@@ -6014,9 +6265,8 @@ function frame(t) {
   requestAnimationFrame(frame);
   const dt = clamp((t - lastT) / 1000, 0, 0.1);
   lastT = t;
-  if (Run) updateRun(dt);
-  marketTick(dt);
-  render(dt);
+  DEV.step('update', () => { if (Run) updateRun(dt); marketTick(dt); });   /* [SEC-17] a throwing stage is logged, never freezes the loop */
+  DEV.step('render', () => render(dt));
   if (AudioSys.ready && !AudioSys.current) AudioSys.music(Run ? 'music_ingame' : 'music_menu');
   hudAcc += dt;
   if (hudAcc > 0.1) {
@@ -6072,6 +6322,7 @@ function boot() {
   const unlock = () => { AudioSys.init(); window.removeEventListener('pointerdown', unlock); };
   window.addEventListener('pointerdown', unlock);
   buildMenuBar(); syncMenuBar(); layoutMenuBar();   /* PT3: the always-visible menu bar */
+  DEVLOG.version(GAME.name + ' ' + GAME.version + ' booted — dev tools ready');   /* [SEC-17] the log's first line */
   UI.town();
   if (wb && wb > 0) setTimeout(() => UI.welcomeBack(wb, awayH), 400);
   else if (legacy) UI.toast(`${gi('castle')} Legacy hero detected — <b>+${fmt(legacy.renown)} Renown</b> and ${fmt(legacy.gold)} gold carried over!`, 'success');

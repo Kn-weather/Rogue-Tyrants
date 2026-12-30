@@ -53,10 +53,10 @@ function spawnEnemy(type, elite) {
   /* PT1.8: elites ride the orc chassis (the standard top tier) through the
      declared multipliers; their art is the biome's champion model. */
   const chassis = elite ? 'orc' : type;
-  const cf = FOES[chassis];
+  const cf = foeChassisOf(chassis);          /* [SEC-17] an unknown id degrades to the bat, logged once */
   const bi = Bg.biomeOf(r.floor);
   const bmap = (BIOME_FOES[bi] && BIOME_FOES[bi].sprites) || {};
-  const hp = Math.round(cf.hp(r.floor, r.phase - 1) * (elite ? {{balance.elites.hp_mult}} : 1));
+  const hp = devStat(Math.round(cf.hp(r.floor, r.phase - 1) * (elite ? {{balance.elites.hp_mult}} : 1)), 'hp:' + chassis);
   r.enemies.push({
     type: chassis, x: WORLD.spawnX, y: WORLD.enemyY, hp, max: hp,
     state: 'walk', animT: R(0, 1), hurtT: 0, tele: 0, dead: false, deathT: 0,

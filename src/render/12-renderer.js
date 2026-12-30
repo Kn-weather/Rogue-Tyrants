@@ -54,7 +54,8 @@ function loadSprites(cb) {
 }
 
 function frameOf(animName, t) {
-  const a = ANIMS[animName];
+  const a = ANIMS[animName] || devAnimFallback(animName);   /* [SEC-17] a missing clip degrades, logged once */
+  if (!a) return null;
   const frameCount = a[1], fps = a[2], off = a[3] || 1;
   const i = Math.floor(t * fps) % frameCount;
   return SPR[`${a[0]}_${i + off}`];

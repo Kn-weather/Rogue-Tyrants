@@ -121,9 +121,80 @@
           </div>
           <button class="btn btn-blood btn-sm mt-2" id="set-reset">${gi('warning')} Hard reset (wipe everything)</button>
         </div>
+        <div class="perk-card">
+          <div class="text-[12px] font-semibold mb-2">${gi('chart')} Dev — diagnostics &amp; logs</div>
+          <div class="flex gap-2 flex-wrap">
+            <button class="btn btn-sm" id="dev-console">${gi('scroll')} Dev console</button>
+            <button class="btn btn-sm" id="dev-perf">${gi('chart')} ${DEV.perfOn() ? 'Hide' : 'Show'} perf overlay</button>
+          </div>
+          <div class="text-[10px] text-zinc-600 mt-1">The console logs <b>version</b>, info, warnings and errors (exportable). The perf overlay (FPS + memory) floats slightly transparent over the game — drag it anywhere; it stays through delve and menus until toggled off.</div>
+        </div>
         <div class="text-[10px] text-zinc-600">Version badge: <b>${GAME.version}</b> · auto-saves every 10s and between floors.</div>
       </div>
     </div>`;
+  },
+  /* The dev console ([SEC-17]) — a filterable, exportable view of DEVLOG
+     (version / info / warning / error). While open it refreshes itself;
+     the interval steps down the moment its panel leaves the DOM, so the
+     closed console costs nothing. */
+  devConsole() {
+    const CLS = { version: 'text-emerald-300', info: 'text-stone-300', warning: 'text-amber-300', error: 'text-red-400' };
+    const TAG = { version: 'VERS', info: 'INFO', warning: 'WARN', error: 'ERRO' };
+    let filter = 'all';
+    const linesBox = () => document.getElementById('devlog-lines');
+    const render = () => {
+      if (!linesBox()) return;
+      const counts = {};
+      for (const l of DEVLOG.all()) counts[l.level] = (counts[l.level] || 0) + 1;
+      document.getElementById('devlog-counts').textContent =
+        `${counts.version || 0}v · ${counts.info || 0}i · ${counts.warning || 0}w · ${counts.error || 0}e`;
+      const rows = DEVLOG.all().filter(l => filter === 'all' || l.level === filter).slice(-250).reverse();
+      linesBox().innerHTML = rows.length ? rows.map(l =>
+        `<div class="font-mono2 text-[10px] leading-relaxed ${CLS[l.level]}"><span class="text-zinc-600">${l.at.slice(11, 19)}</span> <b>${TAG[l.level]}</b> ${l.msg}</div>`).join('')
+        : '<div class="text-[11px] text-stone-500">No entries at this level yet.</div>';
+    };
+    const html = `
+      <div class="p-5" style="width:620px;max-width:92vw;">
+        <div class="font-display text-[15px] text-amber-200">${gi('scroll')} DEV CONSOLE <span id="devlog-counts" class="text-[10px] text-stone-500 font-mono2"></span></div>
+        <div class="flex gap-1 mt-2 flex-wrap">
+          ${['all', 'version', 'info', 'warning', 'error'].map(f =>
+            `<button class="btn btn-ghost btn-xs" data-devlog-f="${f}">${f === 'all' ? 'All' : f}</button>`).join('')}
+          <span class="flex-1"></span>
+          <button class="btn btn-ghost btn-xs" id="devlog-export">${gi('download')} Export</button>
+          <button class="btn btn-ghost btn-xs" id="devlog-clear">${gi('xmark')} Clear</button>
+        </div>
+        <div id="devlog-lines" class="mt-2 rounded-lg bg-black/50 border border-zinc-700 p-2" style="height:300px;overflow-y:auto;"></div>
+        <div class="text-[10px] text-zinc-600 mt-1">${GAME.name} ${GAME.version} — the last 500 entries persist for the session. Export writes a timestamped .txt.</div>
+      </div>`;
+    this.openModal(html, true);
+    const wire = () => {
+      document.querySelectorAll('[data-devlog-f]').forEach(b => b.onclick = () => {
+        filter = b.dataset.devlogF;
+        document.querySelectorAll('[data-devlog-f]').forEach(x => x.classList.toggle('btn-gold', x === b));
+        render();
+      });
+      document.getElementById('devlog-export').onclick = () => this.devLogExport();
+      document.getElementById('devlog-clear').onclick = () => { DEVLOG.clear(); render(); };
+    };
+    wire();
+    const tick = setInterval(() => {
+      if (!linesBox()) { clearInterval(tick); return; }   /* the modal closed: stop refreshing */
+      render();
+    }, 700);
+    render();
+  },
+  /* The log export ([SEC-17]) — a plain-text file: one line per entry, the
+     version banner first, safe even when the log is empty. */
+  devLogExport() {
+    const text = [`${GAME.name} ${GAME.version} — dev log export`,
+                  `exported ${new Date().toISOString()}`, ''].concat(DEVLOG.all().map(l => `${l.at} [${l.level}] ${l.msg}`)).join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = `rogue-tyrants-devlog-${new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    DEVLOG.info('log exported: ' + a.download);
+    this.toast('Dev log exported.', 'success');
   },
   mountSettings() {
     document.querySelectorAll('[data-vol]').forEach(inp => inp.oninput = () => {
@@ -166,6 +237,11 @@
       const rd = new FileReader();
       rd.onload = () => importSave(String(rd.result));
       rd.readAsText(f);
+    };
+    document.getElementById('dev-console').onclick = () => this.devConsole();
+    document.getElementById('dev-perf').onclick = e => {
+      DEV.perfToggle();
+      e.currentTarget.innerHTML = `${gi('chart')} ${DEV.perfOn() ? 'Hide' : 'Show'} perf overlay`;
     };
     document.getElementById('set-reset').onclick = e => {
       const b = e.target;

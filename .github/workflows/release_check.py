@@ -20,7 +20,7 @@ Checks, fast-to-slow — stops at the FIRST failure:
                     series RPTn.m (v26.12.29-RPT0 plan) — every sync rule
                     is unchanged
   3. CHANGELOG      a '## [<version>] — date' section exists for exactly this version
-  4. TOC INTEGRITY  43 table rows; 42 real [SEC-xx] banners; every banner sits
+  4. TOC INTEGRITY  44 table rows; 43 real [SEC-xx] banners; every banner sits
                     inside its row's line range; ranges tile the file with no gaps
   5. THEME (R2)     settings/theme.yaml parses via the builder's own loader,
                     every color/font is referenced by at least one token in
@@ -104,7 +104,7 @@ Never publishes. Exit 0 only when every check passes.
 import json, os, re, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT)\d+(?:\.\d+)?')  # PTn · PT-Rn · RPTn.m
+VER_RX = re.compile(r'v\d{2}\.\d{2}\.\d{2}-(?:PT(?:-R)?|RPT|DEV-PT)\d+(?:\.\d+)?')  # PTn · PT-Rn · RPTn.m · DEV-PTn.m
 
 def find_root():
     """patch/release_check.py -> repo root (dir with version.txt)."""
@@ -204,10 +204,10 @@ def parse_toc(lines):
 def check_toc(html, quiet=False):
     lines = html.splitlines()
     rows, banners = parse_toc(lines)
-    if len(rows) != 43:
-        fail('TOC INTEGRITY', f"expected 43 table rows (42 sections + the ToC itself), found {len(rows)}")
-    if len(banners) != 42:
-        fail('TOC INTEGRITY', f"expected 42 real [SEC-xx] banner lines, found {len(banners)}")
+    if len(rows) != 44:
+        fail('TOC INTEGRITY', f"expected 44 table rows (43 sections + the ToC itself), found {len(rows)}")
+    if len(banners) != 43:
+        fail('TOC INTEGRITY', f"expected 43 real [SEC-xx] banner lines, found {len(banners)}")
     covered = {}
     for r in rows:
         covered[r['tag']] = r

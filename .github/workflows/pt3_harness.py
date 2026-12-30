@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.7) — Chromium
+"""Regression harness for the current release (v26.12.31-DEV-PT0.1) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -331,7 +331,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.7' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.31-DEV-PT0.1' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -4400,6 +4400,47 @@ with sync_playwright() as p:
     record('Y15 (RPT0.7) the east-family mirror renders: a west-only scene (the Frozen Hollows roster) never calls the mirror transform, a scene with east families on screen (the Void Sanctum roster + its champion) calls ctx.scale(-1,1) around their sprites on the real render pass, and the nine east families (wskull/nwisp/dspawn + the six elite champions) — and only they — declare east',
            y15_ok, f"west={y15['westScene']} east={y15['eastScene']} nineEast={y15['nineEast']} restWest={y15['restWest']} errors={errsY15[:3]}")
     pageY15.close()
+
+    # ── Y16 (v26.12.31-DEV-PT0.1) the dev update ──────────────────────
+    pageY16, errsY16 = fresh_page(ctx)
+    card = pageY16.evaluate("""(() => {
+        UI.renderTab('settings');
+        return { con: !!document.getElementById('dev-console'), perf: !!document.getElementById('dev-perf') };
+    })()""")
+    modal = pageY16.evaluate("""(() => {
+        document.getElementById('dev-console').click();
+        const box = document.getElementById('devlog-lines');
+        const text = box ? box.textContent : '';
+        return { open: !!box, vers: text.includes('booted — dev tools ready') && text.includes(GAME.version) };
+    })()""")
+    pageY16.evaluate("UI.closeModal()")
+    overlay = pageY16.evaluate("""(() => {
+        DEV.perfToggle();
+        const el = document.getElementById('dev-perf-overlay');
+        const shown = !!el && el.style.display !== 'none' && parseFloat(el.style.opacity) < 1;
+        const top = !!el && el.style.zIndex === '99999';
+        DEV.perfToggle();
+        const gone = document.getElementById('dev-perf-overlay').style.display === 'none';
+        return { shown, top, gone };
+    })()""")
+    errs_before_probe = list(errsY16)          # the deliberate probe error below must not count against the page
+    graceful = pageY16.evaluate("""(() => {
+        const before = DEVLOG.all().filter(l => l.level === 'warning').length;
+        const foe = foeChassisOf('nope_such_foe');
+        const frame = (() => { try { frameOf('nope_family_idle', 1); return true; } catch (e) { return false; } })();
+        const stat = devStat(NaN, 'probe');
+        const warned = DEVLOG.all().filter(l => l.level === 'warning').length > before;
+        window.dispatchEvent(new ErrorEvent('error', { message: 'y16 probe' }));
+        const hooked = DEVLOG.all().some(l => l.level === 'error' && l.msg.includes('y16 probe'));
+        return { foeBat: !!foe && foe === FOES.bat, frame: frame, stat: stat, warned: warned, hooked: hooked };
+    })()""")
+    y16_ok = (card['con'] and card['perf'] and modal['open'] and modal['vers']
+              and overlay['shown'] and overlay['top'] and overlay['gone']
+              and graceful['foeBat'] and graceful['frame'] and graceful['stat'] == 1
+              and graceful['warned'] and graceful['hooked'] and not errs_before_probe)
+    record('Y16 (DEV-PT0.1) the dev update: Options carries the Dev card; the console opens with the boot version line; the perf overlay toggles on as a translucent top-layer element and off; graceful lookups degrade (unknown foe id → the bat chassis + a logged warning, a missing clip draws fallback frames without throwing, NaN stats clamp to 1) and the window error hook captures page errors',
+           y16_ok, f"card={card} modal={modal} overlay={overlay} graceful={graceful} errors={errs_before_probe[:3]}")
+    pageY16.close()
 
     browser.close()
 

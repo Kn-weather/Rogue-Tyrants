@@ -244,9 +244,8 @@ function frame(t) {
   requestAnimationFrame(frame);
   const dt = clamp((t - lastT) / 1000, 0, 0.1);
   lastT = t;
-  if (Run) updateRun(dt);
-  marketTick(dt);
-  render(dt);
+  DEV.step('update', () => { if (Run) updateRun(dt); marketTick(dt); });   /* [SEC-17] a throwing stage is logged, never freezes the loop */
+  DEV.step('render', () => render(dt));
   if (AudioSys.ready && !AudioSys.current) AudioSys.music(Run ? 'music_ingame' : 'music_menu');
   hudAcc += dt;
   if (hudAcc > 0.1) {
@@ -302,6 +301,7 @@ function boot() {
   const unlock = () => { AudioSys.init(); window.removeEventListener('pointerdown', unlock); };
   window.addEventListener('pointerdown', unlock);
   buildMenuBar(); syncMenuBar(); layoutMenuBar();   /* PT3: the always-visible menu bar */
+  DEVLOG.version(GAME.name + ' ' + GAME.version + ' booted — dev tools ready');   /* [SEC-17] the log's first line */
   UI.town();
   if (wb && wb > 0) setTimeout(() => UI.welcomeBack(wb, awayH), 400);
   else if (legacy) UI.toast(`${gi('castle')} Legacy hero detected — <b>+${fmt(legacy.renown)} Renown</b> and ${fmt(legacy.gold)} gold carried over!`, 'success');
