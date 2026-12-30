@@ -345,15 +345,15 @@ bands:
       skeleton:
         name: 'Void Echo'
         sprite: 'wskull'
-        facing: 'west'
+        facing: 'east'
       bat:
         name: 'Null Wisp'
         sprite: 'nwisp'
-        facing: 'west'
+        facing: 'east'
       orc:
         name: 'Rift Warbrute'
         sprite: 'dspawn'
-        facing: 'west'
+        facing: 'east'
     boss:
       major: 'The Null Herald'
       zone: 'Void Tyrant'
@@ -362,7 +362,7 @@ bands:
     elite:
       name: 'Null Watcher'
       art: 'owatcher'
-      facing: 'west'
+      facing: 'east'
   abyssal_court:
     foes:
       skeleton:
