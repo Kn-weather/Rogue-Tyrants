@@ -323,6 +323,7 @@ families:
       frames: 4
       fps: 7
   wskull:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -333,6 +334,7 @@ families:
       frames: 4
       fps: 7
   nwisp:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -343,6 +345,7 @@ families:
       frames: 4
       fps: 7
   dspawn:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -373,6 +376,7 @@ families:
       frames: 4
       fps: 7
   shriek:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -383,6 +387,7 @@ families:
       frames: 4
       fps: 7
   cyclops:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -393,6 +398,7 @@ families:
       frames: 4
       fps: 7
   pyro:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -403,6 +409,7 @@ families:
       frames: 4
       fps: 7
   owatcher:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -413,6 +420,7 @@ families:
       frames: 4
       fps: 7
   ettin:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 4
       fps: 6
@@ -452,6 +460,7 @@ families:
       frames: 6
       fps: 7
   vamp:
+    facing: 'east'      # RPT0.7 — the 2D pack faces east; [SEC-12] mirrors it
     idle:
       frames: 6
       fps: 6

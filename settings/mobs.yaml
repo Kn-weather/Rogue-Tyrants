@@ -280,11 +280,11 @@ bands:
       skeleton:
         name: 'Rotshambler'
         sprite: 'cadaver'
-        facing: 'east'
+        facing: 'west'
       bat:
         name: 'Sporebat'
         sprite: 'sporebat'
-        facing: 'east'
+        facing: 'west'
     boss:
       major: 'The Spore Monarch'
       zone: 'Fungal Colossus'
@@ -299,15 +299,15 @@ bands:
       bat:
         name: 'Rime Watcher'
         sprite: 'rimeye'
-        facing: 'east'
+        facing: 'west'
       skeleton:
         name: 'Rime Phantom'
         sprite: 'frosts'
-        facing: 'east'
+        facing: 'west'
       orc:
         name: 'Jotunn Brute'
         sprite: 'icegolem'
-        facing: 'east'
+        facing: 'west'
     boss:
       major: 'The Rimeward'
       zone: 'Hoarfrost Tyrant'
@@ -322,15 +322,15 @@ bands:
       orc:
         name: 'Forgeborn Brute'
         sprite: 'balor'
-        facing: 'east'
+        facing: 'west'
       mushroom:
         name: 'Cinder Imp'
         sprite: 'cimp'
-        facing: 'east'
+        facing: 'west'
       bat:
         name: 'Ember Wisp'
         sprite: 'felem'
-        facing: 'east'
+        facing: 'west'
     boss:
       major: 'The Kiln Marshal'
       zone: 'Forge Tyrant'
@@ -372,11 +372,11 @@ bands:
       orc:
         name: 'Abyss Warden'
         sprite: 'stroll'
-        facing: 'east'
+        facing: 'west'
       mushroom:
         name: 'Deep Warbeast'
         sprite: 'thound'
-        facing: 'east'
+        facing: 'west'
     boss:
       major: 'The First Tyrant'
       zone: 'Abyssal Sovereign'

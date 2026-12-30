@@ -1,74 +1,49 @@
 # GameForge
 
-A small desktop editor for game data stored in YAML files. Point it at a folder: each file becomes a tab, each top-level entry appears in the list, and you edit its fields on the right.
+A local editor for game data stored in YAML files, laid out like Kenshi's FCS.
 
-This is a first version. It has not yet been tested on Windows, so work on copies of your files.
-
-## Build and run (Windows)
-
-1. Install [Python](https://www.python.org/downloads/).
-2. Unzip the folder and double-click `build_exe.bat`. It needs internet access to download PySide6, ruamel.yaml and PyInstaller.
+## Build (Windows)
+1. Install Python from python.org.
+2. Double-click `build_exe.bat` (needs internet the first time).
 3. Run `dist\GameForge.exe`.
-4. Click **Open folder** and pick `sample` to try it out.
 
-To run it without building an `.exe`, open a terminal in the GameForge folder:
+To run without building: `py -m pip install PySide6 ruamel.yaml`, then `py gameforge.py`.
 
-```
-py -m pip install PySide6 ruamel.yaml
-py gameforge.py sample
-```
+## How files appear
+- Each `.yaml` or `.yml` file in the folder is a tab. `schema.yaml` is skipped.
+- Each top-level key is an entry in the list.
+- If every value under a key is itself a set of fields, the key is a drop-down group
+  (`chassis` > `bat`, `skeleton`).
+- A top-level entry made only of sub-groups is also shown as a group.
 
-## Your data files
+## Editing
+| Button | What it does |
+|---|---|
+| Open folder (Ctrl+O) | Choose your settings folder |
+| Save all (Ctrl+S) | Back up, then save changed files |
+| Undo (Ctrl+Z) | Undo the last change in this tab |
+| Add entity (Ctrl+N) | New ID. In a group, copies the first entry's fields, blank |
+| Duplicate (Ctrl+D) | New ID with the selected entry's values |
+| Delete entity | Remove the selected entry or group |
+| Add field (Ctrl+Shift+N) | Add to the entry, or inside the selected group or list |
+| Delete field | Remove the selected field |
+| Restore backup | Copy a backup over the open folder |
+| Reload (F5) | Read the files again |
 
-- GameForge reads the `.yaml` and `.yml` files directly inside the folder you open, not in subfolders.
-- A file named `schema.yaml` or `schema.yml` is ignored.
-- Each file must be a set of named entries. The name is the entry's ID:
-
-```yaml
-wolf:
-  name: Dire Wolf
-  cost: 40
-  unlocked: false
-golem:
-  name: Stone Golem
-  cost: 90
-  tags: [tank, front]
-```
-
-A file that can't be read gets a tab marked **(error)** and is left unchanged.
-
-## Using it
-
-| Action | Shortcut | What it does |
-|---|---|---|
-| Open folder | Ctrl+O | Choose the folder to edit |
-| Save all | Ctrl+S | Back up the data files, then save every changed file |
-| Undo | Ctrl+Z | Undo the last change in the current tab |
-| Add | Ctrl+N | Create an entry with a new ID and a `name` field |
-| Duplicate | Ctrl+D | Copy the selected entry under a new ID |
-| Delete | | Remove the selected entry, after asking |
-| Restore backup | | Copy a backup's files over the ones in your folder |
-| Reload | F5 | Read the folder from disk again |
-
-- The search box filters the current tab by ID or field value.
-- New entries are shown in green and changed ones in orange, until you reload.
-- A `*` in the window title means there are unsaved changes.
-- A number field only accepts numbers. A whole-number field doesn't accept decimals.
-- If a file was changed by another program since you opened it, nothing is saved. Reload first, which discards your unsaved changes.
+Green entries are new. Orange entries have changed since the folder was opened.
+IDs can't be renamed.
 
 ## Backups
-
-Every save and restore first copies your data files to:
-
-```
-%USERPROFILE%\GameForgeBackups\<folder name>-<code>\<date and time>\
-```
-
-To go back, click **Restore backup** and choose one of the dated folders. Files that aren't in the backup are left as they are. Old backups are never deleted automatically.
+Saved to `GameForgeBackups` in your user folder, one dated folder per save or restore.
+Each holds all the YAML files as they were on disk just before. Files a restore
+doesn't include are left as they are.
 
 ## Limits
+- No schema checks or linked-ID dropdowns. Value dropdowns only offer values already in the file.
+- No Git buttons.
+- Comments in lists or near deleted entries may move or disappear.
+- Deleting an ID doesn't update anything that refers to it.
 
-- You can edit existing fields, but can't add or remove fields or list items. Duplicate a similar entry to get the same fields.
-- You can't rename an ID. Deleting an entry does not update other entries that refer to it.
-- Comments inside lists or near deleted entries may move or disappear, and saving may change some indentation.
-- There are no linked dropdowns or Git buttons.
+## After editing
+Run your game's build (for Rogue Tyrants, `python build.py`) and test before committing.
+A new field or ID only works if the game's code supports it.

@@ -21,6 +21,30 @@ def convert(old, text):
     if isinstance(old, str): return type(old)(text)
     return text if text else None
 
+def blank(v):
+    if isinstance(v, dict): return {k: blank(x) for k, x in v.items()}
+    if isinstance(v, list): return []
+    if isinstance(v, str): return type(v)("")
+    return None if v is None else False if isinstance(v, bool) else 0.0 if isinstance(v, float) else 0
+
+def used(node, found):
+    """Every field name in the file, with the values it has."""
+    pairs = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else ()
+    for k, v in pairs:
+        if isinstance(node, dict): found.setdefault(str(k), []).append(v)
+        used(v, found)
+    return found
+
+class Combo(QComboBox):
+    def wheelEvent(self, e): e.ignore()  # scrolling the page must not change values
+
+def is_group(v):
+    return isinstance(v, dict) and bool(v) and all(isinstance(x, dict) for x in v.values())
+
+def lookup(data, path):
+    for k in path: data = data[k]
+    return data
+
 class Doc:
     def __init__(self, path):
         self.path, self.error, self.data, self.undo = path, "", {}, []
@@ -40,16 +64,17 @@ class Doc:
 class Main(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.folder, self.docs = None, []
+        self.folder, self.docs, self.goto = None, [], None
         self.resize(1000, 650)
         bar = self.addToolBar("Main"); bar.setMovable(False)
         for label, fn, key in [("Open folder", self.open, "Ctrl+O"), ("Save all", self.save, "Ctrl+S"),
-                ("Undo", self.undo, "Ctrl+Z"), ("Add", self.add, "Ctrl+N"), ("Duplicate", self.duplicate, "Ctrl+D"),
-                ("Delete", self.delete, ""), ("Restore backup", self.restore, ""), ("Reload", self.reload, "F5")]:
+                ("Undo", self.undo, "Ctrl+Z"), ("Add entity", self.add, "Ctrl+N"), ("Duplicate", self.duplicate, "Ctrl+D"),
+                ("Delete entity", self.delete, ""),
+                ("Add field", self.add_field, "Ctrl+Shift+N"), ("Delete field", self.delete_field, ""), ("Restore backup", self.restore, ""), ("Reload", self.reload, "F5")]:
             a = bar.addAction(label, fn); a.setShortcut(QKeySequence(key))
         self.search = QLineEdit(placeholderText="Search this tab"); self.search.textChanged.connect(self.fill_list)
         self.tabs = QTabBar(); self.tabs.currentChanged.connect(self.fill_list)
-        self.names = QListWidget(); self.names.currentItemChanged.connect(self.show_entity)
+        self.names = QTreeWidget(); self.names.setHeaderHidden(True); self.names.currentItemChanged.connect(self.show_entity)
         self.fields = QTreeWidget(); self.fields.setHeaderLabels(["Field", "Value"]); self.fields.setColumnWidth(0, 240)
         split = QSplitter(); split.addWidget(self.names); split.addWidget(self.fields); split.setSizes([280, 720])
         box = QWidget(); layout = QVBoxLayout(box)
@@ -64,7 +89,7 @@ class Main(QMainWindow):
         return self.docs[i] if 0 <= i < len(self.docs) else None
     def key(self):
         item = self.names.currentItem()
-        return item.data(Qt.UserRole) if item else None
+        return tuple(item.data(0, Qt.UserRole)) if item else None
 
     def discard_ok(self):
         if not any(d.dirty() for d in self.docs): return True
@@ -87,32 +112,60 @@ class Main(QMainWindow):
 
     def fill_list(self, *_, select=None):
         select = select if select is not None else self.key()
-        d = self.doc(); self.names.clear(); self.fields.clear()
+        d = self.doc(); self.fields.clear()
+        self.names.blockSignals(True); self.names.clear()
+        chosen, text = None, self.search.text().lower()
+        def node(parent, path, value):
+            item = QTreeWidgetItem(parent, [str(path[-1])]); item.setData(0, Qt.UserRole, list(path))
+            self.paint(item, d, path); return item
         if d and d.error:
             self.fields.addTopLevelItem(QTreeWidgetItem(["File not loaded (left unchanged)", d.error.replace("\n", " ")]))
         elif d:
             for k, v in d.data.items():
-                if self.search.text().lower() not in f"{k} {v}".lower(): continue
-                item = QListWidgetItem(str(k)); item.setData(Qt.UserRole, k); self.paint(item, d, k)
-                self.names.addItem(item)
-                if k == select: self.names.setCurrentItem(item)
+                children = list(v.items()) if is_group(v) else []
+                found = [(c, x) for c, x in children if text in f"{k} {c} {x}".lower()]
+                if (not found) if children else (text not in f"{k} {v}".lower()): continue
+                top = node(self.names.invisibleRootItem(), (k,), v)
+                for item, path in [(top, (k,))] + [(node(top, (k, c), x), (k, c)) for c, x in found]:
+                    if path == select: chosen = item
+                top.setExpanded(True)
+        self.names.blockSignals(False)
+        if chosen: self.names.setCurrentItem(chosen); self.show_entity()
         self.title()
-    def paint(self, item, d, k):
-        if k not in d.original: item.setForeground(QColor("#2e9e44"))
-        elif d.data[k] != d.original[k]: item.setForeground(QColor("#d97706"))
+    def paint(self, item, d, path):
+        try: old = lookup(d.original, path)
+        except (KeyError, TypeError): return item.setForeground(0, QColor("#2e9e44"))
+        changed = lookup(d.data, path) != old
+        item.setData(0, Qt.ForegroundRole, QColor("#d97706") if changed else None)
 
     def show_entity(self, *_):
-        self.fields.clear()
-        d, k = self.doc(), self.key()
-        if d is None or k is None: return
-        if isinstance(d.data[k], (dict, list)): self.branch(self.fields.invisibleRootItem(), d.data[k])
-        else: self.field(self.fields.invisibleRootItem(), d.data, k)
+        self.fields.clear(); self.refs = []
+        d, path = self.doc(), self.key()
+        if d is None or path is None: return
+        self.known = used(d.data, {})
+        value = lookup(d.data, path)
+        head = QTreeWidgetItem(self.fields, ["ID"])
+        ident = QLineEdit(str(path[-1])); ident.setReadOnly(True)
+        self.fields.setItemWidget(head, 1, ident)
+        if is_group(value) and len(path) == 1:
+            QTreeWidgetItem(self.fields, ["", "Group: pick an entry under it on the left."])
+        elif isinstance(value, (dict, list)): self.branch(self.fields.invisibleRootItem(), value)
+        else: self.field(self.fields.invisibleRootItem(), lookup(d.data, path[:-1]), path[-1])
         self.fields.expandAll()
+        for i, (box, name) in enumerate(self.refs):
+            if self.goto and box is self.goto[0] and name == self.goto[1]:
+                for row in self.fields.findItems("*", Qt.MatchWildcard | Qt.MatchRecursive):
+                    if row.data(0, Qt.UserRole) == i:
+                        self.fields.setCurrentItem(row); self.fields.scrollToItem(row)
+                        w = self.fields.itemWidget(row, 1)
+                        if w: w.setFocus()
+                self.goto = None
     def branch(self, parent, box):
         for k in (box.keys() if isinstance(box, dict) else range(len(box))):
             self.field(parent, box, k)
     def field(self, parent, box, k):
         value = box[k]; row = QTreeWidgetItem(parent, [str(k)])
+        row.setData(0, Qt.UserRole, len(self.refs)); self.refs.append((box, k))
         if isinstance(value, (dict, list)): return self.branch(row, value)
         flag = type(value).__name__ == "ScalarBoolean"
         if isinstance(value, bool) or flag:
@@ -123,43 +176,101 @@ class Main(QMainWindow):
             w.textChanged.connect(lambda: self.change(box, k, type(value)(w.toPlainText())))
         else:
             shown = "" if value is None else str(value)
-            w = QLineEdit(shown)
-            def done():
+            choices = sorted({str(x) for x in self.known.get(str(k), []) if isinstance(x, str) and x and "\n" not in x})
+            if isinstance(value, str) and len(choices) > 1:
+                combo = Combo(); combo.setEditable(True); combo.setInsertPolicy(QComboBox.NoInsert)
+                combo.addItems(choices); combo.setCurrentText(shown)
+                w, holder = combo.lineEdit(), combo
+                combo.textActivated.connect(lambda _: done())
+            else:
+                w = holder = QLineEdit(shown)
+            def done(w=w):
                 if w.text() == ("" if box[k] is None else str(box[k])): return
                 try: self.change(box, k, convert(box[k], w.text()))
                 except ValueError:
                     w.setText(str(box[k])); self.statusBar().showMessage(f"{k} needs a number", 5000)
             w.editingFinished.connect(done)
+            w = holder
         self.fields.setItemWidget(row, 1, w)
     def change(self, box, k, value):
         d = self.doc()
         d.remember(); box[k] = value
-        item = self.names.currentItem(); self.paint(item, d, self.key()); self.title()
+        self.repaint_names(); self.title()
+
+    def selected(self):
+        row = self.fields.currentItem()
+        index = row.data(0, Qt.UserRole) if row else None
+        return None if index is None else self.refs[index]
+    def repaint_names(self):
+        item = self.names.currentItem()
+        while item:
+            self.paint(item, self.doc(), tuple(item.data(0, Qt.UserRole))); item = item.parent()
+    def refresh(self):
+        self.repaint_names()
+        QTimer.singleShot(0, self.show_entity); self.title()
+    def add_field(self):
+        self.commit()
+        if self.key() is None or (self.key() == self.group()):
+            return QMessageBox.information(self, "Add field", "Pick an entry on the left first.")
+        target = lookup(self.doc().data, self.key())
+        if self.selected():
+            box, k = self.selected()
+            target = box[k] if isinstance(box[k], (dict, list)) else box
+        if not isinstance(target, (dict, list)):
+            return QMessageBox.information(self, "Add field", "This entry is a single value, so it can't hold fields.")
+        types = {"Text": "", "Whole number": 0, "Decimal": 0.0, "True/False": False, "Group": {}, "List": []}
+        name, sample = None, None
+        if isinstance(target, dict):
+            known = used(self.doc().data, {})
+            options = sorted(n for n in known if n not in target)
+            name, ok = QInputDialog.getItem(self, "Add field", "Pick a field or type a new name:", options, 0, True)
+            name = name.strip()
+            if not ok or not name: return
+            if name in target: return QMessageBox.warning(self, "Add field", "That field already exists.")
+            if name in known: sample = known[name][0]
+        if sample is None:
+            kind, ok = QInputDialog.getItem(self, "Add field", "Type:", list(types), 0, False)
+            if not ok: return
+            sample = types[kind]
+        self.doc().remember()
+        if name is None: target.append(blank(sample)); name = len(target) - 1
+        else: target[name] = blank(sample)
+        self.goto = (target, name)
+        self.refresh()
+    def delete_field(self):
+        ref = self.selected()
+        if not ref: return
+        box, k = ref
+        if QMessageBox.question(self, "Delete field", f"Delete {k}?") != QMessageBox.Yes: return
+        self.doc().remember(); del box[k]; self.refresh()
 
     def commit(self):
         w = QApplication.focusWidget()
         if isinstance(w, QLineEdit): w.editingFinished.emit()
-    def ask_name(self, suggestion):
-        d = self.doc()
-        name, ok = QInputDialog.getText(self, "Entity ID", "New permanent ID:", text=suggestion)
+    def group(self):
+        """Path of the group that new entries go into."""
+        path, d = self.key(), self.doc()
+        return path[:1] if path and is_group(d.data[path[0]]) else ()
+    def insert(self, group, value):
+        d = self.doc(); box = lookup(d.data, group)
+        name, ok = QInputDialog.getText(self, "Entity ID", "New permanent ID:", text="new_id")
         name = name.strip()
-        if ok and name and name not in d.data: return name
-        if ok: QMessageBox.warning(self, "Not added", "The ID is empty or already used.")
-    def insert(self, value):
-        d = self.doc(); name = self.ask_name("new_id")
-        if not name: return
-        d.remember(); d.data[name] = value if value is not None else {"name": name}
-        self.search.clear(); self.fill_list(select=name)
+        if not ok: return
+        if not name or name in box: return QMessageBox.warning(self, "Not added", "The ID is empty or already used.")
+        d.remember(); box[name] = value
+        self.search.clear(); self.fill_list(select=group + (name,))
     def add(self):
-        self.commit()
-        if self.doc() and not self.doc().error: self.insert(None)
+        self.commit(); d = self.doc()
+        if not d or d.error: return
+        group = self.group()
+        self.insert(group, blank(next(iter(d.data[group[0]].values()))) if group else {"name": ""})
     def duplicate(self):
         self.commit()
-        if self.key() is not None: self.insert(copy.deepcopy(self.doc().data[self.key()]))
+        if self.key(): self.insert(self.key()[:-1], copy.deepcopy(lookup(self.doc().data, self.key())))
     def delete(self):
-        k = self.key()
-        if k is None or QMessageBox.question(self, "Delete", f"Delete {k}? Other entries that use this ID are not updated.") != QMessageBox.Yes: return
-        self.doc().remember(); del self.doc().data[k]; self.fill_list()
+        path = self.key()
+        if not path or QMessageBox.question(self, "Delete", f"Delete {path[-1]} and everything in it? Other entries that use this ID are not updated.") != QMessageBox.Yes: return
+        d = self.doc(); d.remember(); del lookup(d.data, path[:-1])[path[-1]]; self.fill_list()
     def undo(self):
         d = self.doc()
         if d and d.undo: d.data = d.undo.pop(); self.fill_list()

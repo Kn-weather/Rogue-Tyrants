@@ -2221,6 +2221,7 @@ REPO_TREE = [
     ('settings/mobs.yaml', 'file', 'the foe table — chassis, bosses and elites (RPT0.4)'),
     ('settings/sprites.yaml', 'file', 'the sprite catalog — families, models, statics (RPT0.5)'),
     ('settings/GameForge.lnk', 'file', 'the GameForge editor shortcut (the owner\'s YAML tool)'),
+    ('settings/Settings Table Of Contents.txt', 'file', 'the settings-folder ToC (the owner\'s map)'),
     # src/ — the game source, one file per [SEC] section
     ('src/', 'dir', 'the game source — 42 [SEC] section files in 9 folders'),
     ('src/page/', 'dir', 'markup: document head, HUD, town, SVG tail'),
@@ -2348,6 +2349,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.30-RPT0.3.html', 'file', 'the v26.12.30-RPT0.3 build, backed up (RPT0.4)'),
     ('tools/Backups/index_v26.12.30-RPT0.4.html', 'file', 'the v26.12.30-RPT0.4 build, backed up (RPT0.5)'),
     ('tools/Backups/index_v26.12.30-RPT0.5.html', 'file', 'the v26.12.30-RPT0.5 build, backed up (RPT0.6)'),
+    ('tools/Backups/index_v26.12.30-RPT0.6.html', 'file', 'the v26.12.30-RPT0.6 build, backed up (RPT0.7)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2412,7 +2414,8 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.3 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.4_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.4 patch notes'),
     ('tools/Docs/Patch Notes/v26.12.30-RPT0.5_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.5 patch notes'),
-    ('tools/Docs/Patch Notes/v26.12.30-RPT0.6_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.6 patch notes — this update'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.6_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.6 patch notes'),
+    ('tools/Docs/Patch Notes/v26.12.30-RPT0.7_PATCH_NOTES.md', 'file', 'v26.12.30-RPT0.7 patch notes — this update'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2482,6 +2485,8 @@ REPO_TREE = [
     ('version/v26.12.30-RPT0.5/index.html', 'file', 'the v26.12.30-RPT0.5 release, archived'),
     ('version/v26.12.30-RPT0.6/', 'dir', 'the v26.12.30-RPT0.6 archive'),
     ('version/v26.12.30-RPT0.6/index.html', 'file', 'the v26.12.30-RPT0.6 release, archived'),
+    ('version/v26.12.30-RPT0.7/', 'dir', 'the v26.12.30-RPT0.7 archive'),
+    ('version/v26.12.30-RPT0.7/index.html', 'file', 'the v26.12.30-RPT0.7 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

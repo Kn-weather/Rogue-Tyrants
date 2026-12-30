@@ -6,6 +6,25 @@ All notable changes to this game are documented here.
 
 ---
 
+## [v26.12.30-RPT0.7] — 2026-12-30
+
+**The facing fix — the east-facing 2D packs finally mirror** (the follow-up to the completed Reconstruction Part 2 series; starting baseline `v26.12.30-RPT0.6`, the owner-applied release — live and byte-verified). The owner reported it as a bug: *"I tried to flip the mob sprites … to see if it would fix the facing direction of the new sprites added with the 2d models and they are not mirror flipping the other direction."* Diagnosis: **the flip never reached the game.** The commit changed only `mobs.yaml`'s four Void-band entries to `east` — but the renderer reads facing from the **sprites.yaml family** ("the family owns the art"; mobs.yaml must merely agree), so the half-flip failed the build's agreement check with `BUILD FAILED — mobs.yaml band void_sanctum.foes.skeleton.sprite declares facing 'east' but the family 'wskull' declares 'west'`, and the committed `index.html` was never rebuilt — the deployed game kept drawing the old payload. No bug in the mirror code: it had simply never been exercised by shipped data, and the one knob that would have exercised it was turned in the wrong file.
+
+**The art survey (measured, not assumed).** Before completing the flip, every foe-side family's art was measured with a vision model over upscaled animation strips (idle + walk + hurt frames, 6–8× nearest-neighbor): **all six elite champions face east** (vamp, shriek, cyclops, pyro, owatcher, ettin — consistent, confident reads on the big 64px sprites), **all thirteen boss models face west** (bmaj1–6, bzone2–6, the Minotaur — 13/13), and the original chassis face west (skeleton, mushroom, orc; the bat reads ambiguous — a front-facing flyer — and stays as shipped). The small 32px rosters gave NOISY, conflicting reads across two prompt methods (many are front-facing or symmetric sprites that read fine either way), so only the Void band's three — the set the owner themselves flipped — join the elites.
+
+### Changed
+- **The flip, done right:** `settings/sprites.yaml` declares **nine families east** — wskull, nwisp, dspawn (the Void Sanctum roster) and vamp, shriek, cyclops, pyro, owatcher, ettin (all six elite champions) — and `settings/mobs.yaml` agrees (the Void band's foes + every band's elite entry). The build validates the agreement; [SEC-12]'s `drawEnemy` mirrors east families around the foe's axis at draw time. Verified end-to-end in a live page: a Void-band screenshot shows the foes facing the hero ("the eyeball monster's pupil and the ghost's face are oriented leftward, toward the hero").
+- **Y12 re-pinned** — the frozen live-model check now asserts the true state: the nine east families mirror, every other foe family stays west, the party stays east.
+- **Y15 added — the east-family mirror RENDERS (103 → 104 checks).** The bug class here was *declared but never flipped* — the data checks can't catch a dead draw path. Y15 spies on `ctx.scale` through the real `render()` pass: a west-only scene (the Frozen Hollows roster) **never** calls the mirror transform, a scene with east families on screen (the Void roster + its champion) **does**, and the nine east families — and only they — declare east. The render path is now pinned, not just the data.
+
+### For later (documented, not changed)
+The survey's noisy roster reads (fungal trio, frozen trio, cimp, dbones, thound read east on one method, west or "front-facing" on another) are NOT flipped — each is one `facing: 'east'` edit in the family + the agreeing mobs entry away, build-validated, and the owner's eyes are the authority on their art. The bosses and the original chassis measured cleanly west and stay as shipped.
+
+### Gates on the final release
+`python build.py --check` clean; `python patch/pt3_harness.py` — **104/104** (pre-bump, plus the gate's REGRESSIONS run on the stamped file); `python patch/release_check.py` all 14 checks; selftest **36/36**; the phase-4 polish harness green (S0 boots `v26.12.30-RPT0.7`); the historical pt1 **12/12** and pt2 **21/21** suites green against their pinned archives.
+
+---
+
 ## [v26.12.30-RPT0.6] — 2026-12-30
 
 **Reconstruction Part 2, phase 6 — the final verification** (the closing phase of the `v26.12.29-RPT0` plan; starting baseline `v26.12.30-RPT0.5`, the owner-applied RPT0.4 + RPT0.5 releases — both phases done outside this environment and audited here before this phase began). Objective (Update_Planning.doc's phase table, verbatim): *"RPT0.6 — Final reconstruction verification — protects gameplay and saves."* The reconstruction's capstone: a whole-reconstruction legacy-save check and a deterministic cross-build delve that runs the SAME scripted run on the PRE-reconstruction build (the `v26.12.29-PT1` archive) and on this release and proves every state snapshot identical — plus the audit of the two outside phases and one real repair it surfaced.

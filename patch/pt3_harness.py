@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.30-RPT0.6) — Chromium
+"""Regression harness for the current release (v26.12.30-RPT0.7) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -244,6 +244,10 @@ regression test).
       delve (forced dice, fixed rng, frozen-clock swings) on the
       v26.12.29-PT1 archive and on this release: every state snapshot
       matches (waves, combat, boss, band, draft, DM, retreat)
+  Y15 (RPT0.7) the east-family mirror renders — a west-only scene never
+      calls the mirror transform, east families on screen call it on the
+      real render pass, and the nine east families (the Void roster + all
+      six elite champions) — and only they — declare east
   Y9  (RPT0.4) the frozen foe table — all five chassis (template names,
       models, west facing, fly flags, categories, hp/dmg coefficients)
       and all six bands' roster tables (foe display overrides, boss pairs,
@@ -327,7 +331,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.30-RPT0.6' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.30-RPT0.7' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -4165,7 +4169,10 @@ with sync_playwright() as p:
           foeFams.add(band.boss.majorArt); foeFams.add(band.boss.zoneArt);
           foeFams.add(band.elite.art);
         }
-        out.foesWest = [...foeFams].every(f => famFacing(f) === 'west');
+        // RPT0.7: the nine east-facing 2D packs (the Void roster + every elite
+        // champion) mirror at draw time; every other foe family stays west
+        const EAST9 = new Set(['wskull','nwisp','dspawn','vamp','shriek','cyclops','pyro','owatcher','ettin']);
+        out.foeFacing = [...foeFams].every(f => EAST9.has(f) ? famFacing(f) === 'east' : famFacing(f) === 'west');
         out.partyEast = ['player','king','archer','bard','mage','engi','pet','wolf','golem']
                         .every(f => famFacing(f) === 'east');
         // every static key loads (the closed catalog is live in the page)
@@ -4173,12 +4180,12 @@ with sync_playwright() as p:
         return out;
     })()""")
     y12_ok = (all(y12['frameMath']) and all(y12['hero']) and all(y12['party'])
-              and all(y12['partyFrames']) and y12['petFallback'] and y12['foesWest']
+              and all(y12['partyFrames']) and y12['petFallback'] and y12['foeFacing']
               and y12['partyEast'] and y12['staticsLoad'] and not errsY12)
-    record('Y12 (RPT0.5) the live model identity: frameOf walks the payload math (the hero attack\'s offset clip, the flame/candle flick fixtures), the charged pose resolves through the models binding to the attack clip\'s 4th frame (player_attack_13), every party family resolves through the models map on the real draw lookups (cleric->bard, engineer->engi, the companions; petType null falls back to the phantom), every foe family the game can field draws west and every party family east (nothing mirrors on shipped data), and every static key loads',
+    record('Y12 (RPT0.5) the live model identity: frameOf walks the payload math (the hero attack\'s offset clip, the flame/candle flick fixtures), the charged pose resolves through the models binding to the attack clip\'s 4th frame (player_attack_13), every party family resolves through the models map on the real draw lookups (cleric->bard, engineer->engi, the companions; petType null falls back to the phantom), every foe family the game can field declares its true art direction — west unmirrored, or east among the nine RPT0.7 families (the Void roster + all six elite champions) that mirror at draw time — and every party family east, and every static key loads',
            y12_ok, f"frameMath={y12['frameMath']} hero={y12['hero']} party={y12['party']} "
                   f"partyFrames={y12['partyFrames']} petFallback={y12['petFallback']} "
-                  f"foesWest={y12['foesWest']} partyEast={y12['partyEast']} "
+                  f"foeFacing={y12['foeFacing']} partyEast={y12['partyEast']} "
                   f"staticsLoad={y12['staticsLoad']} errors={errsY12[:3]}")
     pageY12.close()
 
@@ -4350,6 +4357,49 @@ with sync_playwright() as p:
                f"diverging snapshots: {diffs or 'none'} · old={json.dumps(dOld, default=str)[:220]} · new={json.dumps(dNew, default=str)[:220]} · errors old/new: {len(errsOld)}/{len(errsNew)}")
         pageOld.close()
         pageNew.close()
+
+    # ── Y15 (RPT0.7) the east-family mirror RENDERS ─────────────────────
+    # The RPT0.6.1 bug class: facing can be declared in the YAML while the
+    # game never flips (a half-flip the build refuses, or a build never
+    # run). The data checks prove the declarations; this check proves the
+    # DRAW — a render pass with east families on screen calls ctx.scale(-1,1)
+    # around their sprites (the mirror), and a west-only scene never does.
+    pageY15, errsY15 = fresh_page(ctx)
+    y15 = pageY15.evaluate("""(() => {
+        const out = {};
+        Meta.settings.tutorial = false;
+        RT.reset(); RT.time.freeze(); RT.rng.fixed(0.5);
+        startRun();
+        // a west-only scene: the Frozen Hollows roster (all west packs)
+        Run.floor = 41; Run.phase = 1; beginPhase(); Bg.enter(41);
+        for (let i = 0; i < 25; i++) updateRun(0.1);
+        const spy = [];
+        const orig = ctx.scale.bind(ctx);
+        ctx.scale = (x, y) => { spy.push(Math.round(x * 10) / 10); return orig(x, y); };
+        render(0.016);
+        out.westScene = spy.filter(x => x === -1).length;   // no mirror expected
+        // an east-family scene: the Void Sanctum roster + its champion
+        Run.floor = 81; Run.phase = 1; beginPhase(); Bg.enter(81);
+        for (let i = 0; i < 25; i++) updateRun(0.1);
+        Run.enemies[0].elite = true; Run.enemies[0].sprite = 'owatcher';
+        render(0.016);
+        ctx.scale = orig;
+        out.eastScene = spy.filter(x => x === -1).length;   // the mirror fires
+        // and the nine east families + only them
+        const EAST9 = ['wskull','nwisp','dspawn','vamp','shriek','cyclops','pyro','owatcher','ettin'];
+        out.nineEast = EAST9.every(f => famFacing(f) === 'east');
+        const foes = new Set();
+        for (const ch of Object.values(MOBS.chassis)) if (ch.category !== 'mimic') foes.add(ch.sprite);
+        for (const band of MOBS.bands) { for (const v of Object.values(band.foes)) foes.add(v.sprite);
+          foes.add(band.boss.majorArt); foes.add(band.boss.zoneArt); foes.add(band.elite.art); }
+        out.restWest = [...foes].filter(f => !EAST9.includes(f) && famFacing(f) !== 'west');
+        return out;
+    })()""")
+    y15_ok = (y15['westScene'] == 0 and y15['eastScene'] >= 2 and y15['nineEast']
+              and not y15['restWest'] and not errsY15)
+    record('Y15 (RPT0.7) the east-family mirror renders: a west-only scene (the Frozen Hollows roster) never calls the mirror transform, a scene with east families on screen (the Void Sanctum roster + its champion) calls ctx.scale(-1,1) around their sprites on the real render pass, and the nine east families (wskull/nwisp/dspawn + the six elite champions) — and only they — declare east',
+           y15_ok, f"west={y15['westScene']} east={y15['eastScene']} nineEast={y15['nineEast']} restWest={y15['restWest']} errors={errsY15[:3]}")
+    pageY15.close()
 
     browser.close()
 
