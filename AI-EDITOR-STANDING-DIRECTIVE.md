@@ -197,7 +197,7 @@ thrown away by the next build.
    theme settings, character settings, balance + layout settings,
    enhancement settings, DM narrative settings, biome settings, mob
    settings, sprite settings, the docs ToC pair, the assets inventory
-   pair (Dev-RPT0.3), the full 107-check regression suite).
+   pair (Dev-RPT0.3), the full 108-check regression suite).
 
 ## What lives where
 

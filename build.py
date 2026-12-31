@@ -2754,6 +2754,7 @@ REPO_TREE = [
     ('tools/Backups/index_v26.12.31-DEV-PT0.2.html', 'file', 'the v26.12.31-DEV-PT0.2 build, backed up (DEV-RPT0.1)'),
     ('tools/Backups/index_v26.12.31-DEV-RPT0.1.html', 'file', 'the v26.12.31-DEV-RPT0.1 build, backed up (DEV-RPT0.2)'),
     ('tools/Backups/index_v26.12.31-DEV-RPT0.2.html', 'file', 'the v26.12.31-DEV-RPT0.2 build, backed up (DEV-RPT0.3)'),
+    ('tools/Backups/index_v26.12.31-DEV-RPT0.3.html', 'file', 'the v26.12.31-DEV-RPT0.3 build, backed up (DEV-PT0.3)'),
     ('tools/Backups/pt4-ship.zip', 'file', 'the PT4 ship bundle'),
     ('tools/Backups/Html Table Of Contents.txt', 'file', 'a historical ToC copy (tools/Docs is live)'),
     # tools/Docs/ — references, plans, reports — and the ToC pair
@@ -2828,6 +2829,7 @@ REPO_TREE = [
     ('tools/Docs/Patch Notes/v26.12.31-DEV-RPT0.1_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-RPT0.1 patch notes — the asset tree'),
     ('tools/Docs/Patch Notes/v26.12.31-DEV-RPT0.2_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-RPT0.2 patch notes — the Assets page'),
     ('tools/Docs/Patch Notes/v26.12.31-DEV-RPT0.3_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-RPT0.3 patch notes — the inventory fold-in'),
+    ('tools/Docs/Patch Notes/v26.12.31-DEV-PT0.3_PATCH_NOTES.md', 'file', 'v26.12.31-DEV-PT0.3 patch notes — the close-out'),
     ('tools/Docs/Reports/v26.12.30-RPT0.0_Enhancement_Inventory_and_Baseline.docx', 'file', 'RPT0.0 — the enhancement inventory + baseline'),
     # version/ — the archived known-good builds
     ('version/', 'dir', 'archived known-good builds (suites pin here)'),
@@ -2909,6 +2911,8 @@ REPO_TREE = [
     ('version/v26.12.31-DEV-RPT0.2/index.html', 'file', 'the v26.12.31-DEV-RPT0.2 release, archived'),
     ('version/v26.12.31-DEV-RPT0.3/', 'dir', 'the v26.12.31-DEV-RPT0.3 archive'),
     ('version/v26.12.31-DEV-RPT0.3/index.html', 'file', 'the v26.12.31-DEV-RPT0.3 release, archived'),
+    ('version/v26.12.31-DEV-PT0.3/', 'dir', 'the v26.12.31-DEV-PT0.3 archive'),
+    ('version/v26.12.31-DEV-PT0.3/index.html', 'file', 'the v26.12.31-DEV-PT0.3 release, archived'),
 ]
 
 TREE_RULE   = '═' * 126

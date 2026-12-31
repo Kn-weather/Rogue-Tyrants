@@ -1,0 +1,10 @@
+# Sample companions
+wolf:
+  name: Dire Wolf   # shown to players
+  cost: 40
+  speed: 1.2
+  unlocked: false
+golem:
+  name: Stone Golem
+  cost: 90
+  tags: [tank, front]

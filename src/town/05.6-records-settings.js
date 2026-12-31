@@ -127,16 +127,19 @@
             <button class="btn btn-sm" id="dev-console">${gi('scroll')} Dev console</button>
             <button class="btn btn-sm" id="dev-perf">${gi('chart')} ${DEV.perfOn() ? 'Hide' : 'Show'} perf overlay</button>
           </div>
-          <div class="text-[10px] text-zinc-600 mt-1">The console logs <b>version</b>, info, warnings and errors (exportable). The perf overlay (FPS + memory) floats slightly transparent over the game — drag it anywhere; it stays through delve and menus until toggled off.</div>
+          <div class="text-[10px] text-zinc-600 mt-1">The console logs <b>version</b>, info, warnings and errors — export the log, dump the save, or copy diagnostics (the log + a settings digest). The perf overlay (FPS + memory, plus a friends · foes · coins census) floats slightly transparent over the game — drag it anywhere; it stays through delve and menus until toggled off.</div>
         </div>
         <div class="text-[10px] text-zinc-600">Version badge: <b>${GAME.version}</b> · auto-saves every 10s and between floors.</div>
       </div>
     </div>`;
   },
   /* The dev console ([SEC-17]) — a filterable, exportable view of DEVLOG
-     (version / info / warning / error). While open it refreshes itself;
-     the interval steps down the moment its panel leaves the DOM, so the
-     closed console costs nothing. */
+     (version / info / warning / error), plus the DEV-PT0.3 pair: a save
+     dump beside Export and copy diagnostics (the log + a settings digest,
+     one clipboard text — falling back to a file when the clipboard is
+     blocked). While open it refreshes itself; the interval steps down
+     the moment its panel leaves the DOM, so the closed console costs
+     nothing. */
   devConsole() {
     const CLS = { version: 'text-emerald-300', info: 'text-stone-300', warning: 'text-amber-300', error: 'text-red-400' };
     const TAG = { version: 'VERS', info: 'INFO', warning: 'WARN', error: 'ERRO' };
@@ -161,10 +164,12 @@
             `<button class="btn btn-ghost btn-xs" data-devlog-f="${f}">${f === 'all' ? 'All' : f}</button>`).join('')}
           <span class="flex-1"></span>
           <button class="btn btn-ghost btn-xs" id="devlog-export">${gi('download')} Export</button>
+          <button class="btn btn-ghost btn-xs" id="devlog-savedump" title="Write the current save to a timestamped .txt — the export string; Open file reads it straight back">${gi('floppy')} Save dump</button>
+          <button class="btn btn-ghost btn-xs" id="devlog-diag" title="Copy the whole diagnostics bundle — the settings digest plus every log entry — to the clipboard">${gi('copy')} Copy diagnostics</button>
           <button class="btn btn-ghost btn-xs" id="devlog-clear">${gi('xmark')} Clear</button>
         </div>
         <div id="devlog-lines" class="mt-2 rounded-lg bg-black/50 border border-zinc-700 p-2" style="height:300px;overflow-y:auto;"></div>
-        <div class="text-[10px] text-zinc-600 mt-1">${GAME.name} ${GAME.version} — the last 500 entries persist for the session. Export writes a timestamped .txt.</div>
+        <div class="text-[10px] text-zinc-600 mt-1">${GAME.name} ${GAME.version} — the last 500 entries persist for the session. Export writes a timestamped .txt; Save dump writes the save; Copy diagnostics puts the digest + log on the clipboard.</div>
       </div>`;
     this.openModal(html, true);
     const wire = () => {
@@ -174,6 +179,8 @@
         render();
       });
       document.getElementById('devlog-export').onclick = () => this.devLogExport();
+      document.getElementById('devlog-savedump').onclick = () => this.devSaveDump();
+      document.getElementById('devlog-diag').onclick = () => this.devDiagCopy();
       document.getElementById('devlog-clear').onclick = () => { DEVLOG.clear(); render(); };
     };
     wire();
@@ -195,6 +202,39 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     DEVLOG.info('log exported: ' + a.download);
     this.toast('Dev log exported.', 'success');
+  },
+  /* DEV-PT0.3 — the save dump beside Export: the current profile written
+     to a real file through the same [SEC-11] path the quick-settings File
+     button uses (downloadSave — the export string, timestamped). The file
+     is exactly what Settings → Open file reads back: dump → open → import
+     round-trips without a text edit in between. */
+  devSaveDump() {
+    if (typeof downloadSave !== 'function') { DEVLOG.warn('save dump: downloadSave is not on this page.'); this.toast('Save dump unavailable.', 'danger'); return; }
+    downloadSave();
+    DEVLOG.info('save dumped to file — the export string (importable via Settings → Open file).');
+    this.toast('Save written to a timestamped .txt.', 'success');
+  },
+  /* DEV-PT0.3 — copy diagnostics: one clipboard bundle — the settings digest
+     (the runtime census of every settings surface, [SEC-17]) plus the whole
+     log under a version banner. A blocked clipboard (headless, older
+     browsers, permissions) degrades to the same bundle as a downloaded file
+     — the diagnostics always leave the page one way or the other. */
+  async devDiagCopy() {
+    const text = (typeof devDiagnostics === 'function') ? devDiagnostics() : (GAME.name + ' ' + GAME.version + ' — diagnostics unavailable.');
+    let copied = false;
+    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
+    if (copied) {
+      DEVLOG.info(`diagnostics copied to clipboard (${text.length} chars — the settings digest + the log).`);
+      this.toast('Diagnostics copied — settings digest + log.', 'success');
+    } else {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+      a.download = `rogue-tyrants-diagnostics-${new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19)}.txt`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      DEVLOG.info(`clipboard blocked — diagnostics downloaded instead (${text.length} chars).`);
+      this.toast('Clipboard blocked — diagnostics downloaded as a file.', 'info');
+    }
   },
   mountSettings() {
     document.querySelectorAll('[data-vol]').forEach(inp => inp.oninput = () => {

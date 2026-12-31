@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.31-DEV-RPT0.3) — Chromium
+"""Regression harness for the current release (v26.12.31-DEV-PT0.3) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -331,7 +331,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.31-DEV-RPT0.3' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.31-DEV-PT0.3' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -4656,6 +4656,54 @@ with sync_playwright() as p:
               and die_ok18 and live_ok18 and len(spr_keys18) == 745 and len(aud_keys18) == 16)
     record('Y18 (DEV-RPT0.3) pack closure: pack keys == manifest keys == catalog references — the release\'s embedded pack (745 sprite keys + 16 cues) matches settings/graphics.yaml + settings/audio.yaml key-for-key in pack order, every base64 value is exactly its manifest file size\'s encoding, the catalog\'s family frames + the 28 declared statics close over the keys exactly, every mobs.yaml art reference resolves (family, static, or the Mimic\'s chest trio), every pooled chassis carries its die_<id> cue, and the live page loads precisely those keys',
            y18_ok, f"spr={len(spr_keys18)} aud={len(aud_keys18)} sameGfx={same_gfx18} sameAud={same_aud18} b64={b64ok18} closure={closure18} arts={arts_ok18} die={die_ok18} live={live_ok18} errors={errs18[:3]}")
+
+    # ── Y19 (v26.12.31-DEV-PT0.3) the dev-tools close-out ─────────────
+    pageY19, errsY19 = fresh_page(ctx)
+    btns19 = pageY19.evaluate("""(() => {
+        UI.devConsole();
+        const out = { exp: !!document.getElementById('devlog-export'),
+                      dump: !!document.getElementById('devlog-savedump'),
+                      diag: !!document.getElementById('devlog-diag') };
+        UI.closeModal();
+        return out;
+    })()""")
+    digest19 = pageY19.evaluate("devSettingsDigest()")
+    diag19 = pageY19.evaluate("""(() => {
+        const d = devDiagnostics();
+        return { vers: d.includes(GAME.version), digest: d.includes(devSettingsDigest()),
+                 log: d.includes('--- dev log'), boot: d.includes('booted — dev tools ready') };
+    })()""")
+    census_town19 = pageY19.evaluate("devEntityCounts()")
+    pageY19.evaluate("""(() => {
+        RT.time.restore();
+        Meta.settings.tutorial = false;
+        localStorage.clear(); boot();
+        startRun();
+        Run.enemies = []; Run.queue = [];
+        spawnEnemy('skeleton');
+        /* the coin probe — a real coinsFor-shaped body, so the census must read it */
+        Run.coins.push({ tier: COIN_TIERS[0], x: 300, y: 120, vx: 0, vy: -120,
+                         settled: false, t: 0, dead: false });
+        Run.snapshotOk = false;
+        return true;
+    })()""")
+    census_run19 = pageY19.evaluate("devEntityCounts()")
+    y19_ok = (btns19['exp'] and btns19['dump'] and btns19['diag']
+              and isinstance(digest19, str)
+              and all(t in digest19 for t in ('biomes 6', 'mobs 5 chassis + 6 band rosters',
+                                              '48 families', '9 models', '28 statics', '149 clips',
+                                              'pack 745 keys + 16 cues', 'boons 21',
+                                              'golden d20 5', 'forge perks 10', 'merchant 8',
+                                              'ventures 6', '6 tales', 'favors 3', 'curses 2', 'town buffs 4',
+                                              'achievements 8', 'pets 3'))
+              and 'n/a' not in digest19
+              and diag19['vers'] and diag19['digest'] and diag19['log'] and diag19['boot']
+              and census_town19 == {'fr': 0, 'fo': 0, 'co': 0}
+              and census_run19['fr'] >= 1 and census_run19['fo'] >= 1 and census_run19['co'] >= 1
+              and not errsY19)
+    record('Y19 (DEV-PT0.3) the dev-tools close-out: the dev console grows a Save dump beside Export and a Copy diagnostics button; the settings digest reads every runtime surface with none missing (biomes 6 · mobs 5 chassis + 6 rosters · 48 families · 9 models · 28 statics · 149 clips · pack 745 keys + 16 cues · boons 21 · golden d20 5 · forge perks 10 · merchant 8 · ventures 6 · dm 6 tales · 3 favors · 2 curses · 4 town buffs · 8 achievements · 3 pets); the diagnostics bundle carries the version banner + the digest + the whole log; and the perf overlay census reads friends/foes/coins — zeros in town, the hero + a spawned foe + the coin probe mid-delve',
+           y19_ok, f"btns={btns19} digest={digest19 if isinstance(digest19, str) else str(digest19)[:300]} diag={diag19} town={census_town19} run={census_run19} errors={errsY19[:3]}")
+    pageY19.close()
 
     browser.close()
 

@@ -1,5 +1,5 @@
 <!-- ═════════════════════════════════════════════════════════════════════════════════════════════
-     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-RPT0.3 · TABLE OF CONTENTS
+     CRITICAL ELEMENTS: ROGUE TYRANTS · v26.12.31-DEV-PT0.3 · TABLE OF CONTENTS
      Every section opens with a one-line [SEC-XX] banner comment written in the syntax of its
      own block: CSS blocks use slash-star comments, HTML markup uses angle-bracket comments,
      JavaScript uses double-slash comments. Each range below INCLUDES its banner line and
@@ -47,9 +47,9 @@
      L5017-L5218  [SEC-06.2]  MINIGAMES & GAMBLING · JS TAVERN      tavern dice duel + three-card dragon
      L5219-L5309  [SEC-07.5]  MARKET & ECONOMY · JS MARKET TAB      fighter market tab and ledger
      L5310-L5337  [SEC-05.5]  TOWN & GUILD · JS VENTURES            guild ventures tab, offline income
-     L5338-L5637  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
-     L5638-L5896  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
-     L5897-L6070  [SEC-17]    DEV TOOLS · JS                        dev log, perf overlay, graceful data (dev update)
-     L6071-L6383  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
-     L6384-L6389  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
+     L5338-L5677  [SEC-05.6]  TOWN & GUILD · JS RECORDS/SETTINGS    records, settings, welcome back
+     L5678-L5936  [SEC-15]    RUN SERVICES · JS                     market sim ticks, combat log, coach, achievements
+     L5937-L6226  [SEC-17]    DEV TOOLS · JS                        dev log, perf overlay, graceful data (dev update)
+     L6227-L6539  [SEC-16]    GAME LOOP, INPUT & BOOT · JS          run start, input, buttons, main loop, boot
+     L6540-L6545  [SEC-06.5]  MINIGAMES & DICE · SVG DEFS & TAIL    golden dice SVG defs, body/html close
      ═════════════════════════════════════════════════════════════════════════════════════════════ -->

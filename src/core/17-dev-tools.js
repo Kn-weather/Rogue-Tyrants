@@ -14,7 +14,16 @@
    of an exception mid-wave — an unknown pool id spawns the bat chassis,
    a missing clip draws the first family's frames, a bad stat clamps to 1.
    Warnings are throttled per key: a broken roster says itself ONCE, not
-   once per frame. */
+   once per frame.
+   v26.12.31-DEV-PT0.3 — the close-out: the overlay grows an entity
+   census (its middle line: friends · foes · coins — the fielded raid
+   bodies, the hostiles on the field, the airborne coins, read live
+   every frame), and the console grows a save dump beside Export plus
+   copy diagnostics — one bundled text of the whole log and a settings
+   digest, a one-screen census of every settings surface the page
+   loaded. The new surfaces ride the graceful net themselves: every
+   read is guarded, a missing surface degrades to 'n/a' (logged once)
+   instead of throwing — the net keeps its shape. */
 const DEVLOG = (() => {
   const MAX = 500;                     // roughly a full session's diagnostic tail
   const buf = [];
@@ -66,6 +75,108 @@ function devStat(v, what) {
   if (isFinite(v)) return v;
   devWarnOnce('stat:' + what, `stat '${what}' is not a finite number (${v}) — clamped to 1`);
   return 1;
+}
+
+/* ── DEV-PT0.3: the entity census (the overlay's middle line) ──────── */
+/* friends — every occupied raid slot (the hero, hired allies, the
+   companion: a fallen body still rides the field until the floor
+   ends, so it counts); foes — everything in Run.enemies (a dying
+   body rides the count until its death anim filters it out — the
+   census measures work, the wave story stays in the HUD); coins —
+   the drops in flight or settled. No live run (town, parked, ended)
+   reads as all zeros. Guarded reads throughout — the census is
+   itself a data surface, so it degrades, never throws, and a
+   member's level routes through devStat so a broken field clamps
+   instead of poisoning the count. */
+function devEntityCounts() {
+  const r = (typeof Run !== 'undefined' && Run && !Run.endedBy) ? Run : null;
+  if (!r) return { fr: 0, fo: 0, co: 0 };
+  let fr = 0;
+  const order = (r.raid && Array.isArray(r.raid.order)) ? r.raid.order : [];
+  for (const id of order) {
+    if (id == null) continue;
+    if (id === 'hero') { if (r.hero) fr++; continue; }
+    const a = (r.allies && r.allies[id]);
+    if (a && devStat(a.lvl, 'census:' + id) > 0) fr++;
+  }
+  return {
+    fr: fr,
+    fo: Array.isArray(r.enemies) ? r.enemies.length : 0,
+    co: Array.isArray(r.coins) ? r.coins.length : 0,
+  };
+}
+
+/* ── DEV-PT0.3: the settings digest ───────────────────────────────── */
+/* A one-screen census of every settings surface this page ACTUALLY
+   loaded — the build's validated payloads as the runtime reads them,
+   not as the YAML files say. The digest is itself a data surface, so
+   it rides the graceful net: every surface is read through a guarded
+   lookup and a missing one reports 'n/a' with its own once-per-key
+   warning instead of throwing — the shape the net keeps by
+   construction (a future surface joins by adding one more guarded
+   row here, the carried-over rule made literal). */
+function devSettingsDigest() {
+  const cnt = o => (Array.isArray(o)) ? o.length
+                 : (o && typeof o === 'object') ? Object.keys(o).length : 0;
+  const miss = name => { devWarnOnce('digest:' + name, 'settings digest: ' + name + ' is not loaded on this page — reported as n/a'); return 'n/a'; };
+  const L = ['settings digest — the payloads this page loaded:'];
+  const bi = (typeof BIOMES !== 'undefined' && Array.isArray(BIOMES)) ? cnt(BIOMES) : miss('BIOMES');
+  const moCh = (typeof MOBS !== 'undefined' && MOBS && MOBS.chassis) ? cnt(MOBS.chassis) : miss('MOBS.chassis');
+  const moBd = (typeof MOBS !== 'undefined' && MOBS && MOBS.bands) ? cnt(MOBS.bands) : miss('MOBS.bands');
+  L.push('biomes ' + bi + ' · mobs ' + moCh + ' chassis + ' + moBd + ' band rosters');
+  const spF = (typeof SPRITES !== 'undefined' && SPRITES && SPRITES.families) ? cnt(SPRITES.families) : miss('SPRITES.families');
+  const spM = (typeof SPRITES !== 'undefined' && SPRITES && SPRITES.models) ? cnt(SPRITES.models) : miss('SPRITES.models');
+  const spS = (typeof SPRITES !== 'undefined' && SPRITES && SPRITES.statics) ? cnt(SPRITES.statics) : miss('SPRITES.statics');
+  const anC = (typeof ANIMS !== 'undefined' && ANIMS) ? cnt(ANIMS) : miss('ANIMS');
+  const pkS = (typeof ASSETS !== 'undefined' && ASSETS && ASSETS.sprites) ? cnt(ASSETS.sprites) : miss('ASSETS.sprites');
+  const pkA = (typeof ASSETS !== 'undefined' && ASSETS && ASSETS.audio) ? cnt(ASSETS.audio) : miss('ASSETS.audio');
+  L.push('sprites ' + spF + ' families · ' + spM + ' models · ' + spS + ' statics · ' + anC + ' clips · pack ' + pkS + ' keys + ' + pkA + ' cues');
+  let bo = 'n/a';
+  if (typeof AUGMENTS !== 'undefined' && Array.isArray(AUGMENTS)) {
+    const t = { iron: 0, gold: 0, pris: 0 };
+    for (const a of AUGMENTS) { if (a && t[a.tier] != null) t[a.tier]++; }
+    bo = AUGMENTS.length + ' (' + t.iron + ' iron · ' + t.gold + ' gold · ' + t.pris + ' pris)';
+  } else miss('AUGMENTS');
+  const gd = (typeof GD20_BUFFS !== 'undefined' && Array.isArray(GD20_BUFFS)) ? cnt(GD20_BUFFS) : miss('GD20_BUFFS');
+  const pe = (typeof PERKS !== 'undefined' && Array.isArray(PERKS)) ? cnt(PERKS) : miss('PERKS');
+  const sh = (typeof SHOP !== 'undefined' && SHOP) ? cnt(SHOP) : miss('SHOP');
+  const ve = (typeof VENTURES !== 'undefined' && Array.isArray(VENTURES)) ? cnt(VENTURES) : miss('VENTURES');
+  L.push('boons ' + bo + ' · golden d20 ' + gd + ' · forge perks ' + pe + ' · merchant ' + sh + ' · ventures ' + ve);
+  const dmT = (typeof DM_INTERVENTIONS !== 'undefined' && Array.isArray(DM_INTERVENTIONS)) ? cnt(DM_INTERVENTIONS) : miss('DM_INTERVENTIONS');
+  const dmMode = (typeof DM_SELECTION !== 'undefined' && DM_SELECTION && DM_SELECTION.mode) || 'n/a';
+  const dmB = (typeof RUN_BUFFS !== 'undefined' && RUN_BUFFS) ? cnt(RUN_BUFFS) : miss('RUN_BUFFS');
+  const dmC = (typeof CURSES !== 'undefined' && CURSES) ? cnt(CURSES) : miss('CURSES');
+  const dmTb = (typeof TOWN_BUFFS !== 'undefined' && TOWN_BUFFS) ? cnt(TOWN_BUFFS) : miss('TOWN_BUFFS');
+  L.push('dm ' + dmT + ' tales (mode ' + dmMode + ') · favors ' + dmB + ' · curses ' + dmC + ' · town buffs ' + dmTb);
+  const ac = (typeof ACHIEVEMENTS !== 'undefined' && Array.isArray(ACHIEVEMENTS)) ? cnt(ACHIEVEMENTS) : miss('ACHIEVEMENTS');
+  const pt = (typeof PETS !== 'undefined' && PETS) ? cnt(PETS) : miss('PETS');
+  const key = (typeof GAME !== 'undefined' && GAME && GAME.saveKey) || 'n/a';
+  L.push('achievements ' + ac + ' · pets ' + pt + ' · save key ' + key);
+  return L.join('\n');
+}
+
+/* ── DEV-PT0.3: the diagnostics bundle ────────────────────────────── */
+/* One text, everything a bug report needs: the environment (game,
+   version, viewport, UA, the save's size on disk), the settings
+   digest above, and the whole log. Built here once so the clipboard
+   path and the download fallback share exactly one story. */
+function devDiagnostics() {
+  const G = (typeof GAME !== 'undefined' && GAME) ? GAME : { name: 'Rogue Tyrants', version: 'n/a', saveKey: 'n/a' };
+  const L = [];
+  L.push(G.name + ' ' + G.version + ' — diagnostics bundle');
+  L.push('bundled ' + new Date().toISOString());
+  try { L.push('viewport ' + window.innerWidth + '×' + window.innerHeight + ' · UA ' + navigator.userAgent); } catch (e) {}
+  try {
+    const raw = localStorage.getItem(G.saveKey);
+    L.push('save ' + ((raw === null || raw === undefined) ? 'none on disk yet' : raw.length + ' chars on disk'));
+  } catch (e) {}
+  L.push('');
+  L.push(devSettingsDigest());
+  L.push('');
+  const entries = DEVLOG.all();
+  L.push('--- dev log (' + entries.length + ' of at most 500 entries) ---');
+  for (const l of entries) L.push(l.at + ' [' + l.level + '] ' + l.msg);
+  return L.join('\n');
 }
 
 /* ── DEV: the frame guard + the perf overlay ───────────────────────── */
@@ -124,7 +235,7 @@ const DEV = (() => {
     el.addEventListener('pointerup', drop);
     el.addEventListener('pointercancel', drop);
   }
-  function draw(fps, mem) {
+  function draw(fps, mem, census) {
     ctx.clearRect(0, 0, W, H);
     /* the rolling frame-time bars: green ≥ 45 fps, amber ≥ 25, red below
        — a glance tells the story of the last two seconds. */
@@ -145,6 +256,11 @@ const DEV = (() => {
     else ctx.fillText('HEAP n/a', 52, 11);   /* Safari hides performance.memory — the graph still tells the frame story */
     ctx.font = '8px monospace';
     ctx.fillStyle = '{{theme.colors.parchment}}';
+    /* DEV-PT0.3 — the entity census line (text draws after the bars, like
+       the FPS row above it, so a tall bar never hides it): friends · foes ·
+       coins, the field read live each frame. */
+    const c = census || { fr: 0, fo: 0, co: 0 };
+    ctx.fillText(`FR ${c.fr} · FO ${c.fo} · CO ${c.co}`, 5, 22);
     ctx.fillText('DEV · drag me · Options to hide', 5, H - 5);
   }
   function loop() {
@@ -155,7 +271,7 @@ const DEV = (() => {
     hist.push(dt); if (hist.length > 120) hist.shift();
     let mem = '';
     if (performance.memory) mem = (performance.memory.usedJSHeapSize / 1048576).toFixed(1) + ' MB';
-    draw(1000 / (dt || 16.7), mem);
+    draw(1000 / (dt || 16.7), mem, devEntityCounts());
   }
   function start() {
     ensure(); on = true; el.style.display = ''; last = performance.now(); loop();
