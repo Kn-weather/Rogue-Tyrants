@@ -4,6 +4,10 @@ A no-code editor for game data stored in YAML files. Point it at a folder: each 
 
 It was built for Rogue Tyrants (`settings/` folder), but works on any folder of block-style YAML data.
 
+GameForge develops in its own repository — github.com/Kn-weather/GameForge (this source, the packaged
+.exe and its own repo tree map); the game repository carries the shipped snapshot
+(`tools/Docs/GameForge/` + `GameForge.zip`).
+
 ## Build and run (Windows)
 
 1. Install [Python](https://www.python.org/downloads/).

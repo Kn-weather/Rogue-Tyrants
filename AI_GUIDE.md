@@ -9,7 +9,7 @@ the build details live in `build.py`'s header. This is the map.*
 
 1. Edit files under `src/`, `settings/`, or `version.txt` — **never `index.html`** (it is generated; the next build throws hand edits away).
 2. `python build.py` (Windows: `build.cmd`).
-3. `python patch/release_check.py` — the full gate (14 checks). It never publishes.
+3. `python patch/release_check.py` — the full gate (15 checks). It never publishes.
 
 ## Task → file
 
@@ -89,7 +89,7 @@ settings/sprites.yaml → [SEC-12] (RPT0.5).
   closed (every pack key a declared clip frame or a declared static), or a
   family mobs.yaml names that isn't declared (with its facing in agreement).
 
-`python patch/release_check.py --selftest` proves the gate catches 36
+`python patch/release_check.py --selftest` proves the gate catches 38
 deliberately broken builds; `build.py --verify REF` byte-compares a build.
 
 ## Docs & history
@@ -107,8 +107,13 @@ deliberately broken builds; `build.py --verify REF` byte-compares a build.
 - `tools/Docs/GameForge/` — the owner's no-code YAML editor for `settings/`
   (edit, add/duplicate/delete entities and fields, copy/paste, new files and
   copies, Build + Play — see its README; `gf/AI_CODER.md` is the guide for AI
-  coding assistants using it as the dev environment).
+  coding assistants using it as the dev environment). GameForge now develops
+  in its own repository — github.com/Kn-weather/GameForge — and this folder
+  (+ `GameForge.zip` in `tools/Docs/`) is the shipped snapshot the game repo
+  carries; keep the two in step when the editor changes.
 - `tools/Docs/Game Graphics Inventory.txt` + `Game Audio Inventory.txt` —
-  every sprite family / model / static / audio cue, its pack key and who uses
-  it (regenerate with `python tools/Scripts/make_asset_inventory.py`).
+  every sprite family / model / static / audio cue, its pack key, the
+  manifest and who uses it (regenerate with `python build.py --assets-txt` —
+  Dev-RPT0.3, the fold-in of the old prototype script; the release gate's
+  ASSETS INVENTORY check refuses a stale pair).
 - `version/` — archived known-good builds (historical suites pin here).

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression harness for the current release (v26.12.31-DEV-RPT0.2) — Chromium
+"""Regression harness for the current release (v26.12.31-DEV-RPT0.3) — Chromium
 headless via Playwright. Born as the v26.12.26-PT3 suite; R1 moved it to
  tests/ and re-pinned T1 to the restructure series (the release gate rule:
 the suite must never lag a release). The owner's v26.12.28-PT9 reorganize
@@ -279,7 +279,7 @@ regression test).
 Usage: python3 pt3_harness.py <index.html> [--json out.json]
        (default: the repo-root index.html built by build.py)
 """
-import json, os, sys
+import json, os, re, sys
 from playwright.sync_api import sync_playwright, TimeoutError as PWTimeoutError
 
 def _default_build():
@@ -331,7 +331,7 @@ with sync_playwright() as p:
     town_open = page.evaluate("document.getElementById('town').classList.contains('open')")
     has_rt = page.evaluate("typeof window.RT")
     record('T1 boot: version + town + RT API',
-           ver == 'v26.12.31-DEV-RPT0.2' and town_open and has_rt == 'object' and not errs,
+           ver == 'v26.12.31-DEV-RPT0.3' and town_open and has_rt == 'object' and not errs,
            f"ver={ver} town={town_open} RT={has_rt} errors={errs[:3]}")
 
     # ── T2 dice hook ───────────────────────────────────────────────────
@@ -4564,6 +4564,98 @@ with sync_playwright() as p:
               and not errs17)
     record('Y17 (DEV-PT0.2) the Delve menu-bar fix: at 1920×1080 mid-delve the bar COLLAPSES to a 14 px flush-left handle (margin 0 px — the old rule hid it), hover expands the compact 40 px form, a real-mouse click on the slot ARMS RETREAT, a click away re-collapses it, and Options opens from the expanded bar; at 1920×940 nothing changes (the full 46 px bar, no overlap), at 912×412 nothing changes (the shipped landscape bar), and portrait 412×915 still hides by design',
            y17_ok, f"1080={d1080} hover={hover17} arm={arm17} outside={outside17} opts={opts17} 940={d940} 912={d912} portraitHidden={d412} errors={errs17[:3]}")
+
+    # ── Y18 (v26.12.31-DEV-RPT0.3) pack closure ────────────────────────
+    # Dev-RPT0.3 pins the asset pipeline's integrity on the exact release
+    # file: pack keys == manifest keys == catalog references — the closed
+    # catalog stays closed. The embedded pack ([SEC-13], generated from
+    # settings/graphics.yaml + settings/audio.yaml at build) is compared
+    # key-for-key and size-for-size against the manifests (every base64
+    # value must be exactly the length its manifest file size encodes),
+    # the sprite catalog (families' computed frame keys + the declared
+    # statics) must close over the manifest's keys exactly, every
+    # mobs.yaml art reference must resolve, every pooled chassis must
+    # carry its die_<id> cue — and the live page proves the runtime
+    # loads precisely those keys. The YAML readers are the harness's own
+    # (no build.py import — a second, independent set of eyes).
+    root18 = os.path.dirname(os.path.abspath(BUILD))
+    rel18 = open(BUILD, encoding='utf-8').read()
+    m18 = re.search(r'^window\.ASSETS = (\{.*\});$', rel18, re.M)
+    pack18 = json.loads(m18.group(1)) if m18 else {}
+    spr_keys18 = list(pack18.get('sprites', {}))
+    aud_keys18 = list(pack18.get('audio', {}))
+
+    def _man18(path):
+        out, cur = {}, None
+        for ln in open(os.path.join(root18, path), encoding='utf-8'):
+            km = re.match(r'^  ([a-z0-9_]+):\s*$', ln)
+            fm = re.match(r"^    ([a-z0-9_]+): (?:'([^']*)'|(-?[0-9]+(?:\.[0-9]+)?))", ln)
+            if km:
+                cur = km.group(1); out[cur] = {}
+            elif cur is not None and fm:
+                out[cur][fm.group(1)] = fm.group(3) if fm.group(3) is not None else fm.group(2)
+        return out
+    gfx18 = _man18('settings/graphics.yaml')
+    aud18 = _man18('settings/audio.yaml')
+    # 1. pack keys == manifest keys, in pack order
+    same_gfx18 = spr_keys18 == list(gfx18)
+    same_aud18 = aud_keys18 == list(aud18)
+    # 2. every embedded value is exactly its manifest file's base64 length
+    b64ok18 = True
+    for keys18, man18, group18 in ((spr_keys18, gfx18, 'sprites'), (aud_keys18, aud18, 'audio')):
+        for k18 in keys18:
+            row18 = man18[k18]
+            prefix18 = ('data:image/' if group18 == 'sprites' else 'data:audio/') + row18['format'] + ';base64,'
+            want18 = 4 * -(-int(row18['size']) // 3) + len(prefix18)
+            if len(pack18[group18][k18]) != want18:
+                b64ok18 = False
+                break
+    # 3. the catalog closes over the manifest's sprite keys exactly
+    sy18 = open(os.path.join(root18, 'settings', 'sprites.yaml'), encoding='utf-8').read()
+    cat18, fam18 = set(), {}
+    body18 = sy18[sy18.index('\nfamilies:'):sy18.index('\nmodels:')]
+    for fm18 in re.finditer(r'^  ([a-z0-9_]+):\n((?:    .*\n)+)', body18, re.M):
+        f18, b18 = fm18.group(1), fm18.group(2)
+        fx18 = re.search(r"^    facing: '(\w+)'", b18, re.M)
+        fam18[f18] = fx18.group(1) if fx18 else 'west'
+        for cm18 in re.finditer(r'^    ([a-z_]+):\n((?:      .*\n)+)', b18, re.M):
+            cb18 = cm18.group(2)
+            fr18 = re.search(r'^      frames: (\d+)', cb18, re.M)
+            if not fr18:
+                continue
+            fim18 = re.search(r'^      first: (\d+)', cb18, re.M)
+            first18 = int(fim18.group(1)) if fim18 else 1
+            pre18 = f18 if cm18.group(1) == 'flick' else f'{f18}_{cm18.group(1)}'
+            for n18 in range(first18, first18 + int(fr18.group(1))):
+                cat18.add(f'{pre18}_{n18}')
+    stats18 = set(re.findall(r'^  ([a-z0-9_]+): true', sy18[sy18.index('\nstatics:'):], re.M))
+    cat18 |= stats18
+    closure18 = (cat18 == set(gfx18)) and not (cat18 - set(spr_keys18))
+    # 4. every mobs.yaml art reference resolves — a declared family, a bare
+    # static, or the static-states trio the Mimic's chest wears (the
+    # build's own chest contract: chest_idle + chest_hurt +
+    # chest_destroyed); the die rule holds for every pooled chassis
+    my18 = open(os.path.join(root18, 'settings', 'mobs.yaml'), encoding='utf-8').read()
+    art_refs18 = set(re.findall(r"^ +(?:sprite|major_art|zone_art|art): '([a-z0-9_]+)'", my18, re.M))
+    def _art_ok18(r18):
+        return (r18 in fam18 or r18 in stats18
+                or (f'{r18}_idle' in stats18 and f'{r18}_hurt' in stats18
+                    and f'{r18}_destroyed' in stats18))
+    arts_ok18 = all(_art_ok18(r18) for r18 in art_refs18)
+    pooled18 = [c18 for c18, body18b in re.findall(r'^  ([a-z0-9_]+):\n((?:    .*\n)+)',
+                                                   my18[my18.index('\nchassis:'):my18.index('\nbands:')], re.M)
+                if re.search(r"^    category: 'normal'", body18b, re.M)]
+    die_ok18 = all(f'die_{c18}' in aud18 for c18 in pooled18)
+    # 5. the live page loads precisely those keys
+    ctx18 = browser.new_context(viewport={'width': 1280, 'height': 720})
+    page18, errs18 = fresh_page(ctx18)
+    live18 = page18.evaluate("(() => ({ s: Object.keys(window.ASSETS.sprites), a: Object.keys(window.ASSETS.audio) }))()")
+    page18.close(); ctx18.close()
+    live_ok18 = live18['s'] == spr_keys18 and live18['a'] == aud_keys18 and not errs18
+    y18_ok = (same_gfx18 and same_aud18 and b64ok18 and closure18 and arts_ok18
+              and die_ok18 and live_ok18 and len(spr_keys18) == 745 and len(aud_keys18) == 16)
+    record('Y18 (DEV-RPT0.3) pack closure: pack keys == manifest keys == catalog references — the release\'s embedded pack (745 sprite keys + 16 cues) matches settings/graphics.yaml + settings/audio.yaml key-for-key in pack order, every base64 value is exactly its manifest file size\'s encoding, the catalog\'s family frames + the 28 declared statics close over the keys exactly, every mobs.yaml art reference resolves (family, static, or the Mimic\'s chest trio), every pooled chassis carries its die_<id> cue, and the live page loads precisely those keys',
+           y18_ok, f"spr={len(spr_keys18)} aud={len(aud_keys18)} sameGfx={same_gfx18} sameAud={same_aud18} b64={b64ok18} closure={closure18} arts={arts_ok18} die={die_ok18} live={live_ok18} errors={errs18[:3]}")
 
     browser.close()
 

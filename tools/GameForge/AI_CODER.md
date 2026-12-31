@@ -5,6 +5,15 @@ You (an AI coding assistant) are working on a game whose owner edits data throug
 can later re-make, tune and extend **without code and without you**. This guide
 is the contract between your work and their editing surface.
 
+## Where GameForge lives
+
+GameForge develops in its own repository — github.com/Kn-weather/GameForge (the
+source, the packaged .exe, its own README + CHANGELOG and repo tree map). The
+game repository carries the shipped snapshot: `tools/Docs/GameForge/` (the loose
+gf/ source tree) + `tools/Docs/GameForge.zip`. The two must always tell one
+story — when the editor changes, resync both copies, and the game's CHANGELOG
+records which GameForge version shipped with it.
+
 ## The one rule
 
 Art and audio ride the same principle since Dev-RPT0.1: the pack keys live in
@@ -21,7 +30,11 @@ frame, static or cue under the build's own name rules. Your job on art
 tasks is the plumbing around that loop (a new family or model binding,
 draw-path changes, the build's validation) — not the bytes. And the build
 polices the loop: a file whose bytes don't decode as the declared format
-fails the build with the key named, so bad art can't ship silently.
+fails the build with the key named, so bad art can't ship silently. After
+any pack or catalog change, regenerate the game's two inventory docs
+(`python build.py --assets-txt`, Dev-RPT0.3): the release gate's ASSETS
+INVENTORY check refuses a stale pair, and those docs are the map the Assets
+page's grouping mirrors.
 
 **Every change you can put in a YAML settings file, you must.** Code lives in
 `src/`; data lives in `settings/*.yaml`. If you find yourself hardcoding a name,
@@ -37,11 +50,14 @@ forever. The game's own `AI_GUIDE.md` maps tasks to files.
    auto-detects a `build.py` + `index.html` parent and fills in the Project).
 2. **Edit** — tabs are files, the left list is entries (grouped, with friendly
    labels), the right side is fields. The ID is the first row and read-only —
-   IDs are permanent save keys.
+   IDs are permanent save keys. On the game's `settings/` folder an **Assets**
+   tab sits beside the YAML tabs: the whole art & sound manifest grouped like
+   the game's inventory docs — pick a key, Replace file…, Add new key….
 3. **Save all (Ctrl+S)** — backs up first, writes byte-faithful YAML
    (single-quoted text, list indents, bare `{dotted.ref}` values all survive).
 4. **Build (Ctrl+B)** — runs the game's own build. Failures stream into the
-   panel and jump to the offending file (and entry when the build names a line).
+   panel and jump to the offending file (and entry when the build names a
+   line); a manifest failure names the KEY and the Assets page selects it.
 5. **Play (Ctrl+P)** — opens the built game.
 
 If you are making a data-only change, doing it through the game's YAML directly
@@ -70,6 +86,7 @@ and your edits would be thrown away.
 ## Before you call any change done
 
 Run the game's own gates on the exact file that will ship (for Rogue Tyrants:
-`python build.py --check` and `python release_check.py`/`patch/release_check.py`
-from the repo root — both must pass). Then the owner's part stays true: their
-push is the only manual step.
+`python build.py --check` and `python patch/release_check.py` from the repo
+root — both must pass; the gate includes the ASSETS INVENTORY pair, so a pack
+or catalog change needs its `--assets-txt` regeneration first). Then the
+owner's part stays true: their push is the only manual step.

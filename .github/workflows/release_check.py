@@ -931,6 +931,55 @@ def check_docs_pair(root, html, quiet=False):
             'all present, no undeclared files) · cross-references verified')
 
 
+def check_assets_inventory(root, html, quiet=False):
+    """Dev-RPT0.3: the asset inventory pair is in sync. tools/Docs/Game
+    Graphics Inventory.txt + Game Audio Inventory.txt must be the exact
+    render of build.py's render_asset_inventories at this version — the
+    fold-in of the retired make_asset_inventory.py prototype — and the
+    render re-pins the pipeline's integrity on the way through (the
+    embedded pack's keys == the manifests' keys, order included; every
+    base64 value exactly the length its manifest size encodes; the audio
+    doc's music + trigger tables exactly covering the manifest's cues)."""
+    import importlib.util
+    bpath = os.path.join(root, 'build.py')
+    if not os.path.isfile(bpath):
+        fail('ASSETS INVENTORY', f'build.py not found at {bpath}')
+    spec = importlib.util.spec_from_file_location('rt_build_inv', bpath)
+    build = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(build)
+    except Exception as e:
+        fail('ASSETS INVENTORY', f'build.py failed to import: {e}')
+    for rel in (build.ASSET_INV_GFX, build.ASSET_INV_AUD):
+        if not os.path.isfile(os.path.join(root, rel)):
+            fail('ASSETS INVENTORY', f'missing inventory doc: {rel} — regenerate the pair: '
+                 'python build.py --assets-txt')
+    ver = open(os.path.join(root, 'version.txt')).read().strip()
+    try:
+        want_gfx, want_aud = build.render_asset_inventories(ver)
+    except SystemExit:
+        raise
+    except Exception as e:
+        fail('ASSETS INVENTORY', str(e).strip())
+    have_gfx = open(os.path.join(root, build.ASSET_INV_GFX), encoding='utf-8').read()
+    have_aud = open(os.path.join(root, build.ASSET_INV_AUD), encoding='utf-8').read()
+    if have_gfx != want_gfx:
+        fail('ASSETS INVENTORY', 'tools/Docs/Game Graphics Inventory.txt is stale — it does '
+             'not match the regeneration from the manifests. Refresh the pair: '
+             'python build.py --assets-txt')
+    if have_aud != want_aud:
+        fail('ASSETS INVENTORY', 'tools/Docs/Game Audio Inventory.txt is stale — it does '
+             'not match the regeneration from the manifests. Refresh the pair: '
+             'python build.py --assets-txt')
+    if not quiet:
+        n_gfx = want_gfx.count('\n')
+        n_aud = want_aud.count('\n')
+        ok('ASSETS INVENTORY', 'tools/Docs asset inventory pair in sync — both docs == the '
+            f'regeneration from settings/graphics.yaml + settings/audio.yaml ({n_gfx} + {n_aud} '
+            'lines; the render re-pins the pack == the manifest keys and every base64 '
+            'value == its manifest size)')
+
+
 def check_regressions(idx, quiet=False):
     harn = os.path.join(HERE, 'pt3_harness.py')
     if not os.path.isfile(harn):
@@ -971,6 +1020,7 @@ def run_all(idx, quiet_version=False):
     check_mobs(root, html, quiet=quiet_version)
     check_sprites(root, html, quiet=quiet_version)
     check_docs_pair(root, html, quiet=quiet_version)
+    check_assets_inventory(root, html, quiet=quiet_version)
     check_regressions(idx)
     print(f"\nrelease check PASSED — {os.path.abspath(idx)} ({ver}) is ready to ship.")
     print("Publishing stays a manual step: this command never publishes.")
@@ -987,7 +1037,7 @@ def selftest():
     total = 0
     def stage(name, html_new=None, ver_new=None, changelog_new=None, theme_new=None, chars_new=None,
               bal_new=None, lay_new=None, enh_new=None, dm_new=None, bio_new=None, mob_new=None,
-              spr_new=None, html_toc_new=None, tree_new=None):
+              spr_new=None, html_toc_new=None, tree_new=None, gfx_inv_new=None, aud_inv_new=None):
         d = os.path.join(base, name)
         # PT1.11: stage the gate + harness into patch/ — the owner's reorganize
         # moved them out of tests/, and the staged DOCS TOC PAIR refuses
@@ -1034,6 +1084,15 @@ def selftest():
             html_toc_new if html_toc_new is not None else html_toc_src)
         open(os.path.join(docs_dir, 'Repo Tree Table Of Contents.txt'), 'w').write(
             tree_new if tree_new is not None else tree_src)
+        # ASSETS INVENTORY (Dev-RPT0.3): the gate regenerates both docs from
+        # the staged settings + src/ and byte-compares — stage the real pair
+        # (the B37/B38 cases hand-edit one of the two)
+        gfx_inv_src = open(os.path.join(root, 'tools', 'Docs', 'Game Graphics Inventory.txt')).read()
+        aud_inv_src = open(os.path.join(root, 'tools', 'Docs', 'Game Audio Inventory.txt')).read()
+        open(os.path.join(docs_dir, 'Game Graphics Inventory.txt'), 'w').write(
+            gfx_inv_new if gfx_inv_new is not None else gfx_inv_src)
+        open(os.path.join(docs_dir, 'Game Audio Inventory.txt'), 'w').write(
+            aud_inv_new if aud_inv_new is not None else aud_inv_src)
         _spec = _ilu.spec_from_file_location('rt_build_st', os.path.join(d, 'build.py'))
         _b = _ilu.module_from_spec(_spec)
         _spec.loader.exec_module(_b)
@@ -1177,6 +1236,15 @@ def selftest():
     expect_caught('B36 model binding names an undeclared family (the hero moves to player2)',
                   stage('b36', spr_new=spr_src.replace("  hero:\n    family: 'player'",
                                                        "  hero:\n    family: 'player2'", 1)), 'SPRITES')
+    # Dev-RPT0.3: the assets inventory gate — a hand-edited doc is stale.
+    gfx_inv_src = open(os.path.join(root, 'tools', 'Docs', 'Game Graphics Inventory.txt')).read()
+    aud_inv_src = open(os.path.join(root, 'tools', 'Docs', 'Game Audio Inventory.txt')).read()
+    expect_caught('B37 hand-edited graphics inventory (the clip count edited by hand)',
+                  stage('b37', gfx_inv_new=gfx_inv_src.replace('48 families · 149 clips ·',
+                                                                '48 families · 148 clips ·', 1)), 'ASSETS INVENTORY')
+    expect_caught('B38 stale audio inventory (the pack size edited by hand)',
+                  stage('b38', aud_inv_new=aud_inv_src.replace('16 keys · 2864 KB of base64 OGG.',
+                                                                '16 keys · 2865 KB of base64 OGG.', 1)), 'ASSETS INVENTORY')
     shutil.rmtree(base, ignore_errors=True)
     print(f"\nselftest: {caught}/{total} deliberately broken builds caught by the right gate")
     sys.exit(0 if caught == total else 1)
